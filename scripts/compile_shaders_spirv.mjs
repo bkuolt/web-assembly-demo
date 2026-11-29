@@ -19,7 +19,7 @@ async function loadNaga() {
     const candidates = [
         process.env.NAGA_WASM_PATH,
         "naga-wasm",
-        "/home/bastian/.gemini/antigravity/brain/9f191d56-530e-40f0-8944-bc04fa89eb8a/scratch/naga/node_modules/naga-wasm/dist/node.js",
+        path.join(repoRoot, "node_modules/naga-wasm/dist/node.js"),
     ].filter(Boolean);
 
     for (const candidate of candidates) {

@@ -153,12 +153,13 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
 
         if (src.buffer.IsValid()) {
             const auto* buf{buffers_.Get(src.buffer)};
-            if (!buf || !buf->buffer) {
-                return std::unexpected("Invalid BufferHandle in BindGroupEntry");
+            if (!buf || !buf->buffer || src.offset >= buf->size) {
+                return std::unexpected("Invalid BufferHandle or offset in BindGroupEntry");
             }
+            const uint64_t avail{buf->size - src.offset};
             dst.buffer = buf->buffer.Get();
             dst.offset = src.offset;
-            dst.size = (src.size == kWholeSize) ? (buf->size - src.offset) : src.size;
+            dst.size = (src.size == kWholeSize) ? avail : std::min(src.size, avail);
         } else if (src.sampler.IsValid()) {
             const auto* samp{samplers_.Get(src.sampler)};
             if (!samp || !(*samp)) {

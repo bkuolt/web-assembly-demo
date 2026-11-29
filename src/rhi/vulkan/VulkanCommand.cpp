@@ -276,13 +276,15 @@ void VulkanBackend::ReplayRenderPass(vk::CommandBuffer cmd, const cmd::RenderPas
                        },
                        [&](const cmd::SetBindGroup& item) { bgState.Stage(item); },
                        [&](const cmd::SetVertexBuffer& item) {
-                           if (const auto* bufRec{buffers_.Get(item.buffer)}; bufRec && bufRec->buffer) {
+                           if (const auto* bufRec{buffers_.Get(item.buffer)};
+                               bufRec && bufRec->buffer && item.offset <= bufRec->size) {
                                const vk::DeviceSize offset{item.offset};
                                cmd.bindVertexBuffers(item.slot, 1, &bufRec->buffer, &offset);
                            }
                        },
                        [&](const cmd::SetIndexBuffer& item) {
-                           if (const auto* bufRec{buffers_.Get(item.buffer)}; bufRec && bufRec->buffer) {
+                           if (const auto* bufRec{buffers_.Get(item.buffer)};
+                               bufRec && bufRec->buffer && item.offset <= bufRec->size) {
                                const vk::IndexType idxType{(item.format == IndexFormat::Uint16)
                                                                ? vk::IndexType::eUint16
                                                                : vk::IndexType::eUint32};
@@ -436,7 +438,9 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                 [&](const cmd::CopyBufferToBuffer& cmdItem) {
                     const auto* s{buffers_.Get(cmdItem.src)};
                     const auto* d{buffers_.Get(cmdItem.dst)};
-                    if (s && d && s->buffer && d->buffer && cmdItem.size > 0) {
+                    if (s && d && s->buffer && d->buffer && cmdItem.size > 0 && cmdItem.srcOffset <= s->size &&
+                        cmdItem.dstOffset <= d->size && cmdItem.size <= (s->size - cmdItem.srcOffset) &&
+                        cmdItem.size <= (d->size - cmdItem.dstOffset)) {
                         const vk::MemoryBarrier2 memBarrier{
                             .srcStageMask = vk::PipelineStageFlagBits2::eAllCommands,
                             .srcAccessMask = vk::AccessFlagBits2::eMemoryWrite,

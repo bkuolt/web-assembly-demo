@@ -11,6 +11,30 @@
 
 namespace bgl::rhi::wgpu_backend {
 
+namespace {
+
+bool FillTimestampWrites(const std::optional<PassTimestampWrites>& tw,
+                         const SlotPool<WgpuQuerySet, QuerySetTag>& querySets, bool supported,
+                         WGPUPassTimestampWrites& out) noexcept {
+    if (!tw.has_value() || !supported) {
+        return false;
+    }
+    const auto* qs{querySets.Get(tw->querySet)};
+    if (!qs || !(*qs)) {
+        return false;
+    }
+    out = WGPU_PASS_TIMESTAMP_WRITES_INIT;
+    out.querySet = qs->Get();
+    out.beginningOfPassWriteIndex = (tw->beginningOfPassWriteIndex == kQueryIndexUndefined)
+                                        ? WGPU_QUERY_SET_INDEX_UNDEFINED
+                                        : tw->beginningOfPassWriteIndex;
+    out.endOfPassWriteIndex =
+        (tw->endOfPassWriteIndex == kQueryIndexUndefined) ? WGPU_QUERY_SET_INDEX_UNDEFINED : tw->endOfPassWriteIndex;
+    return true;
+}
+
+} // namespace
+
 void WebGpuBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::string_view label) {
     if (commands.empty() || !device_ || !queue_) {
         return;
@@ -30,7 +54,9 @@ void WebGpuBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                 [&](const cmd::CopyBufferToBuffer& cmdItem) {
                     const auto* s{buffers_.Get(cmdItem.src)};
                     const auto* d{buffers_.Get(cmdItem.dst)};
-                    if (s && d && s->buffer && d->buffer) {
+                    if (s && d && s->buffer && d->buffer && cmdItem.size > 0 && cmdItem.srcOffset <= s->size &&
+                        cmdItem.dstOffset <= d->size && cmdItem.size <= (s->size - cmdItem.srcOffset) &&
+                        cmdItem.size <= (d->size - cmdItem.dstOffset)) {
                         wgpuCommandEncoderCopyBufferToBuffer(enc.Get(), s->buffer.Get(), cmdItem.srcOffset,
                                                              d->buffer.Get(), cmdItem.dstOffset, cmdItem.size);
                     }
@@ -139,20 +165,7 @@ void WebGpuBackend::ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPa
     }
 
     WGPUPassTimestampWrites tsWrites{WGPU_PASS_TIMESTAMP_WRITES_INIT};
-    bool hasTs{false};
-    if (rec.timestampWrites.has_value() && caps_.supportsTimestampQueries) {
-        if (const auto* qs{querySets_.Get(rec.timestampWrites->querySet)}; qs && *qs) {
-            tsWrites.querySet = qs->Get();
-            tsWrites.beginningOfPassWriteIndex =
-                (rec.timestampWrites->beginningOfPassWriteIndex == kQueryIndexUndefined)
-                    ? WGPU_QUERY_SET_INDEX_UNDEFINED
-                    : rec.timestampWrites->beginningOfPassWriteIndex;
-            tsWrites.endOfPassWriteIndex = (rec.timestampWrites->endOfPassWriteIndex == kQueryIndexUndefined)
-                                               ? WGPU_QUERY_SET_INDEX_UNDEFINED
-                                               : rec.timestampWrites->endOfPassWriteIndex;
-            hasTs = true;
-        }
-    }
+    const bool hasTs{FillTimestampWrites(rec.timestampWrites, querySets_, caps_.supportsTimestampQueries, tsWrites)};
 
     WGPURenderPassDescriptor rpDesc{WGPU_RENDER_PASS_DESCRIPTOR_INIT};
     rpDesc.label = ToWgpuStr(rec.label);
@@ -167,47 +180,49 @@ void WebGpuBackend::ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPa
     }
 
     for (const auto& c : rec.commands) {
-        std::visit(cmd::Overloaded{
-                       [&](const cmd::SetRenderPipeline& item) {
-                           if (const auto* rp{renderPipelines_.Get(item.pipeline)}; rp && *rp) {
-                               wgpuRenderPassEncoderSetPipeline(pass, rp->Get());
-                           }
-                       },
-                       [&](const cmd::SetBindGroup& item) {
-                           if (const auto* bg{bindGroups_.Get(item.group)}; bg && *bg) {
-                               wgpuRenderPassEncoderSetBindGroup(
-                                   pass, item.index, bg->Get(), item.dynamicOffsetCount,
-                                   item.dynamicOffsetCount > 0 ? item.dynamicOffsets.data() : nullptr);
-                           }
-                       },
-                       [&](const cmd::SetVertexBuffer& item) {
-                           if (const auto* buf{buffers_.Get(item.buffer)}; buf && buf->buffer) {
-                               const uint64_t sz{(item.size == kWholeSize) ? (buf->size - item.offset) : item.size};
-                               wgpuRenderPassEncoderSetVertexBuffer(pass, item.slot, buf->buffer.Get(), item.offset,
-                                                                    sz);
-                           }
-                       },
-                       [&](const cmd::SetIndexBuffer& item) {
-                           if (const auto* buf{buffers_.Get(item.buffer)}; buf && buf->buffer) {
-                               const uint64_t sz{(item.size == kWholeSize) ? (buf->size - item.offset) : item.size};
-                               const WGPUIndexFormat fmt{(item.format == IndexFormat::Uint16) ? WGPUIndexFormat_Uint16
-                                                                                              : WGPUIndexFormat_Uint32};
-                               wgpuRenderPassEncoderSetIndexBuffer(pass, buf->buffer.Get(), fmt, item.offset, sz);
-                           }
-                       },
-                       [&](const cmd::SetScissorRect& item) {
-                           wgpuRenderPassEncoderSetScissorRect(pass, item.x, item.y, item.width, item.height);
-                       },
-                       [&](const cmd::Draw& item) {
-                           wgpuRenderPassEncoderDraw(pass, item.vertexCount, item.instanceCount, item.firstVertex,
-                                                     item.firstInstance);
-                       },
-                       [&](const cmd::DrawIndexed& item) {
-                           wgpuRenderPassEncoderDrawIndexed(pass, item.indexCount, item.instanceCount, item.firstIndex,
-                                                            item.baseVertex, item.firstInstance);
-                       },
-                   },
-                   c);
+        std::visit(
+            cmd::Overloaded{
+                [&](const cmd::SetRenderPipeline& item) {
+                    if (const auto* rp{renderPipelines_.Get(item.pipeline)}; rp && *rp) {
+                        wgpuRenderPassEncoderSetPipeline(pass, rp->Get());
+                    }
+                },
+                [&](const cmd::SetBindGroup& item) {
+                    if (const auto* bg{bindGroups_.Get(item.group)}; bg && *bg) {
+                        wgpuRenderPassEncoderSetBindGroup(pass, item.index, bg->Get(), item.dynamicOffsetCount,
+                                                          item.dynamicOffsetCount > 0 ? item.dynamicOffsets.data()
+                                                                                      : nullptr);
+                    }
+                },
+                [&](const cmd::SetVertexBuffer& item) {
+                    if (const auto* buf{buffers_.Get(item.buffer)}; buf && buf->buffer && item.offset <= buf->size) {
+                        const uint64_t avail{buf->size - item.offset};
+                        const uint64_t sz{(item.size == kWholeSize) ? avail : std::min(item.size, avail)};
+                        wgpuRenderPassEncoderSetVertexBuffer(pass, item.slot, buf->buffer.Get(), item.offset, sz);
+                    }
+                },
+                [&](const cmd::SetIndexBuffer& item) {
+                    if (const auto* buf{buffers_.Get(item.buffer)}; buf && buf->buffer && item.offset <= buf->size) {
+                        const uint64_t avail{buf->size - item.offset};
+                        const uint64_t sz{(item.size == kWholeSize) ? avail : std::min(item.size, avail)};
+                        const WGPUIndexFormat fmt{(item.format == IndexFormat::Uint16) ? WGPUIndexFormat_Uint16
+                                                                                       : WGPUIndexFormat_Uint32};
+                        wgpuRenderPassEncoderSetIndexBuffer(pass, buf->buffer.Get(), fmt, item.offset, sz);
+                    }
+                },
+                [&](const cmd::SetScissorRect& item) {
+                    wgpuRenderPassEncoderSetScissorRect(pass, item.x, item.y, item.width, item.height);
+                },
+                [&](const cmd::Draw& item) {
+                    wgpuRenderPassEncoderDraw(pass, item.vertexCount, item.instanceCount, item.firstVertex,
+                                              item.firstInstance);
+                },
+                [&](const cmd::DrawIndexed& item) {
+                    wgpuRenderPassEncoderDrawIndexed(pass, item.indexCount, item.instanceCount, item.firstIndex,
+                                                     item.baseVertex, item.firstInstance);
+                },
+            },
+            c);
     }
 
     wgpuRenderPassEncoderEnd(pass);
@@ -216,20 +231,7 @@ void WebGpuBackend::ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPa
 
 void WebGpuBackend::ReplayComputePass(WGPUCommandEncoder enc, const cmd::ComputePassRecord& rec) {
     WGPUPassTimestampWrites tsWrites{WGPU_PASS_TIMESTAMP_WRITES_INIT};
-    bool hasTs{false};
-    if (rec.timestampWrites.has_value() && caps_.supportsTimestampQueries) {
-        if (const auto* qs{querySets_.Get(rec.timestampWrites->querySet)}; qs && *qs) {
-            tsWrites.querySet = qs->Get();
-            tsWrites.beginningOfPassWriteIndex =
-                (rec.timestampWrites->beginningOfPassWriteIndex == kQueryIndexUndefined)
-                    ? WGPU_QUERY_SET_INDEX_UNDEFINED
-                    : rec.timestampWrites->beginningOfPassWriteIndex;
-            tsWrites.endOfPassWriteIndex = (rec.timestampWrites->endOfPassWriteIndex == kQueryIndexUndefined)
-                                               ? WGPU_QUERY_SET_INDEX_UNDEFINED
-                                               : rec.timestampWrites->endOfPassWriteIndex;
-            hasTs = true;
-        }
-    }
+    const bool hasTs{FillTimestampWrites(rec.timestampWrites, querySets_, caps_.supportsTimestampQueries, tsWrites)};
 
     WGPUComputePassDescriptor cpDesc{WGPU_COMPUTE_PASS_DESCRIPTOR_INIT};
     cpDesc.label = ToWgpuStr(rec.label);

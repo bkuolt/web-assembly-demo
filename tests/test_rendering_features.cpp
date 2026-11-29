@@ -2464,21 +2464,25 @@ TEST(RenderingFeaturesTest, ExtMeshGpuInstancingZeroQuaternionSafe) {
 }
 
 #if defined(BGL_PLATFORM_NATIVE)
-TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
+namespace {
+
+void RunOffscreenPipelineAndGpuCullerTest(rhi::BackendType backend) {
     auto devRes{rhi::Device::Create({
-        .preferredBackend = rhi::BackendType::WebGpu,
+        .preferredBackend = backend,
         .width = 64,
         .height = 64,
         .nativeWindowHandle = nullptr,
+        .enableValidation = (backend == rhi::BackendType::Vulkan),
     })};
     if (!devRes) {
-        GTEST_SKIP() << "Headless WebGPU RHI device unavailable: " << devRes.error();
+        GTEST_SKIP() << "Headless RHI device unavailable for " << core::GetBackendTypeName(backend) << ": "
+                     << devRes.error();
     }
     rhi::Device device{std::move(*devRes)};
 
     // 1. Validate PipelineManager (including 2-slot vertex+instance PBR, Wireframe, ShadowPass, PostProcess)
     {
-        gpu::PipelineManager pipelineMgr;
+        gpu::PipelineManager pipelineMgr{};
         auto initRes{pipelineMgr.Initialize(&device, rhi::Format::BGRA8Unorm, 4)};
         ASSERT_TRUE(initRes.has_value()) << initRes.error();
         EXPECT_TRUE(pipelineMgr.IsInitialized());
@@ -2527,8 +2531,8 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
                 rhi::TextureUsage::RenderAttachment | rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopySrc,
         })};
         gpu::TextureHandle offHdrTex{offHdrTexRes ? std::move(*offHdrTexRes) : gpu::TextureHandle{}};
-        auto offHdrViewRes = offHdrTex ? device.CreateTextureView(offHdrTex.Get(), {.label = "TestOffHdrView"})
-                                       : core::Result<rhi::UniqueTextureView>{std::unexpected("No HDR texture")};
+        auto offHdrViewRes{offHdrTex ? device.CreateTextureView(offHdrTex.Get(), {.label = "TestOffHdrView"})
+                                     : core::Result<rhi::UniqueTextureView>{std::unexpected("No HDR texture")}};
         gpu::TextureViewHandle offHdrView{offHdrViewRes ? std::move(*offHdrViewRes) : gpu::TextureViewHandle{}};
 
         auto offDepTexRes{device.CreateTexture({
@@ -2543,16 +2547,14 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
         gpu::TextureHandle offDepTex{offDepTexRes ? std::move(*offDepTexRes) : gpu::TextureHandle{}};
         gpu::TextureViewHandle offDepView{};
         if (offDepTex) {
-            if (auto dvRes = device.CreateTextureView(offDepTex.Get(),
-                                                      {
-                                                          .label = "TestOffDepView",
-                                                          .format = rhi::Format::Depth24Plus,
-                                                          .dimension = rhi::TextureViewDimension::View2D,
-                                                          .mipLevelCount = 1,
-                                                          .arrayLayerCount = 1,
-                                                          .aspect = rhi::TextureAspect::DepthOnly,
-                                                      });
-                dvRes) {
+            if (auto dvRes{device.CreateTextureView(offDepTex.Get(), {
+                                                                         .label = "TestOffDepView",
+                                                                         .format = rhi::Format::Depth24Plus,
+                                                                         .dimension = rhi::TextureViewDimension::View2D,
+                                                                         .mipLevelCount = 1,
+                                                                         .arrayLayerCount = 1,
+                                                                         .aspect = rhi::TextureAspect::DepthOnly,
+                                                                     })}) {
                 offDepView = std::move(*dvRes);
             }
         }
@@ -2560,8 +2562,8 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
         {
             rhi::CommandEncoder enc{"TestOffscreenEncoder"};
             const glm::mat4 proj{glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f)};
-            const glm::mat4 vp =
-                proj * glm::lookAt(glm::vec3{0.0f, 0.0f, 5.0f}, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
+            const glm::mat4 vp{proj *
+                               glm::lookAt(glm::vec3{0.0f, 0.0f, 5.0f}, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f})};
             culler.Dispatch(enc, core::Frustum::FromViewProjection(vp));
             pipelineMgr.EnsureOpaqueCopyTexture(64, 64);
             pipelineMgr.RenderShadowPass(enc, *scene, glm::vec3{0.35f, 1.0f, 0.25f});
@@ -2580,6 +2582,16 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
         scene.reset();
         pipelineMgr.Shutdown();
     }
+}
+
+} // namespace
+
+TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
+    RunOffscreenPipelineAndGpuCullerTest(rhi::BackendType::WebGpu);
+}
+
+TEST(RenderingFeaturesTest, OffscreenVulkanPipelineAndGpuCullerValidation) {
+    RunOffscreenPipelineAndGpuCullerTest(rhi::BackendType::Vulkan);
 }
 #endif
 

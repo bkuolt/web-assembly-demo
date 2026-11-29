@@ -220,11 +220,11 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
 
         if (entry.buffer.IsValid()) {
             const auto* bufRec{buffers_.Get(entry.buffer)};
-            if (!bufRec || !bufRec->buffer) {
-                return std::unexpected("Invalid BufferHandle in VulkanBackend::CreateBindGroup");
+            if (!bufRec || !bufRec->buffer || entry.offset >= bufRec->size) {
+                return std::unexpected("Invalid BufferHandle or offset in VulkanBackend::CreateBindGroup");
             }
-            const uint64_t range{(entry.size == 0 || entry.size == kWholeSize) ? (bufRec->size - entry.offset)
-                                                                               : entry.size};
+            const uint64_t avail{bufRec->size - entry.offset};
+            const uint64_t range{(entry.size == 0 || entry.size == kWholeSize) ? avail : std::min(entry.size, avail)};
             vk::DescriptorType dType{vk::DescriptorType::eUniformBuffer};
             if (layoutEntry->bufferType == BufferBindingType::Storage ||
                 layoutEntry->bufferType == BufferBindingType::ReadOnlyStorage) {

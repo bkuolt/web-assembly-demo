@@ -190,14 +190,15 @@ core::Result<QuerySetHandle> WebGpuBackend::CreateQuerySet(const QuerySetDesc& d
 
 void WebGpuBackend::WriteBuffer(BufferHandle dst, uint64_t offset, std::span<const std::byte> data) noexcept {
     const auto* rec{buffers_.Get(dst)};
-    if (!rec || !rec->buffer || data.empty() || !queue_) {
+    if (!rec || !rec->buffer || data.empty() || !queue_ || offset >= rec->size) {
         return;
     }
-    const uint64_t alignedLen{data.size() & ~uint64_t{3}};
+    const uint64_t writable{std::min<uint64_t>(data.size(), rec->size - offset)};
+    const uint64_t alignedLen{writable & ~uint64_t{3}};
     if (alignedLen > 0) {
         wgpuQueueWriteBuffer(queue_.Get(), rec->buffer.Get(), offset, data.data(), alignedLen);
     }
-    const size_t tail{data.size() - static_cast<size_t>(alignedLen)};
+    const size_t tail{static_cast<size_t>(writable - alignedLen)};
     if (tail > 0 && alignedLen + 4ull <= rec->size - offset) {
         std::array<std::byte, 4> pad{};
         std::memcpy(pad.data(), data.data() + alignedLen, tail);
