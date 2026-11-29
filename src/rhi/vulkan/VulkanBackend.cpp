@@ -3,8 +3,8 @@
  * @brief Native Vulkan 1.3 instance, physical device, logical device, VMA allocator,
  *        and swapchain lifecycle implementation for `bgl::rhi`.
  */
-#include "rhi/vulkan/VulkanCommon.hpp"
 #include "core/Log.hpp"
+#include "rhi/vulkan/VulkanCommon.hpp"
 
 #if defined(BGL_PLATFORM_NATIVE)
 
@@ -46,8 +46,7 @@ core::Result<void> VulkanBackend::Initialize(const DeviceConfig& config) {
         return std::unexpected("Vulkan 1.3 loader (libvulkan.so.1) not found on host");
     }
 
-    auto getInstanceProcAddr{
-        reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(vulkanLib_, "vkGetInstanceProcAddr"))};
+    auto getInstanceProcAddr{reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(vulkanLib_, "vkGetInstanceProcAddr"))};
     if (!getInstanceProcAddr) {
         Shutdown();
         return std::unexpected("Failed to resolve vkGetInstanceProcAddr from libvulkan");
@@ -131,9 +130,8 @@ core::Result<void> VulkanBackend::Initialize(const DeviceConfig& config) {
         const auto queueFamilies{pd.getQueueFamilyProperties()};
         uint32_t foundFamily{~0u};
         for (uint32_t qf{0}; qf < static_cast<uint32_t>(queueFamilies.size()); ++qf) {
-            const bool hasGfxCompute{
-                static_cast<bool>(queueFamilies[qf].queueFlags & vk::QueueFlagBits::eGraphics) &&
-                static_cast<bool>(queueFamilies[qf].queueFlags & vk::QueueFlagBits::eCompute)};
+            const bool hasGfxCompute{static_cast<bool>(queueFamilies[qf].queueFlags & vk::QueueFlagBits::eGraphics) &&
+                                     static_cast<bool>(queueFamilies[qf].queueFlags & vk::QueueFlagBits::eCompute)};
             if (!hasGfxCompute) {
                 continue;
             }
@@ -312,16 +310,15 @@ core::Result<void> VulkanBackend::Initialize(const DeviceConfig& config) {
     caps_.supportsBC = static_cast<bool>(enabledFeat2.features.textureCompressionBC);
     caps_.supportsASTC = static_cast<bool>(enabledFeat2.features.textureCompressionASTC_LDR);
     caps_.supportsETC2 = static_cast<bool>(enabledFeat2.features.textureCompressionETC2);
-    caps_.maxStorageBuffersPerShaderStage =
-        std::max<uint32_t>(8u, props.limits.maxPerStageDescriptorStorageBuffers);
+    caps_.maxStorageBuffersPerShaderStage = std::max<uint32_t>(8u, props.limits.maxPerStageDescriptorStorageBuffers);
     caps_.maxBindingArrayElements = hasBindless ? 128u : 0u;
     caps_.maxStorageBufferBindingSize =
         std::max<uint64_t>(128ULL * 1024ULL * 1024ULL, props.limits.maxStorageBufferRange);
     caps_.timestampPeriodNs = props.limits.timestampPeriod;
 
-    BGL_LOG_INFO("Vulkan 1.3 RHI initialized on '{}' (Bindless={}, Timestamps={}, BC7={})",
-                 adapterName_, caps_.supportsBindlessTextures ? "YES" : "NO",
-                 caps_.supportsTimestampQueries ? "YES" : "NO", caps_.supportsBC ? "YES" : "NO");
+    BGL_LOG_INFO("Vulkan 1.3 RHI initialized on '{}' (Bindless={}, Timestamps={}, BC7={})", adapterName_,
+                 caps_.supportsBindlessTextures ? "YES" : "NO", caps_.supportsTimestampQueries ? "YES" : "NO",
+                 caps_.supportsBC ? "YES" : "NO");
     return {};
 }
 
@@ -436,13 +433,14 @@ core::Result<void> VulkanBackend::CreateSwapchain(uint32_t width, uint32_t heigh
             .image = img,
             .viewType = vk::ImageViewType::e2D,
             .format = vkSurfaceFormat_,
-            .subresourceRange = {
-                .aspectMask = vk::ImageAspectFlagBits::eColor,
-                .baseMipLevel = 0,
-                .levelCount = 1,
-                .baseArrayLayer = 0,
-                .layerCount = 1,
-            },
+            .subresourceRange =
+                {
+                    .aspectMask = vk::ImageAspectFlagBits::eColor,
+                    .baseMipLevel = 0,
+                    .levelCount = 1,
+                    .baseArrayLayer = 0,
+                    .layerCount = 1,
+                },
         };
         auto [vRes, iv] = device_.createImageView(viewInfo);
         if (vRes != vk::Result::eSuccess || !iv) {
@@ -518,8 +516,8 @@ TextureViewHandle VulkanBackend::AcquireNextSurfaceView() {
     (void)device_.waitForFences(1, &frameFences_[frameIndex_], VK_TRUE, UINT64_MAX);
 
     uint32_t imageIdx{0};
-    const vk::Result acqRes{device_.acquireNextImageKHR(
-        swapchain_, UINT64_MAX, imageAvailableSemaphores_[frameIndex_], vk::Fence{}, &imageIdx)};
+    const vk::Result acqRes{device_.acquireNextImageKHR(swapchain_, UINT64_MAX, imageAvailableSemaphores_[frameIndex_],
+                                                        vk::Fence{}, &imageIdx)};
     if (acqRes == vk::Result::eErrorOutOfDateKHR) {
         (void)CreateSwapchain(width_, height_);
         return TextureViewHandle{};

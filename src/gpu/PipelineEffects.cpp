@@ -1,6 +1,7 @@
 /**
  * @file PipelineEffects.cpp
- * @brief GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines via `bgl::rhi`.
+ * @brief GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines via
+ * `bgl::rhi`.
  */
 #include "core/Log.hpp"
 #include "core/MemoryTracker.hpp"
@@ -377,8 +378,7 @@ core::Result<void> PipelineManager::CreateSelectionOutlinePipelines(bool validat
     if (!outlineCompBgl_) {
         const std::array<rhi::BindGroupLayoutEntry, 2> entries{{
             rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false, sizeof(glm::vec4) * 3u),
-            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Fragment,
-                                               rhi::TextureSampleType::UnfilterableFloat,
+            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Fragment, rhi::TextureSampleType::UnfilterableFloat,
                                                rhi::TextureViewDimension::View2D),
         }};
         auto bglRes = device_->CreateBindGroupLayout({.label = "OutlineComp_BGL", .entries = entries});

@@ -1,12 +1,12 @@
 # bgl Engine (v1.2.0)
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue?style=flat)](https://en.cppreference.com/w/cpp/23)
-[![Backend](https://img.shields.io/badge/Backend-WebGPU-0284c7?style=flat)](https://gpuweb.github.io/gpuweb/)
+[![Backend](https://img.shields.io/badge/Backend-Vulkan%201.3%20%7C%20WebGPU-0284c7?style=flat)](https://gpuweb.github.io/gpuweb/)
 [![API Docs](https://img.shields.io/badge/Docs-Doxygen-0f766e?style=flat)](https://bkuolt.github.io/web-assembly-demo/docs/)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat)](https://bkuolt.github.io/web-assembly-demo/)
 [![Changelog](https://img.shields.io/badge/Changelog-v0.6.0_%E2%86%92_v1.2.0-d97706?style=flat)](CHANGELOG.md)
 
-Modular C++23 3D graphics engine built on WebGPU (`wgpu-native` + SDL2 on Linux desktop, paired with an Emscripten WebAssembly core and native WebGPU client for browsers). It supports glTF 2.0/2.1 PBR rendering, HDR Image-Based Lighting (IBL), Forward+ clustered lighting, directional PCF shadows, desktop hybrid ray tracing and progressive path tracing, spatial Quadtree culling, and an SDF immediate-mode UI behind a backend-free public API (`#include <bgl/bgl.hpp>`).
+Modular C++23 3D graphics engine built on a backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends on Linux desktop, paired with an Emscripten WebAssembly core and native WebGPU client for browsers. It supports glTF 2.0/2.1 PBR rendering, HDR Image-Based Lighting (IBL), Forward+ clustered lighting, directional PCF shadows, desktop hybrid ray tracing and progressive path tracing, spatial Quadtree culling, and an SDF immediate-mode UI behind a backend-free public API (`#include <bgl/bgl.hpp>`).
 
 ### Online Demo & Documentation
 
@@ -106,7 +106,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 
 ## Overview & Capabilities
 
-`bgl Engine` separates a modular C++23 runtime (`bgl_core`, `bgl_gpu`, `bgl_scene`, `bgl_text`, `bgl_ui`, `bgl_audio`, `bgl_engine`) from platform integration (SDL2 + `wgpu-native` on Linux x86_64; freestanding Emscripten WebAssembly + JS WebGPU client in browsers). Memory lifetimes are managed explicitly via RAII `Handle<>` GPU wrappers, `std::pmr` scratch arenas, and concurrent asset workers.
+`bgl Engine` separates a modular C++23 runtime (`bgl_core`, `bgl_rhi`, `bgl_gpu`, `bgl_scene`, `bgl_text`, `bgl_ui`, `bgl_audio`, `bgl_engine`) from platform integration (SDL2 + Vulkan 1.3 / `wgpu-native` on Linux x86_64; freestanding Emscripten WebAssembly + JS WebGPU client in browsers). Memory lifetimes are managed explicitly via generational `bgl::rhi::Handle<Tag>` / `Unique<H>` GPU wrappers, `std::pmr` scratch arenas, and concurrent asset workers.
 
 | Subsystem | Key Capabilities | Runtime Toggle / CLI |
 | :--- | :--- | :--- |
@@ -545,6 +545,8 @@ The executable resolves relative RPATHs to its shared libraries and WebGPU backe
 | `-v`, `--version` | — | Print engine version string | `1.2.0` |
 | `--formats` | — | Query compiled texture decoders and `libcurl` availability | — |
 | `-a`, `--asset` | `<path\|url>` | Load `.glb` or `.gltf` model from path or HTTP/HTTPS URL | Auto-detect |
+| `--backend` | `<auto\|vulkan\|webgpu>` | Select RHI backend at runtime (also configurable via `BGL_BACKEND`) | `auto` |
+| `--validation` | — | Enable backend GPU validation layers (Vulkan validation / WebGPU debug) | `Disabled` |
 | `-w`, `--width` | `<pixels>` | Initial window width | `1280` |
 | `-H`, `--height` | `<pixels>` | Initial window height | `720` |
 | `-l`, `--log-level` | `<level>` | Log level (`trace`, `debug`, `info`, `warn`, `error`) | `info` |

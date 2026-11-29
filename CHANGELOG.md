@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### C++23 Render Hardware Interface (`bgl::rhi`) & Runtime Vulkan 1.3 / WebGPU Backends
+- **Modular C++23 RHI (`src/rhi/`, `libbgl_rhi.so`):**
+  - Introduced a backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, `RenderPassEncoder`, `ComputePassEncoder`, generational 64-bit `Handle<Tag>` / `Unique<H>`, `SlotPool`, and `std::pmr` command recording).
+  - Confined all raw `<vulkan/vulkan.hpp>`, `<vk_mem_alloc.h>`, and `<webgpu/webgpu.h>` headers strictly to `src/rhi/vulkan/` and `src/rhi/webgpu/`, enforced by [`scripts/check_layering.py`](scripts/check_layering.py).
+- **Runtime-Selectable Backends (`--backend auto|vulkan|webgpu`, `BGL_BACKEND`):**
+  - Implemented the native **Vulkan 1.3** backend (`vulkan.hpp` Dynamic Rendering + Synchronization2 + VMA allocator + `StagedBindGroupState` descriptor compatibility flushing) alongside the modularized **WebGPU** (`wgpu-native`) backend.
+  - Added offline WGSL → SPIR-V compilation (`scripts/compile_shaders_spirv.mjs`) and embedded `.spv` shader bundles for `src/gpu/`, `src/text/`, and `src/ui/`.
+  - Added `bgl::rhi` parity, generational ABA safety, and multi-pipeline descriptor-switch unit tests in [`tests/test_rhi.cpp`](tests/test_rhi.cpp).
+
+---
+
 ## [1.2.0] - 2026-11-22
 
 ### Comprehensive Security Hardening, Web CSP & Compliance, CI Sanitizers & Expanded Verification

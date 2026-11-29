@@ -2,8 +2,8 @@
  * @file WebGpuBackend.cpp
  * @brief WebGPU instance, SDL2 surface, adapter/device negotiation, and swapchain lifecycle for `bgl::rhi`.
  */
-#include "rhi/webgpu/WebGpuCommon.hpp"
 #include "core/Log.hpp"
+#include "rhi/webgpu/WebGpuCommon.hpp"
 
 #if defined(BGL_PLATFORM_NATIVE)
 

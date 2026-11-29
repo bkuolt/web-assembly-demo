@@ -30,7 +30,7 @@ struct EngineConfig {
     BackendType backend{BackendType::Auto}; ///< Preferred RHI graphics backend (`Auto`, `Vulkan`, or `WebGpu`).
     RenderSettings render{};                ///< Initial rendering and post-processing configuration.
     bool defaultCameraControls{
-        true};                   ///< LMB orbit, RMB pan, wheel zoom, WASD/arrow movement when GUI doesn't capture input.
+        true}; ///< LMB orbit, RMB pan, wheel zoom, WASD/arrow movement when GUI doesn't capture input.
     bool loadDroppedFiles{true}; ///< Automatically load dragged-and-dropped `.glb`/`.gltf` files or URLs.
     bool headless{false};        ///< Run offscreen without creating a visible OS window (useful for tests/CI).
 };
