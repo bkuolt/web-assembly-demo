@@ -27,10 +27,13 @@ From the repository root:
 ./build/Release/sample_03_sprites_and_billboards
 ```
 
-Run the full reference viewer:
+Run the full reference viewer (defaults to `--backend auto`, preferring native Vulkan 1.3 with automatic fallback to WebGPU):
 
 ```bash
 ./build/Release/bgl_viewer
+./build/Release/bgl_viewer --backend vulkan
+./build/Release/bgl_viewer --backend webgpu
+BGL_BACKEND=vulkan ./build/Release/bgl_viewer
 ```
 
 ## 3. Use bgl Engine in Your Own Project

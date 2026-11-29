@@ -8,14 +8,72 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <expected>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace bgl::core {
+
+/**
+ * @enum BackendType
+ * @brief Runtime graphics RHI backend selection.
+ */
+enum class BackendType : uint8_t {
+    Auto = 0,   ///< Automatically select the preferred native backend (with graceful fallback).
+    Vulkan = 1, ///< Hardware Vulkan 1.3 backend (Vulkan-Hpp + VMA).
+    WebGpu = 2, ///< WebGPU backend (wgpu-native on desktop / WebGPU in WASM).
+};
+
+/**
+ * @brief Returns a human-readable identifier for `backend`.
+ */
+[[nodiscard]] constexpr std::string_view GetBackendTypeName(BackendType backend) noexcept {
+    switch (backend) {
+    case BackendType::Auto:
+        return "Auto";
+    case BackendType::Vulkan:
+        return "Vulkan";
+    case BackendType::WebGpu:
+        return "WebGPU";
+    }
+    return "Auto";
+}
+
+/**
+ * @brief Case-insensitive parser for CLI / environment backend strings (`"auto"`, `"vulkan"`, `"vk"`, `"webgpu"`,
+ * `"wgpu"`).
+ */
+[[nodiscard]] constexpr std::optional<BackendType> ParseBackendType(std::string_view value) noexcept {
+    auto eqIgnoreCase = [](std::string_view a, std::string_view b) constexpr noexcept {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (size_t i{0}; i < a.size(); ++i) {
+            const char ca = (a[i] >= 'A' && a[i] <= 'Z') ? static_cast<char>(a[i] + ('a' - 'A')) : a[i];
+            const char cb = (b[i] >= 'A' && b[i] <= 'Z') ? static_cast<char>(b[i] + ('a' - 'A')) : b[i];
+            if (ca != cb) {
+                return false;
+            }
+        }
+        return true;
+    };
+    if (eqIgnoreCase(value, "auto") || value == "0") {
+        return BackendType::Auto;
+    }
+    if (eqIgnoreCase(value, "vulkan") || eqIgnoreCase(value, "vk") || value == "1") {
+        return BackendType::Vulkan;
+    }
+    if (eqIgnoreCase(value, "webgpu") || eqIgnoreCase(value, "wgpu") || value == "2") {
+        return BackendType::WebGpu;
+    }
+    return std::nullopt;
+}
 
 /**
  * @brief Standardized result type without throwing exceptions across module boundaries.

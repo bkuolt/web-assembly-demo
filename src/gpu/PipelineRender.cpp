@@ -156,8 +156,8 @@ void PipelineManager::BuildClusteredLightGrid(std::span<const GpuPunctualLight> 
     }
 }
 
-void PipelineManager::PreparePostProcessPass(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView,
-                                             WGPUTextureView depthReadView, uint32_t sampleCount,
+void PipelineManager::PreparePostProcessPass(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
+                                             rhi::TextureViewHandle depthReadView, uint32_t sampleCount,
                                              const glm::mat4& viewProj, const glm::mat4& projMatrix,
                                              const glm::vec3& cameraPos, const glm::vec3& lightDir, float envRotation,
                                              uint32_t viewportW, uint32_t viewportH, float deltaTime,
@@ -167,14 +167,14 @@ void PipelineManager::PreparePostProcessPass(WGPUCommandEncoder encoder, WGPUTex
         postProcessPass_.InvalidateBindGroup();
         cachedPostRtTargetGen_ = rtTargetGen;
     }
-    WGPUTextureView aoOverride = rtPass_.IsAoActive(rtScene_) ? rtPass_.GetAoView() : nullptr;
+    const rhi::TextureViewHandle aoOverride = rtPass_.IsAoActive(rtScene_) ? rtPass_.GetAoView() : nullptr;
     const bool suppressSsr = rtPass_.IsReflectionsActive(rtScene_) || rtPass_.IsPathTracingActive(rtScene_);
     postProcessPass_.Prepare(encoder, hdrResolveView, depthReadView, sampleCount, viewProj, projMatrix, cameraPos,
                              lightDir, envRotation, viewportW, viewportH, deltaTime, elapsedTime, aoOverride,
                              suppressSsr);
 }
 
-void PipelineManager::RenderTonemapPass(WGPURenderPassEncoder swapchainPass, WGPUTextureView hdrResolveView,
+void PipelineManager::RenderTonemapPass(rhi::RenderPassEncoder& swapchainPass, rhi::TextureViewHandle hdrResolveView,
                                         const glm::mat4& viewProj, const glm::vec3& cameraPos,
                                         const glm::vec3& lightDir, float envRotation, uint32_t viewportW,
                                         uint32_t viewportH) {
@@ -190,7 +190,7 @@ void PipelineManager::RenderTonemapPass(WGPURenderPassEncoder swapchainPass, WGP
 void PipelineManager::UpdateSceneLightingUniforms(scene::Scene& scene, const glm::mat4& viewMatrix,
                                                   const glm::mat4& projMatrix, const glm::vec3& cameraPos,
                                                   uint32_t viewportW, uint32_t viewportH, float zNear, float zFar) {
-    if (!sceneLightingBuffer_) {
+    if (!device_ || !device_->IsValid() || !sceneLightingBuffer_) {
         return;
     }
 
@@ -274,10 +274,10 @@ void PipelineManager::UpdateSceneLightingUniforms(scene::Scene& scene, const glm
     sl.envParams = glm::vec4{envRotation_, static_cast<float>(lightCount), 1.0f, hasExplicitDirectional ? 0.0f : 1.0f};
     sl.weatherParams = glm::vec4{static_cast<float>(weatherMode_), weatherIntensity_, windStrength_, weatherTimeSec_};
 
-    wgpuQueueWriteBuffer(queue_, sceneLightingBuffer_, 0, &sl, sizeof(sl));
+    device_->WriteBufferValue(sceneLightingBuffer_.Get(), sl, 0);
 }
 
-void PipelineManager::RenderShadowPass(WGPUCommandEncoder encoder, scene::Scene& scene, const glm::vec3& lightDir,
+void PipelineManager::RenderShadowPass(rhi::CommandEncoder& encoder, scene::Scene& scene, const glm::vec3& lightDir,
                                        const scene::Quadtree* spatialIndex) {
     ++skinFrameId_;
     skinFrameAdvanced_ = true;
@@ -289,23 +289,21 @@ void PipelineManager::RenderShadowPass(WGPUCommandEncoder encoder, scene::Scene&
         return;
     }
     if (!shadowsEnabled_) {
-        if (encoder) {
-            shadowPass_.Clear(encoder);
-        }
+        shadowPass_.Clear(encoder);
         return;
     }
     shadowPass_.Render(encoder, scene, currentLightDir_, spatialIndex, skinFrameId_);
     currentLightViewProj_ = shadowPass_.GetLightViewProjMatrix();
 }
 
-void PipelineManager::RenderScene(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
+void PipelineManager::RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
                                   const glm::vec3& cameraPos, bool wireframe, const scene::Quadtree* spatialIndex,
                                   const glm::mat4& viewMatrix, const glm::mat4& projMatrix, uint32_t viewportW,
                                   uint32_t viewportH, float zNear, float zFar) {
     if (!pass || !initialized_ || !sceneGlobalsBindGroup_) {
         return;
     }
-    WGPUTextureView expectedRtShadow =
+    const rhi::TextureViewHandle expectedRtShadow =
         rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
     const uint64_t rtTargetGen = rtPass_.GetTargetGeneration();
     if (expectedRtShadow && (expectedRtShadow != cachedRtShadowView_ || rtTargetGen != cachedRtShadowTargetGen_)) {
@@ -318,7 +316,7 @@ void PipelineManager::RenderScene(WGPURenderPassEncoder pass, scene::Scene& scen
                     transparentPerDrawRing_);
 }
 
-void PipelineManager::RenderOpaqueScene(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
+void PipelineManager::RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
                                         const glm::vec3& cameraPos, bool wireframe, const scene::Quadtree* spatialIndex,
                                         const glm::mat4& viewMatrix, const glm::mat4& projMatrix, uint32_t viewportW,
                                         uint32_t viewportH, float zNear, float zFar) {
@@ -326,7 +324,7 @@ void PipelineManager::RenderOpaqueScene(WGPURenderPassEncoder pass, scene::Scene
         framePreparedByRtPrePass_ = false;
         return;
     }
-    WGPUTextureView expectedRtShadow =
+    const rhi::TextureViewHandle expectedRtShadow =
         rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
     const uint64_t rtTargetGen = rtPass_.GetTargetGeneration();
     if (expectedRtShadow && (expectedRtShadow != cachedRtShadowView_ || rtTargetGen != cachedRtShadowTargetGen_)) {
@@ -340,7 +338,7 @@ void PipelineManager::RenderOpaqueScene(WGPURenderPassEncoder pass, scene::Scene
     EncodeDrawRange(pass, scene, viewProj, wireframe, false, 0, transparentStartIndex_, perDrawRing_);
 }
 
-void PipelineManager::RenderRayTracingPrePass(WGPUCommandEncoder encoder, scene::Scene& scene,
+void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scene::Scene& scene,
                                               const glm::mat4& viewProj, const glm::vec3& cameraPos,
                                               const glm::vec3& lightDir, const scene::Quadtree* spatialIndex,
                                               const glm::mat4& viewMatrix, const glm::mat4& projMatrix,
@@ -376,18 +374,19 @@ void PipelineManager::RenderRayTracingPrePass(WGPUCommandEncoder encoder, scene:
         baseFlags |= MaterialFlags::EnableParallaxOcclusion;
     }
 
-    rtPass_.ExecutePrePass(encoder, rtScene_, scene, sceneGlobalsBindGroup_.Get(), rtOpaqueItemsScratch_, viewProj,
-                           currentLightViewProj_, cameraPos, currentLightDir_, solarElevation_, envRotation_, baseFlags,
-                           skinFrameId_, aoIntensity_, viewportW, viewportH);
-
-    WGPUTextureView activeRtShadowView =
+    rtPass_.EnsureResolutionTargets(viewportW, viewportH);
+    const rhi::TextureViewHandle activeRtShadowView =
         rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
     if (activeRtShadowView != cachedRtShadowView_ || rtPass_.GetTargetGeneration() != cachedRtShadowTargetGen_) {
         RebuildSceneGlobalsBindGroup();
     }
+
+    rtPass_.ExecutePrePass(encoder, rtScene_, scene, sceneGlobalsBindGroup_.Get(), rtOpaqueItemsScratch_, viewProj,
+                           currentLightViewProj_, cameraPos, currentLightDir_, solarElevation_, envRotation_, baseFlags,
+                           skinFrameId_, aoIntensity_, viewportW, viewportH);
 }
 
-void PipelineManager::RenderRayTracingPostOpaque(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView,
+void PipelineManager::RenderRayTracingPostOpaque(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
                                                  const glm::mat4& viewProj, const glm::vec3& cameraPos,
                                                  const glm::vec3& lightDir, uint32_t viewportW, uint32_t viewportH) {
     if (!desktopRtSupported_ || !rtPass_.IsInitialized() || !rtScene_.IsReady()) {
@@ -398,8 +397,8 @@ void PipelineManager::RenderRayTracingPostOpaque(WGPUCommandEncoder encoder, WGP
                               envRotation_, viewportW, viewportH);
 }
 
-void PipelineManager::RenderPathTracePass(WGPUCommandEncoder encoder, scene::Scene& scene,
-                                          WGPUTextureView hdrResolveView, const glm::mat4& viewProj,
+void PipelineManager::RenderPathTracePass(rhi::CommandEncoder& encoder, scene::Scene& scene,
+                                          rhi::TextureViewHandle hdrResolveView, const glm::mat4& viewProj,
                                           const glm::vec3& cameraPos, const glm::vec3& lightDir, uint32_t viewportW,
                                           uint32_t viewportH) {
     if (!desktopRtSupported_ || !rtPass_.IsInitialized() || !rtScene_.IsReady()) {
@@ -411,8 +410,8 @@ void PipelineManager::RenderPathTracePass(WGPUCommandEncoder encoder, scene::Sce
                              envRotation_, viewportW, viewportH);
 }
 
-void PipelineManager::RenderTransparentScene(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
-                                             bool wireframe) {
+void PipelineManager::RenderTransparentScene(rhi::RenderPassEncoder& pass, scene::Scene& scene,
+                                             const glm::mat4& viewProj, bool wireframe) {
     if (!pass || !initialized_ || !sceneGlobalsBindGroup_) {
         return;
     }
@@ -575,10 +574,10 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& vi
             item.instanceCount = static_cast<uint32_t>(item.node->instanceTransforms.size());
         }
     }
-    instanceBuffer_.Upload(queue_, frameInstanceTransformsScratch_);
+    instanceBuffer_.Upload(frameInstanceTransformsScratch_);
 }
 
-void PipelineManager::EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
+void PipelineManager::EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
                                       bool wireframe, bool transparentPass, size_t startIdx, size_t endIdx,
                                       DynamicUniformRing<PerDrawUniforms>& ring) {
     if (!pass || startIdx >= endIdx || endIdx > renderItemsScratch_.size()) {
@@ -617,10 +616,10 @@ void PipelineManager::EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& 
     drawCallsScratch_.reserve(endIdx - startIdx);
     mainPerDrawScratch_.reserve(endIdx - startIdx);
 
-    WGPURenderPipeline singleSidedPipe =
+    const rhi::RenderPipelineHandle singleSidedPipe =
         transparentPass ? (blendBackCulledPipeline_ ? blendBackCulledPipeline_.Get() : blendPipeline_.Get())
                         : (opaqueBackCulledPipeline_ ? opaqueBackCulledPipeline_.Get() : opaquePipeline_.Get());
-    WGPURenderPipeline doubleSidedPipe = transparentPass ? blendPipeline_.Get() : opaquePipeline_.Get();
+    const rhi::RenderPipelineHandle doubleSidedPipe = transparentPass ? blendPipeline_.Get() : opaquePipeline_.Get();
 
     for (size_t idx = startIdx; idx < endIdx; ++idx) {
         const auto& item = renderItemsScratch_[idx];
@@ -641,12 +640,12 @@ void PipelineManager::EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& 
         const uint32_t drawFlags = baseGlobalFlags | ((clampedLod & 3u) << MaterialFlags::LodLevelShift);
 
         PreparedDrawBindings prepared{};
-        PopulatePerDrawMorphAndSkin(queue_, prim, item.node, item.worldTransform, viewProj, currentLightViewProj_,
+        PopulatePerDrawMorphAndSkin(device_, prim, item.node, item.worldTransform, viewProj, currentLightViewProj_,
                                     drawFlags, clampedTrans, scene.skins, scene.allNodes, skinFrameId_,
                                     dummySkinBindGroup_.Get(), prepared);
         prepared.uniforms.drawParams.y = parallaxScale_;
 
-        WGPURenderPipeline desiredPipeline{singleSidedPipe};
+        rhi::RenderPipelineHandle desiredPipeline{singleSidedPipe};
         if (wireframe && wireframePipeline_) {
             desiredPipeline = wireframePipeline_.Get();
         } else if (doubleSidedPipe && item.isDoubleSided) {
@@ -666,53 +665,52 @@ void PipelineManager::EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& 
         });
     }
 
-    WGPUBuffer instBuf{instanceBuffer_.GetBuffer()};
+    const rhi::BufferHandle instBuf{instanceBuffer_.GetBuffer()};
     if (drawCallsScratch_.empty() || !instBuf) {
         return;
     }
 
-    WGPUBindGroup perDrawBg = ring.Upload(mainPerDrawScratch_);
+    const rhi::BindGroupHandle perDrawBg = ring.Upload(mainPerDrawScratch_);
     if (!perDrawBg) {
         return;
     }
 
-    WGPURenderPipeline currentBoundPipeline{drawCallsScratch_[0].pipeline};
+    rhi::RenderPipelineHandle currentBoundPipeline{drawCallsScratch_[0].pipeline};
     if (currentBoundPipeline) {
-        wgpuRenderPassEncoderSetPipeline(pass, currentBoundPipeline);
+        pass.SetPipeline(currentBoundPipeline);
     }
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, sceneGlobalsBindGroup_.Get(), 0, nullptr);
+    pass.SetBindGroup(0, sceneGlobalsBindGroup_.Get());
 
-    WGPUBindGroup boundMatBg{nullptr};
-    WGPUBindGroup boundSkinBg{nullptr};
-    WGPUBuffer boundVb{nullptr};
-    WGPUBuffer boundIb{nullptr};
+    rhi::BindGroupHandle boundMatBg{};
+    rhi::BindGroupHandle boundSkinBg{};
+    rhi::BufferHandle boundVb{};
+    rhi::BufferHandle boundIb{};
     uint32_t boundInstStart{std::numeric_limits<uint32_t>::max()};
     uint32_t boundInstCount{0};
 
     for (const auto& dc : drawCallsScratch_) {
         scene::MeshPrimitive& prim = *dc.prim;
         if (dc.pipeline && dc.pipeline != currentBoundPipeline) {
-            wgpuRenderPassEncoderSetPipeline(pass, dc.pipeline);
+            pass.SetPipeline(dc.pipeline);
             currentBoundPipeline = dc.pipeline;
         }
 
-        wgpuRenderPassEncoderSetBindGroup(pass, 1, perDrawBg, 1, &dc.dynamicOffset);
-        if (prim.gpuBindGroup != boundMatBg) {
-            wgpuRenderPassEncoderSetBindGroup(pass, 2, prim.gpuBindGroup, 0, nullptr);
-            boundMatBg = prim.gpuBindGroup;
+        pass.SetBindGroup(1, perDrawBg, std::span<const uint32_t, 1>{&dc.dynamicOffset, 1});
+        if (prim.gpuBindGroup.Get() != boundMatBg) {
+            pass.SetBindGroup(2, prim.gpuBindGroup.Get());
+            boundMatBg = prim.gpuBindGroup.Get();
         }
         if (dc.skinBindGroup != boundSkinBg) {
-            wgpuRenderPassEncoderSetBindGroup(pass, 3, dc.skinBindGroup, 0, nullptr);
+            pass.SetBindGroup(3, dc.skinBindGroup);
             boundSkinBg = dc.skinBindGroup;
         }
-        if (prim.gpuVertexBuffer != boundVb) {
-            wgpuRenderPassEncoderSetVertexBuffer(pass, 0, prim.gpuVertexBuffer, 0, prim.gpuVertexBufferSize);
-            boundVb = prim.gpuVertexBuffer;
+        if (prim.gpuVertexBuffer.Get() != boundVb) {
+            pass.SetVertexBuffer(0, prim.gpuVertexBuffer.Get(), 0, prim.gpuVertexBufferSize);
+            boundVb = prim.gpuVertexBuffer.Get();
         }
         if (dc.instanceStart != boundInstStart || dc.instanceCount != boundInstCount) {
-            wgpuRenderPassEncoderSetVertexBuffer(pass, 1, instBuf,
-                                                 DynamicInstanceBuffer::GetByteOffset(dc.instanceStart),
-                                                 DynamicInstanceBuffer::GetSliceSize(dc.instanceCount));
+            pass.SetVertexBuffer(1, instBuf, DynamicInstanceBuffer::GetByteOffset(dc.instanceStart),
+                                 DynamicInstanceBuffer::GetSliceSize(dc.instanceCount));
             boundInstStart = dc.instanceStart;
             boundInstCount = dc.instanceCount;
         }
@@ -724,12 +722,12 @@ void PipelineManager::EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& 
         ++lastLodCounts_[dc.clampedLod];
 
         if (wireframe && prim.gpuWireframeIndexBuffer && prim.wireframeIndexCount > 0) {
-            if (prim.gpuWireframeIndexBuffer != boundIb) {
-                wgpuRenderPassEncoderSetIndexBuffer(pass, prim.gpuWireframeIndexBuffer, WGPUIndexFormat_Uint32, 0,
-                                                    prim.wireframeIndexCount * sizeof(uint32_t));
-                boundIb = prim.gpuWireframeIndexBuffer;
+            if (prim.gpuWireframeIndexBuffer.Get() != boundIb) {
+                pass.SetIndexBuffer(prim.gpuWireframeIndexBuffer.Get(), rhi::IndexFormat::Uint32, 0,
+                                    prim.wireframeIndexCount * sizeof(uint32_t));
+                boundIb = prim.gpuWireframeIndexBuffer.Get();
             }
-            wgpuRenderPassEncoderDrawIndexed(pass, prim.wireframeIndexCount, instCount, 0, 0, 0);
+            pass.DrawIndexed(prim.wireframeIndexCount, instCount, 0, 0, 0);
             lastRenderedTriangleCount_ += static_cast<size_t>(fullTriCount) * instCount;
         } else if (prim.gpuIndexBuffer && !prim.indices.empty()) {
             const auto& slice =
@@ -737,15 +735,14 @@ void PipelineManager::EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& 
             const uint32_t firstIdx = (slice.indexCount > 0) ? slice.firstIndex : 0u;
             const uint32_t idxCount =
                 (slice.indexCount > 0) ? slice.indexCount : static_cast<uint32_t>(prim.indices.size());
-            if (prim.gpuIndexBuffer != boundIb) {
-                wgpuRenderPassEncoderSetIndexBuffer(pass, prim.gpuIndexBuffer, prim.indexFormat, 0,
-                                                    prim.gpuIndexBufferSize);
-                boundIb = prim.gpuIndexBuffer;
+            if (prim.gpuIndexBuffer.Get() != boundIb) {
+                pass.SetIndexBuffer(prim.gpuIndexBuffer.Get(), prim.indexFormat, 0, prim.gpuIndexBufferSize);
+                boundIb = prim.gpuIndexBuffer.Get();
             }
-            wgpuRenderPassEncoderDrawIndexed(pass, idxCount, instCount, firstIdx, 0, 0);
+            pass.DrawIndexed(idxCount, instCount, firstIdx, 0, 0);
             lastRenderedTriangleCount_ += static_cast<size_t>(idxCount / 3) * instCount;
         } else {
-            wgpuRenderPassEncoderDraw(pass, static_cast<uint32_t>(prim.vertices.size()), instCount, 0, 0);
+            pass.Draw(static_cast<uint32_t>(prim.vertices.size()), instCount, 0, 0);
             lastRenderedTriangleCount_ += static_cast<size_t>(fullTriCount) * instCount;
         }
     }
@@ -755,11 +752,11 @@ void PipelineManager::AppendAABBLines(const core::AABB& aabb, const glm::vec4& c
     aabbRenderer_.AppendAABBLines(aabb, color);
 }
 
-void PipelineManager::FlushAABBLines(WGPURenderPassEncoder pass, const glm::mat4& viewProj) {
+void PipelineManager::FlushAABBLines(rhi::RenderPassEncoder& pass, const glm::mat4& viewProj) {
     aabbRenderer_.FlushAABBLines(pass, viewProj);
 }
 
-void PipelineManager::RenderAABB(WGPURenderPassEncoder pass, const core::AABB& aabb, const glm::mat4& viewProj,
+void PipelineManager::RenderAABB(rhi::RenderPassEncoder& pass, const core::AABB& aabb, const glm::mat4& viewProj,
                                  const glm::vec4& color) {
     aabbRenderer_.RenderAABB(pass, aabb, viewProj, color);
 }
@@ -772,13 +769,13 @@ void PipelineManager::BatchQuadtreeBounds(const scene::Quadtree& quadtree) {
     aabbRenderer_.BatchQuadtreeBounds(quadtree);
 }
 
-void PipelineManager::RenderSceneAABBs(WGPURenderPassEncoder pass, const scene::Scene& scene, const glm::mat4& viewProj,
-                                       bool showSceneAABB, bool showPrimitiveAABBs) {
+void PipelineManager::RenderSceneAABBs(rhi::RenderPassEncoder& pass, const scene::Scene& scene,
+                                       const glm::mat4& viewProj, bool showSceneAABB, bool showPrimitiveAABBs) {
     aabbRenderer_.BatchSceneAABBs(scene, showSceneAABB, showPrimitiveAABBs);
     aabbRenderer_.FlushAABBLines(pass, viewProj);
 }
 
-void PipelineManager::RenderQuadtreeBounds(WGPURenderPassEncoder pass, const scene::Quadtree& quadtree,
+void PipelineManager::RenderQuadtreeBounds(rhi::RenderPassEncoder& pass, const scene::Quadtree& quadtree,
                                            const glm::mat4& viewProj) {
     aabbRenderer_.BatchQuadtreeBounds(quadtree);
     aabbRenderer_.FlushAABBLines(pass, viewProj);

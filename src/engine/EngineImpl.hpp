@@ -35,7 +35,7 @@ struct Engine::Impl final : engine::EngineCore {
 
 protected:
     void OnPrepareOverlay() override;
-    void OnRenderOverlay(WGPURenderPassEncoder swapchainPass) override;
+    void OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) override;
 };
 
 } // namespace bgl

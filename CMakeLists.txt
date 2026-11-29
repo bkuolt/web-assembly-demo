@@ -151,6 +151,10 @@ endif()
 if(BGL_ENABLE_KTX)
     find_package(Ktx REQUIRED CONFIG)
 endif()
+if(NOT EMSCRIPTEN)
+    find_package(VulkanHeaders REQUIRED CONFIG)
+    find_package(VulkanMemoryAllocator REQUIRED CONFIG)
+endif()
 
 # Canonical Conan Target Selection
 if(TARGET spdlog::spdlog_header_only)
@@ -276,41 +280,34 @@ if(NOT EMSCRIPTEN)
 endif()
 
 # ==============================================================================
-# 2. libbgl_gpu
+# 1b. libbgl_rhi (Backend-Agnostic C++23 Render Hardware Interface)
 # ==============================================================================
-add_library(bgl_gpu ${BGL_LIB_TYPE}
-    src/gpu/Context.cpp
-    src/gpu/ShaderManager.cpp
-    src/gpu/Skybox.cpp
-    src/gpu/SpriteRenderer.cpp
-    src/gpu/AabbRenderer.cpp
-    src/gpu/ShadowPass.cpp
-    src/gpu/PostProcessPass.cpp
-    src/gpu/PostProcessPassRender.cpp
-    src/gpu/PostProcessPassTargets.cpp
-    src/gpu/GpuCuller.cpp
-    src/gpu/GpuRayPicker.cpp
-    src/gpu/RayTracingScene.cpp
-    src/gpu/RayTracingSceneBvh.cpp
-    src/gpu/RayTracingPass.cpp
-    src/gpu/RayTracingPassPipelines.cpp
-    src/gpu/RayTracingPassTargets.cpp
-    src/gpu/Pipeline.cpp
-    src/gpu/PipelineEffects.cpp
-    src/gpu/PipelineIBL.cpp
-    src/gpu/PipelineMath.cpp
-    src/gpu/PipelineRender.cpp
-    src/gpu/PipelineScene.cpp
+add_library(bgl_rhi ${BGL_LIB_TYPE}
+    src/rhi/Device.cpp
+    src/rhi/webgpu/WebGpuTypes.cpp
+    src/rhi/webgpu/WebGpuBackend.cpp
+    src/rhi/webgpu/WebGpuResources.cpp
+    src/rhi/webgpu/WebGpuPipelines.cpp
+    src/rhi/webgpu/WebGpuCommand.cpp
+    src/rhi/vulkan/VulkanTypes.cpp
+    src/rhi/vulkan/VulkanBackend.cpp
+    src/rhi/vulkan/VulkanSwapchain.cpp
+    src/rhi/vulkan/VulkanResources.cpp
+    src/rhi/vulkan/VulkanPipelines.cpp
+    src/rhi/vulkan/VulkanCommand.cpp
 )
-target_link_libraries(bgl_gpu PUBLIC bgl_core)
+target_link_libraries(bgl_rhi PUBLIC bgl_core)
 if(NOT EMSCRIPTEN)
-    target_link_libraries(bgl_gpu PUBLIC wgpu_native)
+    target_link_libraries(bgl_rhi PRIVATE
+        wgpu_native
+        vulkan-headers::vulkan-headers
+        GPUOpen::VulkanMemoryAllocator
+    )
 endif()
-add_library(bgl::core ALIAS bgl_core)
-add_library(bgl::gpu ALIAS bgl_gpu)
+add_library(bgl::rhi ALIAS bgl_rhi)
 
 # ==============================================================================
-# 3. libbgl_audio
+# 2. libbgl_audio
 # ==============================================================================
 add_library(bgl_audio ${BGL_LIB_TYPE}
     src/audio/SoundEngine.cpp
@@ -322,7 +319,7 @@ endif()
 add_library(bgl::audio ALIAS bgl_audio)
 
 # ==============================================================================
-# 4. libbgl_scene
+# 3. libbgl_scene
 # ==============================================================================
 add_library(bgl_scene ${BGL_LIB_TYPE}
     src/scene/Scene.cpp
@@ -339,7 +336,7 @@ add_library(bgl_scene ${BGL_LIB_TYPE}
 )
 target_link_libraries(bgl_scene PUBLIC
     bgl_core
-    bgl_gpu
+    bgl_rhi
     bgl_audio
     fastgltf::fastgltf
 )
@@ -367,6 +364,37 @@ endif()
 add_library(bgl::scene ALIAS bgl_scene)
 
 # ==============================================================================
+# 4. libbgl_gpu
+# ==============================================================================
+add_library(bgl_gpu ${BGL_LIB_TYPE}
+    src/gpu/Context.cpp
+    src/gpu/ShaderManager.cpp
+    src/gpu/Skybox.cpp
+    src/gpu/SpriteRenderer.cpp
+    src/gpu/AabbRenderer.cpp
+    src/gpu/ShadowPass.cpp
+    src/gpu/PostProcessPass.cpp
+    src/gpu/PostProcessPassRender.cpp
+    src/gpu/PostProcessPassTargets.cpp
+    src/gpu/GpuCuller.cpp
+    src/gpu/GpuRayPicker.cpp
+    src/gpu/RayTracingScene.cpp
+    src/gpu/RayTracingSceneBvh.cpp
+    src/gpu/RayTracingPass.cpp
+    src/gpu/RayTracingPassPipelines.cpp
+    src/gpu/RayTracingPassTargets.cpp
+    src/gpu/Pipeline.cpp
+    src/gpu/PipelineEffects.cpp
+    src/gpu/PipelineIBL.cpp
+    src/gpu/PipelineMath.cpp
+    src/gpu/PipelineRender.cpp
+    src/gpu/PipelineScene.cpp
+)
+target_link_libraries(bgl_gpu PUBLIC bgl_core bgl_rhi bgl_scene)
+add_library(bgl::core ALIAS bgl_core)
+add_library(bgl::gpu ALIAS bgl_gpu)
+
+# ==============================================================================
 # 5. libbgl_text (FreeType 2 & HarfBuzz)
 # ==============================================================================
 add_library(bgl_text ${BGL_LIB_TYPE}
@@ -378,7 +406,7 @@ add_library(bgl_text ${BGL_LIB_TYPE}
 )
 target_link_libraries(bgl_text PUBLIC
     bgl_core
-    bgl_gpu
+    bgl_rhi
     Freetype::Freetype
     harfbuzz::harfbuzz
 )
@@ -398,7 +426,7 @@ add_library(bgl_ui ${BGL_LIB_TYPE}
 )
 target_link_libraries(bgl_ui PUBLIC
     bgl_core
-    bgl_gpu
+    bgl_rhi
     bgl_text
 )
 add_library(bgl::ui ALIAS bgl_ui)
@@ -422,6 +450,7 @@ target_include_directories(bgl_engine PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 target_link_libraries(bgl_engine PUBLIC
+    bgl_gpu
     bgl_scene
     bgl_text
     bgl_ui
@@ -487,6 +516,7 @@ if(BGL_BUILD_TESTING AND NOT EMSCRIPTEN)
         tests/test_sprites.cpp
         tests/test_ray_tracing.cpp
         tests/test_network_fetcher.cpp
+        tests/test_rhi.cpp
         tests/test_scene_mesh.cpp
     )
 
@@ -597,6 +627,7 @@ set(_BGL_INSTALL_TARGETS
     bgl_scene
     bgl_audio
     bgl_gpu
+    bgl_rhi
     bgl_core
 )
 if(TARGET bgl_viewer_lib)

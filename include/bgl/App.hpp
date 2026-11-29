@@ -26,7 +26,7 @@ public:
      */
     virtual EngineConfig Configure() { return {}; }
 
-    /** @brief Called once after the engine and WebGPU context are initialized. */
+    /** @brief Called once after the engine and RHI graphics context are initialized. */
     virtual void OnStart() {}
 
     /**

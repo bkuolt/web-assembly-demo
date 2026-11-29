@@ -1,48 +1,41 @@
 /**
  * @file Handle.hpp
- * @brief Modern C++23 zero-overhead RAII wrapper for WebGPU C API handles.
+ * @brief Backend-agnostic RAII handle aliases forwarding `bgl::rhi::Unique<H>` into `bgl::gpu`,
+ *        plus a zero-overhead C++23 RAII pointer/handle wrapper template.
  */
 #ifndef BGL_GPU_HANDLE_HPP
 #define BGL_GPU_HANDLE_HPP
 
+#include "rhi/Handles.hpp"
 #include <concepts>
-#include <string_view>
+#include <cstddef>
 #include <utility>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
 /**
- * @brief Converts a C++ `std::string_view` to a `WGPUStringView` at compile time without `strlen`.
- */
-[[nodiscard]] constexpr WGPUStringView ToWgpuStringView(std::string_view str) noexcept {
-    return WGPUStringView{str.data(), str.size()};
-}
-
-/**
  * @class Handle
- * @brief Move-only RAII wrapper for opaque WebGPU handles (`WGPUBuffer`, `WGPUTexture`, etc.).
- * @tparam T The WebGPU pointer handle type.
- * @tparam Deleter Callable function pointer or stateless functor releasing the handle.
+ * @brief Move-only RAII wrapper parameterized by a custom release function `Deleter`.
  */
 template <typename T, auto Deleter>
-    requires std::is_pointer_v<T> && std::invocable<decltype(Deleter), T>
+    requires std::invocable<decltype(Deleter), T>
 class Handle {
 public:
     constexpr Handle() noexcept = default;
-    constexpr Handle(std::nullptr_t) noexcept : handle_{nullptr} {}
-    explicit constexpr Handle(T handle) noexcept : handle_{handle} {}
+    constexpr Handle(std::nullptr_t) noexcept {}
+    constexpr explicit Handle(T value) noexcept : value_{value} {}
 
     ~Handle() noexcept { Reset(); }
 
     Handle(const Handle&) = delete;
     Handle& operator=(const Handle&) = delete;
 
-    constexpr Handle(Handle&& other) noexcept : handle_{std::exchange(other.handle_, nullptr)} {}
+    constexpr Handle(Handle&& other) noexcept : value_{std::exchange(other.value_, T{})} {}
 
     constexpr Handle& operator=(Handle&& other) noexcept {
         if (this != &other) {
-            Reset(std::exchange(other.handle_, nullptr));
+            Reset();
+            value_ = std::exchange(other.value_, T{});
         }
         return *this;
     }
@@ -52,56 +45,35 @@ public:
         return *this;
     }
 
-    constexpr Handle& operator=(T rawHandle) noexcept {
-        Reset(rawHandle);
-        return *this;
-    }
-
-    void Reset(T newHandle = nullptr) noexcept {
-        if (handle_ != nullptr && handle_ != newHandle) {
-            Deleter(handle_);
+    void Reset(T next = T{}) noexcept {
+        if (value_) {
+            Deleter(value_);
         }
-        handle_ = newHandle;
+        value_ = next;
     }
 
-    [[nodiscard]] constexpr T Release() noexcept { return std::exchange(handle_, nullptr); }
-
-    [[nodiscard]] constexpr T Get() const noexcept { return handle_; }
-
-    [[nodiscard]] constexpr const T* AddressOf() const noexcept { return &handle_; }
-
-    [[nodiscard]] constexpr operator T() const noexcept { return handle_; }
-
-    [[nodiscard]] constexpr explicit operator bool() const noexcept { return handle_ != nullptr; }
-
-    [[nodiscard]] constexpr bool operator==(std::nullptr_t) const noexcept { return handle_ == nullptr; }
-
-    [[nodiscard]] constexpr bool operator==(T other) const noexcept { return handle_ == other; }
+    [[nodiscard]] constexpr T Release() noexcept { return std::exchange(value_, T{}); }
+    [[nodiscard]] constexpr T Get() const noexcept { return value_; }
+    [[nodiscard]] constexpr operator T() const noexcept { return value_; }
+    [[nodiscard]] constexpr explicit operator bool() const noexcept { return static_cast<bool>(value_); }
+    [[nodiscard]] constexpr bool operator==(std::nullptr_t) const noexcept { return !static_cast<bool>(value_); }
+    [[nodiscard]] constexpr bool operator==(const Handle&) const noexcept = default;
 
 private:
-    T handle_{nullptr};
+    T value_{};
 };
 
-using InstanceHandle = Handle<WGPUInstance, wgpuInstanceRelease>;
-using AdapterHandle = Handle<WGPUAdapter, wgpuAdapterRelease>;
-using DeviceHandle = Handle<WGPUDevice, wgpuDeviceRelease>;
-using QueueHandle = Handle<WGPUQueue, wgpuQueueRelease>;
-using SurfaceHandle = Handle<WGPUSurface, wgpuSurfaceRelease>;
-using BufferHandle = Handle<WGPUBuffer, wgpuBufferRelease>;
-using TextureHandle = Handle<WGPUTexture, wgpuTextureRelease>;
-using TextureViewHandle = Handle<WGPUTextureView, wgpuTextureViewRelease>;
-using SamplerHandle = Handle<WGPUSampler, wgpuSamplerRelease>;
-using BindGroupHandle = Handle<WGPUBindGroup, wgpuBindGroupRelease>;
-using BindGroupLayoutHandle = Handle<WGPUBindGroupLayout, wgpuBindGroupLayoutRelease>;
-using PipelineLayoutHandle = Handle<WGPUPipelineLayout, wgpuPipelineLayoutRelease>;
-using RenderPipelineHandle = Handle<WGPURenderPipeline, wgpuRenderPipelineRelease>;
-using ComputePipelineHandle = Handle<WGPUComputePipeline, wgpuComputePipelineRelease>;
-using ShaderModuleHandle = Handle<WGPUShaderModule, wgpuShaderModuleRelease>;
-using CommandEncoderHandle = Handle<WGPUCommandEncoder, wgpuCommandEncoderRelease>;
-using RenderPassEncoderHandle = Handle<WGPURenderPassEncoder, wgpuRenderPassEncoderRelease>;
-using ComputePassEncoderHandle = Handle<WGPUComputePassEncoder, wgpuComputePassEncoderRelease>;
-using CommandBufferHandle = Handle<WGPUCommandBuffer, wgpuCommandBufferRelease>;
-using QuerySetHandle = Handle<WGPUQuerySet, wgpuQuerySetRelease>;
+using BufferHandle = rhi::UniqueBuffer;
+using TextureHandle = rhi::UniqueTexture;
+using TextureViewHandle = rhi::UniqueTextureView;
+using SamplerHandle = rhi::UniqueSampler;
+using BindGroupHandle = rhi::UniqueBindGroup;
+using BindGroupLayoutHandle = rhi::UniqueBindGroupLayout;
+using PipelineLayoutHandle = rhi::UniquePipelineLayout;
+using RenderPipelineHandle = rhi::UniqueRenderPipeline;
+using ComputePipelineHandle = rhi::UniqueComputePipeline;
+using ShaderModuleHandle = rhi::UniqueShader;
+using QuerySetHandle = rhi::UniqueQuerySet;
 
 } // namespace bgl::gpu
 

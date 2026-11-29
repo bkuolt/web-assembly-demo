@@ -8,11 +8,12 @@
 
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdint>
 #include <glm/glm.hpp>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -56,7 +57,7 @@ public:
     PostProcessPass(PostProcessPass&& other) noexcept;
     PostProcessPass& operator=(PostProcessPass&& other) noexcept;
 
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat);
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format surfaceFormat);
     core::Result<void> ReloadShader();
     void Shutdown() noexcept;
 
@@ -64,23 +65,23 @@ public:
      * @brief Executes pre-swapchain GPU passes (Depth Linearize, GTAO + blur, 5-Mip Bloom,
      *        GPU Auto-Exposure, and optional Tonemap->LDR prepass when FXAA is active).
      */
-    void Prepare(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView, WGPUTextureView depthReadView,
-                 uint32_t sampleCount, const glm::mat4& viewProj, const glm::mat4& projMatrix,
-                 const glm::vec3& cameraPos, const glm::vec3& lightDir, float envRotation, uint32_t viewportW,
-                 uint32_t viewportH, float deltaTime, float elapsedTime, WGPUTextureView aoOverrideView = nullptr,
-                 bool suppressSsr = false);
+    void Prepare(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
+                 rhi::TextureViewHandle depthReadView, uint32_t sampleCount, const glm::mat4& viewProj,
+                 const glm::mat4& projMatrix, const glm::vec3& cameraPos, const glm::vec3& lightDir, float envRotation,
+                 uint32_t viewportW, uint32_t viewportH, float deltaTime, float elapsedTime,
+                 rhi::TextureViewHandle aoOverrideView = nullptr, bool suppressSsr = false);
 
     /**
      * @brief Records final swapchain pass (FXAA edge antialiasing when active, else fullscreen Tonemap).
      */
-    void Render(WGPURenderPassEncoder swapchainPass, WGPUTextureView hdrResolveView, const glm::mat4& viewProj,
+    void Render(rhi::RenderPassEncoder& swapchainPass, rhi::TextureViewHandle hdrResolveView, const glm::mat4& viewProj,
                 const glm::vec3& cameraPos, const glm::vec3& lightDir, float envRotation, uint32_t viewportW,
                 uint32_t viewportH);
 
     /**
      * @brief Returns blurred Bloom Mip-2 view suitable for frosted UI glassmorphism panels (nullable).
      */
-    [[nodiscard]] WGPUTextureView GetUiBackdropView() const noexcept;
+    [[nodiscard]] rhi::TextureViewHandle GetUiBackdropView() const noexcept;
 
     void SetExposure(float exposure) noexcept { exposure_ = std::clamp(exposure, 0.05f, 20.0f); }
     [[nodiscard]] float GetExposure() const noexcept { return exposure_; }
@@ -155,7 +156,7 @@ public:
      */
     [[nodiscard]] static float ComputeDoFCoc(float linearDepth, float focusDist, float focusRange) noexcept;
 
-    [[nodiscard]] bool IsInitialized() const noexcept { return tonemapPipeline_ != nullptr; }
+    [[nodiscard]] bool IsInitialized() const noexcept { return static_cast<bool>(tonemapPipeline_); }
 
     /**
      * @brief Invalidates cached HDR/depth bind groups (e.g., after swapchain/HDR resize).
@@ -163,27 +164,28 @@ public:
     void InvalidateBindGroup() noexcept;
 
 private:
-    static constexpr uint32_t kMaxBloomMips = 5u;
+    static constexpr uint32_t kMaxBloomMips{5u};
 
     core::Result<void> CreatePipelines(bool validateScope);
     core::Result<void> CreateFallbackResources();
     void EnsureResolutionTargets(uint32_t width, uint32_t height);
     void ReleaseResolutionTargets() noexcept;
-    void EnsureTonemapBindGroup(WGPUTextureView hdrResolveView, WGPUTextureView depthView, WGPUTextureView bloomView,
-                                WGPUTextureView gtaoView);
+    void EnsureTonemapBindGroup(rhi::TextureViewHandle hdrResolveView, rhi::TextureViewHandle depthView,
+                                rhi::TextureViewHandle bloomView, rhi::TextureViewHandle gtaoView);
     void UploadTonemapUniforms(const glm::mat4& viewProj, const glm::vec3& cameraPos, const glm::vec3& lightDir,
                                float envRotation, uint32_t viewportW, uint32_t viewportH);
-    void PrepareDepthAndGtaoPasses(WGPUCommandEncoder encoder, WGPUTextureView depthReadView, uint32_t sampleCount);
-    void PrepareBloomAndBackdropPasses(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView);
-    void PrepareAutoExposurePass(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView, float deltaTime);
-    void PrepareFxaaTonemapPass(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView,
-                                WGPUTextureView depthReadView, const glm::mat4& viewProj, const glm::vec3& cameraPos,
-                                const glm::vec3& lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH);
+    void PrepareDepthAndGtaoPasses(rhi::CommandEncoder& encoder, rhi::TextureViewHandle depthReadView,
+                                   uint32_t sampleCount);
+    void PrepareBloomAndBackdropPasses(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView);
+    void PrepareAutoExposurePass(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView, float deltaTime);
+    void PrepareFxaaTonemapPass(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
+                                rhi::TextureViewHandle depthReadView, const glm::mat4& viewProj,
+                                const glm::vec3& cameraPos, const glm::vec3& lightDir, float envRotation,
+                                uint32_t viewportW, uint32_t viewportH);
     void MoveFrom(PostProcessPass& other) noexcept;
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUTextureFormat surfaceFormat_{WGPUTextureFormat_BGRA8Unorm};
+    rhi::Device* device_{nullptr};
+    rhi::Format surfaceFormat_{rhi::Format::BGRA8Unorm};
 
     // Main Tonemap (swapchain target & optional LDR RGBA8Unorm intermediate for FXAA)
     BindGroupLayoutHandle tonemapBindGroupLayout_{};
@@ -194,11 +196,11 @@ private:
     BufferHandle extraUniformBuffer_{};
     SamplerHandle linearSampler_{};
     BindGroupHandle tonemapBindGroup_{};
-    WGPUTextureView cachedHdrResolveView_{nullptr};
-    WGPUTextureView cachedLinearDepthView_{nullptr};
-    WGPUTextureView cachedBloomView_{nullptr};
-    WGPUTextureView cachedGtaoView_{nullptr};
-    WGPUTextureView cachedBloomHdrView_{nullptr};
+    rhi::TextureViewHandle cachedHdrResolveView_{};
+    rhi::TextureViewHandle cachedLinearDepthView_{};
+    rhi::TextureViewHandle cachedBloomView_{};
+    rhi::TextureViewHandle cachedGtaoView_{};
+    rhi::TextureViewHandle cachedBloomHdrView_{};
 
     // Fallbacks (1x1 black/white/far-depth + initial auto-exposure storage)
     TextureHandle fallbackBlackTex_{};
@@ -218,7 +220,7 @@ private:
     RenderPipelineHandle depthLin1xPipeline_{};
     BufferHandle depthLinUniformBuffer_{};
     BindGroupHandle depthLinBindGroup_{};
-    WGPUTextureView cachedDepthReadView_{nullptr};
+    rhi::TextureViewHandle cachedDepthReadView_{};
     uint32_t cachedDepthSampleCount_{0};
 
     // GTAO + Edge-Preserving Bilateral Blur
@@ -237,7 +239,7 @@ private:
     PipelineLayoutHandle bloomPl_{};
     RenderPipelineHandle bloomDownPipeline_{};
     RenderPipelineHandle bloomUpPipeline_{};
-    BufferHandle bloomUniformBuffer_{}; // 9 * 256B dynamic-offset slots
+    BufferHandle bloomUniformBuffer_{}; // 12 * 256B dynamic-offset slots
     std::array<BindGroupHandle, kMaxBloomMips * 2u> bloomBindGroups_{};
 
     // GPU Auto-Exposure Compute
@@ -246,7 +248,7 @@ private:
     ComputePipelineHandle autoExpPipeline_{};
     BufferHandle autoExpUniformBuffer_{};
     BindGroupHandle autoExpBindGroup_{};
-    WGPUTextureView cachedAutoExpHdrView_{nullptr};
+    rhi::TextureViewHandle cachedAutoExpHdrView_{};
 
     // Post-Tonemap FXAA 3.11
     BindGroupLayoutHandle fxaaBgl_{};
@@ -277,7 +279,7 @@ private:
     bool preparedLdrThisFrame_{false};
     bool preparedDepthThisFrame_{false};
     bool preparedGtaoThisFrame_{false};
-    WGPUTextureView externalAoView_{nullptr};
+    rhi::TextureViewHandle externalAoView_{};
     bool suppressSsr_{false};
 
     float exposure_{1.0f};

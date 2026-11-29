@@ -28,12 +28,12 @@ TEST(TypesMathTest, AABBInitializationAndExpansion) {
     EXPECT_EQ(box.maxBound, glm::vec3(2.0f, 6.0f, 5.0f));
 
     // Center and Extents
-    glm::vec3 center = box.Center();
+    glm::vec3 center{box.Center()};
     EXPECT_FLOAT_EQ(center.x, -1.0f);
     EXPECT_FLOAT_EQ(center.y, 1.5f);
     EXPECT_FLOAT_EQ(center.z, 3.0f);
 
-    glm::vec3 extents = box.Extents();
+    glm::vec3 extents{box.Extents()};
     EXPECT_FLOAT_EQ(extents.x, 3.0f);
     EXPECT_FLOAT_EQ(extents.y, 4.5f);
     EXPECT_FLOAT_EQ(extents.z, 2.0f);
@@ -58,8 +58,8 @@ TEST(TypesMathTest, AABBRayIntersection) {
     box.Expand(glm::vec3(-1.0f, -1.0f, -1.0f));
     box.Expand(glm::vec3(1.0f, 1.0f, 1.0f));
 
-    float tMin = 0.0f;
-    float tMax = 0.0f;
+    float tMin{0.0f};
+    float tMax{0.0f};
 
     // Direct hit along Z
     Ray ray1{glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f)};
@@ -103,9 +103,9 @@ TEST(TypesMathTest, PlaneNormalizationAndDistance) {
 TEST(TypesMathTest, FrustumPerspectivePlaneExtraction) {
     glm::vec3 camPos(0.0f, 2.0f, 10.0f);
     glm::vec3 target(0.0f, 2.0f, 0.0f);
-    glm::mat4 view = glm::lookAt(camPos, target, glm::vec3(0.0f, 1.0f, 0.0f));
-    glm::mat4 proj = glm::perspectiveRH_ZO(glm::radians(60.0f), 16.0f / 9.0f, 0.1f, 100.0f);
-    glm::mat4 vp = proj * view;
+    glm::mat4 view{glm::lookAt(camPos, target, glm::vec3(0.0f, 1.0f, 0.0f))};
+    glm::mat4 proj{glm::perspectiveRH_ZO(glm::radians(60.0f), 16.0f / 9.0f, 0.1f, 100.0f)};
+    glm::mat4 vp{proj * view};
 
     Frustum frustum = Frustum::FromViewProjection(vp);
 
@@ -127,8 +127,8 @@ TEST(TypesMathTest, FrustumPerspectivePlaneExtraction) {
 TEST(TypesMathTest, FrustumIntersectsAABBAllCases) {
     glm::vec3 camPos(0.0f, 0.0f, 10.0f);
     glm::vec3 target(0.0f, 0.0f, 0.0f);
-    glm::mat4 view = glm::lookAt(camPos, target, glm::vec3(0.0f, 1.0f, 0.0f));
-    glm::mat4 proj = glm::perspectiveRH_ZO(glm::radians(90.0f), 1.0f, 1.0f, 20.0f);
+    glm::mat4 view{glm::lookAt(camPos, target, glm::vec3(0.0f, 1.0f, 0.0f))};
+    glm::mat4 proj{glm::perspectiveRH_ZO(glm::radians(90.0f), 1.0f, 1.0f, 20.0f)};
     Frustum frustum = Frustum::FromViewProjection(proj * view);
 
     // 1. Box centered at target (fully inside)
@@ -229,8 +229,8 @@ TEST(TypesMathTest, MipmapCalculationAndDownsamplingWithNormalMapRenormalization
     EXPECT_EQ(bgl::gpu::PipelineManager::CalculateMipLevels(512, 256), 10u);
 
     // 1. Box-filtered color mipmap test (2x2 -> 1x1)
-    std::vector<uint8_t> colorSrc = {200, 100, 50, 255, 100, 200, 50, 255, 100, 100, 150, 255, 200, 200, 150, 255};
-    auto colorMip1 = bgl::gpu::PipelineManager::GenerateNextMipLevel(colorSrc.data(), 2, 2, 1, 1, false);
+    std::vector<uint8_t> colorSrc{200, 100, 50, 255, 100, 200, 50, 255, 100, 100, 150, 255, 200, 200, 150, 255};
+    auto colorMip1{bgl::gpu::PipelineManager::GenerateNextMipLevel(colorSrc.data(), 2, 2, 1, 1, false)};
     ASSERT_EQ(colorMip1.size(), 4u);
     EXPECT_EQ(colorMip1[0], 150u);
     EXPECT_EQ(colorMip1[1], 150u);
@@ -242,8 +242,8 @@ TEST(TypesMathTest, MipmapCalculationAndDownsamplingWithNormalMapRenormalization
     // Texel 2 & 3 tilted -X: (-0.7071, 0, 0.7071) -> RGB(37, 128, 218)
     // Simple box average would yield unnormalized (0, 0, 0.7071) -> B=218.
     // Proper 3D vector renormalization must yield unit normal (0, 0, 1.0) -> RGB(128, 128, 255)!
-    std::vector<uint8_t> normalSrc = {218, 128, 218, 255, 218, 128, 218, 255, 37, 128, 218, 255, 37, 128, 218, 255};
-    auto normalMip1 = bgl::gpu::PipelineManager::GenerateNextMipLevel(normalSrc.data(), 2, 2, 1, 1, true);
+    std::vector<uint8_t> normalSrc{218, 128, 218, 255, 218, 128, 218, 255, 37, 128, 218, 255, 37, 128, 218, 255};
+    auto normalMip1{bgl::gpu::PipelineManager::GenerateNextMipLevel(normalSrc.data(), 2, 2, 1, 1, true)};
     ASSERT_EQ(normalMip1.size(), 4u);
     EXPECT_NEAR(normalMip1[0], 128, 2);
     EXPECT_NEAR(normalMip1[1], 128, 2);
@@ -256,12 +256,12 @@ TEST(TypesMathTest, DirectionalShadowLightMatrixAndEnvCubemapGeneration) {
     sceneBounds.Expand(glm::vec3(-10.0f, 0.0f, -10.0f));
     sceneBounds.Expand(glm::vec3(10.0f, 8.0f, 10.0f));
 
-    glm::vec3 sunDir = glm::normalize(glm::vec3(0.35f, 1.0f, 0.25f));
-    glm::mat4 lightVP = bgl::gpu::PipelineManager::ComputeDirectionalLightMatrix(sceneBounds, sunDir);
+    glm::vec3 sunDir{glm::normalize(glm::vec3(0.35f, 1.0f, 0.25f))};
+    glm::mat4 lightVP{bgl::gpu::PipelineManager::ComputeDirectionalLightMatrix(sceneBounds, sunDir)};
 
     // Project scene center and corners through lightVP: all must map into valid WebGPU clip space [-1, 1]^2 x [0, 1]
-    glm::vec4 centerClip = lightVP * glm::vec4(sceneBounds.Center(), 1.0f);
-    glm::vec3 centerNdc = glm::vec3(centerClip) / centerClip.w;
+    glm::vec4 centerClip{lightVP * glm::vec4(sceneBounds.Center(), 1.0f)};
+    glm::vec3 centerNdc{glm::vec3(centerClip) / centerClip.w};
     EXPECT_GE(centerNdc.x, -1.0f);
     EXPECT_LE(centerNdc.x, 1.0f);
     EXPECT_GE(centerNdc.y, -1.0f);
@@ -270,9 +270,9 @@ TEST(TypesMathTest, DirectionalShadowLightMatrixAndEnvCubemapGeneration) {
     EXPECT_LE(centerNdc.z, 1.0f);
 
     // Environment cubemap face generation for all 6 faces
-    for (uint32_t face = 0; face < 6; ++face) {
-        auto faceSharp = bgl::gpu::PipelineManager::GenerateEnvCubemapFaceMip(face, 8, 0.0f, sunDir);
-        auto faceRough = bgl::gpu::PipelineManager::GenerateEnvCubemapFaceMip(face, 8, 1.0f, sunDir);
+    for (uint32_t face{0}; face < 6; ++face) {
+        auto faceSharp{bgl::gpu::PipelineManager::GenerateEnvCubemapFaceMip(face, 8, 0.0f, sunDir)};
+        auto faceRough{bgl::gpu::PipelineManager::GenerateEnvCubemapFaceMip(face, 8, 1.0f, sunDir)};
         EXPECT_EQ(faceSharp.size(), 8u * 8u * 4u);
         EXPECT_EQ(faceRough.size(), 8u * 8u * 4u);
     }
@@ -293,7 +293,7 @@ TEST(TypesMathTest, ArvoBoundingBoxTransformAlgorithm) {
     EXPECT_FLOAT_EQ(identBox.maxBound.z, box.maxBound.z);
 
     // Test 2: Translation
-    glm::mat4 transMat = glm::translate(glm::mat4(1.0f), glm::vec3(-10.0f, 20.0f, 5.0f));
+    glm::mat4 transMat{glm::translate(glm::mat4(1.0f), glm::vec3(-10.0f, 20.0f, 5.0f))};
     AABB transBox = box.Transformed(transMat);
     EXPECT_FLOAT_EQ(transBox.minBound.x, box.minBound.x - 10.0f);
     EXPECT_FLOAT_EQ(transBox.minBound.y, box.minBound.y + 20.0f);
@@ -316,8 +316,8 @@ TEST(TypesMathTest, ArvoBoundingBoxTransformAlgorithm) {
     for (float x : {box.minBound.x, box.maxBound.x}) {
         for (float y : {box.minBound.y, box.maxBound.y}) {
             for (float z : {box.minBound.z, box.maxBound.z}) {
-                glm::vec4 pt = complexTransform * glm::vec4(x, y, z, 1.0f);
-                glm::vec3 worldPt = glm::vec3(pt) / pt.w;
+                glm::vec4 pt{complexTransform * glm::vec4(x, y, z, 1.0f)};
+                glm::vec3 worldPt{glm::vec3(pt) / pt.w};
                 EXPECT_GE(worldPt.x, transformedBox.minBound.x - 1e-4f);
                 EXPECT_LE(worldPt.x, transformedBox.maxBound.x + 1e-4f);
                 EXPECT_GE(worldPt.y, transformedBox.minBound.y - 1e-4f);
@@ -394,10 +394,10 @@ TEST(TypesMathTest, SceneDestructorTextureSamplerNulling) {
         texRes.height = 64;
         texRes.texture = nullptr;
         texRes.view = nullptr;
-        // Non-null mock sampler borrowed from pipeline
-        texRes.sampler = reinterpret_cast<WGPUSampler>(0xCAFE);
+        // Non-null mock sampler handle borrowed from pipeline
+        texRes.sampler = bgl::rhi::SamplerHandle{1u, 1u};
 
-        scene.gpuTextures.push_back(texRes);
+        scene.gpuTextures.push_back(std::move(texRes));
         EXPECT_EQ(scene.gpuTextures.size(), 1u);
         EXPECT_NE(scene.gpuTextures[0].sampler, nullptr);
         // Exiting scope triggers Scene::~Scene()
@@ -443,8 +443,8 @@ TEST(TypesMathTest, AABBRayGrazingEdgesAndCorners) {
     box.Expand(glm::vec3(-1.0f, -1.0f, -1.0f));
     box.Expand(glm::vec3(1.0f, 1.0f, 1.0f));
 
-    float tMin = 0.0f;
-    float tMax = 0.0f;
+    float tMin{0.0f};
+    float tMax{0.0f};
 
     // Ray passing slightly inside the top face boundary (Y = 0.999f, X = 0.0f)
     Ray grazingRay{glm::vec3(0.0f, 0.999f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f)};
@@ -459,36 +459,36 @@ TEST(TypesMathTest, AABBRayGrazingEdgesAndCorners) {
 
 TEST(TypesMathTest, FrustumAnalyticalPlanesSymmetry) {
     // Symmetrical perspective frustum centered at origin looking down -Z
-    glm::mat4 proj = glm::perspectiveRH_ZO(glm::radians(90.0f), 1.0f, 0.1f, 100.0f);
-    glm::mat4 view = glm::lookAt(glm::vec3(0.0f), glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 proj{glm::perspectiveRH_ZO(glm::radians(90.0f), 1.0f, 0.1f, 100.0f)};
+    glm::mat4 view{glm::lookAt(glm::vec3(0.0f), glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f))};
     Frustum frustum = Frustum::FromViewProjection(proj * view);
 
     // Left and Right planes must have opposite X normals and identical Y, Z
-    const auto& left = frustum.planes[0];
-    const auto& right = frustum.planes[1];
+    const auto& left{frustum.planes[0]};
+    const auto& right{frustum.planes[1]};
     EXPECT_NEAR(left.normal.x, -right.normal.x, 1e-4f);
     EXPECT_NEAR(left.normal.y, right.normal.y, 1e-4f);
     EXPECT_NEAR(left.normal.z, right.normal.z, 1e-4f);
 
     // Bottom and Top planes must have opposite Y normals
-    const auto& bottom = frustum.planes[2];
-    const auto& top = frustum.planes[3];
+    const auto& bottom{frustum.planes[2]};
+    const auto& top{frustum.planes[3]};
     EXPECT_NEAR(bottom.normal.y, -top.normal.y, 1e-4f);
     EXPECT_NEAR(bottom.normal.x, top.normal.x, 1e-4f);
     EXPECT_NEAR(bottom.normal.z, top.normal.z, 1e-4f);
 }
 
 TEST(TypesMathTest, TransformMatrixPropertiesAndInversion) {
-    glm::mat4 T = glm::translate(glm::mat4(1.0f), glm::vec3(4.0f, -7.0f, 12.0f));
-    glm::mat4 R = glm::rotate(glm::mat4(1.0f), glm::radians(35.0f), glm::normalize(glm::vec3(1.0f, 2.0f, 3.0f)));
-    glm::mat4 S = glm::scale(glm::mat4(1.0f), glm::vec3(2.5f, 0.8f, 1.2f));
+    glm::mat4 T{glm::translate(glm::mat4(1.0f), glm::vec3(4.0f, -7.0f, 12.0f))};
+    glm::mat4 R{glm::rotate(glm::mat4(1.0f), glm::radians(35.0f), glm::normalize(glm::vec3(1.0f, 2.0f, 3.0f)))};
+    glm::mat4 S{glm::scale(glm::mat4(1.0f), glm::vec3(2.5f, 0.8f, 1.2f))};
 
-    glm::mat4 M = T * R * S;
-    glm::mat4 invM = glm::inverse(M);
-    glm::mat4 ident = M * invM;
+    glm::mat4 M{T * R * S};
+    glm::mat4 invM{glm::inverse(M)};
+    glm::mat4 ident{M * invM};
 
-    for (int col = 0; col < 4; ++col) {
-        for (int row = 0; row < 4; ++row) {
+    for (int col{0}; col < 4; ++col) {
+        for (int row{0}; row < 4; ++row) {
             float expected = (col == row) ? 1.0f : 0.0f;
             EXPECT_NEAR(ident[col][row], expected, 1e-4f);
         }
@@ -500,8 +500,8 @@ TEST(TypesMathTest, RayBoxParallelRayAxisAlignedZeroComponent) {
     box.Expand(glm::vec3(-2.0f, -2.0f, -2.0f));
     box.Expand(glm::vec3(2.0f, 2.0f, 2.0f));
 
-    float tMin = 0.0f;
-    float tMax = 0.0f;
+    float tMin{0.0f};
+    float tMax{0.0f};
 
     // Ray perfectly parallel to Z-axis (dx=0, dy=0, dz=-1) hitting box
     Ray parallelHit{glm::vec3(0.5f, 0.5f, 10.0f), glm::vec3(0.0f, 0.0f, -1.0f)};
@@ -519,17 +519,17 @@ TEST(TypesMathTest, AABBExtentsCenterAndSurfaceArea) {
     box.Expand(glm::vec3(-3.0f, 1.0f, 2.0f));
     box.Expand(glm::vec3(5.0f, 7.0f, 8.0f));
 
-    const glm::vec3 center = box.GetCenter();
+    const glm::vec3 center{box.GetCenter()};
     EXPECT_FLOAT_EQ(center.x, 1.0f);
     EXPECT_FLOAT_EQ(center.y, 4.0f);
     EXPECT_FLOAT_EQ(center.z, 5.0f);
 
-    const glm::vec3 size = box.GetSize();
+    const glm::vec3 size{box.GetSize()};
     EXPECT_FLOAT_EQ(size.x, 8.0f);
     EXPECT_FLOAT_EQ(size.y, 6.0f);
     EXPECT_FLOAT_EQ(size.z, 6.0f);
 
-    const glm::vec3 extents = box.GetExtents();
+    const glm::vec3 extents{box.GetExtents()};
     EXPECT_FLOAT_EQ(extents.x, 4.0f);
     EXPECT_FLOAT_EQ(extents.y, 3.0f);
     EXPECT_FLOAT_EQ(extents.z, 3.0f);
@@ -540,8 +540,8 @@ TEST(TypesMathTest, RayStartingInsideAABB) {
     box.Expand(glm::vec3(-5.0f, -5.0f, -5.0f));
     box.Expand(glm::vec3(5.0f, 5.0f, 5.0f));
 
-    float tMin = 0.0f;
-    float tMax = 0.0f;
+    float tMin{0.0f};
+    float tMax{0.0f};
 
     // Ray origin is inside at (0, 0, 0)
     Ray insideRay{glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f)};
@@ -571,16 +571,16 @@ TEST(TypesMathTest, QuatCollinearAndAntipodalSlerp) {
     glm::quat q1(1.0f, 0.0f, 0.0f, 0.0f); // Identity
     glm::quat q2(1.0f, 0.0f, 0.0f, 0.0f); // Same
 
-    glm::quat mid = glm::slerp(q1, q2, 0.5f);
+    glm::quat mid{glm::slerp(q1, q2, 0.5f)};
     EXPECT_FLOAT_EQ(mid.w, 1.0f);
     EXPECT_FLOAT_EQ(mid.x, 0.0f);
     EXPECT_FLOAT_EQ(mid.y, 0.0f);
     EXPECT_FLOAT_EQ(mid.z, 0.0f);
 
     // 90 degree rotation around Z
-    glm::quat qRot = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    glm::quat halfRot = glm::slerp(q1, qRot, 0.5f);
-    float angle = glm::degrees(glm::angle(halfRot));
+    glm::quat qRot{glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f))};
+    glm::quat halfRot{glm::slerp(q1, qRot, 0.5f)};
+    float angle{glm::degrees(glm::angle(halfRot))};
     EXPECT_NEAR(angle, 45.0f, 1e-3f);
 }
 

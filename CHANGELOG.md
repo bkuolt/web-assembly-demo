@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### C++23 Render Hardware Interface (`bgl::rhi`) & Runtime Vulkan 1.3 / WebGPU Backends
+- **Modular C++23 RHI (`src/rhi/`, `libbgl_rhi.so`):**
+  - Introduced a backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, `RenderPassEncoder`, `ComputePassEncoder`, generational 64-bit `Handle<Tag>` / `Unique<H>`, `SlotPool`, and `std::pmr` command recording).
+  - Confined all raw `<vulkan/vulkan.hpp>`, `<vk_mem_alloc.h>`, and `<webgpu/webgpu.h>` headers strictly to `src/rhi/vulkan/` and `src/rhi/webgpu/`, enforced by [`scripts/check_layering.py`](scripts/check_layering.py).
+- **Runtime-Selectable Backends (`--backend auto|vulkan|webgpu`, `BGL_BACKEND`):**
+  - Implemented the native **Vulkan 1.3** backend (`vulkan.hpp` Dynamic Rendering + Synchronization2 + VMA allocator + `StagedBindGroupState` descriptor compatibility flushing) alongside the modularized **WebGPU** (`wgpu-native`) backend.
+  - Added offline WGSL → SPIR-V compilation (`scripts/compile_shaders_spirv.mjs`) and embedded `.spv` shader bundles for `src/gpu/`, `src/text/`, and `src/ui/`.
+  - Added `bgl::rhi` parity, generational ABA safety, and multi-pipeline descriptor-switch unit tests in [`tests/test_rhi.cpp`](tests/test_rhi.cpp).
+
+---
+
 ## [1.2.0] - 2026-11-22
 
 ### Comprehensive Security Hardening, Web CSP & Compliance, CI Sanitizers & Expanded Verification
@@ -28,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added worker timeout/root-object validation and iterative cyclic hierarchy guards across [`web/gltf_worker.js`](web/gltf_worker.js), [`web/js/gltf.js`](web/js/gltf.js), and [`web/js/renderer.js`](web/js/renderer.js).
 - **Build System, Toolchain Hardening & Expanded Verification (`CMakeLists.txt`, `.github/workflows/`, `tests/`):**
   - Enabled Linux ELF binary hardening (`-fPIE`, `-fstack-protector-strong`, `-D_FORTIFY_SOURCE=2`, `-Wl,-z,relro,-z,now`, `-Wl,-z,noexecstack`), `wasm-ld --stack-first`, configure-time `SHA256SUMS` verification for `libwgpu_native.so`, expanded [`check_layering.py`](scripts/check_layering.py) coverage, and added the `native-sanitizers` (ASan + UBSan) CI job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
-  - Expanded automated verification to **337 C++ GoogleTests across 51 suites** and **80 Web runtime unit tests** (`tests/test_web_unit.js`), hardened [`test_golden_image.cpp`](tests/test_golden_image.cpp) and [`test_browsers_e2e.py`](tests/test_browsers_e2e.py) (ephemeral ports, CDP console/exception checks, and live delegated UI toggle assertions under strict CSP), hardened `ThreadPool::ParallelFor` worker-exception join ordering, fixed WebGPU `[0, 1]` NDC projection & Khronos PBR Neutral toe tonemapping, and added adversarial regression coverage across loaders, decoders, SSRF networking, CLI parsing, and UI lifetimes.
+  - Expanded automated verification to **334 C++ GoogleTests across 51 suites** and **80 Web runtime unit tests** (`tests/test_web_unit.js`), hardened [`test_golden_image.cpp`](tests/test_golden_image.cpp) and [`test_browsers_e2e.py`](tests/test_browsers_e2e.py) (ephemeral ports, CDP console/exception checks, and live delegated UI toggle assertions under strict CSP), and added adversarial regression coverage across loaders, decoders, SSRF networking, CLI parsing, and UI lifetimes.
 
 ---
 

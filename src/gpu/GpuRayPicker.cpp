@@ -1,6 +1,6 @@
 /**
  * @file GpuRayPicker.cpp
- * @brief Implementation of WebGPU Compute-shader-driven parallel Ray-Bounding & Geometry Picking.
+ * @brief Implementation of Compute-shader-driven parallel Ray-Bounding & Geometry Picking via `bgl::rhi`.
  */
 #include "gpu/GpuRayPicker.hpp"
 #include "core/Log.hpp"
@@ -8,7 +8,10 @@
 #include "gpu/Handle.hpp"
 #include "gpu/ShaderManager.hpp"
 #include <algorithm>
+#include <array>
 #include <cstring>
+#include <string_view>
+#include <utility>
 
 namespace bgl::gpu {
 
@@ -30,7 +33,6 @@ GpuRayPicker& GpuRayPicker::operator=(GpuRayPicker&& other) noexcept {
 
 void GpuRayPicker::MoveFrom(GpuRayPicker& other) noexcept {
     device_ = std::exchange(other.device_, nullptr);
-    queue_ = std::exchange(other.queue_, nullptr);
     computePipeline_ = std::move(other.computePipeline_);
     resolvePipeline_ = std::move(other.resolvePipeline_);
     pipelineLayout_ = std::move(other.pipelineLayout_);
@@ -61,40 +63,37 @@ void GpuRayPicker::Shutdown() noexcept {
     cachedPrimitiveCount_ = 0;
     cachedBoundsGeneration_ = 0;
     device_ = nullptr;
-    queue_ = nullptr;
 }
 
-core::Result<void> GpuRayPicker::CreateComputePipelines(WGPUShaderModule shaderModule) {
-    if (!device_ || !shaderModule || !pipelineLayout_) {
+core::Result<void> GpuRayPicker::CreateComputePipelines(rhi::ShaderHandle shaderModule) {
+    if (!device_ || !device_->IsValid() || !shaderModule || !pipelineLayout_) {
         return std::unexpected("Cannot create GPU RayPicker compute pipelines with invalid state");
     }
 
-    WGPUComputePipelineDescriptor cpDesc = WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT;
-    cpDesc.layout = pipelineLayout_.Get();
-    cpDesc.compute.module = shaderModule;
-    cpDesc.compute.entryPoint = ToWgpuStringView("cs_pick");
-    cpDesc.label = ToWgpuStringView("GpuRayPick_ComputePipeline");
-
-    ComputePipelineHandle nextCompute{wgpuDeviceCreateComputePipeline(device_, &cpDesc)};
-
-    WGPUComputePipelineDescriptor resolveDesc = WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT;
-    resolveDesc.layout = pipelineLayout_.Get();
-    resolveDesc.compute.module = shaderModule;
-    resolveDesc.compute.entryPoint = ToWgpuStringView("cs_resolve");
-    resolveDesc.label = ToWgpuStringView("GpuRayPick_ResolvePipeline");
-    ComputePipelineHandle nextResolve{wgpuDeviceCreateComputePipeline(device_, &resolveDesc)};
+    auto nextCompute = device_->CreateComputePipeline({
+        .label = "GpuRayPick_ComputePipeline",
+        .layout = pipelineLayout_.Get(),
+        .shader = shaderModule,
+        .entryPoint = "cs_pick",
+    });
+    auto nextResolve = device_->CreateComputePipeline({
+        .label = "GpuRayPick_ResolvePipeline",
+        .layout = pipelineLayout_.Get(),
+        .shader = shaderModule,
+        .entryPoint = "cs_resolve",
+    });
 
     if (!nextCompute || !nextResolve) {
         return std::unexpected("Failed to create GPU RayPicker compute pipelines");
     }
 
-    computePipeline_ = std::move(nextCompute);
-    resolvePipeline_ = std::move(nextResolve);
+    computePipeline_ = std::move(*nextCompute);
+    resolvePipeline_ = std::move(*nextResolve);
     return {};
 }
 
 core::Result<void> GpuRayPicker::ReloadShader() {
-    if (!device_ || !pipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !pipelineLayout_) {
         return std::unexpected("GpuRayPicker not initialized");
     }
     auto modRes =
@@ -105,104 +104,85 @@ core::Result<void> GpuRayPicker::ReloadShader() {
     return CreateComputePipelines(modRes->Get());
 }
 
-core::Result<void> GpuRayPicker::Initialize(WGPUDevice device, WGPUQueue queue) {
-    if (!device || !queue) {
-        return std::unexpected("Cannot initialize GpuRayPicker with null WebGPU device or queue");
+core::Result<void> GpuRayPicker::Initialize(rhi::Device* device) {
+    if (!device || !device->IsValid()) {
+        return std::unexpected("Cannot initialize GpuRayPicker with null or invalid RHI device");
     }
     Shutdown();
     device_ = device;
-    queue_ = queue;
 
-    // 1. Load & Compile WGSL Shader Module
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "gpu_ray_pick.wgsl", "GpuRayPick_ComputeModule");
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "gpu_ray_pick.wgsl", "GpuRayPick_ComputeModule")};
     if (!modRes) {
         Shutdown();
         return std::unexpected(modRes.error());
     }
     ShaderModuleHandle shaderModule{std::move(*modRes)};
 
-    // 2. Bind Group Layout
-    std::array<WGPUBindGroupLayoutEntry, 3> entries{};
-    // Uniforms
-    entries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[0].binding = 0;
-    entries[0].visibility = WGPUShaderStage_Compute;
-    entries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    entries[0].buffer.minBindingSize = sizeof(GpuRayPickUniforms);
-
-    // Bounds Storage (read: GpuBoundingBox array, each element is 48 bytes)
-    entries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[1].binding = 1;
-    entries[1].visibility = WGPUShaderStage_Compute;
-    entries[1].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
-    entries[1].buffer.minBindingSize = 48;
-
-    // Output Result (read_write atomic)
-    entries[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[2].binding = 2;
-    entries[2].visibility = WGPUShaderStage_Compute;
-    entries[2].buffer.type = WGPUBufferBindingType_Storage;
-    entries[2].buffer.minBindingSize = sizeof(GpuRayPickResult);
-
-    WGPUBindGroupLayoutDescriptor bglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    bglDesc.entryCount = entries.size();
-    bglDesc.entries = entries.data();
-    bglDesc.label = ToWgpuStringView("GpuRayPick_BindGroupLayout");
-    bindGroupLayout_ = wgpuDeviceCreateBindGroupLayout(device_, &bglDesc);
-    if (!bindGroupLayout_) {
+    const std::array<rhi::BindGroupLayoutEntry, 3> entries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Compute, false, sizeof(GpuRayPickUniforms)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(1, rhi::ShaderStage::Compute, true, false, 48),
+        rhi::BindGroupLayoutEntry::StorageBuffer(2, rhi::ShaderStage::Compute, false, false, sizeof(GpuRayPickResult)),
+    }};
+    auto bglRes = device_->CreateBindGroupLayout({
+        .label = "GpuRayPick_BindGroupLayout",
+        .entries = entries,
+    });
+    if (!bglRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU RayPicker bind group layout");
+        return std::unexpected(bglRes.error());
     }
+    bindGroupLayout_ = std::move(*bglRes);
 
-    // 3. Compute Pipeline Layout & Pipelines
-    const WGPUBindGroupLayout bglRaw{bindGroupLayout_.Get()};
-    WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    plDesc.bindGroupLayoutCount = 1;
-    plDesc.bindGroupLayouts = &bglRaw;
-    plDesc.label = ToWgpuStringView("GpuRayPick_PipelineLayout");
-    pipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
-    if (!pipelineLayout_) {
+    const std::array<rhi::BindGroupLayoutHandle, 1> bgls{bindGroupLayout_.Get()};
+    auto plRes = device_->CreatePipelineLayout({
+        .label = "GpuRayPick_PipelineLayout",
+        .bindGroupLayouts = bgls,
+    });
+    if (!plRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU RayPicker pipeline layout");
+        return std::unexpected(plRes.error());
     }
+    pipelineLayout_ = std::move(*plRes);
 
-    if (auto pipeRes = CreateComputePipelines(shaderModule.Get()); !pipeRes) {
+    if (auto pipeRes{CreateComputePipelines(shaderModule.Get())}; !pipeRes) {
         Shutdown();
         return std::unexpected(pipeRes.error());
     }
 
-    // 4. Uniform & Result Buffers
-    WGPUBufferDescriptor ubDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    ubDesc.size = sizeof(GpuRayPickUniforms);
-    ubDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    ubDesc.label = ToWgpuStringView("GpuRayPick_Uniforms");
-    uniformBuffer_ = wgpuDeviceCreateBuffer(device_, &ubDesc);
-    if (!uniformBuffer_) {
+    auto ubRes = device_->CreateBuffer({
+        .label = "GpuRayPick_Uniforms",
+        .size = sizeof(GpuRayPickUniforms),
+        .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+    });
+    if (!ubRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU RayPicker uniform buffer");
+        return std::unexpected(ubRes.error());
     }
+    uniformBuffer_ = std::move(*ubRes);
     core::MemoryTracker::Instance().TrackBufferAlloc(sizeof(GpuRayPickUniforms));
 
-    WGPUBufferDescriptor resDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    resDesc.size = sizeof(GpuRayPickResult);
-    resDesc.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst | WGPUBufferUsage_CopySrc;
-    resDesc.label = ToWgpuStringView("GpuRayPick_Result");
-    resultBuffer_ = wgpuDeviceCreateBuffer(device_, &resDesc);
-    if (!resultBuffer_) {
+    auto resBuf = device_->CreateBuffer({
+        .label = "GpuRayPick_Result",
+        .size = sizeof(GpuRayPickResult),
+        .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CopySrc,
+    });
+    if (!resBuf) {
         Shutdown();
-        return std::unexpected("Failed to create GPU RayPicker result buffer");
+        return std::unexpected(resBuf.error());
     }
+    resultBuffer_ = std::move(*resBuf);
     core::MemoryTracker::Instance().TrackBufferAlloc(sizeof(GpuRayPickResult));
 
-    BGL_LOG_INFO("GpuRayPicker initialized successfully (WebGPU Compute Parallel Ray Picker)");
+    BGL_LOG_INFO("GpuRayPicker initialized successfully (RHI Compute Parallel Ray Picker)");
     return {};
 }
 
-void GpuRayPicker::Dispatch(WGPUCommandEncoder encoder, WGPUBuffer boundsBuffer, uint32_t primitiveCount,
+void GpuRayPicker::Dispatch(rhi::CommandEncoder& encoder, rhi::BufferHandle boundsBuffer, uint32_t primitiveCount,
                             const core::Ray& ray, uint64_t boundsGeneration) {
-    if (!encoder || !computePipeline_ || !resolvePipeline_ || !boundsBuffer || !uniformBuffer_ || !resultBuffer_ ||
-        primitiveCount == 0)
+    if (!device_ || !device_->IsValid() || !computePipeline_ || !resolvePipeline_ || !boundsBuffer || !uniformBuffer_ ||
+        !resultBuffer_ || primitiveCount == 0) {
         return;
+    }
 
     if (cachedBoundsBuffer_ != boundsBuffer || cachedPrimitiveCount_ != primitiveCount ||
         cachedBoundsGeneration_ != boundsGeneration || !bindGroup_) {
@@ -211,63 +191,49 @@ void GpuRayPicker::Dispatch(WGPUCommandEncoder encoder, WGPUBuffer boundsBuffer,
         cachedBoundsGeneration_ = boundsGeneration;
         bindGroup_.Reset();
 
-        std::array<WGPUBindGroupEntry, 3> bgEntries{};
-        bgEntries[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[0].binding = 0;
-        bgEntries[0].buffer = uniformBuffer_.Get();
-        bgEntries[0].offset = 0;
-        bgEntries[0].size = sizeof(GpuRayPickUniforms);
-
-        bgEntries[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[1].binding = 1;
-        bgEntries[1].buffer = boundsBuffer;
-        bgEntries[1].offset = 0;
-        bgEntries[1].size = static_cast<uint64_t>(primitiveCount) * sizeof(glm::vec4) * 3;
-
-        bgEntries[2] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[2].binding = 2;
-        bgEntries[2].buffer = resultBuffer_.Get();
-        bgEntries[2].offset = 0;
-        bgEntries[2].size = sizeof(GpuRayPickResult);
-
-        WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        bgDesc.layout = bindGroupLayout_.Get();
-        bgDesc.entryCount = bgEntries.size();
-        bgDesc.entries = bgEntries.data();
-        bgDesc.label = ToWgpuStringView("GpuRayPick_BindGroup");
-        bindGroup_ = wgpuDeviceCreateBindGroup(device_, &bgDesc);
-        if (!bindGroup_) {
+        const std::array<rhi::BindGroupEntry, 3> bgEntries{{
+            rhi::BindGroupEntry::Buffer(0, uniformBuffer_.Get(), 0, sizeof(GpuRayPickUniforms)),
+            rhi::BindGroupEntry::Buffer(1, boundsBuffer, 0,
+                                        static_cast<uint64_t>(primitiveCount) * sizeof(glm::vec4) * 3),
+            rhi::BindGroupEntry::Buffer(2, resultBuffer_.Get(), 0, sizeof(GpuRayPickResult)),
+        }};
+        auto bgRes = device_->CreateBindGroup({
+            .label = "GpuRayPick_BindGroup",
+            .layout = bindGroupLayout_.Get(),
+            .entries = bgEntries,
+        });
+        if (!bgRes) {
             cachedBoundsBuffer_ = nullptr;
             cachedBoundsGeneration_ = 0;
             return;
         }
+        bindGroup_ = std::move(*bgRes);
     }
 
     GpuRayPickUniforms uniforms{};
     uniforms.rayOrigin = glm::vec4{ray.origin, 10000.0f};
     uniforms.rayDirection = glm::vec4{ray.direction, 0.0f};
     uniforms.primitiveCount = primitiveCount;
-    wgpuQueueWriteBuffer(queue_, uniformBuffer_.Get(), 0, &uniforms, sizeof(uniforms));
+    device_->WriteBufferValue(uniformBuffer_.Get(), uniforms, 0);
 
     GpuRayPickResult initialResult{};
     initialResult.hitNodeIndex = 0xFFFFFFFF;
     initialResult.hitPrimitiveIndex = 0xFFFFFFFF;
-    initialResult.hitDistanceBits = 0x7F7FFFFF; // Max float
+    initialResult.hitDistanceBits = 0x7F7FFFFF;
     initialResult.hitFound = 0;
-    wgpuQueueWriteBuffer(queue_, resultBuffer_.Get(), 0, &initialResult, sizeof(initialResult));
+    device_->WriteBufferValue(resultBuffer_.Get(), initialResult, 0);
 
     const uint32_t workgroups = (primitiveCount / 64u) + ((primitiveCount % 64u) != 0u ? 1u : 0u);
 
-    auto dispatchStage = [&](WGPUComputePipeline pipeline, const char* label) {
-        WGPUComputePassDescriptor cpDesc = WGPU_COMPUTE_PASS_DESCRIPTOR_INIT;
-        cpDesc.label = ToWgpuStringView(label);
-        ComputePassEncoderHandle pass{wgpuCommandEncoderBeginComputePass(encoder, &cpDesc)};
-        if (!pass)
+    auto dispatchStage = [&](rhi::ComputePipelineHandle pipeline, std::string_view label) {
+        auto pass{encoder.BeginComputePass({.label = label})};
+        if (!pass) {
             return;
-        wgpuComputePassEncoderSetPipeline(pass.Get(), pipeline);
-        wgpuComputePassEncoderSetBindGroup(pass.Get(), 0, bindGroup_.Get(), 0, nullptr);
-        wgpuComputePassEncoderDispatchWorkgroups(pass.Get(), workgroups, 1, 1);
-        wgpuComputePassEncoderEnd(pass.Get());
+        }
+        pass.SetPipeline(pipeline);
+        pass.SetBindGroup(0, bindGroup_.Get());
+        pass.Dispatch(workgroups, 1, 1);
+        pass.End();
     };
 
     // Two-pass atomic resolution prevents data races on winning node/primitive indices across workgroups.

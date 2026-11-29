@@ -1,18 +1,20 @@
 /**
  * @file RayTracingScene.hpp
- * @brief Desktop 2-level BVH (BLAS + TLAS), geometry/material storage pools, and bindless texture registry.
+ * @brief Desktop 2-level BVH (BLAS + TLAS), geometry/material storage pools, and bindless texture registry via
+ * `bgl::rhi`.
  */
 #ifndef BGL_GPU_RAYTRACINGSCENE_HPP
 #define BGL_GPU_RAYTRACINGSCENE_HPP
 
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/Device.hpp"
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <optional>
+#include <span>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::scene {
 struct Scene;
@@ -112,7 +114,7 @@ struct RtSceneStats {
  */
 class RayTracingScene {
 public:
-    static constexpr uint32_t kMaxBindlessTextures = 128u; ///< Maximum textures indexed in `@group(2)` bindless array.
+    static constexpr uint32_t kMaxBindlessTextures{128u}; ///< Maximum textures indexed in `@group(2)` bindless array.
 
     RayTracingScene() = default;
     ~RayTracingScene();
@@ -123,16 +125,15 @@ public:
     RayTracingScene& operator=(RayTracingScene&&) noexcept = default;
 
     /**
-     * @brief Initializes WebGPU bind group layouts and fallback resources for desktop ray tracing.
-     * @param device Active WebGPU device handle.
-     * @param queue Active WebGPU command queue handle.
+     * @brief Initializes RHI bind group layouts and fallback resources for desktop ray tracing.
+     * @param device Active RHI device pointer.
      * @param supportsBindlessTextures Enables `@group(2)` `binding_array` creation when supported by adapter.
      * @param fallbackWhiteView Default 1x1 white texture view used for unbound slots.
      * @param defaultSampler Default filtering sampler bound alongside the bindless texture array.
      * @return Success or descriptive error message.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, bool supportsBindlessTextures,
-                                  WGPUTextureView fallbackWhiteView, WGPUSampler defaultSampler);
+    core::Result<void> Initialize(rhi::Device* device, bool supportsBindlessTextures,
+                                  rhi::TextureViewHandle fallbackWhiteView, rhi::SamplerHandle defaultSampler);
 
     /**
      * @brief Releases all GPU acceleration buffers, bind groups, and cached CPU BVH state.
@@ -142,21 +143,16 @@ public:
     /**
      * @brief Builds BLAS structures for all unique primitives in `scene`, uploads geometry & materials,
      *        and constructs the initial TLAS.
-     * @param scene Source scene containing meshes, materials, textures, and world transforms.
      */
     void BuildFromScene(const scene::Scene& scene);
 
     /**
      * @brief Rebuilds and uploads the TLAS if scene transforms or animation state changed.
-     * @param scene Source scene whose `transformVersion_` and node transforms are evaluated.
      */
     void UpdateTlas(const scene::Scene& scene);
 
     /**
      * @brief Evaluates closest-hit ray traversal on the CPU against the current 2-level BVH.
-     * @param ray World-space origin and direction ray.
-     * @param maxDist Maximum traversal distance clamp.
-     * @return Intersection payload indicating hit status, distance, and surface normal.
      */
     [[nodiscard]] RtCpuHit TraceRayCpu(const core::Ray& ray, float maxDist = 1e30f) const noexcept;
 
@@ -167,23 +163,20 @@ public:
     /** @brief Returns true if bindless texture arrays are active on this scene. */
     [[nodiscard]] bool HasBindlessTextures() const noexcept { return supportsBindlessTextures_; }
     /** @brief Returns the `@group(1)` bind group layout containing BVH, vertex, index, and material SSBOs. */
-    [[nodiscard]] WGPUBindGroupLayout GetSceneBindGroupLayout() const noexcept { return sceneBgl_.Get(); }
+    [[nodiscard]] rhi::BindGroupLayoutHandle GetSceneBindGroupLayout() const noexcept { return sceneBgl_.Get(); }
     /** @brief Returns the active `@group(1)` bind group referencing uploaded BVH/geometry buffers. */
-    [[nodiscard]] WGPUBindGroup GetSceneBindGroup() const noexcept { return sceneBindGroup_.Get(); }
+    [[nodiscard]] rhi::BindGroupHandle GetSceneBindGroup() const noexcept { return sceneBindGroup_.Get(); }
     /** @brief Returns the optional `@group(2)` bind group layout for bindless texture arrays. */
-    [[nodiscard]] WGPUBindGroupLayout GetBindlessTexturesBgl() const noexcept { return bindlessBgl_.Get(); }
+    [[nodiscard]] rhi::BindGroupLayoutHandle GetBindlessTexturesBgl() const noexcept { return bindlessBgl_.Get(); }
     /** @brief Returns the active `@group(2)` bindless texture array bind group. */
-    [[nodiscard]] WGPUBindGroup GetBindlessTexturesBindGroup() const noexcept { return bindlessBindGroup_.Get(); }
+    [[nodiscard]] rhi::BindGroupHandle GetBindlessTexturesBindGroup() const noexcept {
+        return bindlessBindGroup_.Get();
+    }
     /** @brief Returns immutable BVH, triangle, material, and bindless counters for telemetry. */
     [[nodiscard]] const RtSceneStats& GetStats() const noexcept { return stats_; }
 
     /**
      * @brief Builds a binned-SAH BVH2 for a single triangle list on the CPU.
-     * @param vertices Global vertex pool backing the triangle indices.
-     * @param sourceIndices Triangle index stream (multiple of 3).
-     * @param outNodes Destination vector receiving appended BVH2 nodes for this BLAS.
-     * @param outReorderedIndices Destination vector receiving SAH-reordered triangle indices.
-     * @return Number of nodes appended to `outNodes`.
      */
     static uint32_t BuildBinnedSahBlas(std::span<const RtVertex> vertices, std::span<const uint32_t> sourceIndices,
                                        std::vector<RtBvhNode>& outNodes, std::vector<uint32_t>& outReorderedIndices);
@@ -207,10 +200,9 @@ private:
     bool supportsBindlessTextures_{false};
     bool hasSceneData_{false};
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUTextureView fallbackWhiteView_{nullptr};
-    WGPUSampler defaultSampler_{nullptr};
+    rhi::Device* device_{nullptr};
+    rhi::TextureViewHandle fallbackWhiteView_{};
+    rhi::SamplerHandle defaultSampler_{};
 
     BindGroupLayoutHandle sceneBgl_{};
     BindGroupHandle sceneBindGroup_{};

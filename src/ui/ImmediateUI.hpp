@@ -2,13 +2,15 @@
  * @file ImmediateUI.hpp
  * @brief C++23 Immediate Mode GUI (IMGUI) with std::pmr per-frame arena allocation,
  *        multi-font FreeType SDF rendering, optional hover animations across all widgets,
- *        modals (MessageBox, LoadingScreen, Tooltips), and single-batch WebGPU rendering.
+ *        modals (MessageBox, LoadingScreen, Tooltips), and single-batch RHI rendering.
  */
 #ifndef BGL_UI_IMMEDIATEUI_HPP
 #define BGL_UI_IMMEDIATEUI_HPP
 
 #include "core/Types.hpp"
-#include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Handles.hpp"
+#include "rhi/Types.hpp"
 #include "text/FontAtlas.hpp"
 #include "text/FontLibrary.hpp"
 #include "text/TextShaper.hpp"
@@ -23,7 +25,6 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::ui {
 
@@ -166,7 +167,7 @@ struct UiStyle {
  * @class ImmediateUI
  * @brief Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases,
  *        optional animated hover highlights across every widget, frosted-glass modals/loading screens,
- *        and WebGPU draw-call batching.
+ *        and RHI draw-call batching.
  */
 class ImmediateUI {
 public:
@@ -177,18 +178,17 @@ public:
     ImmediateUI& operator=(const ImmediateUI&) = delete;
 
     /**
-     * @brief Initializes WebGPU pipeline (from `#embed` WGSL shader) and default FreeType SDF font atlas.
+     * @brief Initializes RHI pipeline (from `#embed` WGSL/SPIR-V shader) and default FreeType SDF font atlas.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat,
-                                  uint32_t sampleCount = 1);
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount = 1);
 
     /**
      * @brief Attaches a blurred HDR scene mip view for frosted glassmorphic window panels (nullable).
      */
-    void SetBackdropTextureView(WGPUTextureView view) noexcept;
+    void SetBackdropTextureView(rhi::TextureViewHandle view) noexcept;
 
     /**
-     * @brief Releases WebGPU pipeline, buffers, and all loaded font atlas resources.
+     * @brief Releases RHI pipeline, buffers, and all loaded font atlas resources.
      */
     void Shutdown() noexcept;
 
@@ -461,7 +461,7 @@ public:
     /**
      * @brief Uploads batched vertices/indices and dispatches single-batch or scissor/font-split UI draw calls.
      */
-    void Render(WGPURenderPassEncoder pass, uint32_t framebufferWidth = 0, uint32_t framebufferHeight = 0);
+    void Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth = 0, uint32_t framebufferHeight = 0);
 
     /**
      * @brief Returns true if the mouse cursor is hovering over any UI window, modal overlay, or popup,
@@ -490,7 +490,7 @@ private:
         std::string name{};
         std::unique_ptr<text::FontAtlas> atlas{};
         float basePixelSize{24.0f};
-        gpu::BindGroupHandle bindGroup{};
+        rhi::UniqueBindGroup bindGroup{};
         uint64_t boundGeneration{0};
         bool ready{false};
     };
@@ -617,9 +617,8 @@ private:
     void PushScopeHash(uint64_t scopeHash);
     void PopScopeHash();
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUTextureFormat surfaceFormat_{WGPUTextureFormat_BGRA8Unorm};
+    rhi::Device* device_{nullptr};
+    rhi::Format surfaceFormat_{rhi::Format::BGRA8Unorm};
     uint32_t sampleCount_{1};
     bool gpuInitialized_{false};
 
@@ -627,22 +626,22 @@ private:
     std::vector<uint32_t> fontStack_{};
     uint32_t activeFontSlot_{0};
 
-    gpu::BindGroupLayoutHandle bindGroupLayout_{};
-    gpu::RenderPipelineHandle pipeline_{};
-    gpu::BufferHandle uniformBuffer_{};
-    gpu::SamplerHandle backdropSampler_{};
-    gpu::TextureHandle fallbackBackdropTexture_{};
-    gpu::TextureViewHandle fallbackBackdropView_{};
-    WGPUTextureView currentBackdropView_{nullptr};
-    gpu::BufferHandle vertexBuffer_{};
-    gpu::BufferHandle indexBuffer_{};
+    rhi::UniqueBindGroupLayout bindGroupLayout_{};
+    rhi::UniqueRenderPipeline pipeline_{};
+    rhi::UniqueBuffer uniformBuffer_{};
+    rhi::UniqueSampler backdropSampler_{};
+    rhi::UniqueTexture fallbackBackdropTexture_{};
+    rhi::UniqueTextureView fallbackBackdropView_{};
+    rhi::TextureViewHandle currentBackdropView_{};
+    rhi::UniqueBuffer vertexBuffer_{};
+    rhi::UniqueBuffer indexBuffer_{};
     size_t vertexCapacity_{0};
     size_t indexCapacity_{0};
     size_t vertexBufferBytes_{0};
     size_t indexBufferBytes_{0};
 
     // Per-frame std::pmr monotonic arena (cleared in O(1) at BeginFrame)
-    static constexpr size_t kArenaBytes = 512 * 1024;
+    static constexpr size_t kArenaBytes{512 * 1024};
     std::vector<std::byte> arenaBacking_{};
     std::pmr::monotonic_buffer_resource frameArena_{};
     std::pmr::vector<UiVertex> vertices_{&frameArena_};

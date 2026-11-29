@@ -11,7 +11,8 @@
    - All C++ code must reside within the root namespace `bgl`.
    - Modules are strictly organized as:
      - `bgl::core`: Math, types, AABB (Arvo algorithm), Ray (Möller-Trumbore), Plane, Frustum, Camera, block-based memory pools, PMR staging arenas, MemoryTracker (RSS RAM / atomic VRAM), POSIX signal handling, C++23 `std::stacktrace` crash diagnosis, NetworkFetcher (HTTP/HTTPS/data/file with progress & cancellation), logging.
-     - `bgl::gpu`: WebGPU device context (`Context`), RAII `Handle<>` wrappers, split Opaque/Skybox/Transparent+Transmission HDR passes, modular `.wgsl` shader pipeline (`ShaderManager` with `#include`/`#pragma once`, `#embed`, and hot-reload), procedural atmospheric skybox (`Skybox`), HDR post-processing pipeline (`PostProcessPass` / `PostProcessPassRender` / `PostProcessPassTargets`: depth linearization, half-res GTAO + bilateral blur, 5-mip Bloom, GPU auto-exposure, Hi-Z SSR, DoF, God Rays, chromatic aberration, 5 color grading presets, Khronos PBR Neutral/AgX/ACES tonemapping, FXAA 3.11), Desktop Compute-Shader 2-Level SAH BVH Hybrid Ray Tracing & Progressive Path Tracer (`RayTracingScene` / `RayTracingSceneBvh`, `RayTracingPass` / `RayTracingPassPipelines` / `RayTracingPassTargets` with 128-slot bindless textures, G-Buffer, RT Shadows, RTAO, GGX Reflections, Temporal/À-Trous denoisers, `WGPUQuerySet` GPU timing; no-op on `BGL_PLATFORM_WASM`), Directional PCF Shadow Mapping (`ShadowPass`), True HDR IBL (`PipelineIBL`), `PipelineRender` / `PipelineEffects` / `PipelineScene`, `DynamicUniformRing<PerDrawUniforms>`, `DynamicInstanceBuffer` (`EXT_mesh_gpu_instancing`), `SpriteRenderer` (2D sprites & 3D HDR billboards), selection outline passes, GPU compute culling (`GpuCuller`) and picking (`GpuRayPicker`), batched 3D wireframe bounding box pipelines (`AabbRenderer`).
+     - `bgl::rhi` (`src/rhi/`, `libbgl_rhi.so`): Backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, generational `Handle<Tag>` / `Unique<H>`, `SlotPool`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends. Raw `<vulkan/vulkan.hpp>`, `<vk_mem_alloc.h>`, and `<webgpu/webgpu.h>` headers are strictly confined to `src/rhi/`.
+     - `bgl::gpu`: RHI-backed GPU device context (`Context`), RAII `Unique*` handles, split Opaque/Skybox/Transparent+Transmission HDR passes, modular `.wgsl` + `#embed` `.spv` shader pipeline (`ShaderManager` with `#include`/`#pragma once`, `#embed`, and hot-reload), procedural atmospheric skybox (`Skybox`), HDR post-processing pipeline (`PostProcessPass` / `PostProcessPassRender` / `PostProcessPassTargets`: depth linearization, half-res GTAO + bilateral blur, 5-mip Bloom, GPU auto-exposure, Hi-Z SSR, DoF, God Rays, chromatic aberration, 5 color grading presets, Khronos PBR Neutral/AgX/ACES tonemapping, FXAA 3.11), Desktop Compute-Shader 2-Level SAH BVH Hybrid Ray Tracing & Progressive Path Tracer (`RayTracingScene` / `RayTracingSceneBvh`, `RayTracingPass` / `RayTracingPassPipelines` / `RayTracingPassTargets` with 128-slot bindless textures, G-Buffer, RT Shadows, RTAO, GGX Reflections, Temporal/À-Trous denoisers, `QuerySetHandle` GPU timing; no-op on `BGL_PLATFORM_WASM`), Directional PCF Shadow Mapping (`ShadowPass`), True HDR IBL (`PipelineIBL`), `PipelineRender` / `PipelineEffects` / `PipelineScene`, `DynamicUniformRing<PerDrawUniforms>`, `DynamicInstanceBuffer` (`EXT_mesh_gpu_instancing`), `SpriteRenderer` (2D sprites & 3D HDR billboards), selection outline passes, GPU compute culling (`GpuCuller`) and picking (`GpuRayPicker`), batched 3D wireframe bounding box pipelines (`AabbRenderer`).
      - `bgl::scene`: High-speed multithreaded glTF ingestion (`FastGltfLoader` + `FastGltfParser` with multi-stage progress & cooperative cancellation), modular texture decoders (PNG, JPEG, WebP, KTX2 Basis Universal, Radiance HDR, OpenEXR), 16x anisotropic filtering, GPU mip-map generation (`mipgen.wgsl`), dynamic spatial Quadtree partitioning (`Quadtree::Refit()`, loose bounds, Hi-Z `OcclusionBuffer`), Möller-Trumbore ray picking.
      - `bgl::text`: Dynamic RGBA8 alpha & SDF font atlas, FreeType 2 glyph rasterization, HarfBuzz Unicode text shaping, 2D batched quad renderer.
      - `bgl::ui`: Single-batch 2D analytical SDF immediate-mode UI studio (`ImmediateUI` + `ImmediateUIWidgets`) with frosted glassmorphic backdrop blur, scrollable dropdown/progress/loading banner widgets, HSV `ColorEdit3`, plus `DebugOverlay` HUD telemetry.
@@ -37,6 +38,7 @@
 6. **Modular Shared Libraries (`.so`):**
    - Built with `-fPIC` into distinct dynamic shared libraries:
      - `libbgl_core.so`
+     - `libbgl_rhi.so`
      - `libbgl_gpu.so`
      - `libbgl_scene.so`
      - `libbgl_text.so`
@@ -46,10 +48,10 @@
      - `libbgl_viewer_lib.so`
 
 7. **Module Layering (`scripts/check_layering.py`):**
-   - `include/bgl` may only include `core/*` and `bgl/*` — **never** WebGPU (`WGPU*`/`webgpu.h`) or `SDL*`.
+   - `include/bgl` may only include `core/*` and `bgl/*` — **never** WebGPU (`WGPU*`/`webgpu.h`), Vulkan (`vulkan.hpp`/`vk_mem_alloc.h`), or `SDL*`.
    - `samples` may only include `bgl/*`.
    - `src/engine` must never include `apps/viewer` or reference `Application`.
-   - `src/core` → `{core}`, `src/audio` → `{core, audio}`, `src/scene` → `{core, scene}`, `src/gpu` → `{core, gpu, scene}`, `src/text` → `{core, gpu, text}`, `src/ui` → `{core, gpu, text, ui}`.
+   - `src/core` → `{core}`, `src/rhi` → `{core, rhi}`, `src/audio` → `{core, audio}`, `src/scene` → `{core, rhi, scene}`, `src/gpu` → `{core, rhi, gpu, scene}`, `src/text` → `{core, rhi, text}`, `src/ui` → `{core, rhi, text, ui}`.
 
 ---
 
@@ -66,6 +68,7 @@ All third-party dependencies are pinned via `conan.lock` and managed determinist
 - `miniaudio/0.11.25` (3D Spatial Audio and Web Audio backend)
 - `freetype/2.13.2` (TrueType font rasterization and glyph metrics)
 - `harfbuzz/11.4.1` (Unicode script and bidirectional text shaping)
+- `vulkan-headers/1.4.357.0` & `vulkan-memory-allocator/3.3.0` (Vulkan C++ headers and GPU allocator)
 - `gtest/1.17.0` (Unit testing framework)
 
 ---

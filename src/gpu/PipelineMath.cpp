@@ -17,28 +17,28 @@ glm::vec3 PipelineManager::EvaluateBeerLambertVolumeAttenuation(const glm::vec3&
     if (thickness <= 0.0f || attenuationDistance >= 1e8f) {
         return glm::vec3{1.0f};
     }
-    const float attDist = std::max(attenuationDistance, 1e-4f);
-    const glm::vec3 safeColor = glm::clamp(attenuationColor, glm::vec3{1e-4f}, glm::vec3{1.0f});
-    const glm::vec3 extinction = -glm::log(safeColor) / attDist;
-    const float opticalPath = thickness / std::max(NdotV, 0.1f);
+    const float attDist{std::max(attenuationDistance, 1e-4f)};
+    const glm::vec3 safeColor{glm::clamp(attenuationColor, glm::vec3{1e-4f}, glm::vec3{1.0f})};
+    const glm::vec3 extinction{-glm::log(safeColor) / attDist};
+    const float opticalPath{thickness / std::max(NdotV, 0.1f)};
     return glm::exp(-extinction * opticalPath);
 }
 
 glm::vec3 PipelineManager::EvaluateBloomThreshold(const glm::vec3& color, float exposure, float threshold) noexcept {
-    const glm::vec3 exposed = color * exposure;
-    const float lum = glm::dot(exposed, glm::vec3{0.2126f, 0.7152f, 0.0722f});
+    const glm::vec3 exposed{color * exposure};
+    const float lum{glm::dot(exposed, glm::vec3{0.2126f, 0.7152f, 0.0722f})};
     if (lum <= threshold) {
         return glm::vec3{0.0f};
     }
-    const float factor = (lum - threshold) / std::max(lum, 1e-4f);
+    const float factor{(lum - threshold) / std::max(lum, 1e-4f)};
     return exposed * factor;
 }
 
 float PipelineManager::EvaluateScreenSpaceOcclusionFactor(float depthCenter, float depthNeighbor, float radius,
                                                           float bias) noexcept {
-    const float diff = depthCenter - depthNeighbor;
+    const float diff{depthCenter - depthNeighbor};
     if (diff > bias && diff < radius) {
-        const float occ = (diff - bias) / std::max(radius - bias, 1e-4f);
+        const float occ{(diff - bias) / std::max(radius - bias, 1e-4f)};
         return std::clamp(1.0f - occ, 0.0f, 1.0f);
     }
     return 1.0f;
@@ -72,7 +72,7 @@ float PipelineManager::EvaluateSnowAccumulationFactor(float normalY, float inten
 namespace {
 
 [[nodiscard]] inline float WrapHour24(float hour) noexcept {
-    float wrapped = std::fmod(hour, 24.0f);
+    float wrapped{std::fmod(hour, 24.0f)};
     return (wrapped < 0.0f) ? (wrapped + 24.0f) : wrapped;
 }
 
@@ -110,32 +110,32 @@ float PipelineManager::EvaluateSmokeDensity(float worldY, float intensity) noexc
 }
 
 glm::vec3 PipelineManager::EvaluateDiurnalSunRadiance(float timeOfDayHours) noexcept {
-    const float solarElev = ComputeSolarElevation(timeOfDayHours);
+    const float solarElev{ComputeSolarElevation(timeOfDayHours)};
     const glm::vec3 noonSun{1.0f, 0.98f, 0.95f};
     const glm::vec3 goldenSun{1.0f, 0.48f, 0.18f};
     const glm::vec3 nightMoon{0.28f, 0.44f, 0.78f};
 
     if (solarElev >= 0.35f) {
-        const float t = std::clamp((solarElev - 0.35f) / 0.65f, 0.0f, 1.0f);
+        const float t{std::clamp((solarElev - 0.35f) / 0.65f, 0.0f, 1.0f)};
         return glm::mix(goldenSun * 2.2f, noonSun * 3.14159265f, t);
     } else if (solarElev >= -0.10f) {
-        const float t = std::clamp((solarElev + 0.10f) / 0.45f, 0.0f, 1.0f);
+        const float t{std::clamp((solarElev + 0.10f) / 0.45f, 0.0f, 1.0f)};
         return glm::mix(nightMoon * 0.55f, goldenSun * 2.2f, t);
     }
     return nightMoon * 0.55f;
 }
 
 glm::vec3 PipelineManager::EvaluateDiurnalAmbientScale(float timeOfDayHours) noexcept {
-    const float solarElev = ComputeSolarElevation(timeOfDayHours);
+    const float solarElev{ComputeSolarElevation(timeOfDayHours)};
     const glm::vec3 dayScale{1.0f, 1.0f, 1.0f};
     const glm::vec3 duskScale{0.82f, 0.60f, 0.52f};
     const glm::vec3 nightScale{0.16f, 0.22f, 0.38f};
 
     if (solarElev >= 0.25f) {
-        const float t = std::clamp((solarElev - 0.25f) / 0.75f, 0.0f, 1.0f);
+        const float t{std::clamp((solarElev - 0.25f) / 0.75f, 0.0f, 1.0f)};
         return glm::mix(duskScale, dayScale, t);
     } else if (solarElev >= -0.15f) {
-        const float t = std::clamp((solarElev + 0.15f) / 0.40f, 0.0f, 1.0f);
+        const float t{std::clamp((solarElev + 0.15f) / 0.40f, 0.0f, 1.0f)};
         return glm::mix(nightScale, duskScale, t);
     }
     return nightScale;
@@ -163,8 +163,8 @@ glm::vec3 PipelineManager::EvaluateLodHeatmapColor(uint32_t lodLevel, float tran
         {0.98f, 0.45f, 0.10f}, // LOD2: Deep Orange
         {0.95f, 0.16f, 0.22f}  // LOD3: Crimson Red
     }};
-    const uint32_t cur = std::min(lodLevel, 3u);
-    const uint32_t next = std::min(cur + 1u, 3u);
+    const uint32_t cur{std::min(lodLevel, 3u)};
+    const uint32_t next{std::min(cur + 1u, 3u)};
     return glm::mix(kPalette[cur], kPalette[next], std::clamp(transition, 0.0f, 1.0f));
 }
 
@@ -173,7 +173,7 @@ float PipelineManager::EvaluateBayerDither4x4(uint32_t x, uint32_t y) noexcept {
                                             4.0f / 16.0f, 14.0f / 16.0f, 6.0f / 16.0f, 3.0f / 16.0f, 11.0f / 16.0f,
                                             1.0f / 16.0f, 9.0f / 16.0f, 15.0f / 16.0f, 7.0f / 16.0f, 13.0f / 16.0f,
                                             5.0f / 16.0f}};
-    const uint32_t idx = ((y & 3u) * 4u) + (x & 3u);
+    const uint32_t idx{((y & 3u) * 4u) + (x & 3u)};
     return kBayer[idx];
 }
 
@@ -181,15 +181,8 @@ bool PipelineManager::IsMaterialTransparentOrTransmissive(const scene::Material&
     return mat.alphaMode == scene::AlphaMode::Blend || mat.transmissionFactor > 0.001f;
 }
 
-WGPUBlendState PipelineManager::GetTransparentBlendState() noexcept {
-    WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
-    blend.color.operation = WGPUBlendOperation_Add;
-    blend.color.srcFactor = WGPUBlendFactor_SrcAlpha;
-    blend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
-    blend.alpha.operation = WGPUBlendOperation_Add;
-    blend.alpha.srcFactor = WGPUBlendFactor_One;
-    blend.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
-    return blend;
+rhi::BlendState PipelineManager::GetTransparentBlendState() noexcept {
+    return rhi::BlendState::AlphaBlend();
 }
 
 } // namespace bgl::gpu

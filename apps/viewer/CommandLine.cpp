@@ -86,7 +86,7 @@ constexpr std::array<RangeOpt<uint32_t>, 2> kUIntOpts{
     {{"-w", "--width", "<pixels>", "Window width in pixels [64-16384] (default: 1280)", &CliOptions::width, 64, 16384},
      {"-H", "--height", "<pixels>", "Window height in pixels [64-16384] (default: 720)", &CliOptions::height, 64,
       16384}}};
-constexpr std::array<BoolOpt, 13> kBoolOpts{
+constexpr std::array<BoolOpt, 14> kBoolOpts{
     {{"skybox", "Procedural atmospheric skybox", &CliOptions::enableSkybox},
      {"hud", "In-engine Debug Overlay HUD", &CliOptions::enableDebugOverlay},
      {"bounds", "3D wireframe bounding boxes", &CliOptions::enableBoundingBoxes},
@@ -99,7 +99,8 @@ constexpr std::array<BoolOpt, 13> kBoolOpts{
      {"occlusion", "Quadtree hierarchical occlusion culling", &CliOptions::enableOcclusionCulling},
      {"lod", "Multi-level mesh & shader LOD system", &CliOptions::enableLod},
      {"auto-lod", "Adaptive 60 FPS Auto-LOD scaling", &CliOptions::enableAutoLod},
-     {"day-night-cycle", "Automatic day/night sun & moon cycle", &CliOptions::enableDayNightCycle}}};
+     {"day-night-cycle", "Automatic day/night sun & moon cycle", &CliOptions::enableDayNightCycle},
+     {"validation", "RHI / Vulkan API validation layers", &CliOptions::enableValidation}}};
 constexpr std::array<RangeOpt<float>, 5> kFloatOpts{
     {{"", "--lod-bias", "<0.25-4.0>", "Screen-Space Error LOD bias multiplier (default: 1.0)", &CliOptions::lodBias,
       0.25f, 4.0f},
@@ -125,7 +126,7 @@ constexpr std::array<PresetOpt, 5> kPresets{
 
 [[nodiscard]] std::optional<uint32_t> LookupChoice(std::span<const EnumChoice> choices,
                                                    std::string_view token) noexcept {
-    const auto it = std::ranges::find(choices, token, &EnumChoice::name);
+    const auto it{std::ranges::find(choices, token, &EnumChoice::name)};
     return it != choices.end() ? std::optional<uint32_t>{it->value} : std::nullopt;
 }
 
@@ -224,7 +225,7 @@ template <typename Range, typename ApplyFn>
     if (DispatchValue(kFloatOpts, flag, inlineVal, args, index, [&](const RangeOpt<float>& e, std::string_view val) {
             if (const auto n = TryParseNumber<float>(val); n && std::isfinite(*n)) {
                 if (e.wrapMod24) {
-                    const float wrapped = std::fmod(*n, 24.0f);
+                    const float wrapped{std::fmod(*n, 24.0f)};
                     opt.*(e.field) = wrapped < 0.0f ? wrapped + 24.0f : wrapped;
                 } else {
                     opt.*(e.field) = std::clamp(*n, e.minVal, e.maxVal);
@@ -234,7 +235,7 @@ template <typename Range, typename ApplyFn>
         return true;
     }
     return DispatchValue(kEnumOpts, flag, inlineVal, args, index, [&](const EnumOpt& e, std::string_view val) {
-        if (const auto choice = LookupChoice(e.choices, val)) {
+        if (const auto choice{LookupChoice(e.choices, val)}) {
             opt.*(e.field) = *choice;
         }
     });
@@ -246,8 +247,8 @@ void PrintRow(std::string_view label, std::string_view desc) {
 
 template <typename OptT>
 void PrintOptionRow(const OptT& opt) {
-    const std::string flag =
-        opt.shortFlag.empty() ? std::string{opt.longFlag} : std::format("{}, {}", opt.shortFlag, opt.longFlag);
+    const std::string flag{opt.shortFlag.empty() ? std::string{opt.longFlag}
+                                                 : std::format("{}, {}", opt.shortFlag, opt.longFlag)};
     PrintRow(opt.hint.empty() ? flag : std::format("{} {}", flag, opt.hint), opt.help);
 }
 
@@ -305,9 +306,17 @@ CliOptions CliOptions::Parse(std::span<const char* const> args) {
             opt.headless = true;
             continue;
         }
+        if (MatchFlag(flag, "-b", "--backend")) {
+            if (const auto val = ConsumeValue(inlineVal, args, i)) {
+                if (const auto parsed = core::ParseBackendType(*val)) {
+                    opt.backend = *parsed;
+                }
+            }
+            continue;
+        }
         if (flag == "--test-crash") {
             opt.testCrash = true;
-            std::optional<std::string_view> sig = inlineVal;
+            std::optional<std::string_view> sig{inlineVal};
             if (!sig.has_value() && i + 1 < args.size() && args[i + 1] && args[i + 1][0] != '-') {
                 sig = std::string_view{args[++i]};
             }
@@ -359,6 +368,7 @@ void CliOptions::PrintHelp(std::string_view programName) {
     PrintRow("-h, --help", "Show this help message and exit");
     PrintRow("-v, --version", "Print engine version information and exit");
     PrintRow("--formats", "Display compiled asset, texture, font, and audio support");
+    PrintRow("-b, --backend <auto|vulkan|webgpu>", "Select runtime RHI graphics backend (default: auto)");
     std::ranges::for_each(kStringOpts, [](const auto& o) { PrintOptionRow(o); });
     std::ranges::for_each(kUIntOpts, [](const auto& o) { PrintOptionRow(o); });
 
@@ -390,7 +400,7 @@ void CliOptions::PrintHelp(std::string_view programName) {
 }
 
 void CliOptions::PrintVersion() {
-    std::cout << std::format("{} (bgl_viewer version {}) [C++23 WebGPU glTF 2.1 Engine]\n", kEngineName,
+    std::cout << std::format("{} (bgl_viewer version {}) [C++23 Vulkan 1.3 / WebGPU glTF 2.1 Engine]\n", kEngineName,
                              kEngineVersion);
 }
 

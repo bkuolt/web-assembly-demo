@@ -11,51 +11,43 @@
 #include "scene/Scene.hpp"
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <numeric>
-
-#if defined(BGL_PLATFORM_NATIVE)
-#include <webgpu/wgpu.h>
-#endif
+#include <span>
+#include <string_view>
 
 namespace bgl::gpu {
 
 namespace {
 
-void UploadOrRecreateStorageBuffer(WGPUDevice device, WGPUQueue queue, BufferHandle& buffer, uint64_t& capacityBytes,
-                                   const void* data, uint64_t dataBytes, const char* label) {
-#if defined(BGL_PLATFORM_NATIVE)
-    if (!device || !queue) {
+void UploadOrRecreateStorageBuffer(rhi::Device* device, BufferHandle& buffer, uint64_t& capacityBytes, const void* data,
+                                   uint64_t dataBytes, std::string_view label) {
+    if (!device || !device->IsValid()) {
         return;
     }
-    const uint64_t safeBytes = std::max<uint64_t>(16u, (dataBytes + 15u) & ~uint64_t{15});
+    const uint64_t safeBytes{std::max<uint64_t>(16u, (dataBytes + 15u) & ~uint64_t{15})};
     if (!buffer || safeBytes > capacityBytes) {
         if (buffer) {
             core::MemoryTracker::Instance().TrackBufferFree(capacityBytes);
             buffer.Reset();
             capacityBytes = 0;
         }
-        WGPUBufferDescriptor desc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        desc.size = safeBytes;
-        desc.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
-        desc.label = ToWgpuStringView(label);
-        buffer = wgpuDeviceCreateBuffer(device, &desc);
-        if (buffer) {
+        auto res = device->CreateBuffer({
+            .label = label,
+            .size = safeBytes,
+            .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst,
+        });
+        if (res) {
+            buffer = std::move(*res);
             capacityBytes = safeBytes;
             core::MemoryTracker::Instance().TrackBufferAlloc(capacityBytes);
         }
     }
     if (buffer && data && dataBytes > 0) {
-        wgpuQueueWriteBuffer(queue, buffer.Get(), 0, data, dataBytes);
+        device->WriteBufferBytes(
+            buffer.Get(), 0,
+            std::span<const std::byte>{static_cast<const std::byte*>(data), static_cast<size_t>(dataBytes)});
     }
-#else
-    (void)device;
-    (void)queue;
-    (void)buffer;
-    (void)capacityBytes;
-    (void)data;
-    (void)dataBytes;
-    (void)label;
-#endif
 }
 
 void FreeTrackedBuffer(BufferHandle& buffer, uint64_t& bytes) noexcept {
@@ -67,7 +59,7 @@ void FreeTrackedBuffer(BufferHandle& buffer, uint64_t& bytes) noexcept {
 }
 
 [[nodiscard]] uint32_t PackMaterialFlags(const scene::Material& mat) noexcept {
-    uint32_t flags = 0u;
+    uint32_t flags{0u};
     if (mat.baseColorTextureIndex >= 0) {
         flags |= MaterialFlags::HasBaseColorTex;
     }
@@ -129,80 +121,59 @@ void RayTracingScene::Shutdown() noexcept {
     fallbackWhiteView_ = nullptr;
     defaultSampler_ = nullptr;
     device_ = nullptr;
-    queue_ = nullptr;
     supportsBindlessTextures_ = false;
     initialized_ = false;
 }
 
-core::Result<void> RayTracingScene::Initialize(WGPUDevice device, WGPUQueue queue, bool supportsBindlessTextures,
-                                               WGPUTextureView fallbackWhiteView, WGPUSampler defaultSampler) {
+core::Result<void> RayTracingScene::Initialize(rhi::Device* device, bool supportsBindlessTextures,
+                                               rhi::TextureViewHandle fallbackWhiteView,
+                                               rhi::SamplerHandle defaultSampler) {
     Shutdown();
     device_ = device;
-    queue_ = queue;
     supportsBindlessTextures_ = supportsBindlessTextures;
     fallbackWhiteView_ = fallbackWhiteView;
     defaultSampler_ = defaultSampler;
 
-#if defined(BGL_PLATFORM_NATIVE)
-    if (!device_ || !queue_) {
-        return std::unexpected("Cannot initialize RayTracingScene without valid device and queue");
+    if (!device_ || !device_->IsValid()) {
+        return std::unexpected("Cannot initialize RayTracingScene without a valid RHI device");
     }
 
     // Group 1: 6 read-only storage buffers (TLAS, Instances, BLAS, Indices, Vertices, Materials)
-    constexpr std::array<uint64_t, 6> kMinBindingSizes{
-        sizeof(RtBvhNode), sizeof(RtInstance), sizeof(RtBvhNode),
-        sizeof(uint32_t),  sizeof(RtVertex),   sizeof(RtMaterial),
-    };
-    std::array<WGPUBindGroupLayoutEntry, 6> entries{};
-    for (uint32_t i = 0; i < 6u; ++i) {
-        entries[i] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        entries[i].binding = i;
-        entries[i].visibility = WGPUShaderStage_Compute;
-        entries[i].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
-        entries[i].buffer.minBindingSize = kMinBindingSizes[i];
-    }
-
-    WGPUBindGroupLayoutDescriptor bglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    bglDesc.entryCount = entries.size();
-    bglDesc.entries = entries.data();
-    bglDesc.label = ToWgpuStringView("RayTracingScene_BGL");
-    sceneBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bglDesc);
-    if (!sceneBgl_) {
+    const std::array<rhi::BindGroupLayoutEntry, 6> entries{{
+        rhi::BindGroupLayoutEntry::StorageBuffer(0, rhi::ShaderStage::Compute, true, false, sizeof(RtBvhNode)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(1, rhi::ShaderStage::Compute, true, false, sizeof(RtInstance)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(2, rhi::ShaderStage::Compute, true, false, sizeof(RtBvhNode)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(3, rhi::ShaderStage::Compute, true, false, sizeof(uint32_t)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(4, rhi::ShaderStage::Compute, true, false, sizeof(RtVertex)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(5, rhi::ShaderStage::Compute, true, false, sizeof(RtMaterial)),
+    }};
+    auto bglRes = device_->CreateBindGroupLayout({
+        .label = "RayTracingScene_BGL",
+        .entries = entries,
+    });
+    if (!bglRes) {
         Shutdown();
         return std::unexpected("Failed to create RayTracingScene bind group layout");
     }
+    sceneBgl_ = std::move(*bglRes);
 
     if (supportsBindlessTextures_) {
-        WGPUBindGroupLayoutEntryExtras texArrayExtras{};
-        texArrayExtras.chain.sType = static_cast<WGPUSType>(WGPUSType_BindGroupLayoutEntryExtras);
-        texArrayExtras.count = kMaxBindlessTextures;
-
-        std::array<WGPUBindGroupLayoutEntry, 2> bindlessEntries{};
-        bindlessEntries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        bindlessEntries[0].binding = 0;
-        bindlessEntries[0].visibility = WGPUShaderStage_Compute;
-        bindlessEntries[0].sampler.type = WGPUSamplerBindingType_Filtering;
-
-        bindlessEntries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        bindlessEntries[1].nextInChain = &texArrayExtras.chain;
-        bindlessEntries[1].binding = 1;
-        bindlessEntries[1].visibility = WGPUShaderStage_Compute;
-        bindlessEntries[1].texture.sampleType = WGPUTextureSampleType_Float;
-        bindlessEntries[1].texture.viewDimension = WGPUTextureViewDimension_2D;
-        bindlessEntries[1].texture.multisampled = WGPU_FALSE;
-        bindlessEntries[1].bindingArraySize = kMaxBindlessTextures;
-
-        WGPUBindGroupLayoutDescriptor blDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        blDesc.entryCount = bindlessEntries.size();
-        blDesc.entries = bindlessEntries.data();
-        blDesc.label = ToWgpuStringView("RayTracingBindless_BGL");
-        bindlessBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &blDesc);
-        if (!bindlessBgl_) {
+        const std::array<rhi::BindGroupLayoutEntry, 2> bindlessEntries{{
+            rhi::BindGroupLayoutEntry::Sampler(0, rhi::ShaderStage::Compute, rhi::SamplerBindingType::Filtering),
+            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Compute, rhi::TextureSampleType::Float,
+                                               rhi::TextureViewDimension::View2D, false, kMaxBindlessTextures),
+        }};
+        if (auto blRes = device_->CreateBindGroupLayout({
+                .label = "RayTracingBindless_BGL",
+                .entries = bindlessEntries,
+            });
+            blRes) {
+            bindlessBgl_ = std::move(*blRes);
+        } else {
             BGL_LOG_WARN("Bindless texture array BGL creation failed; falling back to factor-only hit shading");
             supportsBindlessTextures_ = false;
         }
     }
-#endif
 
     initialized_ = true;
     return {};
@@ -220,12 +191,12 @@ void RayTracingScene::BuildFromScene(const scene::Scene& scene) {
     stats_ = {};
 
     // 1. Pack materials (index 0 = default PBR material fallback if prim.materialIndex < 0)
-    const uint32_t maxTexSlot = supportsBindlessTextures_ ? (kMaxBindlessTextures - 1u) : 0u;
+    const uint32_t maxTexSlot{supportsBindlessTextures_ ? (kMaxBindlessTextures - 1u) : 0u};
     auto mapTexSlot = [maxTexSlot](int texIdx) -> int32_t {
         if (texIdx < 0 || maxTexSlot == 0u) {
             return 0;
         }
-        const uint32_t slot = static_cast<uint32_t>(texIdx) + 1u;
+        const uint32_t slot{static_cast<uint32_t>(texIdx) + 1u};
         return (slot <= maxTexSlot) ? static_cast<int32_t>(slot) : 0;
     };
 
@@ -296,14 +267,14 @@ void RayTracingScene::BuildFromScene(const scene::Scene& scene) {
     std::vector<PrimBuildResult> buildResults(uniquePrims.size());
 
     auto buildOne = [&](size_t idx) {
-        const scene::MeshPrimitive& prim = *uniquePrims[idx];
-        auto& out = buildResults[idx];
+        const scene::MeshPrimitive& prim{*uniquePrims[idx]};
+        auto& out{buildResults[idx]};
 
         const auto& srcVerts = (!prim.baseVertices.empty() && prim.baseVertices.size() == prim.vertices.size())
                                    ? prim.baseVertices
                                    : prim.vertices;
         out.verts.resize(srcVerts.size());
-        for (size_t v = 0; v < srcVerts.size(); ++v) {
+        for (size_t v{0}; v < srcVerts.size(); ++v) {
             out.verts[v].posU = glm::vec4{srcVerts[v].position, srcVerts[v].uv.x};
             out.verts[v].normV = glm::vec4{srcVerts[v].normal, srcVerts[v].uv.y};
             out.bounds.Expand(srcVerts[v].position);
@@ -329,15 +300,15 @@ void RayTracingScene::BuildFromScene(const scene::Scene& scene) {
         buildOne(0);
     }
 #else
-    for (size_t i = 0; i < uniquePrims.size(); ++i) {
+    for (size_t i{0}; i < uniquePrims.size(); ++i) {
         buildOne(i);
     }
 #endif
 
     // 4. Concatenate primitive BLASes into flat global buffers
-    size_t totalVerts = 0;
-    size_t totalIndices = 0;
-    size_t totalNodes = 0;
+    size_t totalVerts{0};
+    size_t totalIndices{0};
+    size_t totalNodes{0};
     for (const auto& br : buildResults) {
         totalVerts += br.verts.size();
         totalIndices += br.triIndices.size();
@@ -347,9 +318,9 @@ void RayTracingScene::BuildFromScene(const scene::Scene& scene) {
     indices_.reserve(totalIndices);
     blasNodes_.reserve(totalNodes);
 
-    uint32_t builtBlasCount = 0;
-    for (size_t i = 0; i < uniquePrims.size(); ++i) {
-        const auto& br = buildResults[i];
+    uint32_t builtBlasCount{0};
+    for (size_t i{0}; i < uniquePrims.size(); ++i) {
+        const auto& br{buildResults[i]};
         if (br.nodes.empty() || br.triIndices.empty()) {
             continue;
         }
@@ -390,32 +361,31 @@ void RayTracingScene::UpdateTlas(const scene::Scene& scene) {
 }
 
 void RayTracingScene::UploadStaticGeometryBuffers() {
-    if (!initialized_ || !device_ || !queue_) {
+    if (!initialized_ || !device_ || !device_->IsValid()) {
         return;
     }
-    UploadOrRecreateStorageBuffer(device_, queue_, blasNodesBuffer_, blasBufferBytes_, blasNodes_.data(),
+    UploadOrRecreateStorageBuffer(device_, blasNodesBuffer_, blasBufferBytes_, blasNodes_.data(),
                                   blasNodes_.size() * sizeof(RtBvhNode), "RT_BLASNodes_SSBO");
-    UploadOrRecreateStorageBuffer(device_, queue_, indicesBuffer_, indicesBufferBytes_, indices_.data(),
+    UploadOrRecreateStorageBuffer(device_, indicesBuffer_, indicesBufferBytes_, indices_.data(),
                                   indices_.size() * sizeof(uint32_t), "RT_Indices_SSBO");
-    UploadOrRecreateStorageBuffer(device_, queue_, verticesBuffer_, verticesBufferBytes_, vertices_.data(),
+    UploadOrRecreateStorageBuffer(device_, verticesBuffer_, verticesBufferBytes_, vertices_.data(),
                                   vertices_.size() * sizeof(RtVertex), "RT_Vertices_SSBO");
-    UploadOrRecreateStorageBuffer(device_, queue_, materialsBuffer_, materialsBufferBytes_, materials_.data(),
+    UploadOrRecreateStorageBuffer(device_, materialsBuffer_, materialsBufferBytes_, materials_.data(),
                                   materials_.size() * sizeof(RtMaterial), "RT_Materials_SSBO");
 }
 
 void RayTracingScene::UploadTlasBuffers() {
-    if (!initialized_ || !device_ || !queue_) {
+    if (!initialized_ || !device_ || !device_->IsValid()) {
         return;
     }
-    UploadOrRecreateStorageBuffer(device_, queue_, tlasNodesBuffer_, tlasBufferBytes_, tlasNodes_.data(),
+    UploadOrRecreateStorageBuffer(device_, tlasNodesBuffer_, tlasBufferBytes_, tlasNodes_.data(),
                                   tlasNodes_.size() * sizeof(RtBvhNode), "RT_TLASNodes_SSBO");
-    UploadOrRecreateStorageBuffer(device_, queue_, instancesBuffer_, instancesBufferBytes_, instances_.data(),
+    UploadOrRecreateStorageBuffer(device_, instancesBuffer_, instancesBufferBytes_, instances_.data(),
                                   instances_.size() * sizeof(RtInstance), "RT_Instances_SSBO");
 }
 
 void RayTracingScene::RebuildBindGroups(const scene::Scene* scene) {
-#if defined(BGL_PLATFORM_NATIVE)
-    if (!initialized_ || !device_ || !sceneBgl_) {
+    if (!initialized_ || !device_ || !device_->IsValid() || !sceneBgl_) {
         return;
     }
     sceneBindGroup_.Reset();
@@ -427,68 +397,59 @@ void RayTracingScene::RebuildBindGroups(const scene::Scene* scene) {
         return;
     }
 
-    std::array<WGPUBindGroupEntry, 6> entries{};
-    auto bindBuf = [&](uint32_t idx, WGPUBuffer buf, uint64_t size) {
-        entries[idx] = WGPU_BIND_GROUP_ENTRY_INIT;
-        entries[idx].binding = idx;
-        entries[idx].buffer = buf;
-        entries[idx].offset = 0;
-        entries[idx].size = size;
-    };
-    bindBuf(0, tlasNodesBuffer_.Get(), std::max<uint64_t>(sizeof(RtBvhNode), tlasNodes_.size() * sizeof(RtBvhNode)));
-    bindBuf(1, instancesBuffer_.Get(), std::max<uint64_t>(sizeof(RtInstance), instances_.size() * sizeof(RtInstance)));
-    bindBuf(2, blasNodesBuffer_.Get(), std::max<uint64_t>(sizeof(RtBvhNode), blasNodes_.size() * sizeof(RtBvhNode)));
-    bindBuf(3, indicesBuffer_.Get(), std::max<uint64_t>(sizeof(uint32_t), indices_.size() * sizeof(uint32_t)));
-    bindBuf(4, verticesBuffer_.Get(), std::max<uint64_t>(sizeof(RtVertex), vertices_.size() * sizeof(RtVertex)));
-    bindBuf(5, materialsBuffer_.Get(), std::max<uint64_t>(sizeof(RtMaterial), materials_.size() * sizeof(RtMaterial)));
+    const std::array<rhi::BindGroupEntry, 6> entries{{
+        rhi::BindGroupEntry::Buffer(0, tlasNodesBuffer_.Get(), 0,
+                                    std::max<uint64_t>(sizeof(RtBvhNode), tlasNodes_.size() * sizeof(RtBvhNode))),
+        rhi::BindGroupEntry::Buffer(1, instancesBuffer_.Get(), 0,
+                                    std::max<uint64_t>(sizeof(RtInstance), instances_.size() * sizeof(RtInstance))),
+        rhi::BindGroupEntry::Buffer(2, blasNodesBuffer_.Get(), 0,
+                                    std::max<uint64_t>(sizeof(RtBvhNode), blasNodes_.size() * sizeof(RtBvhNode))),
+        rhi::BindGroupEntry::Buffer(3, indicesBuffer_.Get(), 0,
+                                    std::max<uint64_t>(sizeof(uint32_t), indices_.size() * sizeof(uint32_t))),
+        rhi::BindGroupEntry::Buffer(4, verticesBuffer_.Get(), 0,
+                                    std::max<uint64_t>(sizeof(RtVertex), vertices_.size() * sizeof(RtVertex))),
+        rhi::BindGroupEntry::Buffer(5, materialsBuffer_.Get(), 0,
+                                    std::max<uint64_t>(sizeof(RtMaterial), materials_.size() * sizeof(RtMaterial))),
+    }};
 
-    WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    bgDesc.layout = sceneBgl_.Get();
-    bgDesc.entryCount = entries.size();
-    bgDesc.entries = entries.data();
-    bgDesc.label = ToWgpuStringView("RayTracingScene_BindGroup");
-    sceneBindGroup_ = wgpuDeviceCreateBindGroup(device_, &bgDesc);
-    stats_.hasGpuBuffers = (sceneBindGroup_ != nullptr);
+    if (auto bgRes = device_->CreateBindGroup({
+            .label = "RayTracingScene_BindGroup",
+            .layout = sceneBgl_.Get(),
+            .entries = entries,
+        });
+        bgRes) {
+        sceneBindGroup_ = std::move(*bgRes);
+    }
+    stats_.hasGpuBuffers = static_cast<bool>(sceneBindGroup_);
 
     if (supportsBindlessTextures_ && bindlessBgl_ && fallbackWhiteView_ && defaultSampler_) {
-        std::array<WGPUTextureView, kMaxBindlessTextures> texViews{};
+        std::array<rhi::TextureViewHandle, kMaxBindlessTextures> texViews{};
         texViews.fill(fallbackWhiteView_);
-        uint32_t boundCount = 1u; // slot 0 = white fallback
+        uint32_t boundCount{1u}; // slot 0 = white fallback
         if (scene) {
-            const size_t copyCount = std::min<size_t>(scene->gpuTextures.size(), kMaxBindlessTextures - 1u);
-            for (size_t i = 0; i < copyCount; ++i) {
+            const size_t copyCount{std::min<size_t>(scene->gpuTextures.size(), kMaxBindlessTextures - 1u)};
+            for (size_t i{0}; i < copyCount; ++i) {
                 if (scene->gpuTextures[i].view) {
-                    texViews[i + 1u] = scene->gpuTextures[i].view;
+                    texViews[i + 1u] = scene->gpuTextures[i].view.Get();
                     ++boundCount;
                 }
             }
         }
         stats_.bindlessTextureCount = boundCount;
 
-        WGPUBindGroupEntry samplerEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-        samplerEntry.binding = 0;
-        samplerEntry.sampler = defaultSampler_;
-
-        WGPUBindGroupEntryExtras texArrayExtras{};
-        texArrayExtras.chain.sType = static_cast<WGPUSType>(WGPUSType_BindGroupEntryExtras);
-        texArrayExtras.textureViews = texViews.data();
-        texArrayExtras.textureViewCount = texViews.size();
-
-        WGPUBindGroupEntry texArrayEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-        texArrayEntry.nextInChain = &texArrayExtras.chain;
-        texArrayEntry.binding = 1;
-
-        std::array<WGPUBindGroupEntry, 2> blEntries{samplerEntry, texArrayEntry};
-        WGPUBindGroupDescriptor blBgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        blBgDesc.layout = bindlessBgl_.Get();
-        blBgDesc.entryCount = blEntries.size();
-        blBgDesc.entries = blEntries.data();
-        blBgDesc.label = ToWgpuStringView("RayTracingBindless_BindGroup");
-        bindlessBindGroup_ = wgpuDeviceCreateBindGroup(device_, &blBgDesc);
+        const std::array<rhi::BindGroupEntry, 2> blEntries{{
+            rhi::BindGroupEntry::Sampler(0, defaultSampler_),
+            rhi::BindGroupEntry::TextureViewArray(1, texViews),
+        }};
+        if (auto blBgRes = device_->CreateBindGroup({
+                .label = "RayTracingBindless_BindGroup",
+                .layout = bindlessBgl_.Get(),
+                .entries = blEntries,
+            });
+            blBgRes) {
+            bindlessBindGroup_ = std::move(*blBgRes);
+        }
     }
-#else
-    (void)scene;
-#endif
 }
 
 } // namespace bgl::gpu

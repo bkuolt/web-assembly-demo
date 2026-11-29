@@ -1,6 +1,6 @@
 /**
  * @file EngineCore.hpp
- * @brief Reusable engine runtime: native window, WebGPU context, scene loading, picking, sun/time-of-day
+ * @brief Reusable engine runtime: native window, RHI graphics context, scene loading, picking, sun/time-of-day
  *        and the full HDR frame render sequence. Contains no viewer UI or hotkeys.
  */
 #ifndef BGL_ENGINE_ENGINECORE_HPP
@@ -37,6 +37,9 @@ struct EngineCoreConfig {
     uint32_t width{1280};
     uint32_t height{720};
     std::string windowTitle{}; ///< Empty = bgl::kEngineName
+    core::BackendType backend{core::BackendType::Auto};
+    bool headless{false};
+    bool enableValidation{false};
 };
 
 /**
@@ -50,7 +53,7 @@ public:
     EngineCore(const EngineCore&) = delete;
     EngineCore& operator=(const EngineCore&) = delete;
 
-    /** @brief Creates window (native), WebGPU context, pipelines, skybox, audio, glTF loader. Does NOT load a scene. */
+    /** @brief Creates window (native), RHI context, pipelines, skybox, audio, glTF loader. Does NOT load a scene. */
     core::Result<void> Initialize(const EngineCoreConfig& config);
 
     /** @brief Advances engine simulation: shader hot-reload, animation, quadtree refit, weather, auto-LOD, day/night,
@@ -198,7 +201,7 @@ protected:
      */
     virtual void OnPrepareOverlay() {}
     /** @brief Called inside Render() after tonemapping, with the swapchain pass still open. Override to draw HUD/UI. */
-    virtual void OnRenderOverlay(WGPURenderPassEncoder swapchainPass) { (void)swapchainPass; }
+    virtual void OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) { (void)swapchainPass; }
 
     void ActivateScene(std::shared_ptr<scene::Scene> scene, std::string_view sourceUri);
     void CacheSceneMetrics();

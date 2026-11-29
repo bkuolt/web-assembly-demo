@@ -28,37 +28,37 @@ TEST(SpriteTextureTest, FactoriesValidateInputsAndGenerateUniqueTextures) {
     EXPECT_EQ(bgl::SpriteTexture::FromRGBA8(smallBuf, 0, 1), nullptr);
     EXPECT_EQ(bgl::SpriteTexture::FromRGBA8(smallBuf, 2, 2), nullptr);
 
-    auto solid = bgl::SpriteTexture::CreateSolid({0.2f, 0.4f, 0.8f, 1.0f});
+    auto solid{bgl::SpriteTexture::CreateSolid({0.2f, 0.4f, 0.8f, 1.0f})};
     ASSERT_NE(solid, nullptr);
     EXPECT_TRUE(solid->IsValid());
     EXPECT_EQ(solid->width, 1u);
     EXPECT_EQ(solid->height, 1u);
 
-    auto glow = bgl::SpriteTexture::CreateRadialGlow(32);
+    auto glow{bgl::SpriteTexture::CreateRadialGlow(32)};
     ASSERT_NE(glow, nullptr);
     EXPECT_TRUE(glow->IsValid());
     EXPECT_NE(glow->id, solid->id);
-    const size_t centerIdx = (16u * 32u + 16u) * 4u;
+    const size_t centerIdx{(16u * 32u + 16u) * 4u};
     EXPECT_GT(glow->rgbaPixels[centerIdx + 3u], 220u);
     EXPECT_EQ(glow->rgbaPixels[3], 0u);
 
-    auto ring = bgl::SpriteTexture::CreateRing(32, 0.55f, 0.85f);
+    auto ring{bgl::SpriteTexture::CreateRing(32, 0.55f, 0.85f)};
     ASSERT_NE(ring, nullptr);
     EXPECT_EQ(ring->rgbaPixels[centerIdx + 3u], 0u);
 
-    auto checker = bgl::SpriteTexture::CreateChecker(16, 4);
+    auto checker{bgl::SpriteTexture::CreateChecker(16, 4)};
     ASSERT_NE(checker, nullptr);
     EXPECT_TRUE(checker->nearestFilter);
 }
 
 TEST(SpriteClipAndAnimatorTest, GridSlicingAndPlaybackModesOperateCleanly) {
-    auto emptyClip = bgl::SpriteClip::FromGrid("invalid", 0, 4);
+    auto emptyClip{bgl::SpriteClip::FromGrid("invalid", 0, 4)};
     EXPECT_TRUE(emptyClip.frames.empty());
 
-    auto outOfRange = bgl::SpriteClip::FromGrid("oob", 2, 2, 10, 2);
+    auto outOfRange{bgl::SpriteClip::FromGrid("oob", 2, 2, 10, 2)};
     EXPECT_TRUE(outOfRange.frames.empty());
 
-    auto gridClip = bgl::SpriteClip::FromGrid("walk", 4, 2, 1, 3, 10.0f, bgl::SpritePlayback::Loop);
+    auto gridClip{bgl::SpriteClip::FromGrid("walk", 4, 2, 1, 3, 10.0f, bgl::SpritePlayback::Loop)};
     ASSERT_EQ(gridClip.frames.size(), 3u);
     EXPECT_NEAR(gridClip.TotalDuration(), 0.3f, 1e-4f);
     EXPECT_FLOAT_EQ(gridClip.frames[0].uvMin.x, 0.25f);
@@ -133,7 +133,7 @@ TEST(SpriteClipAndAnimatorTest, GridSlicingAndPlaybackModesOperateCleanly) {
 }
 
 TEST(AnimatedSpriteAndBillboardTest, PropagatesAnimatedAndFlippedUVs) {
-    auto tex = bgl::SpriteTexture::CreateChecker(64, 8);
+    auto tex{bgl::SpriteTexture::CreateChecker(64, 8)};
     bgl::AnimatedSprite sp;
     sp.texture = tex;
     sp.AddClip(bgl::SpriteClip::FromGrid("run", 4, 1, 0, 4, 10.0f));
@@ -173,7 +173,7 @@ TEST(AnimatedSpriteAndBillboardTest, PropagatesAnimatedAndFlippedUVs) {
 
 TEST(BillboardBasisTest, OrientationsAndRollPreserveOrthonormality) {
     const glm::vec3 camPos{3.0f, 5.0f, 4.0f};
-    const glm::mat4 view = glm::lookAt(camPos, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
+    const glm::mat4 view{glm::lookAt(camPos, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f})};
 
     bgl::Billboard bb;
     bb.position = {1.0f, 0.5f, -2.0f};
@@ -186,7 +186,7 @@ TEST(BillboardBasisTest, OrientationsAndRollPreserveOrthonormality) {
     EXPECT_NEAR(glm::length(right), 1.0f, 1e-4f);
     EXPECT_NEAR(glm::length(up), 1.0f, 1e-4f);
     EXPECT_NEAR(glm::dot(right, up), 0.0f, 1e-4f);
-    const glm::vec3 toCam = glm::normalize(camPos - bb.position);
+    const glm::vec3 toCam{glm::normalize(camPos - bb.position)};
     EXPECT_NEAR(glm::dot(right, toCam), 0.0f, 1e-4f);
     EXPECT_NEAR(glm::dot(up, toCam), 0.0f, 1e-4f);
 
@@ -271,8 +271,9 @@ TEST(SpriteRendererCpuTest, QuadGeometryBatchSubmissionAndLifecycleSafety) {
     EXPECT_EQ(renderer.GetQueuedBillboardCount(), 1u);
 
     // Safe no-ops without GPU initialization
-    renderer.Render3D(nullptr, glm::mat4{1.0f}, {0, 0, 5}, view);
-    renderer.Render2D(nullptr, 800, 600);
+    bgl::rhi::RenderPassEncoder nullPass{};
+    renderer.Render3D(nullPass, glm::mat4{1.0f}, {0, 0, 5}, view);
+    renderer.Render2D(nullPass, 800, 600);
     renderer.ResetFrame();
     EXPECT_EQ(renderer.GetQueuedSpriteCount(), 0u);
     EXPECT_EQ(renderer.GetQueuedBillboardCount(), 0u);
@@ -284,20 +285,21 @@ TEST(EnginePublicSpriteApiTest, LoadTextureAndRenderSpritesAndBillboards) {
     cfg.width = 320;
     cfg.height = 240;
     cfg.title = "bgl_sprite_test";
-    auto engineRes = bgl::Engine::Create(cfg);
+    cfg.headless = true;
+    auto engineRes{bgl::Engine::Create(cfg)};
     if (!engineRes) {
         GTEST_SKIP() << "Skipping live GPU Sprite test: " << engineRes.error();
     }
 
-    auto& engine = **engineRes;
+    auto& engine{**engineRes};
     const std::array<uint8_t, 0> emptyBytes{};
     EXPECT_FALSE(engine.LoadSpriteTexture(emptyBytes, "empty.png").has_value());
     EXPECT_FALSE(engine.LoadSpriteTexture("").has_value());
     EXPECT_FALSE(engine.LoadSpriteTexture("nonexistent_sprite_xyz.png").has_value());
 
-    auto texRes = engine.LoadSpriteTexture(kTinyRedPng, "red.png", true);
+    auto texRes{engine.LoadSpriteTexture(kTinyRedPng, "red.png", true)};
     ASSERT_TRUE(texRes.has_value()) << texRes.error();
-    auto tex = *texRes;
+    auto tex{*texRes};
     ASSERT_NE(tex, nullptr);
     EXPECT_EQ(tex->width, 1u);
     EXPECT_EQ(tex->height, 1u);

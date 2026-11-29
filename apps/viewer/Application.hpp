@@ -40,7 +40,7 @@ public:
     ~Application() override;
 
     /**
-     * @brief Initializes all engine subsystems (WebGPU context, audio, pipelines, default scene).
+     * @brief Initializes all engine subsystems (RHI context, audio, pipelines, default scene).
      * @param config Application startup parameters, window geometry, and initial feature states.
      * @return Result indicating success or an error description string.
      */
@@ -61,7 +61,7 @@ public:
     void Update(float deltaTime);
 
     /**
-     * @brief Gracefully releases WebGPU device resources, pipelines, and native window handles.
+     * @brief Gracefully releases RHI device resources, pipelines, and native window handles.
      */
     void Shutdown() override;
 
@@ -243,7 +243,7 @@ public:
 protected:
     void OnSceneActivated(std::string_view sourceUri) override;
     void OnPrepareOverlay() override;
-    void OnRenderOverlay(WGPURenderPassEncoder swapchainPass) override;
+    void OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) override;
 
 private:
     struct AsyncLoadTask;

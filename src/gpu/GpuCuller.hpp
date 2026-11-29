@@ -1,17 +1,18 @@
 /**
  * @file GpuCuller.hpp
- * @brief WebGPU Compute-shader-driven Frustum & Spatial Bounding Culling.
+ * @brief Compute-shader-driven Frustum & Spatial Bounding Culling via `bgl::rhi`.
  */
 #ifndef BGL_GPU_GPUCULLER_HPP
 #define BGL_GPU_GPUCULLER_HPP
 
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include "scene/Scene.hpp"
 #include <glm/glm.hpp>
 #include <span>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -58,7 +59,7 @@ public:
     GpuCuller(GpuCuller&& other) noexcept;
     GpuCuller& operator=(GpuCuller&& other) noexcept;
 
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue);
+    core::Result<void> Initialize(rhi::Device* device);
     core::Result<void> ReloadShader();
     void Shutdown() noexcept;
 
@@ -69,25 +70,22 @@ public:
 
     /**
      * @brief Executes GPU compute frustum culling pass.
-     * @param encoder Active command encoder.
-     * @param frustum Current camera viewing frustum.
      */
-    void Dispatch(WGPUCommandEncoder encoder, const core::Frustum& frustum);
+    void Dispatch(rhi::CommandEncoder& encoder, const core::Frustum& frustum);
 
     [[nodiscard]] size_t GetPrimitiveCount() const noexcept { return primitiveCount_; }
-    [[nodiscard]] bool IsInitialized() const noexcept { return computePipeline_ != nullptr; }
-    [[nodiscard]] WGPUBuffer GetBoundsBuffer() const noexcept { return boundsStorageBuffer_.Get(); }
+    [[nodiscard]] bool IsInitialized() const noexcept { return static_cast<bool>(computePipeline_); }
+    [[nodiscard]] rhi::BufferHandle GetBoundsBuffer() const noexcept { return boundsStorageBuffer_.Get(); }
     [[nodiscard]] uint64_t GetBoundsGeneration() const noexcept { return boundsGeneration_; }
-    [[nodiscard]] WGPUBuffer GetIndirectArgsBuffer() const noexcept { return indirectArgsBuffer_.Get(); }
-    [[nodiscard]] WGPUBuffer GetVisibilityBuffer() const noexcept { return visibilityStorageBuffer_.Get(); }
-    [[nodiscard]] WGPUBuffer GetAtomicCounterBuffer() const noexcept { return atomicCounterBuffer_.Get(); }
+    [[nodiscard]] rhi::BufferHandle GetIndirectArgsBuffer() const noexcept { return indirectArgsBuffer_.Get(); }
+    [[nodiscard]] rhi::BufferHandle GetVisibilityBuffer() const noexcept { return visibilityStorageBuffer_.Get(); }
+    [[nodiscard]] rhi::BufferHandle GetAtomicCounterBuffer() const noexcept { return atomicCounterBuffer_.Get(); }
 
 private:
-    core::Result<void> CreateComputePipeline(WGPUShaderModule shaderModule);
+    core::Result<void> CreateComputePipeline(rhi::ShaderHandle shaderModule);
     void MoveFrom(GpuCuller& other) noexcept;
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
+    rhi::Device* device_{nullptr};
 
     ComputePipelineHandle computePipeline_{};
     PipelineLayoutHandle pipelineLayout_{};

@@ -19,7 +19,7 @@
 namespace bgl {
 
 void Engine::Impl::ApplySettings() {
-    const bool force = !settingsApplied_;
+    const bool force{!settingsApplied_};
     auto changed = [&](const auto& a, const auto& b) {
         if constexpr (std::is_floating_point_v<std::decay_t<decltype(a)>>) {
             if (!std::isfinite(a)) {
@@ -146,8 +146,8 @@ bool Engine::Impl::PollEvents() {
                 return false;
             } else if (event.type == SDL_WINDOWEVENT) {
                 if (event.window.event == SDL_WINDOWEVENT_RESIZED) {
-                    const auto w = static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data1)));
-                    const auto h = static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data2)));
+                    const auto w{static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data1)))};
+                    const auto h{static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data2)))};
                     gpuContext_.Resize(w, h);
                     pipelineManager_.GetPostProcessPass().InvalidateBindGroup();
                     if (resizeCb_) {
@@ -192,7 +192,7 @@ bool Engine::Impl::PollEvents() {
                 dropCb_(pendingDropUri);
             }
             if (config_.loadDroppedFiles) {
-                if (auto loadRes = LoadSceneFromUri(pendingDropUri); !loadRes) {
+                if (auto loadRes{LoadSceneFromUri(pendingDropUri)}; !loadRes) {
                     BGL_LOG_ERROR("Failed to load dropped asset/URL '{}': {}", core::SanitizeForLog(pendingDropUri),
                                   core::SanitizeForLog(loadRes.error()));
                 }
@@ -213,23 +213,23 @@ void Engine::Impl::Update(float deltaTime) {
 
     ApplySettings();
 
-    const float safeDt = std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0f, 0.25f) : 0.0f;
+    const float safeDt{std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0f, 0.25f) : 0.0f};
     lastDeltaTime_ = safeDt;
     if (config_.defaultCameraControls) {
-        const float dist = camera_.GetDistance();
+        const float dist{camera_.GetDistance()};
         if (!guiWantsMouse_) {
-            const glm::vec2 delta = Input::MouseDelta();
+            const glm::vec2 delta{Input::MouseDelta()};
             if (Input::IsMouseDown(MouseButton::Left) && (delta.x != 0.0f || delta.y != 0.0f)) {
                 camera_.Orbit(delta.x * 0.005f, -delta.y * 0.005f);
             } else if (Input::IsMouseDown(MouseButton::Right) && (delta.x != 0.0f || delta.y != 0.0f)) {
                 camera_.Pan(-delta.x * 0.0005f * dist, delta.y * 0.0005f * dist);
             }
-            if (const float wheel = Input::MouseWheel(); wheel != 0.0f) {
+            if (const float wheel{Input::MouseWheel()}; wheel != 0.0f) {
                 camera_.Zoom(wheel * dist * 0.12f);
             }
         }
 
-        const float moveSpeed = std::max(dist * 1.5f, 1.0f) * safeDt;
+        const float moveSpeed{std::max(dist * 1.5f, 1.0f) * safeDt};
         if (Input::IsKeyDown(Key::W) || Input::IsKeyDown(Key::Up)) {
             camera_.MoveForward(moveSpeed);
         }
@@ -251,8 +251,8 @@ void Engine::Impl::BeginGui() {
     if (guiFrameOpen_) {
         return;
     }
-    const uint32_t w = std::max<uint32_t>(1u, gpuContext_.GetWidth());
-    const uint32_t h = std::max<uint32_t>(1u, gpuContext_.GetHeight());
+    const uint32_t w{std::max<uint32_t>(1u, gpuContext_.GetWidth())};
+    const uint32_t h{std::max<uint32_t>(1u, gpuContext_.GetHeight())};
     gui_.BeginFrame(guiInput_, w, h, lastDeltaTime_);
     guiInput_.mousePressed = false;
     guiInput_.mouseReleased = false;
@@ -276,7 +276,7 @@ void Engine::Impl::OnPrepareOverlay() {
     gui_.SetBackdropTextureView(pipelineManager_.GetUiBackdropView());
 }
 
-void Engine::Impl::OnRenderOverlay(WGPURenderPassEncoder swapchainPass) {
+void Engine::Impl::OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) {
     gui_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
 }
 

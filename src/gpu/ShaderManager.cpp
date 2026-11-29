@@ -4,6 +4,7 @@
  */
 #include "gpu/ShaderManager.hpp"
 #include "core/Log.hpp"
+#include "rhi/Device.hpp"
 #include <algorithm>
 #include <array>
 #include <format>
@@ -11,9 +12,6 @@
 #include <ranges>
 #include <sstream>
 #include <unordered_set>
-#if defined(BGL_PLATFORM_NATIVE)
-#include <webgpu/wgpu.h>
-#endif
 
 namespace bgl::gpu {
 
@@ -143,6 +141,103 @@ constexpr char kEmbRtPathtraceBindless[] = {
 #embed "shaders/rt_pathtrace_bindless.wgsl"
 };
 
+#if __has_embed("shaders/spirv/pbr.spv")
+alignas(uint32_t) constexpr unsigned char kEmbSpvBrdfLut[] = {
+#embed "shaders/spirv/brdf_lut.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvGgxPrefilter[] = {
+#embed "shaders/spirv/ggx_prefilter.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvTonemap[] = {
+#embed "shaders/spirv/tonemap.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvShadow[] = {
+#embed "shaders/spirv/shadow.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvPbr[] = {
+#embed "shaders/spirv/pbr.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvAabb[] = {
+#embed "shaders/spirv/aabb.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvWireframe[] = {
+#embed "shaders/spirv/wireframe.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvMipGen[] = {
+#embed "shaders/spirv/mipgen.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvSkybox[] = {
+#embed "shaders/spirv/skybox.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvGpuCull[] = {
+#embed "shaders/spirv/gpu_cull.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvGpuRayPick[] = {
+#embed "shaders/spirv/gpu_ray_pick.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvDepthLinearize[] = {
+#embed "shaders/spirv/depth_linearize.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvDepthLinearize1x[] = {
+#embed "shaders/spirv/depth_linearize_1x.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvGtao[] = {
+#embed "shaders/spirv/gtao.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvGtaoBlur[] = {
+#embed "shaders/spirv/gtao_blur.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvBloom[] = {
+#embed "shaders/spirv/bloom.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvAutoExposure[] = {
+#embed "shaders/spirv/auto_exposure.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvFxaa[] = {
+#embed "shaders/spirv/fxaa.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvOutline[] = {
+#embed "shaders/spirv/outline.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvOutlineComp[] = {
+#embed "shaders/spirv/outline_comp.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvSprite[] = {
+#embed "shaders/spirv/sprite.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtGbuffer[] = {
+#embed "shaders/spirv/rt_gbuffer.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtShadows[] = {
+#embed "shaders/spirv/rt_shadows.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtAo[] = {
+#embed "shaders/spirv/rt_ao.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtReflections[] = {
+#embed "shaders/spirv/rt_reflections.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtReflectionsBindless[] = {
+#embed "shaders/spirv/rt_reflections_bindless.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtDenoise[] = {
+#embed "shaders/spirv/rt_denoise.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtDenoiseHdr[] = {
+#embed "shaders/spirv/rt_denoise_hdr.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtComposite[] = {
+#embed "shaders/spirv/rt_composite.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtPathtrace[] = {
+#embed "shaders/spirv/rt_pathtrace.spv"
+};
+alignas(uint32_t) constexpr unsigned char kEmbSpvRtPathtraceBindless[] = {
+#embed "shaders/spirv/rt_pathtrace_bindless.spv"
+};
+#define BGL_GPU_SPIRV_EMBEDDED 1
+#endif
+
 #if defined(__clang__)
 #pragma clang diagnostic pop
 #elif defined(__GNUC__)
@@ -194,6 +289,48 @@ constexpr std::array<EmbeddedEntry, 38> kEmbeddedShaders{{
     {"rt_pathtrace.wgsl", {kEmbRtPathtrace, sizeof(kEmbRtPathtrace)}},
     {"rt_pathtrace_bindless.wgsl", {kEmbRtPathtraceBindless, sizeof(kEmbRtPathtraceBindless)}},
 }};
+
+#if defined(BGL_GPU_SPIRV_EMBEDDED)
+struct EmbeddedSpirvEntry {
+    std::string_view path;
+    const unsigned char* bytes;
+    size_t byteSize;
+};
+
+constexpr std::array<EmbeddedSpirvEntry, 31> kEmbeddedSpirvShaders{{
+    {"brdf_lut.wgsl", kEmbSpvBrdfLut, sizeof(kEmbSpvBrdfLut)},
+    {"ggx_prefilter.wgsl", kEmbSpvGgxPrefilter, sizeof(kEmbSpvGgxPrefilter)},
+    {"tonemap.wgsl", kEmbSpvTonemap, sizeof(kEmbSpvTonemap)},
+    {"shadow.wgsl", kEmbSpvShadow, sizeof(kEmbSpvShadow)},
+    {"pbr.wgsl", kEmbSpvPbr, sizeof(kEmbSpvPbr)},
+    {"aabb.wgsl", kEmbSpvAabb, sizeof(kEmbSpvAabb)},
+    {"wireframe.wgsl", kEmbSpvWireframe, sizeof(kEmbSpvWireframe)},
+    {"mipgen.wgsl", kEmbSpvMipGen, sizeof(kEmbSpvMipGen)},
+    {"skybox.wgsl", kEmbSpvSkybox, sizeof(kEmbSpvSkybox)},
+    {"gpu_cull.wgsl", kEmbSpvGpuCull, sizeof(kEmbSpvGpuCull)},
+    {"gpu_ray_pick.wgsl", kEmbSpvGpuRayPick, sizeof(kEmbSpvGpuRayPick)},
+    {"depth_linearize.wgsl", kEmbSpvDepthLinearize, sizeof(kEmbSpvDepthLinearize)},
+    {"depth_linearize_1x.wgsl", kEmbSpvDepthLinearize1x, sizeof(kEmbSpvDepthLinearize1x)},
+    {"gtao.wgsl", kEmbSpvGtao, sizeof(kEmbSpvGtao)},
+    {"gtao_blur.wgsl", kEmbSpvGtaoBlur, sizeof(kEmbSpvGtaoBlur)},
+    {"bloom.wgsl", kEmbSpvBloom, sizeof(kEmbSpvBloom)},
+    {"auto_exposure.wgsl", kEmbSpvAutoExposure, sizeof(kEmbSpvAutoExposure)},
+    {"fxaa.wgsl", kEmbSpvFxaa, sizeof(kEmbSpvFxaa)},
+    {"outline.wgsl", kEmbSpvOutline, sizeof(kEmbSpvOutline)},
+    {"outline_comp.wgsl", kEmbSpvOutlineComp, sizeof(kEmbSpvOutlineComp)},
+    {"sprite.wgsl", kEmbSpvSprite, sizeof(kEmbSpvSprite)},
+    {"rt_gbuffer.wgsl", kEmbSpvRtGbuffer, sizeof(kEmbSpvRtGbuffer)},
+    {"rt_shadows.wgsl", kEmbSpvRtShadows, sizeof(kEmbSpvRtShadows)},
+    {"rt_ao.wgsl", kEmbSpvRtAo, sizeof(kEmbSpvRtAo)},
+    {"rt_reflections.wgsl", kEmbSpvRtReflections, sizeof(kEmbSpvRtReflections)},
+    {"rt_reflections_bindless.wgsl", kEmbSpvRtReflectionsBindless, sizeof(kEmbSpvRtReflectionsBindless)},
+    {"rt_denoise.wgsl", kEmbSpvRtDenoise, sizeof(kEmbSpvRtDenoise)},
+    {"rt_denoise_hdr.wgsl", kEmbSpvRtDenoiseHdr, sizeof(kEmbSpvRtDenoiseHdr)},
+    {"rt_composite.wgsl", kEmbSpvRtComposite, sizeof(kEmbSpvRtComposite)},
+    {"rt_pathtrace.wgsl", kEmbSpvRtPathtrace, sizeof(kEmbSpvRtPathtrace)},
+    {"rt_pathtrace_bindless.wgsl", kEmbSpvRtPathtraceBindless, sizeof(kEmbSpvRtPathtraceBindless)},
+}};
+#endif
 #endif
 
 [[nodiscard]] std::string TrimView(std::string_view sv) {
@@ -238,13 +375,28 @@ std::string_view ShaderManager::GetEmbeddedRaw(std::string_view virtualPath) noe
     return {};
 }
 
+std::span<const uint32_t> ShaderManager::GetEmbeddedSpirv(std::string_view virtualPath) noexcept {
+#if defined(__has_embed) && defined(BGL_GPU_SPIRV_EMBEDDED)
+    const std::string norm{NormalizeVirtualPath(virtualPath)};
+    for (const auto& entry : kEmbeddedSpirvShaders) {
+        if (entry.path == norm) {
+            return std::span<const uint32_t>{reinterpret_cast<const uint32_t*>(entry.bytes),
+                                             entry.byteSize / sizeof(uint32_t)};
+        }
+    }
+#else
+    (void)virtualPath;
+#endif
+    return {};
+}
+
 std::string_view ShaderManager::GetEmbeddedPreprocessed(std::string_view virtualPath) {
     static std::mutex cacheMutex{};
     static std::unordered_map<std::string, std::string> cache{};
 
     const std::string norm{NormalizeVirtualPath(virtualPath)};
     std::lock_guard lock{cacheMutex};
-    if (const auto it = cache.find(norm); it != cache.end()) {
+    if (const auto it{cache.find(norm)}; it != cache.end()) {
         return it->second;
     }
 
@@ -337,7 +489,7 @@ core::Result<std::string> ShaderManager::ReadSourceFile(std::string_view virtual
             if (!ec && !rel.empty() && rel != "." && *rel.begin() != ".." && !rel.is_absolute() &&
                 std::filesystem::is_regular_file(canonFull, ec)) {
                 constexpr uintmax_t kMaxShaderFileBytes{2u * 1024u * 1024u};
-                const uintmax_t fileSize = std::filesystem::file_size(canonFull, ec);
+                const uintmax_t fileSize{std::filesystem::file_size(canonFull, ec)};
                 if (!ec && fileSize <= kMaxShaderFileBytes) {
                     std::ifstream ifs{canonFull, std::ios::binary};
                     if (ifs) {
@@ -370,10 +522,10 @@ core::Result<PreprocessedShader> ShaderManager::PreprocessWithLookup(std::string
     size_t includeExpansions{0u};
 
     auto cachedLookup = [&](const std::string& path) -> core::Result<std::string_view> {
-        if (auto it = sourceCache.find(path); it != sourceCache.end()) {
+        if (auto it{sourceCache.find(path)}; it != sourceCache.end()) {
             return std::string_view{it->second};
         }
-        auto res = lookup(path);
+        auto res{lookup(path)};
         if (!res) {
             return std::unexpected(res.error());
         }
@@ -398,7 +550,7 @@ core::Result<PreprocessedShader> ShaderManager::PreprocessWithLookup(std::string
             return {};
         }
 
-        auto srcRes = cachedLookup(normPath);
+        auto srcRes{cachedLookup(normPath)};
         if (!srcRes) {
             return std::unexpected(srcRes.error());
         }
@@ -441,7 +593,7 @@ core::Result<PreprocessedShader> ShaderManager::PreprocessWithLookup(std::string
                         resolved = std::move(rootCandidate);
                     }
                 }
-                if (auto subRes = self(self, resolved, depth + 1); !subRes) {
+                if (auto subRes{self(self, resolved, depth + 1)}; !subRes) {
                     activeStack.pop_back();
                     return std::unexpected(subRes.error());
                 }
@@ -461,7 +613,7 @@ core::Result<PreprocessedShader> ShaderManager::PreprocessWithLookup(std::string
         return {};
     };
 
-    if (auto res = processFile(processFile, entryVirtualPath, 0); !res) {
+    if (auto res{processFile(processFile, entryVirtualPath, 0)}; !res) {
         return std::unexpected(res.error());
     }
     return result;
@@ -473,7 +625,7 @@ core::Result<PreprocessedShader> ShaderManager::Preprocess(std::string_view virt
 
 core::Result<std::string> ShaderManager::LoadShader(std::string_view virtualPath) {
     const std::string normEntry{NormalizeVirtualPath(virtualPath)};
-    auto res = Preprocess(normEntry);
+    auto res{Preprocess(normEntry)};
     if (!res) {
         return std::unexpected(res.error());
     }
@@ -498,83 +650,34 @@ core::Result<std::string> ShaderManager::LoadShader(std::string_view virtualPath
     return std::move(res->code);
 }
 
-core::Result<ShaderModuleHandle> ShaderManager::LoadAndCompile(WGPUDevice device, std::string_view virtualPath,
+core::Result<ShaderModuleHandle> ShaderManager::LoadAndCompile(rhi::Device* device, std::string_view virtualPath,
                                                                std::string_view label, bool validateScope) {
-    auto codeRes = LoadShader(virtualPath);
+    auto codeRes{LoadShader(virtualPath)};
     if (!codeRes) {
         return std::unexpected(codeRes.error());
     }
-    return CompileWgslModule(device, *codeRes, label, validateScope);
+    const std::string_view embeddedPre{GetEmbeddedPreprocessed(virtualPath)};
+    const bool matchesEmbedded = !embeddedPre.empty() && (*codeRes == embeddedPre);
+    const std::span<const uint32_t> spirv =
+        matchesEmbedded ? GetEmbeddedSpirv(virtualPath) : std::span<const uint32_t>{};
+    return CompileShaderModule(device, *codeRes, spirv, label, validateScope);
 }
 
-core::Result<ShaderModuleHandle> ShaderManager::CompileWgslModule(WGPUDevice device, std::string_view code,
-                                                                  std::string_view label, bool validateScope) {
-    if (!device) {
-        return std::unexpected("Cannot compile WGSL shader module on null WebGPU device");
+core::Result<ShaderModuleHandle> ShaderManager::CompileShaderModule(rhi::Device* device, std::string_view wgslCode,
+                                                                    std::span<const uint32_t> spirvCode,
+                                                                    std::string_view label, bool validateScope) {
+    if (!device || !device->IsValid()) {
+        return std::unexpected("Cannot compile shader module on invalid rhi::Device");
     }
-    if (code.empty()) {
-        return std::unexpected("Cannot compile empty WGSL shader source for '" + std::string{label} + "'");
+    if (wgslCode.empty() && spirvCode.empty()) {
+        return std::unexpected("Cannot compile empty shader source for '" + std::string{label} + "'");
     }
-
-#if defined(BGL_PLATFORM_NATIVE)
-    struct PopScopeState {
-        std::atomic<bool> done{false};
-        WGPUErrorType errorType{WGPUErrorType_NoError};
-        std::string message{};
-    };
-    std::shared_ptr<PopScopeState> popState = std::make_shared<PopScopeState>();
-
-    if (validateScope) {
-        wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
-    }
-#else
-    (void)validateScope;
-#endif
-
-    WGPUShaderSourceWGSL wgslDesc = WGPU_SHADER_SOURCE_WGSL_INIT;
-    wgslDesc.chain.next = nullptr;
-    wgslDesc.chain.sType = WGPUSType_ShaderSourceWGSL;
-    wgslDesc.code = ToWgpuStringView(code);
-
-    WGPUShaderModuleDescriptor smDesc = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
-    smDesc.nextInChain = &wgslDesc.chain;
-    smDesc.label = ToWgpuStringView(label);
-
-    ShaderModuleHandle shaderModule{wgpuDeviceCreateShaderModule(device, &smDesc)};
-
-#if defined(BGL_PLATFORM_NATIVE)
-    if (validateScope) {
-        auto* stateHolder = new std::shared_ptr<PopScopeState>(popState);
-        WGPUPopErrorScopeCallbackInfo popInfo{};
-        popInfo.mode = WGPUCallbackMode_AllowProcessEvents;
-        popInfo.userdata1 = stateHolder;
-        popInfo.callback = [](WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView msg, void* userdata1,
-                              void* userdata2) {
-            (void)userdata2;
-            std::unique_ptr<std::shared_ptr<PopScopeState>> holder{
-                static_cast<std::shared_ptr<PopScopeState>*>(userdata1)};
-            const auto& state = *holder;
-            if (status == WGPUPopErrorScopeStatus_Success && type != WGPUErrorType_NoError) {
-                state->errorType = type;
-                if (msg.data) {
-                    const size_t len = (msg.length == WGPU_STRLEN) ? std::string_view{msg.data}.size() : msg.length;
-                    state->message.assign(msg.data, len);
-                }
-            }
-            state->done.store(true, std::memory_order_release);
-        };
-        wgpuDevicePopErrorScope(device, popInfo);
-        wgpuDevicePoll(device, WGPU_TRUE, nullptr);
-        if (popState->done.load(std::memory_order_acquire) && popState->errorType != WGPUErrorType_NoError) {
-            return std::unexpected("WGSL validation error in '" + std::string{label} + "': " + popState->message);
-        }
-    }
-#endif
-
-    if (!shaderModule) {
-        return std::unexpected("Failed to create WGSL shader module '" + std::string{label} + "'");
-    }
-    return shaderModule;
+    return device->CreateShader({
+        .label = label,
+        .wgsl = wgslCode,
+        .spirv = spirvCode,
+        .validate = validateScope,
+    });
 }
 
 std::vector<std::string> ShaderManager::PollModifiedShaders() {
@@ -587,7 +690,7 @@ std::vector<std::string> ShaderManager::PollModifiedShaders() {
 
     std::error_code ec;
     for (auto& [entryName, deps] : trackedEntries_) {
-        bool changed = false;
+        bool changed{false};
         for (auto& dep : deps) {
             const bool nowExists =
                 std::filesystem::exists(dep.diskPath, ec) && std::filesystem::is_regular_file(dep.diskPath, ec);
@@ -598,7 +701,7 @@ std::vector<std::string> ShaderManager::PollModifiedShaders() {
                 }
                 changed = true;
             } else if (nowExists) {
-                const auto currentTime = std::filesystem::last_write_time(dep.diskPath, ec);
+                const auto currentTime{std::filesystem::last_write_time(dep.diskPath, ec)};
                 if (!ec && currentTime != dep.lastWriteTime) {
                     dep.lastWriteTime = currentTime;
                     changed = true;

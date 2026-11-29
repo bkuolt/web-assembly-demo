@@ -6,7 +6,7 @@
 #define BGL_TEXT_FONTATLAS_HPP
 
 #include "core/Types.hpp"
-#include "gpu/Handle.hpp"
+#include "rhi/Handles.hpp"
 #include "text/FontLibrary.hpp"
 #include <glm/glm.hpp>
 #include <memory>
@@ -15,12 +15,15 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 // Forward declarations for third-party C types
 typedef struct FT_LibraryRec_* FT_Library;
 typedef struct FT_FaceRec_* FT_Face;
 typedef struct hb_font_t hb_font_t;
+
+namespace bgl::rhi {
+class Device;
+} // namespace bgl::rhi
 
 namespace bgl::text {
 
@@ -40,7 +43,7 @@ struct GlyphInfo {
 /**
  * @class FontAtlas
  * @brief Manages FreeType face loading (including fallback faces), glyph rasterization,
- * HarfBuzz font handles, and dynamic packing into an RGBA8 WebGPU texture atlas.
+ * HarfBuzz font handles, and dynamic packing into an RGBA8 RHI texture atlas.
  */
 class FontAtlas {
 public:
@@ -54,22 +57,12 @@ public:
 
     /**
      * @brief Initializes the font atlas from TrueType/OpenType font binary data in memory.
-     * @param fontData Span of font file bytes.
-     * @param pixelSize Font size in pixels (e.g. 18 or 24 for SDF).
-     * @param atlasDim Atlas width and height in pixels (default 1024).
-     * @param useSdf Enable FreeType Signed Distance Field (SDF) rasterization for crisp scaling.
-     * @param faceIndex Collection face index (default 0).
      */
     core::Result<void> InitializeFromMemory(std::span<const uint8_t> fontData, uint32_t pixelSize = 18,
                                             uint32_t atlasDim = 1024, bool useSdf = false, long faceIndex = 0);
 
     /**
      * @brief Initializes the font atlas by reading a TrueType/OpenType font file from disk.
-     * @param filePath Path to the font file.
-     * @param pixelSize Font size in pixels.
-     * @param atlasDim Atlas dimension in pixels.
-     * @param useSdf Enable FreeType Signed Distance Field (SDF) rasterization.
-     * @param faceIndex Collection face index (default 0).
      */
     core::Result<void> InitializeFromFile(std::string_view filePath, uint32_t pixelSize = 18, uint32_t atlasDim = 1024,
                                           bool useSdf = false, long faceIndex = 0);
@@ -101,9 +94,6 @@ public:
 
     /**
      * @brief Retrieves primary glyph or resolves `utf32Codepoint` from registered fallback faces into the same atlas.
-     * @param primaryGlyphIndex Glyph index produced by HarfBuzz for the primary face (`0` indicates missing glyph).
-     * @param utf32Codepoint Unicode scalar value used to query fallback faces when `primaryGlyphIndex == 0`.
-     * @param[out] usedFallback Set to `true` when resolved via a fallback face (use `info.advance` for stepping).
      */
     const GlyphInfo& GetGlyphOrFallback(uint32_t primaryGlyphIndex, uint32_t utf32Codepoint, bool& usedFallback);
 
@@ -113,9 +103,9 @@ public:
     void PrewarmAscii();
 
     /**
-     * @brief Synchronizes the CPU pixel buffer to the WebGPU texture if dirty.
+     * @brief Synchronizes the CPU pixel buffer to the RHI GPU texture if dirty.
      */
-    void SyncGPU(WGPUDevice device, WGPUQueue queue);
+    void SyncGPU(rhi::Device& device);
 
     [[nodiscard]] hb_font_t* GetHarfBuzzFont() const noexcept { return hbFont_; }
     [[nodiscard]] FT_Face GetFTFace() const noexcept { return ftFace_; }
@@ -127,9 +117,9 @@ public:
     [[nodiscard]] std::string_view GetStyleName() const noexcept { return styleName_; }
     [[nodiscard]] uint64_t GetGpuTextureGeneration() const noexcept { return gpuGeneration_; }
 
-    [[nodiscard]] WGPUTexture GetGPUTexture() const noexcept { return gpuTexture_.Get(); }
-    [[nodiscard]] WGPUTextureView GetGPUTextureView() const noexcept { return gpuTextureView_.Get(); }
-    [[nodiscard]] WGPUSampler GetGPUSampler() const noexcept { return gpuSampler_.Get(); }
+    [[nodiscard]] rhi::TextureHandle GetGPUTexture() const noexcept { return gpuTexture_.Get(); }
+    [[nodiscard]] rhi::TextureViewHandle GetGPUTextureView() const noexcept { return gpuTextureView_.Get(); }
+    [[nodiscard]] rhi::SamplerHandle GetGPUSampler() const noexcept { return gpuSampler_.Get(); }
     [[nodiscard]] glm::vec2 GetWhitePixelUV() const noexcept { return whitePixelUV_; }
     [[nodiscard]] uint32_t GetAtlasDimension() const noexcept { return atlasDim_; }
 
@@ -137,7 +127,7 @@ public:
     void Shutdown() noexcept { Cleanup(); }
 
 private:
-    static constexpr size_t kMaxFallbackFaces = 4;
+    static constexpr size_t kMaxFallbackFaces{4};
 
     void Cleanup() noexcept;
     void RasterizeAndPack(FT_Face face, uint32_t faceGlyphIndex, uint32_t cacheKey, GlyphInfo& info);
@@ -170,10 +160,10 @@ private:
 
     std::unordered_map<uint32_t, GlyphInfo> glyphCache_{};
 
-    // WebGPU RAII resources
-    gpu::TextureHandle gpuTexture_{};
-    gpu::TextureViewHandle gpuTextureView_{};
-    gpu::SamplerHandle gpuSampler_{};
+    // RHI RAII resources
+    rhi::UniqueTexture gpuTexture_{};
+    rhi::UniqueTextureView gpuTextureView_{};
+    rhi::UniqueSampler gpuSampler_{};
     uint64_t gpuGeneration_{0};
 };
 

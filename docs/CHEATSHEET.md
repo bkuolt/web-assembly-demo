@@ -9,7 +9,9 @@ Single umbrella include:
 ```cpp
 class MyApp : public bgl::App {
 public:
-    bgl::EngineConfig Configure() override { return {.width = 1280, .height = 720, .title = "My App"}; }
+    bgl::EngineConfig Configure() override {
+        return {.width = 1280, .height = 720, .title = "My App", .backend = bgl::BackendType::Auto};
+    }
     void OnStart() override { (void)GetEngine().LoadModel("assets/ToyCar.glb"); }
     void OnUpdate(float dt) override { /* game/camera logic */ }
     void OnGui() override { /* bgl::gui::* calls */ }

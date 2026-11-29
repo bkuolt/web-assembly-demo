@@ -10,9 +10,9 @@ static_assert(std::is_same_v<bgl::Camera, bgl::core::Camera>);
 static_assert(std::is_same_v<bgl::CameraMode, bgl::core::CameraMode>);
 
 TEST(GuiPublicApi, CallsOutsideFrameAreSafeNoOps) {
-    bool checked = true;
-    float value = 1.0f;
-    size_t dropdownIdx = 0;
+    bool checked{true};
+    float value{1.0f};
+    size_t dropdownIdx{0};
     glm::vec3 pickerColor{0.3f, 0.6f, 0.9f};
     constexpr std::array<const char*, 2> kOpts{"One", "Two"};
     constexpr std::array<float, 3> kSamples{1.0f, 2.0f, 3.0f};
@@ -73,9 +73,9 @@ TEST(GuiPublicApi, CallsOutsideFrameAreSafeNoOps) {
 }
 
 TEST(GuiPublicApi, DiscoverFontsReturnsAtLeastOneValidDescriptor) {
-    const auto fonts = bgl::gui::DiscoverFonts();
+    const auto fonts{bgl::gui::DiscoverFonts()};
     EXPECT_FALSE(fonts.empty());
-    bool foundNonEmpty = false;
+    bool foundNonEmpty{false};
     for (const auto& f : fonts) {
         if (!f.family.empty()) {
             foundNonEmpty = true;
@@ -90,12 +90,13 @@ TEST(EnginePublicApi, CreateEntityFindAndSceneReloadInvalidatesOldHandles) {
     cfg.width = 320;
     cfg.height = 240;
     cfg.title = "bgl_api_test";
-    auto engineRes = bgl::Engine::Create(cfg);
+    cfg.headless = true;
+    auto engineRes{bgl::Engine::Create(cfg)};
     if (!engineRes) {
         GTEST_SKIP() << "Skipping live GPU Engine test: " << engineRes.error();
     }
 
-    auto& engine = **engineRes;
+    auto& engine{**engineRes};
     EXPECT_TRUE(engine.IsRunning());
     EXPECT_EQ(engine.Width(), 320u);
     EXPECT_EQ(engine.Height(), 240u);
@@ -113,7 +114,7 @@ TEST(EnginePublicApi, CreateEntityFindAndSceneReloadInvalidatesOldHandles) {
 
     // Zero-length quaternion must safely fall back to finite identity rotation
     parent.SetRotation(glm::quat{0.0f, 0.0f, 0.0f, 0.0f});
-    const glm::quat safeRot = parent.Rotation();
+    const glm::quat safeRot{parent.Rotation()};
     EXPECT_TRUE(std::isfinite(safeRot.w) && std::isfinite(safeRot.x) && std::isfinite(safeRot.y) &&
                 std::isfinite(safeRot.z));
     EXPECT_FLOAT_EQ(safeRot.w, 1.0f);
@@ -145,8 +146,8 @@ TEST(EnginePublicApi, CreateEntityFindAndSceneReloadInvalidatesOldHandles) {
     bgl::gui::CloseMessageBox("EngineNotice");
 
     engine.BeginGui();
-    bool toggleVal = true;
-    size_t optionIdx = 0;
+    bool toggleVal{true};
+    size_t optionIdx{0};
     constexpr std::array<std::string_view, 2> kModeOpts{"Orbit", "Fly"};
     bgl::gui::Begin("Test");
     if (bgl::gui::BeginPanel("PanelCard", true, true)) {
@@ -195,7 +196,7 @@ TEST(EnginePublicApi, CreateEntityFindAndSceneReloadInvalidatesOldHandles) {
     // Loading a new model from memory replaces the scene and invalidates handles from the previous scene
     std::ifstream file("assets/ToyCar.glb", std::ios::binary | std::ios::ate);
     ASSERT_TRUE(file.is_open());
-    const auto fileSize = static_cast<size_t>(file.tellg());
+    const auto fileSize{static_cast<size_t>(file.tellg())};
     file.seekg(0, std::ios::beg);
     std::vector<uint8_t> glbBytes(fileSize);
     ASSERT_TRUE(file.read(reinterpret_cast<char*>(glbBytes.data()), static_cast<std::streamsize>(fileSize)));

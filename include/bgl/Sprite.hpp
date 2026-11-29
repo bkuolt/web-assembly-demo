@@ -20,7 +20,7 @@ using SpritePlayback = core::SpritePlaybackMode;
 using SpriteFrame = core::SpriteFrame;
 /// Named sequence of sprite-sheet frames and playback mode.
 using SpriteClip = core::SpriteClip;
-/// CPU RGBA texture handle uploaded lazily to WebGPU.
+/// CPU RGBA texture handle uploaded lazily to the RHI GPU backend.
 using SpriteTexture = core::SpriteTexture;
 /// Reusable clip animation controller.
 using SpriteAnimator = core::SpriteAnimator;

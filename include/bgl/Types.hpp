@@ -22,6 +22,9 @@ using Result = core::Result<T>;
 /** @brief Navigation mode of the 3D scene camera (`Orbit` or `Fly`). */
 using CameraMode = core::CameraMode;
 
+/** @brief Runtime graphics backend selector (`Auto`, `Vulkan`, `WebGpu`). */
+using BackendType = core::BackendType;
+
 /** @brief Interactive 3D camera supporting orbit, pan, zoom, fly navigation, frustum extraction, and viewpoints. */
 using Camera = core::Camera;
 
