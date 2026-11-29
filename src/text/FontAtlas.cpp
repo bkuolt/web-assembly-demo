@@ -4,6 +4,7 @@
  */
 #include "text/FontAtlas.hpp"
 #include "core/Log.hpp"
+#include "rhi/Device.hpp"
 #include "text/EmbeddedFont.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -156,9 +157,9 @@ core::Result<void> FontAtlas::InitializeFromMemory(std::span<const uint8_t> font
 
     cpuAtlas_.assign(static_cast<size_t>(atlasDim_) * atlasDim_ * 4u, 0);
 
-    for (uint32_t y = 0; y < 8; ++y) {
-        for (uint32_t x = 0; x < 8; ++x) {
-            const size_t idx = (static_cast<size_t>(y) * atlasDim_ + x) * 4u;
+    for (uint32_t y{0}; y < 8; ++y) {
+        for (uint32_t x{0}; x < 8; ++x) {
+            const size_t idx{(static_cast<size_t>(y) * atlasDim_ + x) * 4u};
             cpuAtlas_[idx + 0] = 255;
             cpuAtlas_[idx + 1] = 255;
             cpuAtlas_[idx + 2] = 255;
@@ -181,7 +182,7 @@ core::Result<void> FontAtlas::InitializeFromMemory(std::span<const uint8_t> font
 
 core::Result<void> FontAtlas::InitializeFromFile(std::string_view filePath, uint32_t pixelSize, uint32_t atlasDim,
                                                  bool useSdf, long faceIndex) {
-    auto bytesRes = FontLibrary::ReadFontBytes(std::filesystem::path{filePath});
+    auto bytesRes{FontLibrary::ReadFontBytes(std::filesystem::path{filePath})};
     if (!bytesRes) {
         return std::unexpected(bytesRes.error());
     }
@@ -190,12 +191,12 @@ core::Result<void> FontAtlas::InitializeFromFile(std::string_view filePath, uint
 
 core::Result<void> FontAtlas::InitializeWithQuery(const FontQuery& query, uint32_t pixelSize, uint32_t atlasDim,
                                                   bool useSdf, bool allowEmbeddedFallback) {
-    if (auto found = FontLibrary::Find(query); found) {
+    if (auto found{FontLibrary::Find(query)}; found) {
         if (found->isEmbedded) {
             return InitializeFromMemory(GetEmbeddedFontData(), pixelSize, atlasDim, useSdf);
         }
         if (!found->path.empty()) {
-            if (auto res = InitializeFromFile(found->path, pixelSize, atlasDim, useSdf, found->faceIndex); res) {
+            if (auto res{InitializeFromFile(found->path, pixelSize, atlasDim, useSdf, found->faceIndex)}; res) {
                 return {};
             } else if (!allowEmbeddedFallback) {
                 return std::unexpected(res.error());
@@ -211,7 +212,7 @@ core::Result<void> FontAtlas::InitializeWithQuery(const FontQuery& query, uint32
 }
 
 core::Result<void> FontAtlas::AddFallbackFromFile(std::string_view filePath, long faceIndex) {
-    auto bytesRes = FontLibrary::ReadFontBytes(std::filesystem::path{filePath});
+    auto bytesRes{FontLibrary::ReadFontBytes(std::filesystem::path{filePath})};
     if (!bytesRes) {
         return std::unexpected(bytesRes.error());
     }
@@ -244,8 +245,8 @@ core::Result<void> FontAtlas::AddFallbackFromMemory(std::span<const uint8_t> fon
 }
 
 const GlyphInfo& FontAtlas::GetGlyph(uint32_t glyphIndex) {
-    const uint32_t key = glyphIndex & 0x00FFFFFFu;
-    if (const auto it = glyphCache_.find(key); it != glyphCache_.end()) {
+    const uint32_t key{glyphIndex & 0x00FFFFFFu};
+    if (const auto it{glyphCache_.find(key)}; it != glyphCache_.end()) {
         return it->second;
     }
 
@@ -262,7 +263,7 @@ const GlyphInfo& FontAtlas::GetGlyphOrFallback(uint32_t primaryGlyphIndex, uint3
         return GetGlyph(primaryGlyphIndex);
     }
 
-    for (size_t slot = 0; slot < fallbackFaces_.size(); ++slot) {
+    for (size_t slot{0}; slot < fallbackFaces_.size(); ++slot) {
         FT_Face fbFace = fallbackFaces_[slot];
         if (!fbFace) {
             continue;
@@ -275,7 +276,7 @@ const GlyphInfo& FontAtlas::GetGlyphOrFallback(uint32_t primaryGlyphIndex, uint3
         usedFallback = true;
         const uint32_t cacheKey =
             (static_cast<uint32_t>(slot + 1u) << 24u) | (static_cast<uint32_t>(fbGlyph) & 0x00FFFFFFu);
-        if (const auto it = glyphCache_.find(cacheKey); it != glyphCache_.end()) {
+        if (const auto it{glyphCache_.find(cacheKey)}; it != glyphCache_.end()) {
             return it->second;
         }
         GlyphInfo info;
@@ -322,13 +323,13 @@ void FontAtlas::RasterizeAndPack(FT_Face face, uint32_t faceGlyphIndex, uint32_t
         return;
     }
 
-    const uint32_t padding = useSdf_ ? 2u : 1u;
-    const uint32_t glyphW = bitmap.width + 2u * padding;
-    const uint32_t glyphH = bitmap.rows + 2u * padding;
+    const uint32_t padding{useSdf_ ? 2u : 1u};
+    const uint32_t glyphW{bitmap.width + 2u * padding};
+    const uint32_t glyphH{bitmap.rows + 2u * padding};
 
-    uint32_t nextX = packX_;
-    uint32_t nextY = packY_;
-    uint32_t nextRowH = rowHeight_;
+    uint32_t nextX{packX_};
+    uint32_t nextY{packY_};
+    uint32_t nextRowH{rowHeight_};
     if (nextX + glyphW > atlasDim_) {
         nextX = 0;
         nextY += nextRowH;
@@ -344,31 +345,31 @@ void FontAtlas::RasterizeAndPack(FT_Face face, uint32_t faceGlyphIndex, uint32_t
         return;
     }
 
-    const uint32_t targetX = nextX + padding;
-    const uint32_t targetY = nextY + padding;
+    const uint32_t targetX{nextX + padding};
+    const uint32_t targetY{nextY + padding};
 
-    for (uint32_t y = 0; y < bitmap.rows; ++y) {
+    for (uint32_t y{0}; y < bitmap.rows; ++y) {
         const uint32_t srcRow = (bitmap.pitch >= 0) ? y : (bitmap.rows - 1u - y);
         const size_t absPitch = static_cast<size_t>(bitmap.pitch >= 0 ? bitmap.pitch : -bitmap.pitch);
-        const uint8_t* rowPtr = bitmap.buffer + static_cast<size_t>(srcRow) * absPitch;
-        for (uint32_t x = 0; x < bitmap.width; ++x) {
-            uint8_t alpha = 0;
+        const uint8_t* rowPtr{bitmap.buffer + static_cast<size_t>(srcRow) * absPitch};
+        for (uint32_t x{0}; x < bitmap.width; ++x) {
+            uint8_t alpha{0};
             if (bitmap.pixel_mode == FT_PIXEL_MODE_GRAY) {
                 if (x < absPitch) {
                     alpha = rowPtr[x];
                 }
             } else if (bitmap.pixel_mode == FT_PIXEL_MODE_MONO) {
-                const size_t byteIdx = static_cast<size_t>(x) >> 3u;
+                const size_t byteIdx{static_cast<size_t>(x) >> 3u};
                 if (byteIdx < absPitch) {
                     alpha = ((rowPtr[byteIdx] & (0x80u >> (x & 7u))) != 0u) ? 255u : 0u;
                 }
             } else if (bitmap.pixel_mode == FT_PIXEL_MODE_BGRA) {
-                const size_t byteIdx = static_cast<size_t>(x) * 4u + 3u;
+                const size_t byteIdx{static_cast<size_t>(x) * 4u + 3u};
                 if (byteIdx < absPitch) {
                     alpha = rowPtr[byteIdx];
                 }
             }
-            const size_t dstIdx = (static_cast<size_t>(targetY + y) * atlasDim_ + (targetX + x)) * 4u;
+            const size_t dstIdx{(static_cast<size_t>(targetY + y) * atlasDim_ + (targetX + x)) * 4u};
             cpuAtlas_[dstIdx + 0] = 255;
             cpuAtlas_[dstIdx + 1] = 255;
             cpuAtlas_[dstIdx + 2] = 255;
@@ -392,7 +393,7 @@ void FontAtlas::PrewarmAscii() {
         return;
     }
 
-    for (uint32_t c = 32; c <= 126; ++c) {
+    for (uint32_t c{32}; c <= 126; ++c) {
         const FT_UInt gIdx = FT_Get_Char_Index(ftFace_, c);
         if (gIdx != 0) {
             GetGlyph(gIdx);
@@ -400,69 +401,75 @@ void FontAtlas::PrewarmAscii() {
     }
 }
 
-void FontAtlas::SyncGPU(WGPUDevice device, WGPUQueue queue) {
-    if (!device || !queue || cpuAtlas_.empty()) {
+void FontAtlas::SyncGPU(rhi::Device& device) {
+    if (!device.IsValid() || cpuAtlas_.empty()) {
         return;
     }
 
     if (!gpuTexture_) {
-        WGPUTextureDescriptor texDesc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-        texDesc.size = WGPUExtent3D{atlasDim_, atlasDim_, 1};
-        texDesc.mipLevelCount = 1;
-        texDesc.sampleCount = 1;
-        texDesc.dimension = WGPUTextureDimension_2D;
-        texDesc.format = WGPUTextureFormat_RGBA8Unorm;
-        texDesc.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-        texDesc.label = gpu::ToWgpuStringView("FontAtlasTexture");
-        gpuTexture_ = wgpuDeviceCreateTexture(device, &texDesc);
-        if (!gpuTexture_) {
-            BGL_LOG_ERROR("Failed to create GPU texture for FontAtlas ({}x{})", atlasDim_, atlasDim_);
+        auto texRes{device.CreateTexture({
+            .label = "FontAtlasTexture",
+            .size = {atlasDim_, atlasDim_, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA8Unorm,
+            .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst,
+        })};
+        if (!texRes) {
+            BGL_LOG_ERROR("Failed to create GPU texture for FontAtlas ({}x{}): {}", atlasDim_, atlasDim_,
+                          texRes.error());
             return;
         }
+        gpuTexture_ = std::move(*texRes);
 
-        WGPUTextureViewDescriptor viewDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-        viewDesc.format = WGPUTextureFormat_RGBA8Unorm;
-        viewDesc.dimension = WGPUTextureViewDimension_2D;
-        viewDesc.baseMipLevel = 0;
-        viewDesc.mipLevelCount = 1;
-        viewDesc.baseArrayLayer = 0;
-        viewDesc.arrayLayerCount = 1;
-        viewDesc.aspect = WGPUTextureAspect_All;
-        gpuTextureView_ = wgpuTextureCreateView(gpuTexture_, &viewDesc);
-
-        WGPUSamplerDescriptor sampDesc = WGPU_SAMPLER_DESCRIPTOR_INIT;
-        sampDesc.addressModeU = WGPUAddressMode_ClampToEdge;
-        sampDesc.addressModeV = WGPUAddressMode_ClampToEdge;
-        sampDesc.addressModeW = WGPUAddressMode_ClampToEdge;
-        sampDesc.magFilter = WGPUFilterMode_Linear;
-        sampDesc.minFilter = WGPUFilterMode_Linear;
-        sampDesc.mipmapFilter = WGPUMipmapFilterMode_Nearest;
-        gpuSampler_ = wgpuDeviceCreateSampler(device, &sampDesc);
-        if (!gpuTextureView_ || !gpuSampler_) {
+        auto viewRes = device.CreateTextureView(gpuTexture_.Get(), {
+                                                                       .label = "FontAtlasView",
+                                                                       .format = rhi::Format::RGBA8Unorm,
+                                                                       .dimension = rhi::TextureViewDimension::View2D,
+                                                                       .baseMipLevel = 0,
+                                                                       .mipLevelCount = 1,
+                                                                       .baseArrayLayer = 0,
+                                                                       .arrayLayerCount = 1,
+                                                                       .aspect = rhi::TextureAspect::All,
+                                                                   });
+        auto sampRes{device.CreateSampler({
+            .label = "FontAtlasSampler",
+            .addressModeU = rhi::AddressMode::ClampToEdge,
+            .addressModeV = rhi::AddressMode::ClampToEdge,
+            .addressModeW = rhi::AddressMode::ClampToEdge,
+            .magFilter = rhi::FilterMode::Linear,
+            .minFilter = rhi::FilterMode::Linear,
+            .mipmapFilter = rhi::FilterMode::Nearest,
+        })};
+        if (!viewRes || !sampRes) {
             gpuSampler_.Reset();
             gpuTextureView_.Reset();
             gpuTexture_.Reset();
             return;
         }
+        gpuTextureView_ = std::move(*viewRes);
+        gpuSampler_ = std::move(*sampRes);
 
         ++gpuGeneration_;
         isDirty_ = true;
     }
 
     if (isDirty_ && gpuTexture_) {
-        WGPUTexelCopyTextureInfo copyDst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-        copyDst.texture = gpuTexture_;
-        copyDst.mipLevel = 0;
-        copyDst.origin = WGPUOrigin3D{0, 0, 0};
-        copyDst.aspect = WGPUTextureAspect_All;
-
-        WGPUTexelCopyBufferLayout dataLayout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-        dataLayout.offset = 0;
-        dataLayout.bytesPerRow = atlasDim_ * 4u;
-        dataLayout.rowsPerImage = atlasDim_;
-
-        const WGPUExtent3D writeSize{atlasDim_, atlasDim_, 1};
-        wgpuQueueWriteTexture(queue, &copyDst, cpuAtlas_.data(), cpuAtlas_.size(), &dataLayout, &writeSize);
+        device.WriteTexture(
+            rhi::TextureWriteInfo{
+                .texture = gpuTexture_.Get(),
+                .mipLevel = 0,
+                .origin = {0, 0, 0},
+                .aspect = rhi::TextureAspect::All,
+            },
+            std::as_bytes(std::span<const uint8_t>{cpuAtlas_}),
+            rhi::TextureDataLayout{
+                .offset = 0,
+                .bytesPerRow = atlasDim_ * 4u,
+                .rowsPerImage = atlasDim_,
+            },
+            rhi::Extent3D{atlasDim_, atlasDim_, 1});
         isDirty_ = false;
     }
 }

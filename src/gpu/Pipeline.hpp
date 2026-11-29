@@ -1,6 +1,6 @@
 /**
  * @file Pipeline.hpp
- * @brief Hardware WebGPU RenderPipeline, HDR RGBA16Float Post-Processing Tonemapping
+ * @brief Backend-agnostic RHI RenderPipeline, HDR RGBA16Float Post-Processing Tonemapping
  *        (Khronos PBR Neutral, AgX, ACES), True HDR IBL (L2 Spherical Harmonics,
  *        Compute GGX Prefiltered Cubemap, Compute Split-Sum BRDF LUT),
  *        Clustered Forward+ KHR_lights_punctual, and Native GPU Compressed Textures (BC7/ASTC/ETC2).
@@ -19,6 +19,8 @@
 #include "gpu/RayTracingScene.hpp"
 #include "gpu/ShadowPass.hpp"
 #include "gpu/Uniforms.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include <array>
 #include <cstdint>
 #include <glm/glm.hpp>
@@ -28,7 +30,6 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::scene {
 struct Scene;
@@ -62,7 +63,7 @@ enum class DebugViewMode : uint32_t {
 
 /**
  * @class PipelineManager
- * @brief High-level orchestrator for WebGPU render pipelines, HDR post-processing,
+ * @brief High-level orchestrator for RHI render pipelines, HDR post-processing,
  *        Forward+ clustered lighting, IBL environment computation, and shadow passes.
  */
 class PipelineManager {
@@ -80,17 +81,15 @@ public:
 
     /**
      * @brief Initializes shaders, compute pipelines, bind group layouts, and default GPU textures.
-     * @param device WebGPU device handle.
-     * @param queue WebGPU default queue handle.
+     * @param device Active RHI device pointer.
      * @param surfaceFormat Final swapchain presentation surface texture format.
      * @param sampleCount Multisample count (e.g. 4 for 4x MSAA).
      * @return Result indicating success or error string.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat,
-                                  uint32_t sampleCount = 4);
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount = 4);
 
     /**
-     * @brief Initializes Desktop WebGPU Hybrid Ray Tracing & Progressive Path Tracing subsystems.
+     * @brief Initializes Desktop Hybrid Ray Tracing & Progressive Path Tracing subsystems.
      */
     core::Result<void> InitializeDesktopRayTracing(bool supportsDesktopRt, bool supportsBindlessTextures,
                                                    bool supportsTimestampQueries);
@@ -107,7 +106,6 @@ public:
 
     /**
      * @brief Prepares and uploads GPU buffers, textures, samplers, and bind groups for a scene.
-     * @param scene Scene whose primitives and textures will be registered with WebGPU.
      */
     void PrepareScene(scene::Scene& scene);
 
@@ -118,36 +116,19 @@ public:
 
     /**
      * @brief Rebuilds texture and sampler bind groups following dynamic material changes.
-     * @param scene Target scene whose material bind groups need updating.
      */
     void RebuildMaterialBindGroups(scene::Scene& scene);
 
     /**
      * @brief Executes the directional shadow map depth pre-pass.
-     * @param encoder Command encoder to record the render pass into.
-     * @param scene Scene containing geometry to cast shadows.
-     * @param lightDir Normalized vector pointing towards the light source.
-     * @param spatialIndex Optional spatial Quadtree for accelerated shadow frustum culling.
      */
-    void RenderShadowPass(WGPUCommandEncoder encoder, scene::Scene& scene, const glm::vec3& lightDir,
+    void RenderShadowPass(rhi::CommandEncoder& encoder, scene::Scene& scene, const glm::vec3& lightDir,
                           const scene::Quadtree* spatialIndex = nullptr);
 
     /**
      * @brief Executes the primary HDR forward+ clustered scene render pass.
-     * @param pass Active WebGPU render pass encoder targeting the HDR color/depth attachments.
-     * @param scene Scene to render.
-     * @param viewProj Combined view-projection matrix.
-     * @param cameraPos World-space camera eye position.
-     * @param wireframe Render in wireframe mode if true.
-     * @param spatialIndex Optional spatial Quadtree for view frustum and occlusion culling.
-     * @param viewMatrix Camera view matrix used by clustered depth slicing and screen-space effects.
-     * @param projMatrix Camera projection matrix.
-     * @param viewportW Render target width in pixels.
-     * @param viewportH Render target height in pixels.
-     * @param zNear Near clip plane distance.
-     * @param zFar Far clip plane distance.
      */
-    void RenderScene(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
+    void RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
                      const glm::vec3& cameraPos, bool wireframe = false, const scene::Quadtree* spatialIndex = nullptr,
                      const glm::mat4& viewMatrix = glm::mat4{1.0f}, const glm::mat4& projMatrix = glm::mat4{1.0f},
                      uint32_t viewportW = 1280, uint32_t viewportH = 720, float zNear = 0.1f, float zFar = 500.0f);
@@ -155,7 +136,7 @@ public:
     /**
      * @brief Prepares frame visibility/lighting/sorting and renders only opaque/alpha-masked primitives.
      */
-    void RenderOpaqueScene(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
+    void RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
                            const glm::vec3& cameraPos, bool wireframe = false,
                            const scene::Quadtree* spatialIndex = nullptr, const glm::mat4& viewMatrix = glm::mat4{1.0f},
                            const glm::mat4& projMatrix = glm::mat4{1.0f}, uint32_t viewportW = 1280,
@@ -164,14 +145,14 @@ public:
     /**
      * @brief Renders back-to-front alpha-blended and transmissive primitives prepared by RenderOpaqueScene.
      */
-    void RenderTransparentScene(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj,
+    void RenderTransparentScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
                                 bool wireframe = false);
 
     /**
      * @brief Executes pre-swapchain depth linearization, GTAO, 5-Mip Bloom, and GPU auto-exposure.
      */
-    void PreparePostProcessPass(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView,
-                                WGPUTextureView depthReadView, uint32_t sampleCount, const glm::mat4& viewProj,
+    void PreparePostProcessPass(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
+                                rhi::TextureViewHandle depthReadView, uint32_t sampleCount, const glm::mat4& viewProj,
                                 const glm::mat4& projMatrix, const glm::vec3& cameraPos, const glm::vec3& lightDir,
                                 float envRotation, uint32_t viewportW, uint32_t viewportH, float deltaTime,
                                 float elapsedTime);
@@ -179,7 +160,7 @@ public:
     /**
      * @brief Executes the fullscreen tonemapping (or FXAA final blit) onto the swapchain.
      */
-    void RenderTonemapPass(WGPURenderPassEncoder swapchainPass, WGPUTextureView hdrResolveView,
+    void RenderTonemapPass(rhi::RenderPassEncoder& swapchainPass, rhi::TextureViewHandle hdrResolveView,
                            const glm::mat4& viewProj = glm::mat4{1.0f}, const glm::vec3& cameraPos = glm::vec3{0.0f},
                            const glm::vec3& lightDir = glm::vec3{0.577f}, float envRotation = 0.0f,
                            uint32_t viewportW = 1280, uint32_t viewportH = 720);
@@ -187,7 +168,7 @@ public:
     /**
      * @brief Executes Desktop Ray Tracing G-Buffer, RT Shadows, and RTAO compute + denoise passes prior to PBR.
      */
-    void RenderRayTracingPrePass(WGPUCommandEncoder encoder, scene::Scene& scene, const glm::mat4& viewProj,
+    void RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scene::Scene& scene, const glm::mat4& viewProj,
                                  const glm::vec3& cameraPos, const glm::vec3& lightDir,
                                  const scene::Quadtree* spatialIndex, const glm::mat4& viewMatrix,
                                  const glm::mat4& projMatrix, uint32_t viewportW, uint32_t viewportH, float zNear,
@@ -196,25 +177,27 @@ public:
     /**
      * @brief Executes Desktop RT Reflections, Denoiser, and HDR additive composite after opaque + skybox.
      */
-    void RenderRayTracingPostOpaque(WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView,
+    void RenderRayTracingPostOpaque(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
                                     const glm::mat4& viewProj, const glm::vec3& cameraPos, const glm::vec3& lightDir,
                                     uint32_t viewportW, uint32_t viewportH);
 
     /**
      * @brief Executes Progressive Compute Path Tracing and presents onto `hdrResolveView`.
      */
-    void RenderPathTracePass(WGPUCommandEncoder encoder, scene::Scene& scene, WGPUTextureView hdrResolveView,
+    void RenderPathTracePass(rhi::CommandEncoder& encoder, scene::Scene& scene, rhi::TextureViewHandle hdrResolveView,
                              const glm::mat4& viewProj, const glm::vec3& cameraPos, const glm::vec3& lightDir,
                              uint32_t viewportW, uint32_t viewportH);
 
     void PollRayTracingTimestamps() noexcept { rtPass_.PollGpuTimestamps(); }
 
-    [[nodiscard]] WGPUTextureView GetUiBackdropView() const noexcept { return postProcessPass_.GetUiBackdropView(); }
+    [[nodiscard]] rhi::TextureViewHandle GetUiBackdropView() const noexcept {
+        return postProcessPass_.GetUiBackdropView();
+    }
 
     /**
      * @brief Renders a single 3D wireframe Axis-Aligned Bounding Box.
      */
-    void RenderAABB(WGPURenderPassEncoder pass, const core::AABB& aabb, const glm::mat4& viewProj,
+    void RenderAABB(rhi::RenderPassEncoder& pass, const core::AABB& aabb, const glm::mat4& viewProj,
                     const glm::vec4& color);
 
     /**
@@ -230,13 +213,13 @@ public:
     /**
      * @brief Batches and renders scene bounding boxes in a single draw call.
      */
-    void RenderSceneAABBs(WGPURenderPassEncoder pass, const scene::Scene& scene, const glm::mat4& viewProj,
+    void RenderSceneAABBs(rhi::RenderPassEncoder& pass, const scene::Scene& scene, const glm::mat4& viewProj,
                           bool showSceneAABB = true, bool showPrimitiveAABBs = true);
 
     /**
      * @brief Batches and renders Quadtree cell boundaries in a single draw call.
      */
-    void RenderQuadtreeBounds(WGPURenderPassEncoder pass, const scene::Quadtree& quadtree, const glm::mat4& viewProj);
+    void RenderQuadtreeBounds(rhi::RenderPassEncoder& pass, const scene::Quadtree& quadtree, const glm::mat4& viewProj);
 
     /**
      * @brief Appends 12 line segments of an AABB to the wireframe batch.
@@ -246,7 +229,7 @@ public:
     /**
      * @brief Flushes all accumulated wireframe line vertices to the GPU in a single batched draw call.
      */
-    void FlushAABBLines(WGPURenderPassEncoder pass, const glm::mat4& viewProj);
+    void FlushAABBLines(rhi::RenderPassEncoder& pass, const glm::mat4& viewProj);
 
     // Environment & IBL Management
     void SetEnvironmentPreset(EnvironmentPreset preset, scene::Scene* activeScene = nullptr);
@@ -277,8 +260,8 @@ public:
     }
     [[nodiscard]] float GetEnvironmentRotation() const noexcept { return envRotation_; }
 
-    [[nodiscard]] WGPUTextureView GetEnvironmentCubemapView() const noexcept { return envCubemapView_.Get(); }
-    [[nodiscard]] WGPUSampler GetDefaultSampler() const noexcept { return defaultSampler_.Get(); }
+    [[nodiscard]] rhi::TextureViewHandle GetEnvironmentCubemapView() const noexcept { return envCubemapView_.Get(); }
+    [[nodiscard]] rhi::SamplerHandle GetDefaultSampler() const noexcept { return defaultSampler_.Get(); }
     [[nodiscard]] const std::array<glm::vec4, 9>& GetSphericalHarmonics() const noexcept { return shIrradiance_; }
 
     // Tonemapping & Exposure Controls (forwarded to single-source PostProcessPass)
@@ -502,16 +485,18 @@ public:
     [[nodiscard]] float GetSolarElevationFactor() const noexcept { return solarElevation_; }
 
     void EnsureOpaqueCopyTexture(uint32_t width, uint32_t height);
-    void GenerateOpaqueCopyMips(WGPUCommandEncoder encoder);
-    void RenderSelectionOutline(WGPUCommandEncoder encoder, scene::Scene& scene, const scene::SceneNode* selectedNode,
-                                const glm::mat4& viewProj, WGPUTextureView hdrResolveView, uint32_t width,
+    void GenerateOpaqueCopyMips(rhi::CommandEncoder& encoder);
+    void RenderSelectionOutline(rhi::CommandEncoder& encoder, scene::Scene& scene, const scene::SceneNode* selectedNode,
+                                const glm::mat4& viewProj, rhi::TextureViewHandle hdrResolveView, uint32_t width,
                                 uint32_t height);
-    [[nodiscard]] WGPUTexture GetOpaqueColorCopyTexture() const noexcept { return opaqueColorCopyTexture_.Get(); }
+    [[nodiscard]] rhi::TextureHandle GetOpaqueColorCopyTexture() const noexcept {
+        return opaqueColorCopyTexture_.Get();
+    }
     [[nodiscard]] uint32_t GetOpaqueCopyWidth() const noexcept { return opaqueCopyWidth_; }
     [[nodiscard]] uint32_t GetOpaqueCopyHeight() const noexcept { return opaqueCopyHeight_; }
 
     [[nodiscard]] static bool IsMaterialTransparentOrTransmissive(const scene::Material& mat) noexcept;
-    [[nodiscard]] static WGPUBlendState GetTransparentBlendState() noexcept;
+    [[nodiscard]] static rhi::BlendState GetTransparentBlendState() noexcept;
 
     [[nodiscard]] size_t GetVisiblePrimitiveCount() const noexcept { return lastVisiblePrimitiveCount_; }
     [[nodiscard]] size_t GetOccludedPrimitiveCount() const noexcept { return lastOccludedPrimitiveCount_; }
@@ -672,8 +657,8 @@ private:
 
     struct DrawDispatchItem {
         scene::MeshPrimitive* prim{nullptr};
-        WGPUBindGroup skinBindGroup{nullptr};
-        WGPURenderPipeline pipeline{nullptr};
+        rhi::BindGroupHandle skinBindGroup{};
+        rhi::RenderPipelineHandle pipeline{};
         uint32_t dynamicOffset{0};
         uint32_t clampedLod{0};
         uint32_t instanceStart{0};
@@ -688,8 +673,8 @@ private:
     void InitMipGenPipelines();
     core::Result<void> CreateMainRenderPipelines(bool validateScope);
     core::Result<void> CreateMipGenPipelines(bool validateScope);
-    void GenerateTextureMipsGpu(WGPUCommandEncoder encoder, WGPUTexture texture, uint32_t width, uint32_t height,
-                                uint32_t mipLevels, bool isSrgb, bool isNormalMap);
+    void GenerateTextureMipsGpu(rhi::CommandEncoder& encoder, rhi::TextureHandle texture, uint32_t width,
+                                uint32_t height, uint32_t mipLevels, bool isSrgb, bool isNormalMap);
     void DispatchBrdfLutCompute();
     void BuildEnvironmentFromHdrFaces(const std::array<std::vector<float>, 6>& hdrFaces, uint32_t faceSize);
     void RebuildSceneGlobalsBindGroup();
@@ -700,13 +685,13 @@ private:
                            const scene::Quadtree* spatialIndex, const glm::mat4& viewMatrix,
                            const glm::mat4& projMatrix, uint32_t viewportW, uint32_t viewportH, float zNear,
                            float zFar);
-    void EncodeDrawRange(WGPURenderPassEncoder pass, scene::Scene& scene, const glm::mat4& viewProj, bool wireframe,
+    void EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj, bool wireframe,
                          bool transparentPass, size_t startIdx, size_t endIdx,
                          DynamicUniformRing<PerDrawUniforms>& ring);
 
     template <typename Fn>
     void UpdateRtConfig(Fn&& fn) noexcept {
-        RtConfig cfg = rtPass_.GetConfig();
+        RtConfig cfg{rtPass_.GetConfig()};
         fn(cfg);
         rtPass_.SetConfig(cfg);
     }
@@ -737,6 +722,8 @@ private:
 
     TextureHandle opaqueColorCopyTexture_{};
     TextureViewHandle opaqueColorCopyView_{};
+    std::array<TextureViewHandle, 5> opaqueCopyMipViews_{};
+    std::array<BindGroupHandle, 4> opaqueCopyMipBindGroups_{};
     uint32_t opaqueCopyWidth_{0};
     uint32_t opaqueCopyHeight_{0};
     uint32_t opaqueCopyMipCount_{1};
@@ -769,10 +756,9 @@ private:
     glm::vec3 currentLightDir_{0.35f, 1.0f, 0.25f};
     std::array<glm::vec4, 9> shIrradiance_{};
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUTextureFormat surfaceFormat_{WGPUTextureFormat_BGRA8Unorm};
-    WGPUTextureFormat hdrFormat_{WGPUTextureFormat_RGBA16Float};
+    rhi::Device* device_{nullptr};
+    rhi::Format surfaceFormat_{rhi::Format::BGRA8Unorm};
+    rhi::Format hdrFormat_{rhi::Format::RGBA16Float};
 
     PipelineLayoutHandle mainPipelineLayout_{};
     RenderPipelineHandle opaquePipeline_{};
@@ -804,7 +790,7 @@ private:
     bool skinFrameAdvanced_{false};
     bool framePreparedByRtPrePass_{false};
     bool desktopRtSupported_{false};
-    WGPUTextureView cachedRtShadowView_{nullptr};
+    rhi::TextureViewHandle cachedRtShadowView_{};
     uint64_t cachedRtShadowTargetGen_{0};
     uint64_t cachedPostRtTargetGen_{0};
     std::vector<std::pair<const scene::SceneNode*, size_t>> rtOpaqueItemsScratch_{};

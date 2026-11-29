@@ -15,15 +15,14 @@ DebugOverlay::DebugOverlay() = default;
 
 DebugOverlay::~DebugOverlay() = default;
 
-core::Result<void> DebugOverlay::Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat,
-                                            uint32_t sampleCount) {
-    if (auto initRes = fontAtlas_.InitializeWithQuery(text::FontQuery{.nameOrPath = "mono"}, 16, 1024, false, true);
+core::Result<void> DebugOverlay::Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount) {
+    if (auto initRes{fontAtlas_.InitializeWithQuery(text::FontQuery{.nameOrPath = "mono"}, 16, 1024, false, true)};
         !initRes) {
         return initRes;
     }
 
-    // Initialize TextRenderer WebGPU pipeline
-    return textRenderer_.Initialize(device, queue, surfaceFormat, sampleCount, fontAtlas_);
+    // Initialize TextRenderer RHI pipeline
+    return textRenderer_.Initialize(device, surfaceFormat, sampleCount, fontAtlas_);
 }
 
 void DebugOverlay::Shutdown() noexcept {
@@ -48,21 +47,21 @@ void DebugOverlay::Toggle() noexcept {
 void DebugOverlay::Update(float deltaTime, const OverlayStats& stats) {
     currentStats_ = stats;
 
-    const float safeDt = (std::isfinite(deltaTime) && deltaTime > 0.0f) ? deltaTime : 0.016f;
-    const float currentMs = safeDt * 1000.0f;
+    const float safeDt{(std::isfinite(deltaTime) && deltaTime > 0.0f) ? deltaTime : 0.016f};
+    const float currentMs{safeDt * 1000.0f};
     if (!std::isfinite(smoothedFrameTimeMs_)) {
         smoothedFrameTimeMs_ = 16.67f;
     }
     smoothedFrameTimeMs_ = smoothedFrameTimeMs_ * 0.92f + currentMs * 0.08f;
 
-    const float currentFps = std::clamp(1.0f / std::max(safeDt, 0.0001f), 0.0f, 9999.0f);
+    const float currentFps{std::clamp(1.0f / std::max(safeDt, 0.0001f), 0.0f, 9999.0f)};
     if (!std::isfinite(smoothedFps_)) {
         smoothedFps_ = 60.0f;
     }
     smoothedFps_ = smoothedFps_ * 0.92f + currentFps * 0.08f;
 }
 
-void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, uint32_t viewportHeight) {
+void DebugOverlay::Render(rhi::RenderPassEncoder& pass, uint32_t viewportWidth, uint32_t viewportHeight) {
     if (mode_ == OverlayMode::Hidden || !pass || viewportWidth == 0 || viewportHeight == 0)
         return;
 
@@ -75,10 +74,10 @@ void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, ui
     // Minimal Overlay Mode: Floating Top-Left Status Strip
     // --------------------------------------------------------------------------
     if (mode_ == OverlayMode::Minimal) {
-        const float pillX = 16.0f;
-        const float pillY = 16.0f;
-        const float pillW = 500.0f;
-        const float pillH = 28.0f;
+        const float pillX{16.0f};
+        const float pillY{16.0f};
+        const float pillW{500.0f};
+        const float pillH{28.0f};
 
         const glm::vec4 pillBg(0.04f, 0.06f, 0.10f, 0.88f);
         const glm::vec4 pillBorder(0.22f, 0.74f, 0.97f, 0.35f);
@@ -87,7 +86,7 @@ void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, ui
         // Vivid Cyan Left Accent Marker
         textRenderer_.DrawRect(pillX, pillY, 3.0f, pillH, glm::vec4(0.22f, 0.74f, 0.97f, 1.0f));
 
-        const float ramMb = static_cast<float>(currentStats_.residentRamBytes) / (1024.0f * 1024.0f);
+        const float ramMb{static_cast<float>(currentStats_.residentRamBytes) / (1024.0f * 1024.0f)};
         std::string minText =
             std::format("bgl v{} | {:.0f} FPS ({:.1f}ms) | RAM {:.0f}M | {} [O:Expand]", bgl::kEngineVersion,
                         smoothedFps_, smoothedFrameTimeMs_, ramMb, core::SanitizeForLog(currentStats_.sceneName));
@@ -100,10 +99,10 @@ void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, ui
     // --------------------------------------------------------------------------
     // Full Overlay Mode: Structured Glassmorphism Telemetry Card
     // --------------------------------------------------------------------------
-    const float panelX = 16.0f;
-    const float panelY = 16.0f;
-    const float panelW = 510.0f;
-    const float panelH = 248.0f;
+    const float panelX{16.0f};
+    const float panelY{16.0f};
+    const float panelW{510.0f};
+    const float panelH{248.0f};
 
     // 1. Translucent slate background card (#0a0f1d at 92% alpha)
     const glm::vec4 bgColor(0.04f, 0.06f, 0.11f, 0.92f);
@@ -113,32 +112,35 @@ void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, ui
     // 2. Top accent glow line in vivid cyan (#38bdf8)
     textRenderer_.DrawRect(panelX, panelY, panelW, 2.5f, glm::vec4(0.22f, 0.74f, 0.97f, 1.0f));
 
-    // 3. Header: Engine name & Version (Left) and Live FPS Pill (Right)
-    const float textX = panelX + 14.0f;
+    // 3. Header: Engine name, Version, Backend & MSAA (Left) and Live FPS Pill (Right)
+    const float textX{panelX + 14.0f};
+    const std::string safeBackend =
+        currentStats_.backendName.empty() ? std::string{"RHI"} : core::SanitizeForLog(currentStats_.backendName);
     const std::string headerText =
         (currentStats_.sampleCount > 1u)
-            ? std::format("{} v{} [{}x MSAA]", bgl::kEngineName, bgl::kEngineVersion, currentStats_.sampleCount)
-            : std::format("{} v{} [No MSAA]", bgl::kEngineName, bgl::kEngineVersion);
+            ? std::format("{} v{} [{} | {}x MSAA]", bgl::kEngineName, bgl::kEngineVersion, safeBackend,
+                          currentStats_.sampleCount)
+            : std::format("{} v{} [{} | No MSAA]", bgl::kEngineName, bgl::kEngineVersion, safeBackend);
     textRenderer_.DrawText(headerText, textX, panelY + 10.0f, glm::vec4{0.22f, 0.74f, 0.97f, 1.0f});
 
     // Right-aligned FPS badge pill
-    const float fpsPillW = 144.0f;
-    const float fpsPillH = 18.0f;
-    const float fpsPillX = panelX + panelW - fpsPillW - 14.0f;
-    const float fpsPillY = panelY + 8.0f;
+    const float fpsPillW{144.0f};
+    const float fpsPillH{18.0f};
+    const float fpsPillX{panelX + panelW - fpsPillW - 14.0f};
+    const float fpsPillY{panelY + 8.0f};
     const glm::vec4 fpsPillBg(fpsColor.r * 0.16f, fpsColor.g * 0.16f, fpsColor.b * 0.16f, 0.85f);
     const glm::vec4 fpsPillBorder(fpsColor.r, fpsColor.g, fpsColor.b, 0.45f);
     textRenderer_.DrawRectWithBorder(fpsPillX, fpsPillY, fpsPillW, fpsPillH, fpsPillBg, fpsPillBorder, 1.0f);
-    std::string fpsPillText = std::format("{:.1f} FPS  {:.2f}ms", smoothedFps_, smoothedFrameTimeMs_);
+    std::string fpsPillText{std::format("{:.1f} FPS  {:.2f}ms", smoothedFps_, smoothedFrameTimeMs_)};
     textRenderer_.DrawText(fpsPillText, fpsPillX + 10.0f, fpsPillY + 2.0f, fpsColor);
 
     // Separator line 1
     textRenderer_.DrawRect(panelX + 10.0f, panelY + 31.0f, panelW - 20.0f, 1.0f, glm::vec4(1.0f, 1.0f, 1.0f, 0.07f));
 
     // 4. Row 1: Hardware RAM / VRAM & Gamepad Status
-    const float ramMb = static_cast<float>(currentStats_.residentRamBytes) / (1024.0f * 1024.0f);
-    const float vramMb = static_cast<float>(currentStats_.vramBytes) / (1024.0f * 1024.0f);
-    std::string memText = std::format("RAM: {:.1f} MB | VRAM: {:.1f} MB", ramMb, vramMb);
+    const float ramMb{static_cast<float>(currentStats_.residentRamBytes) / (1024.0f * 1024.0f)};
+    const float vramMb{static_cast<float>(currentStats_.vramBytes) / (1024.0f * 1024.0f)};
+    std::string memText{std::format("RAM: {:.1f} MB | VRAM: {:.1f} MB", ramMb, vramMb)};
     textRenderer_.DrawText(memText, textX, panelY + 39.0f, glm::vec4(0.38f, 0.76f, 0.97f, 1.0f));
 
     std::string padText =
@@ -179,8 +181,8 @@ void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, ui
     const float wrappedHour = std::isfinite(currentStats_.timeOfDay)
                                   ? std::fmod(std::fmod(currentStats_.timeOfDay, 24.0f) + 24.0f, 24.0f)
                                   : 12.0f;
-    const int hrs = static_cast<int>(wrappedHour) % 24;
-    const int mins = static_cast<int>((wrappedHour - std::floor(wrappedHour)) * 60.0f) % 60;
+    const int hrs{static_cast<int>(wrappedHour) % 24};
+    const int mins{static_cast<int>((wrappedHour - std::floor(wrappedHour)) * 60.0f) % 60};
     std::string pbrToggleText = std::format(
         "PBR: [V]Bump:{} [M]Shdw:{} [R]Refl:{} [U]AO:{} [I]Time:{:02d}:{:02d}{}",
         currentStats_.bumpMappingEnabled ? "ON" : "OFF", currentStats_.shadowsEnabled ? "ON" : "OFF",
@@ -224,8 +226,8 @@ void DebugOverlay::Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, ui
     textRenderer_.DrawRect(panelX + 10.0f, panelY + 202.0f, panelW - 20.0f, 1.0f, glm::vec4(1.0f, 1.0f, 1.0f, 0.07f));
 
     // 11. Bottom Navigation Bar Strip
-    const float footerH = 24.0f;
-    const float footerY = panelY + panelH - footerH;
+    const float footerH{24.0f};
+    const float footerY{panelY + panelH - footerH};
     textRenderer_.DrawRect(panelX, footerY, panelW, footerH, glm::vec4(0.02f, 0.04f, 0.07f, 0.75f));
     textRenderer_.DrawRect(panelX, footerY, panelW, 1.0f, glm::vec4(1.0f, 1.0f, 1.0f, 0.05f));
 

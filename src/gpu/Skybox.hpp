@@ -1,15 +1,16 @@
 /**
  * @file Skybox.hpp
- * @brief HDR Environment Cubemap & Procedural Atmospheric Skybox with WebGPU 4x MSAA RGBA16Float pipeline.
+ * @brief HDR Environment Cubemap & Procedural Atmospheric Skybox with 4x MSAA RGBA16Float RHI pipeline.
  */
 #ifndef BGL_GPU_SKYBOX_HPP
 #define BGL_GPU_SKYBOX_HPP
 
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include <glm/glm.hpp>
 #include <string_view>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -33,41 +34,26 @@ public:
     ~Skybox();
 
     /**
-     * @brief Initializes the WebGPU skybox render pipeline and fallback cubemap.
-     * @param device WebGPU device handle.
-     * @param queue WebGPU default queue handle.
-     * @param hdrFormat HDR render target texture format (default RGBA16Float).
-     * @param sampleCount Multisample count (default 4 for 4x MSAA).
-     * @return Result indicating success or error string.
+     * @brief Initializes the RHI skybox render pipeline and fallback cubemap.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue,
-                                  WGPUTextureFormat hdrFormat = WGPUTextureFormat_RGBA16Float,
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format hdrFormat = rhi::Format::RGBA16Float,
                                   uint32_t sampleCount = 4);
     core::Result<void> ReloadShader();
 
     /**
-     * @brief Releases WebGPU pipelines, bind groups, and fallback cubemap textures.
+     * @brief Releases RHI pipelines, bind groups, and fallback cubemap textures.
      */
     void Shutdown() noexcept;
 
     /**
      * @brief Assigns an active HDR environment cubemap texture view and sampler for background rendering.
-     * @param cubemapView Sampled cubemap texture view.
-     * @param sampler Filtering sampler handle.
      */
-    void SetEnvironmentCubemap(WGPUTextureView cubemapView, WGPUSampler sampler);
+    void SetEnvironmentCubemap(rhi::TextureViewHandle cubemapView, rhi::SamplerHandle sampler);
 
     /**
      * @brief Executes the skybox render pass, writing procedural sky or cubemap pixels at the far plane.
-     * @param pass Active WebGPU render pass encoder.
-     * @param viewProj Camera view-projection matrix.
-     * @param cameraPos Camera world-space eye position.
-     * @param sunDir Direction vector pointing toward the sun/moon.
-     * @param solarElevation Signed solar elevation factor (-1.0 midnight .. 0.0 horizon .. +1.0 noon).
-     * @param weatherMode Active weather mode (0=Clear, 1=Rain, 2=Snow, 3=Fog, 4=Smoke).
-     * @param weatherIntensity Active weather intensity [0.0, 2.0].
      */
-    void Render(WGPURenderPassEncoder pass, const glm::mat4& viewProj, const glm::vec3& cameraPos,
+    void Render(rhi::RenderPassEncoder& pass, const glm::mat4& viewProj, const glm::vec3& cameraPos,
                 const glm::vec3& sunDir, float solarElevation = 0.866f, uint32_t weatherMode = 0,
                 float weatherIntensity = 1.0f);
 
@@ -120,19 +106,18 @@ public:
     [[nodiscard]] bool IsInitialized() const noexcept { return initialized_; }
 
 private:
-    void RebuildBindGroup(WGPUTextureView cubemapView, WGPUSampler sampler);
-    core::Result<void> CreateRenderPipeline(WGPUShaderModule shaderModule);
+    void RebuildBindGroup(rhi::TextureViewHandle cubemapView, rhi::SamplerHandle sampler);
+    core::Result<void> CreateRenderPipeline(rhi::ShaderHandle shaderModule);
 
     bool enabled_{true};
     bool initialized_{false};
     SkyboxMode mode_{SkyboxMode::Sharp};
     float rotation_{0.0f};
     float blurRoughness_{0.55f};
-    WGPUTextureFormat hdrFormat_{WGPUTextureFormat_RGBA16Float};
+    rhi::Format hdrFormat_{rhi::Format::RGBA16Float};
     uint32_t sampleCount_{4};
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
+    rhi::Device* device_{nullptr};
     PipelineLayoutHandle pipelineLayout_{};
     RenderPipelineHandle pipeline_{};
     BindGroupLayoutHandle bindGroupLayout_{};

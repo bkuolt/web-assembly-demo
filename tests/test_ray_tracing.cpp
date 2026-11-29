@@ -3,14 +3,11 @@
 #include "gpu/Pipeline.hpp"
 #include "gpu/RayTracingPass.hpp"
 #include "gpu/RayTracingScene.hpp"
+#include "rhi/Device.hpp"
 #include "scene/Scene.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include <gtest/gtest.h>
 #include <vector>
-
-#if defined(BGL_PLATFORM_NATIVE)
-#include <webgpu/wgpu.h>
-#endif
 
 namespace bgl::gpu {
 namespace {
@@ -296,72 +293,41 @@ TEST(RayTracingPassTest, PipelineRtConfigClampingAndTogglesWork) {
 }
 
 #if defined(BGL_PLATFORM_NATIVE)
-TEST(RayTracingPassTest, HeadlessWebGpuHybridAndPathTracePasses) {
-    InstanceHandle instance{wgpuCreateInstance(nullptr)};
-    if (!instance) {
-        GTEST_SKIP() << "WebGPU instance unavailable";
-    }
+namespace {
 
-    WGPURequestAdapterOptions opts = WGPU_REQUEST_ADAPTER_OPTIONS_INIT;
-    opts.powerPreference = WGPUPowerPreference_HighPerformance;
-    struct AdapterData {
-        WGPUAdapter adapter{nullptr};
-    } adapterData{};
-    WGPURequestAdapterCallbackInfo adapterCb = WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT;
-    adapterCb.mode = WGPUCallbackMode_AllowProcessEvents;
-    adapterCb.callback = [](WGPURequestAdapterStatus status, WGPUAdapter adapter, WGPUStringView, void* u1, void*) {
-        if (status == WGPURequestAdapterStatus_Success) {
-            static_cast<AdapterData*>(u1)->adapter = adapter;
-        }
-    };
-    adapterCb.userdata1 = &adapterData;
-    wgpuInstanceRequestAdapter(instance, &opts, adapterCb);
-    AdapterHandle adapter{adapterData.adapter};
-    if (!adapter) {
-        GTEST_SKIP() << "No hardware/software WebGPU adapter available";
+void RunHeadlessHybridAndPathTracePasses(rhi::BackendType backend) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = backend,
+        .width = 64,
+        .height = 64,
+        .nativeWindowHandle = nullptr,
+    })};
+    if (!devRes) {
+        GTEST_SKIP() << "Headless RHI device unavailable for " << core::GetBackendTypeName(backend) << ": "
+                     << devRes.error();
     }
+    rhi::Device device{std::move(*devRes)};
 
-    WGPUDeviceDescriptor devDesc = WGPU_DEVICE_DESCRIPTOR_INIT;
-    devDesc.label = ToWgpuStringView("RayTracingHeadlessDevice");
-    struct DeviceData {
-        WGPUDevice device{nullptr};
-    } devData{};
-    WGPURequestDeviceCallbackInfo devCb = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
-    devCb.mode = WGPUCallbackMode_AllowProcessEvents;
-    devCb.callback = [](WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView, void* u1, void*) {
-        if (status == WGPURequestDeviceStatus_Success) {
-            static_cast<DeviceData*>(u1)->device = device;
-        }
-    };
-    devCb.userdata1 = &devData;
-    wgpuAdapterRequestDevice(adapter, &devDesc, devCb);
-    DeviceHandle device{devData.device};
-    if (!device) {
-        GTEST_SKIP() << "Could not create headless WebGPU device";
-    }
-    QueueHandle queue{wgpuDeviceGetQueue(device)};
-    ASSERT_TRUE(queue);
-
-    PipelineManager pipelineMgr;
-    auto initRes = pipelineMgr.Initialize(device, queue, WGPUTextureFormat_BGRA8Unorm, 1);
+    PipelineManager pipelineMgr{};
+    auto initRes{pipelineMgr.Initialize(&device, rhi::Format::BGRA8Unorm, 1)};
     ASSERT_TRUE(initRes.has_value()) << initRes.error();
 
     // Passing false disables desktop RT cleanly
-    auto noRtRes = pipelineMgr.InitializeDesktopRayTracing(false, false, false);
+    auto noRtRes{pipelineMgr.InitializeDesktopRayTracing(false, false, false)};
     ASSERT_TRUE(noRtRes.has_value());
     EXPECT_FALSE(pipelineMgr.IsDesktopRayTracingSupported());
 
     // Passing true initializes RT scene & compute/render pipelines
-    auto rtRes = pipelineMgr.InitializeDesktopRayTracing(true, false, false);
+    auto rtRes{pipelineMgr.InitializeDesktopRayTracing(true, false, false)};
     ASSERT_TRUE(rtRes.has_value()) << rtRes.error();
     EXPECT_TRUE(pipelineMgr.IsDesktopRayTracingSupported());
     EXPECT_TRUE(pipelineMgr.GetRayTracingScene().IsInitialized());
     EXPECT_TRUE(pipelineMgr.GetRayTracingPass().IsInitialized());
 
-    auto scene = std::make_shared<scene::Scene>();
-    auto node = std::make_shared<scene::SceneNode>();
-    auto mesh = std::make_shared<scene::Mesh>();
-    auto& prim = mesh->primitives.emplace_back();
+    auto scene{std::make_shared<scene::Scene>()};
+    auto node{std::make_shared<scene::SceneNode>()};
+    auto mesh{std::make_shared<scene::Mesh>()};
+    auto& prim{mesh->primitives.emplace_back()};
     prim.vertices.resize(3);
     prim.vertices[0].position = glm::vec3{-1.0f, -1.0f, 0.0f};
     prim.vertices[1].position = glm::vec3{1.0f, -1.0f, 0.0f};
@@ -383,25 +349,30 @@ TEST(RayTracingPassTest, HeadlessWebGpuHybridAndPathTracePasses) {
     EXPECT_FALSE(pipelineMgr.IsRtAoActive());
     EXPECT_TRUE(pipelineMgr.IsRtReflectionsActive());
 
-    WGPUTextureDescriptor hdrTd = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    hdrTd.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopySrc;
-    hdrTd.dimension = WGPUTextureDimension_2D;
-    hdrTd.size = WGPUExtent3D{64, 64, 1};
-    hdrTd.format = WGPUTextureFormat_RGBA16Float;
-    hdrTd.mipLevelCount = 1;
-    hdrTd.sampleCount = 1;
-    TextureHandle hdrTex{wgpuDeviceCreateTexture(device, &hdrTd)};
-    TextureViewHandle hdrView{hdrTex ? wgpuTextureCreateView(hdrTex.Get(), nullptr) : nullptr};
-    ASSERT_TRUE(hdrView);
+    auto hdrTexRes{device.CreateTexture({
+        .label = "RT_TestHdrTex",
+        .size = {64, 64, 1},
+        .mipLevelCount = 1,
+        .sampleCount = 1,
+        .dimension = rhi::TextureDimension::Tex2D,
+        .format = rhi::Format::RGBA16Float,
+        .usage = rhi::TextureUsage::RenderAttachment | rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopySrc,
+    })};
+    ASSERT_TRUE(hdrTexRes.has_value()) << hdrTexRes.error();
+    TextureHandle hdrTex{std::move(*hdrTexRes)};
+    auto hdrViewRes{device.CreateTextureView(hdrTex.Get(), {.label = "RT_TestHdrView"})};
+    ASSERT_TRUE(hdrViewRes.has_value()) << hdrViewRes.error();
+    TextureViewHandle hdrView{std::move(*hdrViewRes)};
 
-    const glm::mat4 proj = glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f);
-    const glm::mat4 view = glm::lookAt(glm::vec3{0.0f, 0.0f, 4.0f}, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
-    const glm::mat4 vp = proj * view;
+    const glm::mat4 proj{glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f)};
+    const glm::mat4 view{glm::lookAt(glm::vec3{0.0f, 0.0f, 4.0f}, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f})};
+    const glm::mat4 vp{proj * view};
     const glm::vec3 camPos{0.0f, 0.0f, 4.0f};
     const glm::vec3 lightDir{0.35f, 1.0f, 0.25f};
 
     // 1. Exercise Hybrid RT PrePass + PostOpaque
-    if (CommandEncoderHandle enc{wgpuDeviceCreateCommandEncoder(device, nullptr)}) {
+    {
+        rhi::CommandEncoder enc{"RT_HybridTestEncoder"};
         pipelineMgr.RenderRayTracingPrePass(enc, *scene, vp, camPos, lightDir, nullptr, view, proj, 64u, 64u, 0.1f,
                                             100.0f);
         EXPECT_TRUE(pipelineMgr.IsRtShadowsActive());
@@ -410,13 +381,10 @@ TEST(RayTracingPassTest, HeadlessWebGpuHybridAndPathTracePasses) {
         EXPECT_NE(pipelineMgr.GetRayTracingPass().GetAoView(), nullptr);
 
         pipelineMgr.RenderRayTracingPostOpaque(enc, hdrView.Get(), vp, camPos, lightDir, 64u, 64u);
-        if (CommandBufferHandle cmd{wgpuCommandEncoderFinish(enc, nullptr)}) {
-            WGPUCommandBuffer rawCmd{cmd.Get()};
-            wgpuQueueSubmit(queue, 1, &rawCmd);
-        }
+        device.Submit(enc);
     }
 
-    const auto hybridStats = pipelineMgr.GetRtPassStats();
+    const auto hybridStats{pipelineMgr.GetRtPassStats()};
     EXPECT_TRUE(hybridStats.active);
     EXPECT_FALSE(hybridStats.pathTracingActive);
     EXPECT_EQ(hybridStats.sceneStats.instanceCount, 1u);
@@ -424,20 +392,28 @@ TEST(RayTracingPassTest, HeadlessWebGpuHybridAndPathTracePasses) {
     // 2. Exercise Progressive Path Tracer pass + sample reset
     pipelineMgr.SetRtPathTracingEnabled(true);
     EXPECT_TRUE(pipelineMgr.IsPathTracingActive());
-    if (CommandEncoderHandle enc{wgpuDeviceCreateCommandEncoder(device, nullptr)}) {
+    {
+        rhi::CommandEncoder enc{"RT_PathTraceTestEncoder"};
         pipelineMgr.RenderPathTracePass(enc, *scene, hdrView.Get(), vp, camPos, lightDir, 64u, 64u);
-        if (CommandBufferHandle cmd{wgpuCommandEncoderFinish(enc, nullptr)}) {
-            WGPUCommandBuffer rawCmd{cmd.Get()};
-            wgpuQueueSubmit(queue, 1, &rawCmd);
-        }
+        device.Submit(enc);
     }
     EXPECT_EQ(pipelineMgr.GetRtPassStats().pathSamples, 1u);
     pipelineMgr.ResetRtPathAccumulation();
     EXPECT_EQ(pipelineMgr.GetRtPassStats().pathSamples, 0u);
 
-    wgpuDevicePoll(device, WGPU_TRUE, nullptr);
+    device.WaitIdle();
     scene.reset();
     pipelineMgr.Shutdown();
+}
+
+} // namespace
+
+TEST(RayTracingPassTest, HeadlessWebGpuHybridAndPathTracePasses) {
+    RunHeadlessHybridAndPathTracePasses(rhi::BackendType::WebGpu);
+}
+
+TEST(RayTracingPassTest, HeadlessVulkanHybridAndPathTracePasses) {
+    RunHeadlessHybridAndPathTracePasses(rhi::BackendType::Vulkan);
 }
 #endif
 
@@ -489,7 +465,7 @@ TEST(RayTracingSceneTest, UnindexedGeometryMaterialsAndNonUniformNormalsWork) {
 
 TEST(RayTracingSceneTest, InvalidInitAndSingularTransformsFailSafely) {
     RayTracingScene rtScene;
-    auto errRes = rtScene.Initialize(nullptr, nullptr, false, nullptr, nullptr);
+    auto errRes{rtScene.Initialize(nullptr, false, nullptr, nullptr)};
     EXPECT_FALSE(errRes.has_value());
     EXPECT_FALSE(rtScene.IsInitialized());
 

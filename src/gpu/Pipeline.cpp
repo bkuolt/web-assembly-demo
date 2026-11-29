@@ -1,6 +1,6 @@
 /**
  * @file Pipeline.cpp
- * @brief Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding.
+ * @brief Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding via `bgl::rhi`.
  */
 #include "gpu/Pipeline.hpp"
 #include "core/Log.hpp"
@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
 #include <span>
 #include <utility>
@@ -100,6 +101,12 @@ void PipelineManager::Shutdown() noexcept {
     perDrawBgl_.Reset();
     sceneGlobalsBgl_.Reset();
 
+    for (auto& bg : opaqueCopyMipBindGroups_) {
+        bg.Reset();
+    }
+    for (auto& mv : opaqueCopyMipViews_) {
+        mv.Reset();
+    }
     opaqueColorCopyView_.Reset();
     opaqueColorCopyTexture_.Reset();
     opaqueCopyWidth_ = 0;
@@ -117,13 +124,12 @@ void PipelineManager::Shutdown() noexcept {
     skinFrameAdvanced_ = false;
 
     device_ = nullptr;
-    queue_ = nullptr;
     initialized_ = false;
 }
 
 GpuCuller& PipelineManager::GetGpuCuller() noexcept {
-    if (!gpuCuller_.IsInitialized() && device_ && queue_) {
-        if (auto res = gpuCuller_.Initialize(device_, queue_); !res) {
+    if (!gpuCuller_.IsInitialized() && device_ && device_->IsValid()) {
+        if (auto res{gpuCuller_.Initialize(device_)}; !res) {
             BGL_LOG_WARN("Failed to initialize GpuCuller lazily: {}", res.error());
         }
     }
@@ -131,8 +137,8 @@ GpuCuller& PipelineManager::GetGpuCuller() noexcept {
 }
 
 GpuRayPicker& PipelineManager::GetGpuRayPicker() noexcept {
-    if (!gpuRayPicker_.IsInitialized() && device_ && queue_) {
-        if (auto res = gpuRayPicker_.Initialize(device_, queue_); !res) {
+    if (!gpuRayPicker_.IsInitialized() && device_ && device_->IsValid()) {
+        if (auto res{gpuRayPicker_.Initialize(device_)}; !res) {
             BGL_LOG_WARN("Failed to initialize GpuRayPicker lazily: {}", res.error());
         }
     }
@@ -145,153 +151,92 @@ core::Result<void> PipelineManager::CreateSharedBindGroupLayouts() {
     // @group(1) PerDrawDynamic: 256-byte dynamic-offset PerDrawUniforms ring
     // @group(2) MaterialStatic: 256-byte MaterialUniforms + Sampler + 8 Textures + MorphDeltas SSBO
     // @group(3) SkinStorage: JointMatrices SSBO (reused across Shadow & Main passes)
-    std::array<WGPUBindGroupLayoutEntry, 7> sgEntries{};
-    sgEntries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[0].binding = 0;
-    sgEntries[0].visibility = WGPUShaderStage_Fragment;
-    sgEntries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    sgEntries[0].buffer.minBindingSize = sizeof(SceneLightingUniforms);
-
-    sgEntries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[1].binding = 1;
-    sgEntries[1].visibility = WGPUShaderStage_Fragment;
-    sgEntries[1].texture.sampleType = WGPUTextureSampleType_Float;
-    sgEntries[1].texture.viewDimension = WGPUTextureViewDimension_Cube;
-    sgEntries[1].texture.multisampled = WGPU_FALSE;
-
-    sgEntries[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[2].binding = 2;
-    sgEntries[2].visibility = WGPUShaderStage_Fragment;
-    sgEntries[2].texture.sampleType = WGPUTextureSampleType_Depth;
-    sgEntries[2].texture.viewDimension = WGPUTextureViewDimension_2D;
-    sgEntries[2].texture.multisampled = WGPU_FALSE;
-
-    sgEntries[3] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[3].binding = 3;
-    sgEntries[3].visibility = WGPUShaderStage_Fragment;
-    sgEntries[3].sampler.type = WGPUSamplerBindingType_Comparison;
-
-    sgEntries[4] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[4].binding = 4;
-    sgEntries[4].visibility = WGPUShaderStage_Fragment;
-    sgEntries[4].texture.sampleType = WGPUTextureSampleType_Float;
-    sgEntries[4].texture.viewDimension = WGPUTextureViewDimension_2D;
-    sgEntries[4].texture.multisampled = WGPU_FALSE;
-
-    sgEntries[5] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[5].binding = 5;
-    sgEntries[5].visibility = WGPUShaderStage_Fragment;
-    sgEntries[5].texture.sampleType = WGPUTextureSampleType_Float;
-    sgEntries[5].texture.viewDimension = WGPUTextureViewDimension_2D;
-    sgEntries[5].texture.multisampled = WGPU_FALSE;
-
-    sgEntries[6] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    sgEntries[6].binding = 6;
-    sgEntries[6].visibility = WGPUShaderStage_Fragment;
-    sgEntries[6].texture.sampleType = WGPUTextureSampleType_Float;
-    sgEntries[6].texture.viewDimension = WGPUTextureViewDimension_2D;
-    sgEntries[6].texture.multisampled = WGPU_FALSE;
-
-    WGPUBindGroupLayoutDescriptor sgBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    sgBglDesc.entryCount = sgEntries.size();
-    sgBglDesc.entries = sgEntries.data();
-    sgBglDesc.label = ToWgpuStringView("SceneGlobals_BGL");
-    sceneGlobalsBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &sgBglDesc);
-
-    WGPUBindGroupLayoutEntry pdEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    pdEntry.binding = 0;
-    pdEntry.visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
-    pdEntry.buffer.type = WGPUBufferBindingType_Uniform;
-    pdEntry.buffer.hasDynamicOffset = WGPU_TRUE;
-    pdEntry.buffer.minBindingSize = sizeof(PerDrawUniforms);
-
-    WGPUBindGroupLayoutDescriptor pdBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    pdBglDesc.entryCount = 1;
-    pdBglDesc.entries = &pdEntry;
-    pdBglDesc.label = ToWgpuStringView("PerDrawDynamic_BGL");
-    perDrawBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &pdBglDesc);
-
-    std::array<WGPUBindGroupLayoutEntry, 11> matEntries{};
-    matEntries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    matEntries[0].binding = 0;
-    matEntries[0].visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
-    matEntries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    matEntries[0].buffer.minBindingSize = sizeof(MaterialUniforms);
-
-    matEntries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    matEntries[1].binding = 1;
-    matEntries[1].visibility = WGPUShaderStage_Fragment;
-    matEntries[1].sampler.type = WGPUSamplerBindingType_Filtering;
-
-    for (uint32_t b{2}; b < 10; ++b) {
-        matEntries[b] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        matEntries[b].binding = b;
-        matEntries[b].visibility = WGPUShaderStage_Fragment;
-        matEntries[b].texture.sampleType = WGPUTextureSampleType_Float;
-        matEntries[b].texture.viewDimension = WGPUTextureViewDimension_2D;
-        matEntries[b].texture.multisampled = WGPU_FALSE;
+    const std::array<rhi::BindGroupLayoutEntry, 7> sgEntries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false, sizeof(SceneLightingUniforms)),
+        rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::ViewCube),
+        rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Depth,
+                                           rhi::TextureViewDimension::View2D),
+        rhi::BindGroupLayoutEntry::Sampler(3, rhi::ShaderStage::Fragment, rhi::SamplerBindingType::Comparison),
+        rhi::BindGroupLayoutEntry::Texture(4, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::View2D),
+        rhi::BindGroupLayoutEntry::Texture(5, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::View2D),
+        rhi::BindGroupLayoutEntry::Texture(6, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::View2D),
+    }};
+    if (auto res{device_->CreateBindGroupLayout({.label = "SceneGlobals_BGL", .entries = sgEntries})}; res) {
+        sceneGlobalsBgl_ = std::move(*res);
     }
 
-    matEntries[10] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    matEntries[10].binding = 10;
-    matEntries[10].visibility = WGPUShaderStage_Vertex;
-    matEntries[10].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
-    matEntries[10].buffer.minBindingSize = 3u * sizeof(glm::vec4);
+    const std::array<rhi::BindGroupLayoutEntry, 1> pdEntries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::VertexFragment, true, sizeof(PerDrawUniforms)),
+    }};
+    if (auto res{device_->CreateBindGroupLayout({.label = "PerDrawDynamic_BGL", .entries = pdEntries})}; res) {
+        perDrawBgl_ = std::move(*res);
+    }
 
-    WGPUBindGroupLayoutDescriptor matBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    matBglDesc.entryCount = matEntries.size();
-    matBglDesc.entries = matEntries.data();
-    matBglDesc.label = ToWgpuStringView("MaterialStatic_BGL");
-    materialBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &matBglDesc);
+    std::array<rhi::BindGroupLayoutEntry, 11> matEntries{};
+    matEntries[0] =
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::VertexFragment, false, sizeof(MaterialUniforms));
+    matEntries[1] =
+        rhi::BindGroupLayoutEntry::Sampler(1, rhi::ShaderStage::Fragment, rhi::SamplerBindingType::Filtering);
+    for (uint32_t b{2}; b < 10; ++b) {
+        matEntries[b] = rhi::BindGroupLayoutEntry::Texture(b, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                                           rhi::TextureViewDimension::View2D);
+    }
+    matEntries[10] =
+        rhi::BindGroupLayoutEntry::StorageBuffer(10, rhi::ShaderStage::Vertex, true, false, 3u * sizeof(glm::vec4));
 
-    WGPUBindGroupLayoutEntry skinEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    skinEntry.binding = 0;
-    skinEntry.visibility = WGPUShaderStage_Vertex;
-    skinEntry.buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
-    skinEntry.buffer.minBindingSize = sizeof(glm::mat4);
+    if (auto res{device_->CreateBindGroupLayout({.label = "MaterialStatic_BGL", .entries = matEntries})}; res) {
+        materialBgl_ = std::move(*res);
+    }
 
-    WGPUBindGroupLayoutDescriptor skinBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    skinBglDesc.entryCount = 1;
-    skinBglDesc.entries = &skinEntry;
-    skinBglDesc.label = ToWgpuStringView("SkinStorage_BGL");
-    skinBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &skinBglDesc);
+    const std::array<rhi::BindGroupLayoutEntry, 1> skinEntries{{
+        rhi::BindGroupLayoutEntry::StorageBuffer(0, rhi::ShaderStage::Vertex, true, false, sizeof(glm::mat4)),
+    }};
+    if (auto res{device_->CreateBindGroupLayout({.label = "SkinStorage_BGL", .entries = skinEntries})}; res) {
+        skinBgl_ = std::move(*res);
+    }
 
     if (!sceneGlobalsBgl_ || !perDrawBgl_ || !materialBgl_ || !skinBgl_) {
-        return std::unexpected("Failed to create shared WebGPU BindGroupLayouts");
+        return std::unexpected("Failed to create shared RHI BindGroupLayouts");
     }
     return {};
 }
 
 core::Result<void> PipelineManager::CreateDummyStorageBuffers() {
     constexpr std::array<glm::vec4, 3> kZeroMorphDeltas{};
-    WGPUBufferDescriptor dmDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    dmDesc.size = sizeof(kZeroMorphDeltas);
-    dmDesc.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
-    dmDesc.label = ToWgpuStringView("DummyMorphDeltas");
-    dummyMorphDeltaBuffer_ = wgpuDeviceCreateBuffer(device_, &dmDesc);
-    if (dummyMorphDeltaBuffer_) {
-        wgpuQueueWriteBuffer(queue_, dummyMorphDeltaBuffer_, 0, kZeroMorphDeltas.data(), sizeof(kZeroMorphDeltas));
+    if (auto res = device_->CreateBuffer({
+            .label = "DummyMorphDeltas",
+            .size = sizeof(kZeroMorphDeltas),
+            .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst,
+            .initialData = std::as_bytes(std::span{kZeroMorphDeltas}),
+        });
+        res) {
+        dummyMorphDeltaBuffer_ = std::move(*res);
     }
 
     const glm::mat4 kIdentityMat{1.0f};
-    WGPUBufferDescriptor dsDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    dsDesc.size = sizeof(glm::mat4);
-    dsDesc.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
-    dsDesc.label = ToWgpuStringView("DummySkinMatrices");
-    dummySkinBuffer_ = wgpuDeviceCreateBuffer(device_, &dsDesc);
-    if (dummySkinBuffer_) {
-        wgpuQueueWriteBuffer(queue_, dummySkinBuffer_, 0, &kIdentityMat, sizeof(glm::mat4));
-        WGPUBindGroupEntry dsEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-        dsEntry.binding = 0;
-        dsEntry.buffer = dummySkinBuffer_;
-        dsEntry.offset = 0;
-        dsEntry.size = sizeof(glm::mat4);
-        WGPUBindGroupDescriptor dsBgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        dsBgDesc.layout = skinBgl_;
-        dsBgDesc.entryCount = 1;
-        dsBgDesc.entries = &dsEntry;
-        dsBgDesc.label = ToWgpuStringView("DummySkin_BindGroup");
-        dummySkinBindGroup_ = wgpuDeviceCreateBindGroup(device_, &dsBgDesc);
+    if (auto res = device_->CreateBuffer({
+            .label = "DummySkinMatrices",
+            .size = sizeof(glm::mat4),
+            .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst,
+            .initialData = std::as_bytes(std::span<const glm::mat4, 1>{&kIdentityMat, 1}),
+        });
+        res) {
+        dummySkinBuffer_ = std::move(*res);
+        const std::array<rhi::BindGroupEntry, 1> dsEntries{{
+            rhi::BindGroupEntry::Buffer(0, dummySkinBuffer_.Get(), 0, sizeof(glm::mat4)),
+        }};
+        if (auto bgRes = device_->CreateBindGroup({
+                .label = "DummySkin_BindGroup",
+                .layout = skinBgl_.Get(),
+                .entries = dsEntries,
+            });
+            bgRes) {
+            dummySkinBindGroup_ = std::move(*bgRes);
+        }
     }
 
     if (!dummyMorphDeltaBuffer_ || !dummySkinBuffer_ || !dummySkinBindGroup_) {
@@ -301,130 +246,127 @@ core::Result<void> PipelineManager::CreateDummyStorageBuffers() {
 }
 
 void PipelineManager::CreateSamplersAndLightingBuffer() {
-    WGPUSamplerDescriptor sampDesc = WGPU_SAMPLER_DESCRIPTOR_INIT;
-    sampDesc.addressModeU = WGPUAddressMode_Repeat;
-    sampDesc.addressModeV = WGPUAddressMode_Repeat;
-    sampDesc.addressModeW = WGPUAddressMode_Repeat;
-    sampDesc.magFilter = WGPUFilterMode_Linear;
-    sampDesc.minFilter = WGPUFilterMode_Linear;
-    sampDesc.mipmapFilter = WGPUMipmapFilterMode_Linear;
-    sampDesc.lodMinClamp = 0.0f;
-    sampDesc.lodMaxClamp = 32.0f;
-    sampDesc.maxAnisotropy = 16;
-    defaultSampler_ = wgpuDeviceCreateSampler(device_, &sampDesc);
+    if (auto res = device_->CreateSampler({
+            .label = "DefaultTrilinearAnisoSampler",
+            .addressModeU = rhi::AddressMode::Repeat,
+            .addressModeV = rhi::AddressMode::Repeat,
+            .addressModeW = rhi::AddressMode::Repeat,
+            .magFilter = rhi::FilterMode::Linear,
+            .minFilter = rhi::FilterMode::Linear,
+            .mipmapFilter = rhi::FilterMode::Linear,
+            .lodMinClamp = 0.0f,
+            .lodMaxClamp = 32.0f,
+            .maxAnisotropy = 16,
+        });
+        res) {
+        defaultSampler_ = std::move(*res);
+    }
 
-    WGPUSamplerDescriptor noMipDesc = WGPU_SAMPLER_DESCRIPTOR_INIT;
-    noMipDesc.addressModeU = WGPUAddressMode_Repeat;
-    noMipDesc.addressModeV = WGPUAddressMode_Repeat;
-    noMipDesc.addressModeW = WGPUAddressMode_Repeat;
-    noMipDesc.magFilter = WGPUFilterMode_Linear;
-    noMipDesc.minFilter = WGPUFilterMode_Linear;
-    noMipDesc.mipmapFilter = WGPUMipmapFilterMode_Nearest;
-    noMipDesc.lodMinClamp = 0.0f;
-    noMipDesc.lodMaxClamp = 0.0f;
-    noMipDesc.maxAnisotropy = 1;
-    noMipSampler_ = wgpuDeviceCreateSampler(device_, &noMipDesc);
+    if (auto res = device_->CreateSampler({
+            .label = "NoMipSampler",
+            .addressModeU = rhi::AddressMode::Repeat,
+            .addressModeV = rhi::AddressMode::Repeat,
+            .addressModeW = rhi::AddressMode::Repeat,
+            .magFilter = rhi::FilterMode::Linear,
+            .minFilter = rhi::FilterMode::Linear,
+            .mipmapFilter = rhi::FilterMode::Nearest,
+            .lodMinClamp = 0.0f,
+            .lodMaxClamp = 0.0f,
+            .maxAnisotropy = 1,
+        });
+        res) {
+        noMipSampler_ = std::move(*res);
+    }
 
-    WGPUBufferDescriptor slDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    slDesc.size = sizeof(SceneLightingUniforms);
-    slDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    slDesc.label = ToWgpuStringView("SceneLightingUniforms");
-    sceneLightingBuffer_ = wgpuDeviceCreateBuffer(device_, &slDesc);
+    if (auto res = device_->CreateBuffer({
+            .label = "SceneLightingUniforms",
+            .size = sizeof(SceneLightingUniforms),
+            .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+        });
+        res) {
+        sceneLightingBuffer_ = std::move(*res);
+    }
 }
 
 void PipelineManager::CreateFallbackTextures() {
     auto create1x1Texture = [&](std::span<const uint8_t, 4> rgba,
-                                std::string_view label) -> std::pair<WGPUTexture, WGPUTextureView> {
-        WGPUTextureDescriptor texDesc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-        texDesc.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-        texDesc.dimension = WGPUTextureDimension_2D;
-        texDesc.size = WGPUExtent3D{1, 1, 1};
-        texDesc.format = WGPUTextureFormat_RGBA8Unorm;
-        texDesc.mipLevelCount = 1;
-        texDesc.sampleCount = 1;
-        texDesc.label = WGPUStringView{label.data(), label.size()};
-        WGPUTexture tex = wgpuDeviceCreateTexture(device_, &texDesc);
-        if (!tex) {
-            return {nullptr, nullptr};
+                                std::string_view label) -> std::pair<TextureHandle, TextureViewHandle> {
+        auto texRes = device_->CreateTexture({
+            .label = label,
+            .size = {1, 1, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA8Unorm,
+            .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst,
+        });
+        if (!texRes) {
+            return {};
         }
 
-        WGPUTexelCopyTextureInfo copyDst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-        copyDst.texture = tex;
-        copyDst.mipLevel = 0;
-        copyDst.origin = WGPUOrigin3D{0, 0, 0};
-        copyDst.aspect = WGPUTextureAspect_All;
+        device_->WriteTexture({.texture = texRes->Get()}, std::as_bytes(rgba),
+                              {.offset = 0, .bytesPerRow = 4, .rowsPerImage = 1}, {1, 1, 1});
 
-        WGPUTexelCopyBufferLayout dataLayout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-        dataLayout.offset = 0;
-        dataLayout.bytesPerRow = 4;
-        dataLayout.rowsPerImage = 1;
-
-        WGPUExtent3D writeSize{1, 1, 1};
-        wgpuQueueWriteTexture(queue_, &copyDst, rgba.data(), rgba.size(), &dataLayout, &writeSize);
-
-        WGPUTextureView view = wgpuTextureCreateView(tex, nullptr);
-        if (!view) {
-            wgpuTextureRelease(tex);
-            return {nullptr, nullptr};
+        auto viewRes = device_->CreateTextureView(texRes->Get(), {.label = label});
+        if (!viewRes) {
+            return {};
         }
-        return {tex, view};
+        return {std::move(*texRes), std::move(*viewRes)};
     };
 
     constexpr std::array<uint8_t, 4> whitePixels{255, 255, 255, 255};
     auto [whiteTex, whiteView] = create1x1Texture(whitePixels, "DefaultWhiteTexture");
-    defaultWhiteTexture_ = whiteTex;
-    defaultWhiteTextureView_ = whiteView;
+    defaultWhiteTexture_ = std::move(whiteTex);
+    defaultWhiteTextureView_ = std::move(whiteView);
 
     constexpr std::array<uint8_t, 4> normalPixels{128, 128, 255, 255};
     auto [normTex, normView] = create1x1Texture(normalPixels, "DefaultNormalTexture");
-    defaultNormalTexture_ = normTex;
-    defaultNormalTextureView_ = normView;
+    defaultNormalTexture_ = std::move(normTex);
+    defaultNormalTextureView_ = std::move(normView);
 
     constexpr std::array<uint8_t, 4> blackPixels{0, 0, 0, 255};
     auto [blackTex, blackView] = create1x1Texture(blackPixels, "DefaultBlackTexture");
-    defaultBlackTexture_ = blackTex;
-    defaultBlackTextureView_ = blackView;
+    defaultBlackTexture_ = std::move(blackTex);
+    defaultBlackTextureView_ = std::move(blackView);
 }
 
-core::Result<void> PipelineManager::Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat,
-                                               uint32_t sampleCount) {
+core::Result<void> PipelineManager::Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount) {
     Shutdown();
     device_ = device;
-    queue_ = queue;
     surfaceFormat_ = surfaceFormat;
-    hdrFormat_ = WGPUTextureFormat_RGBA16Float;
+    hdrFormat_ = rhi::Format::RGBA16Float;
     sampleCount_ = sampleCount;
-    if (!device_ || !queue_) {
-        return std::unexpected("Cannot initialize PipelineManager without valid WGPUDevice and WGPUQueue");
+    if (!device_ || !device_->IsValid()) {
+        return std::unexpected("Cannot initialize PipelineManager without valid RHI device");
     }
 
-    if (auto res = CreateSharedBindGroupLayouts(); !res) {
+    if (auto res{CreateSharedBindGroupLayouts()}; !res) {
         Shutdown();
         return res;
     }
 
-    if (auto res = CreateDummyStorageBuffers(); !res) {
+    if (auto res{CreateDummyStorageBuffers()}; !res) {
         Shutdown();
         return res;
     }
 
-    const std::array<WGPUBindGroupLayout, 4> plLayouts{sceneGlobalsBgl_.Get(), perDrawBgl_.Get(), materialBgl_.Get(),
-                                                       skinBgl_.Get()};
-    WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    plDesc.bindGroupLayoutCount = plLayouts.size();
-    plDesc.bindGroupLayouts = plLayouts.data();
-    mainPipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
+    const std::array<rhi::BindGroupLayoutHandle, 4> plLayouts{sceneGlobalsBgl_.Get(), perDrawBgl_.Get(),
+                                                              materialBgl_.Get(), skinBgl_.Get()};
+    if (auto plRes{device_->CreatePipelineLayout({.label = "MainPbrPipelineLayout", .bindGroupLayouts = plLayouts})};
+        plRes) {
+        mainPipelineLayout_ = std::move(*plRes);
+    }
     if (!mainPipelineLayout_) {
         Shutdown();
         return std::unexpected("Failed to create main PBR pipeline layout");
     }
 
-    if (auto res = instanceBuffer_.Initialize(device_, 256, "Main_InstanceBuffer"); !res) {
+    if (auto res{instanceBuffer_.Initialize(device_, 256, "Main_InstanceBuffer")}; !res) {
         Shutdown();
         return res;
     }
 
-    if (auto res = CreateMainRenderPipelines(false); !res) {
+    if (auto res{CreateMainRenderPipelines(false)}; !res) {
         Shutdown();
         return res;
     }
@@ -437,27 +379,27 @@ core::Result<void> PipelineManager::Initialize(WGPUDevice device, WGPUQueue queu
     CreateFallbackTextures();
     if (!defaultWhiteTextureView_ || !defaultNormalTextureView_ || !defaultBlackTextureView_) {
         Shutdown();
-        return std::unexpected("Failed to create default fallback WebGPU textures");
+        return std::unexpected("Failed to create default fallback RHI textures");
     }
 
-    if (auto res = postProcessPass_.Initialize(device_, queue_, surfaceFormat_); !res) {
+    if (auto res{postProcessPass_.Initialize(device_, surfaceFormat_)}; !res) {
         Shutdown();
         return std::unexpected("Failed to initialize PostProcessPass: " + res.error());
     }
-    if (auto res = shadowPass_.Initialize(device_, queue_, perDrawBgl_.Get(), materialBgl_.Get(), skinBgl_.Get(),
+    if (auto res = shadowPass_.Initialize(device_, perDrawBgl_.Get(), materialBgl_.Get(), skinBgl_.Get(),
                                           dummySkinBindGroup_.Get());
         !res) {
         Shutdown();
         return std::unexpected("Failed to initialize ShadowPass: " + res.error());
     }
 
-    perDrawRing_.Initialize(device_, queue_, perDrawBgl_.Get(), "Main_PerDrawRing");
-    transparentPerDrawRing_.Initialize(device_, queue_, perDrawBgl_.Get(), "Transparent_PerDrawRing");
-    outlinePerDrawRing_.Initialize(device_, queue_, perDrawBgl_.Get(), "Outline_PerDrawRing");
-    if (auto ibRes = outlineInstanceBuffer_.Initialize(device_, 64, "Outline_InstanceBuffer"); !ibRes) {
+    perDrawRing_.Initialize(device_, perDrawBgl_.Get(), "Main_PerDrawRing");
+    transparentPerDrawRing_.Initialize(device_, perDrawBgl_.Get(), "Transparent_PerDrawRing");
+    outlinePerDrawRing_.Initialize(device_, perDrawBgl_.Get(), "Outline_PerDrawRing");
+    if (auto ibRes{outlineInstanceBuffer_.Initialize(device_, 64, "Outline_InstanceBuffer")}; !ibRes) {
         BGL_LOG_WARN("Selection outline instance buffer initialization note: {}", ibRes.error());
     }
-    if (auto outRes = CreateSelectionOutlinePipelines(false); !outRes) {
+    if (auto outRes{CreateSelectionOutlinePipelines(false)}; !outRes) {
         BGL_LOG_WARN("Selection outline initialization note: {}", outRes.error());
     }
     InitMipGenPipelines();
@@ -467,12 +409,11 @@ core::Result<void> PipelineManager::Initialize(WGPUDevice device, WGPUQueue queu
         (opaquePipeline_ != nullptr && blendPipeline_ != nullptr && postProcessPass_.IsInitialized() &&
          shadowPass_.IsInitialized() && sceneGlobalsBindGroup_ != nullptr && instanceBuffer_.GetBuffer() != nullptr);
 
-    if (auto res = aabbRenderer_.Initialize(device_, queue_, hdrFormat_, sampleCount_, WGPUTextureFormat_Depth24Plus);
-        !res) {
+    if (auto res{aabbRenderer_.Initialize(device_, hdrFormat_, sampleCount_, rhi::Format::Depth24Plus)}; !res) {
         BGL_LOG_WARN("Failed to initialize AabbRenderer: {}", res.error());
     }
 
-    BGL_LOG_INFO("Hardware WebGPU RenderPipeline initialized (RGBA16F HDR + Tonemapping + Compute IBL + Forward+ "
+    BGL_LOG_INFO("Hardware RHI RenderPipeline initialized (RGBA16F HDR + Tonemapping + Compute IBL + Forward+ "
                  "Lights + Dynamic PerDraw UBO Ring + GPU Mipmaps)!");
     return {};
 }
@@ -480,16 +421,16 @@ core::Result<void> PipelineManager::Initialize(WGPUDevice device, WGPUQueue queu
 core::Result<void> PipelineManager::InitializeDesktopRayTracing(bool supportsDesktopRt, bool supportsBindlessTextures,
                                                                 bool supportsTimestampQueries) {
     desktopRtSupported_ = false;
-    if (!supportsDesktopRt || !initialized_ || !device_ || !queue_) {
+    if (!supportsDesktopRt || !initialized_ || !device_ || !device_->IsValid()) {
         return {};
     }
-    if (auto res = rtScene_.Initialize(device_, queue_, supportsBindlessTextures, defaultWhiteTextureView_.Get(),
+    if (auto res = rtScene_.Initialize(device_, supportsBindlessTextures, defaultWhiteTextureView_.Get(),
                                        defaultSampler_.Get());
         !res) {
         return res;
     }
-    if (auto res = rtPass_.Initialize(device_, queue_, mainPipelineLayout_.Get(), perDrawBgl_.Get(),
-                                      dummySkinBindGroup_.Get(), rtScene_, envCubemapView_.Get(), defaultSampler_.Get(),
+    if (auto res = rtPass_.Initialize(device_, mainPipelineLayout_.Get(), perDrawBgl_.Get(), dummySkinBindGroup_.Get(),
+                                      rtScene_, envCubemapView_.Get(), defaultSampler_.Get(),
                                       defaultWhiteTextureView_.Get(), supportsTimestampQueries);
         !res) {
         rtScene_.Shutdown();
@@ -501,8 +442,8 @@ core::Result<void> PipelineManager::InitializeDesktopRayTracing(bool supportsDes
 }
 
 void PipelineManager::RebuildSceneGlobalsBindGroup() {
-    if (!device_ || !sceneGlobalsBgl_ || !sceneLightingBuffer_ || !envCubemapView_ || !shadowPass_.IsInitialized() ||
-        !defaultWhiteTextureView_) {
+    if (!device_ || !device_->IsValid() || !sceneGlobalsBgl_ || !sceneLightingBuffer_ || !envCubemapView_ ||
+        !shadowPass_.IsInitialized() || !defaultWhiteTextureView_) {
         return;
     }
 
@@ -510,56 +451,37 @@ void PipelineManager::RebuildSceneGlobalsBindGroup() {
         rtPass_.SetEnvironmentCubemap(envCubemapView_.Get(), envMipLevels_);
     }
 
-    WGPUTextureView activeRtShadowView =
+    const rhi::TextureViewHandle activeRtShadowView =
         rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
     cachedRtShadowView_ = activeRtShadowView;
     cachedRtShadowTargetGen_ = rtPass_.GetTargetGeneration();
 
-    std::array<WGPUBindGroupEntry, 7> sgEntries{};
-    sgEntries[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[0].binding = 0;
-    sgEntries[0].buffer = sceneLightingBuffer_.Get();
-    sgEntries[0].offset = 0;
-    sgEntries[0].size = sizeof(SceneLightingUniforms);
-
-    sgEntries[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[1].binding = 1;
-    sgEntries[1].textureView = envCubemapView_.Get();
-
-    sgEntries[2] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[2].binding = 2;
-    sgEntries[2].textureView = shadowPass_.GetShadowMapView();
-
-    sgEntries[3] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[3].binding = 3;
-    sgEntries[3].sampler = shadowPass_.GetShadowSampler();
-
-    sgEntries[4] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[4].binding = 4;
-    sgEntries[4].textureView = brdfLutView_ ? brdfLutView_.Get() : defaultWhiteTextureView_.Get();
-
-    sgEntries[5] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[5].binding = 5;
-    sgEntries[5].textureView = opaqueColorCopyView_ ? opaqueColorCopyView_.Get() : defaultWhiteTextureView_.Get();
-
-    sgEntries[6] = WGPU_BIND_GROUP_ENTRY_INIT;
-    sgEntries[6].binding = 6;
-    sgEntries[6].textureView = activeRtShadowView;
-
-    WGPUBindGroupDescriptor sgBgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    sgBgDesc.layout = sceneGlobalsBgl_.Get();
-    sgBgDesc.entryCount = sgEntries.size();
-    sgBgDesc.entries = sgEntries.data();
-    sgBgDesc.label = ToWgpuStringView("SceneGlobals_BindGroup");
-    sceneGlobalsBindGroup_ = wgpuDeviceCreateBindGroup(device_, &sgBgDesc);
+    const std::array<rhi::BindGroupEntry, 7> sgEntries{{
+        rhi::BindGroupEntry::Buffer(0, sceneLightingBuffer_.Get(), 0, sizeof(SceneLightingUniforms)),
+        rhi::BindGroupEntry::TextureView(1, envCubemapView_.Get()),
+        rhi::BindGroupEntry::TextureView(2, shadowPass_.GetShadowMapView()),
+        rhi::BindGroupEntry::Sampler(3, shadowPass_.GetShadowSampler()),
+        rhi::BindGroupEntry::TextureView(4, brdfLutView_ ? brdfLutView_.Get() : defaultWhiteTextureView_.Get()),
+        rhi::BindGroupEntry::TextureView(5, opaqueColorCopyView_ ? opaqueColorCopyView_.Get()
+                                                                 : defaultWhiteTextureView_.Get()),
+        rhi::BindGroupEntry::TextureView(6, activeRtShadowView),
+    }};
+    if (auto res = device_->CreateBindGroup({
+            .label = "SceneGlobals_BindGroup",
+            .layout = sceneGlobalsBgl_.Get(),
+            .entries = sgEntries,
+        });
+        res) {
+        sceneGlobalsBindGroup_ = std::move(*res);
+    }
 }
 
 core::Result<void> PipelineManager::CreateMainRenderPipelines(bool validateScope) {
-    if (!device_ || !mainPipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !mainPipelineLayout_) {
         return std::unexpected("Cannot create main PBR render pipelines without device or pipeline layout");
     }
 
-    auto pbrModuleRes = ShaderManager::Instance().LoadAndCompile(device_, "pbr.wgsl", "PBR_WGSL", validateScope);
+    auto pbrModuleRes{ShaderManager::Instance().LoadAndCompile(device_, "pbr.wgsl", "PBR_WGSL", validateScope)};
     if (!pbrModuleRes) {
         return std::unexpected(pbrModuleRes.error());
     }
@@ -576,97 +498,97 @@ core::Result<void> PipelineManager::CreateMainRenderPipelines(bool validateScope
     VertexAndInstanceLayoutStorage layoutStorage;
     FillVertexAndInstanceLayouts(layoutStorage);
 
-    WGPUColorTargetState colorTarget = WGPU_COLOR_TARGET_STATE_INIT;
-    colorTarget.format = hdrFormat_;
-    colorTarget.writeMask = WGPUColorWriteMask_All;
+    const std::array<rhi::ColorTargetState, 1> opaqueTargets{{
+        {
+            .format = hdrFormat_,
+            .blend = std::nullopt,
+            .writeMask = rhi::ColorWriteMask::All,
+        },
+    }};
+    const rhi::DepthStencilState opaqueDepth{
+        .format = rhi::Format::Depth24Plus,
+        .depthWriteEnabled = true,
+        .depthCompare = rhi::CompareOp::LessEqual,
+    };
 
-    WGPUFragmentState fragmentState = WGPU_FRAGMENT_STATE_INIT;
-    fragmentState.module = pbrModuleRes->Get();
-    fragmentState.entryPoint = ToWgpuStringView("fs_main");
-    fragmentState.targetCount = 1;
-    fragmentState.targets = &colorTarget;
+    rhi::RenderPipelineDesc rpDesc{
+        .label = "PBR_Opaque_DoubleSided",
+        .layout = mainPipelineLayout_.Get(),
+        .vertexShader = pbrModuleRes->Get(),
+        .vertexEntry = "vs_main",
+        .vertexBuffers = layoutStorage.layouts,
+        .fragmentShader = pbrModuleRes->Get(),
+        .fragmentEntry = "fs_main",
+        .colorTargets = opaqueTargets,
+        .depthStencil = opaqueDepth,
+        .topology = rhi::Topology::TriangleList,
+        .frontFace = rhi::FrontFace::CCW,
+        .cullMode = rhi::CullMode::None,
+        .sampleCount = sampleCount_,
+    };
 
-    WGPUDepthStencilState depthStencil = WGPU_DEPTH_STENCIL_STATE_INIT;
-    depthStencil.format = WGPUTextureFormat_Depth24Plus;
-    depthStencil.depthWriteEnabled = WGPUOptionalBool_True;
-    depthStencil.depthCompare = WGPUCompareFunction_LessEqual;
+    auto nextOpaqueRes{device_->CreateRenderPipeline(rpDesc)};
+    rpDesc.label = "PBR_Opaque_BackCulled";
+    rpDesc.cullMode = rhi::CullMode::Back;
+    auto nextOpaqueBackCulledRes{device_->CreateRenderPipeline(rpDesc)};
 
-    WGPURenderPipelineDescriptor rpDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-    rpDesc.layout = mainPipelineLayout_.Get();
-    rpDesc.vertex.module = pbrModuleRes->Get();
-    rpDesc.vertex.entryPoint = ToWgpuStringView("vs_main");
-    rpDesc.vertex.bufferCount = static_cast<uint32_t>(layoutStorage.layouts.size());
-    rpDesc.vertex.buffers = layoutStorage.layouts.data();
-    rpDesc.fragment = &fragmentState;
-    rpDesc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-    rpDesc.primitive.frontFace = WGPUFrontFace_CCW;
-    rpDesc.primitive.cullMode = WGPUCullMode_None;
-    rpDesc.depthStencil = &depthStencil;
-    rpDesc.multisample.count = sampleCount_;
-    rpDesc.multisample.mask = 0xFFFFFFFF;
-    rpDesc.multisample.alphaToCoverageEnabled = WGPU_FALSE;
+    const std::array<rhi::ColorTargetState, 1> blendTargets{{
+        {
+            .format = hdrFormat_,
+            .blend = GetTransparentBlendState(),
+            .writeMask = rhi::ColorWriteMask::All,
+        },
+    }};
+    const rhi::DepthStencilState blendDepth{
+        .format = rhi::Format::Depth24Plus,
+        .depthWriteEnabled = false,
+        .depthCompare = rhi::CompareOp::LessEqual,
+    };
 
-    RenderPipelineHandle nextOpaque{wgpuDeviceCreateRenderPipeline(device_, &rpDesc)};
-    rpDesc.primitive.cullMode = WGPUCullMode_Back;
-    RenderPipelineHandle nextOpaqueBackCulled{wgpuDeviceCreateRenderPipeline(device_, &rpDesc)};
+    rhi::RenderPipelineDesc blendRpDesc{rpDesc};
+    blendRpDesc.label = "PBR_Blend_DoubleSided";
+    blendRpDesc.colorTargets = blendTargets;
+    blendRpDesc.depthStencil = blendDepth;
+    blendRpDesc.cullMode = rhi::CullMode::None;
+    auto nextBlendRes{device_->CreateRenderPipeline(blendRpDesc)};
+    blendRpDesc.label = "PBR_Blend_BackCulled";
+    blendRpDesc.cullMode = rhi::CullMode::Back;
+    auto nextBlendBackCulledRes{device_->CreateRenderPipeline(blendRpDesc)};
 
-    const WGPUBlendState blendState = GetTransparentBlendState();
-    WGPUColorTargetState blendColorTarget = colorTarget;
-    blendColorTarget.blend = &blendState;
-
-    WGPUFragmentState blendFragState = fragmentState;
-    blendFragState.targets = &blendColorTarget;
-
-    WGPUDepthStencilState blendDepthStencil = depthStencil;
-    blendDepthStencil.depthWriteEnabled = WGPUOptionalBool_False;
-
-    WGPURenderPipelineDescriptor blendRpDesc = rpDesc;
-    blendRpDesc.fragment = &blendFragState;
-    blendRpDesc.depthStencil = &blendDepthStencil;
-    blendRpDesc.primitive.cullMode = WGPUCullMode_None;
-    RenderPipelineHandle nextBlend{wgpuDeviceCreateRenderPipeline(device_, &blendRpDesc)};
-    blendRpDesc.primitive.cullMode = WGPUCullMode_Back;
-    RenderPipelineHandle nextBlendBackCulled{wgpuDeviceCreateRenderPipeline(device_, &blendRpDesc)};
-
-    if (!nextOpaque || !nextOpaqueBackCulled || !nextBlend || !nextBlendBackCulled) {
+    if (!nextOpaqueRes || !nextOpaqueBackCulledRes || !nextBlendRes || !nextBlendBackCulledRes) {
         return std::unexpected("Failed to create PBR opaque/blend render pipelines");
     }
 
     RenderPipelineHandle nextWireframe{};
     if (wfModuleRes) {
-        WGPUFragmentState wfFragState = WGPU_FRAGMENT_STATE_INIT;
-        wfFragState.module = wfModuleRes->Get();
-        wfFragState.entryPoint = ToWgpuStringView("fs_main");
-        wfFragState.targetCount = 1;
-        wfFragState.targets = &colorTarget;
-
-        WGPUDepthStencilState wfDepthStencil = depthStencil;
-        wfDepthStencil.depthWriteEnabled = WGPUOptionalBool_False;
-
-        WGPURenderPipelineDescriptor wfRpDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-        wfRpDesc.layout = mainPipelineLayout_.Get();
-        wfRpDesc.vertex.module = wfModuleRes->Get();
-        wfRpDesc.vertex.entryPoint = ToWgpuStringView("vs_main");
-        wfRpDesc.vertex.bufferCount = static_cast<uint32_t>(layoutStorage.layouts.size());
-        wfRpDesc.vertex.buffers = layoutStorage.layouts.data();
-        wfRpDesc.fragment = &wfFragState;
-        wfRpDesc.primitive.topology = WGPUPrimitiveTopology_LineList;
-        wfRpDesc.primitive.cullMode = WGPUCullMode_None;
-        wfRpDesc.depthStencil = &wfDepthStencil;
-        wfRpDesc.multisample.count = sampleCount_;
-        wfRpDesc.multisample.mask = 0xFFFFFFFF;
-        wfRpDesc.multisample.alphaToCoverageEnabled = WGPU_FALSE;
-
-        nextWireframe = wgpuDeviceCreateRenderPipeline(device_, &wfRpDesc);
-        if (!nextWireframe && validateScope) {
-            return std::unexpected("Failed to create wireframe render pipeline");
+        auto wfRes = device_->CreateRenderPipeline({
+            .label = "Wireframe_Pipeline",
+            .layout = mainPipelineLayout_.Get(),
+            .vertexShader = wfModuleRes->Get(),
+            .vertexEntry = "vs_main",
+            .vertexBuffers = layoutStorage.layouts,
+            .fragmentShader = wfModuleRes->Get(),
+            .fragmentEntry = "fs_main",
+            .colorTargets = opaqueTargets,
+            .depthStencil = blendDepth,
+            .topology = rhi::Topology::LineList,
+            .frontFace = rhi::FrontFace::CCW,
+            .cullMode = rhi::CullMode::None,
+            .sampleCount = sampleCount_,
+        });
+        if (!wfRes) {
+            if (validateScope) {
+                return std::unexpected("Failed to create wireframe render pipeline: " + wfRes.error());
+            }
+        } else {
+            nextWireframe = std::move(*wfRes);
         }
     }
 
-    opaquePipeline_ = std::move(nextOpaque);
-    opaqueBackCulledPipeline_ = std::move(nextOpaqueBackCulled);
-    blendPipeline_ = std::move(nextBlend);
-    blendBackCulledPipeline_ = std::move(nextBlendBackCulled);
+    opaquePipeline_ = std::move(*nextOpaqueRes);
+    opaqueBackCulledPipeline_ = std::move(*nextOpaqueBackCulledRes);
+    blendPipeline_ = std::move(*nextBlendRes);
+    blendBackCulledPipeline_ = std::move(*nextBlendBackCulledRes);
     if (nextWireframe) {
         wireframePipeline_ = std::move(nextWireframe);
     }
@@ -674,7 +596,7 @@ core::Result<void> PipelineManager::CreateMainRenderPipelines(bool validateScope
 }
 
 core::Result<void> PipelineManager::ReloadShaders(std::span<const std::string> modifiedVirtualPaths) {
-    if (!initialized_ || !device_) {
+    if (!initialized_ || !device_ || !device_->IsValid()) {
         return std::unexpected("Cannot reload shaders before PipelineManager initialization");
     }
 

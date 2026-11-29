@@ -1,6 +1,6 @@
 /**
  * @file GpuCuller.cpp
- * @brief Implementation of WebGPU Compute-shader-driven Frustum & Spatial Bounding Culling.
+ * @brief Implementation of Compute-shader-driven Frustum & Spatial Bounding Culling via `bgl::rhi`.
  */
 #include "gpu/GpuCuller.hpp"
 #include "core/Log.hpp"
@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <span>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
@@ -25,17 +27,18 @@ void FreeTrackedBuffer(BufferHandle& buffer, size_t& trackedBytes) noexcept {
     trackedBytes = 0;
 }
 
-bool RecreateTrackedBuffer(WGPUDevice device, BufferHandle& buffer, size_t& trackedBytes, size_t newBytes,
-                           WGPUBufferUsage usage, const char* label) {
+bool RecreateTrackedBuffer(rhi::Device* device, BufferHandle& buffer, size_t& trackedBytes, size_t newBytes,
+                           rhi::BufferUsage usage, std::string_view label) {
     FreeTrackedBuffer(buffer, trackedBytes);
-    WGPUBufferDescriptor desc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    desc.size = newBytes;
-    desc.usage = usage;
-    desc.label = ToWgpuStringView(label);
-    buffer = wgpuDeviceCreateBuffer(device, &desc);
-    if (!buffer) {
+    auto bufRes = device->CreateBuffer({
+        .label = label,
+        .size = newBytes,
+        .usage = usage,
+    });
+    if (!bufRes) {
         return false;
     }
+    buffer = std::move(*bufRes);
     trackedBytes = newBytes;
     core::MemoryTracker::Instance().TrackBufferAlloc(trackedBytes);
     return true;
@@ -61,7 +64,6 @@ GpuCuller& GpuCuller::operator=(GpuCuller&& other) noexcept {
 
 void GpuCuller::MoveFrom(GpuCuller& other) noexcept {
     device_ = std::exchange(other.device_, nullptr);
-    queue_ = std::exchange(other.queue_, nullptr);
     computePipeline_ = std::move(other.computePipeline_);
     pipelineLayout_ = std::move(other.pipelineLayout_);
     bindGroupLayout_ = std::move(other.bindGroupLayout_);
@@ -72,10 +74,10 @@ void GpuCuller::MoveFrom(GpuCuller& other) noexcept {
     atomicCounterBuffer_ = std::move(other.atomicCounterBuffer_);
     indirectArgsBuffer_ = std::move(other.indirectArgsBuffer_);
     primitiveCount_ = std::exchange(other.primitiveCount_, 0);
+    boundsGeneration_ = std::exchange(other.boundsGeneration_, 0);
     boundsBufferSize_ = std::exchange(other.boundsBufferSize_, 0);
     visibilityBufferSize_ = std::exchange(other.visibilityBufferSize_, 0);
     indirectArgsBufferSize_ = std::exchange(other.indirectArgsBufferSize_, 0);
-    boundsGeneration_ = std::exchange(other.boundsGeneration_, 0);
     cpuBounds_ = std::move(other.cpuBounds_);
     cpuIndirectArgs_ = std::move(other.cpuIndirectArgs_);
 }
@@ -100,143 +102,110 @@ void GpuCuller::Shutdown() noexcept {
     cpuIndirectArgs_.clear();
     primitiveCount_ = 0;
     device_ = nullptr;
-    queue_ = nullptr;
 }
 
-core::Result<void> GpuCuller::CreateComputePipeline(WGPUShaderModule shaderModule) {
-    if (!device_ || !shaderModule || !pipelineLayout_) {
+core::Result<void> GpuCuller::CreateComputePipeline(rhi::ShaderHandle shaderModule) {
+    if (!device_ || !device_->IsValid() || !shaderModule || !pipelineLayout_) {
         return std::unexpected("Cannot create GPU culler compute pipeline with invalid state");
     }
 
-    WGPUComputePipelineDescriptor cpDesc = WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT;
-    cpDesc.layout = pipelineLayout_.Get();
-    cpDesc.compute.module = shaderModule;
-    cpDesc.compute.entryPoint = ToWgpuStringView("cs_cull");
-    cpDesc.label = ToWgpuStringView("GpuCull_ComputePipeline");
-
-    ComputePipelineHandle nextPipe{wgpuDeviceCreateComputePipeline(device_, &cpDesc)};
-    if (!nextPipe) {
-        return std::unexpected("Failed to create GPU culler compute pipeline");
+    auto pipeRes = device_->CreateComputePipeline({
+        .label = "GpuCull_ComputePipeline",
+        .layout = pipelineLayout_.Get(),
+        .shader = shaderModule,
+        .entryPoint = "cs_cull",
+    });
+    if (!pipeRes) {
+        return std::unexpected(pipeRes.error());
     }
-    computePipeline_ = std::move(nextPipe);
+    computePipeline_ = std::move(*pipeRes);
     return {};
 }
 
 core::Result<void> GpuCuller::ReloadShader() {
-    if (!device_ || !pipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !pipelineLayout_) {
         return std::unexpected("GpuCuller not initialized");
     }
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "gpu_cull.wgsl", "GpuCull_ComputeModule", true);
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "gpu_cull.wgsl", "GpuCull_ComputeModule", true)};
     if (!modRes) {
         return std::unexpected(modRes.error());
     }
     return CreateComputePipeline(modRes->Get());
 }
 
-core::Result<void> GpuCuller::Initialize(WGPUDevice device, WGPUQueue queue) {
-    if (!device || !queue) {
-        return std::unexpected("Cannot initialize GpuCuller with null WebGPU device or queue");
+core::Result<void> GpuCuller::Initialize(rhi::Device* device) {
+    if (!device || !device->IsValid()) {
+        return std::unexpected("Cannot initialize GpuCuller with null or invalid RHI device");
     }
     Shutdown();
     device_ = device;
-    queue_ = queue;
 
-    // 1. Load & Compile WGSL Compute Shader Module
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "gpu_cull.wgsl", "GpuCull_ComputeModule");
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "gpu_cull.wgsl", "GpuCull_ComputeModule")};
     if (!modRes) {
         Shutdown();
         return std::unexpected(modRes.error());
     }
     ShaderModuleHandle shaderModule{std::move(*modRes)};
 
-    // 2. Bind Group Layout
-    std::array<WGPUBindGroupLayoutEntry, 5> entries{};
-    // Uniforms
-    entries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[0].binding = 0;
-    entries[0].visibility = WGPUShaderStage_Compute;
-    entries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    entries[0].buffer.minBindingSize = sizeof(GpuCullUniforms);
-
-    // Bounds Storage (read)
-    entries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[1].binding = 1;
-    entries[1].visibility = WGPUShaderStage_Compute;
-    entries[1].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
-    entries[1].buffer.minBindingSize = sizeof(GpuBoundingBox);
-
-    // Visibility Storage (read_write)
-    entries[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[2].binding = 2;
-    entries[2].visibility = WGPUShaderStage_Compute;
-    entries[2].buffer.type = WGPUBufferBindingType_Storage;
-    entries[2].buffer.minBindingSize = sizeof(uint32_t);
-
-    // Atomic Visible Count (read_write)
-    entries[3] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[3].binding = 3;
-    entries[3].visibility = WGPUShaderStage_Compute;
-    entries[3].buffer.type = WGPUBufferBindingType_Storage;
-    entries[3].buffer.minBindingSize = sizeof(uint32_t);
-
-    // Indirect Draw Args Storage (read_write)
-    entries[4] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    entries[4].binding = 4;
-    entries[4].visibility = WGPUShaderStage_Compute;
-    entries[4].buffer.type = WGPUBufferBindingType_Storage;
-    entries[4].buffer.minBindingSize = sizeof(DrawIndexedIndirectArgs);
-
-    WGPUBindGroupLayoutDescriptor bglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    bglDesc.entryCount = entries.size();
-    bglDesc.entries = entries.data();
-    bglDesc.label = ToWgpuStringView("GpuCull_BindGroupLayout");
-    bindGroupLayout_ = wgpuDeviceCreateBindGroupLayout(device_, &bglDesc);
-    if (!bindGroupLayout_) {
+    const std::array<rhi::BindGroupLayoutEntry, 5> entries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Compute, false, sizeof(GpuCullUniforms)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(1, rhi::ShaderStage::Compute, true, false, sizeof(GpuBoundingBox)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(2, rhi::ShaderStage::Compute, false, false, sizeof(uint32_t)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(3, rhi::ShaderStage::Compute, false, false, sizeof(uint32_t)),
+        rhi::BindGroupLayoutEntry::StorageBuffer(4, rhi::ShaderStage::Compute, false, false,
+                                                 sizeof(DrawIndexedIndirectArgs)),
+    }};
+    auto bglRes = device_->CreateBindGroupLayout({
+        .label = "GpuCull_BindGroupLayout",
+        .entries = entries,
+    });
+    if (!bglRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU culler bind group layout");
+        return std::unexpected(bglRes.error());
     }
+    bindGroupLayout_ = std::move(*bglRes);
 
-    // 3. Compute Pipeline Layout & Pipeline
-    const WGPUBindGroupLayout bglRaw{bindGroupLayout_.Get()};
-    WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    plDesc.bindGroupLayoutCount = 1;
-    plDesc.bindGroupLayouts = &bglRaw;
-    plDesc.label = ToWgpuStringView("GpuCull_PipelineLayout");
-    pipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
-    if (!pipelineLayout_) {
+    const std::array<rhi::BindGroupLayoutHandle, 1> bgls{bindGroupLayout_.Get()};
+    auto plRes = device_->CreatePipelineLayout({
+        .label = "GpuCull_PipelineLayout",
+        .bindGroupLayouts = bgls,
+    });
+    if (!plRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU culler pipeline layout");
+        return std::unexpected(plRes.error());
     }
+    pipelineLayout_ = std::move(*plRes);
 
-    if (auto pipeRes = CreateComputePipeline(shaderModule.Get()); !pipeRes) {
+    if (auto pipeRes{CreateComputePipeline(shaderModule.Get())}; !pipeRes) {
         Shutdown();
         return std::unexpected(pipeRes.error());
     }
 
-    // 4. Uniform & Counter Buffers
-    WGPUBufferDescriptor ubDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    ubDesc.size = sizeof(GpuCullUniforms);
-    ubDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    ubDesc.label = ToWgpuStringView("GpuCull_Uniforms");
-    uniformBuffer_ = wgpuDeviceCreateBuffer(device_, &ubDesc);
-    if (!uniformBuffer_) {
+    auto ubRes = device_->CreateBuffer({
+        .label = "GpuCull_Uniforms",
+        .size = sizeof(GpuCullUniforms),
+        .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+    });
+    if (!ubRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU culler uniform buffer");
+        return std::unexpected(ubRes.error());
     }
+    uniformBuffer_ = std::move(*ubRes);
     core::MemoryTracker::Instance().TrackBufferAlloc(sizeof(GpuCullUniforms));
 
-    WGPUBufferDescriptor countDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    countDesc.size = sizeof(uint32_t);
-    countDesc.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst | WGPUBufferUsage_CopySrc;
-    countDesc.label = ToWgpuStringView("GpuCull_AtomicCounter");
-    atomicCounterBuffer_ = wgpuDeviceCreateBuffer(device_, &countDesc);
-    if (!atomicCounterBuffer_) {
+    auto countRes = device_->CreateBuffer({
+        .label = "GpuCull_AtomicCounter",
+        .size = sizeof(uint32_t),
+        .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CopySrc,
+    });
+    if (!countRes) {
         Shutdown();
-        return std::unexpected("Failed to create GPU culler atomic counter buffer");
+        return std::unexpected(countRes.error());
     }
+    atomicCounterBuffer_ = std::move(*countRes);
     core::MemoryTracker::Instance().TrackBufferAlloc(sizeof(uint32_t));
 
-    BGL_LOG_INFO("GpuCuller initialized successfully (WebGPU Compute Shader Frustum Culling)");
+    BGL_LOG_INFO("GpuCuller initialized successfully (RHI Compute Shader Frustum Culling)");
     return {};
 }
 
@@ -249,10 +218,10 @@ void GpuCuller::UploadSceneBounds(const scene::Scene& scene) {
         if (depth > 256u || !visitedBounds.insert(&node).second) {
             return;
         }
-        const glm::mat4 worldMat = parentMat * node.localTransform;
-        auto prims = node.GetPrimitives();
-        for (size_t pIdx = 0; pIdx < prims.size(); ++pIdx) {
-            const auto& prim = prims[pIdx];
+        const glm::mat4 worldMat{parentMat * node.localTransform};
+        auto prims{node.GetPrimitives()};
+        for (size_t pIdx{0}; pIdx < prims.size(); ++pIdx) {
+            const auto& prim{prims[pIdx]};
             if (prim.boundingBox.IsValid()) {
                 core::AABB worldBox{};
                 if (node.instanceTransforms.empty()) {
@@ -286,39 +255,42 @@ void GpuCuller::UploadSceneBounds(const scene::Scene& scene) {
             }
         }
         for (const auto& child : node.children) {
-            if (child)
+            if (child) {
                 self(self, *child, worldMat, depth + 1u);
+            }
         }
     };
 
     for (const auto& root : scene.rootNodes) {
-        if (root)
+        if (root) {
             collectBounds(collectBounds, *root, glm::mat4{1.0f}, 0u);
+        }
     }
 
     primitiveCount_ = cpuBounds_.size();
-    if (primitiveCount_ == 0 || !device_ || !queue_)
+    if (primitiveCount_ == 0 || !device_ || !device_->IsValid()) {
         return;
+    }
 
-    const size_t neededBytes = primitiveCount_ * sizeof(GpuBoundingBox);
-    const size_t visNeededBytes = primitiveCount_ * sizeof(uint32_t);
-    const size_t indirectNeededBytes = primitiveCount_ * sizeof(DrawIndexedIndirectArgs);
+    const size_t neededBytes{primitiveCount_ * sizeof(GpuBoundingBox)};
+    const size_t visNeededBytes{primitiveCount_ * sizeof(uint32_t)};
+    const size_t indirectNeededBytes{primitiveCount_ * sizeof(DrawIndexedIndirectArgs)};
 
     if (neededBytes > boundsBufferSize_ || visNeededBytes > visibilityBufferSize_ ||
         indirectNeededBytes > indirectArgsBufferSize_ || !boundsStorageBuffer_ || !visibilityStorageBuffer_ ||
         !indirectArgsBuffer_ || !bindGroup_) {
-        const size_t newBoundsSize = std::max(neededBytes * 2, size_t{64 * 1024});
-        const size_t newVisSize = std::max(visNeededBytes * 2, size_t{16 * 1024});
-        const size_t newIndirectSize = std::max(indirectNeededBytes * 2, size_t{32 * 1024});
+        const size_t newBoundsSize{std::max(neededBytes * 2, size_t{64 * 1024})};
+        const size_t newVisSize{std::max(visNeededBytes * 2, size_t{16 * 1024})};
+        const size_t newIndirectSize{std::max(indirectNeededBytes * 2, size_t{32 * 1024})};
 
         if (!RecreateTrackedBuffer(device_, boundsStorageBuffer_, boundsBufferSize_, newBoundsSize,
-                                   WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst, "GpuCull_BoundsStorage") ||
+                                   rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst, "GpuCull_BoundsStorage") ||
             !RecreateTrackedBuffer(device_, visibilityStorageBuffer_, visibilityBufferSize_, newVisSize,
-                                   WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst | WGPUBufferUsage_CopySrc,
+                                   rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CopySrc,
                                    "GpuCull_VisibilityStorage") ||
             !RecreateTrackedBuffer(device_, indirectArgsBuffer_, indirectArgsBufferSize_, newIndirectSize,
-                                   WGPUBufferUsage_Storage | WGPUBufferUsage_Indirect | WGPUBufferUsage_CopyDst |
-                                       WGPUBufferUsage_CopySrc,
+                                   rhi::BufferUsage::Storage | rhi::BufferUsage::Indirect | rhi::BufferUsage::CopyDst |
+                                       rhi::BufferUsage::CopySrc,
                                    "GpuCull_IndirectArgs")) {
             ++boundsGeneration_;
             primitiveCount_ = 0;
@@ -328,79 +300,57 @@ void GpuCuller::UploadSceneBounds(const scene::Scene& scene) {
 
         bindGroup_.Reset();
 
-        std::array<WGPUBindGroupEntry, 5> bgEntries{};
-        bgEntries[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[0].binding = 0;
-        bgEntries[0].buffer = uniformBuffer_.Get();
-        bgEntries[0].offset = 0;
-        bgEntries[0].size = sizeof(GpuCullUniforms);
-
-        bgEntries[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[1].binding = 1;
-        bgEntries[1].buffer = boundsStorageBuffer_.Get();
-        bgEntries[1].offset = 0;
-        bgEntries[1].size = boundsBufferSize_;
-
-        bgEntries[2] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[2].binding = 2;
-        bgEntries[2].buffer = visibilityStorageBuffer_.Get();
-        bgEntries[2].offset = 0;
-        bgEntries[2].size = visibilityBufferSize_;
-
-        bgEntries[3] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[3].binding = 3;
-        bgEntries[3].buffer = atomicCounterBuffer_.Get();
-        bgEntries[3].offset = 0;
-        bgEntries[3].size = sizeof(uint32_t);
-
-        bgEntries[4] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[4].binding = 4;
-        bgEntries[4].buffer = indirectArgsBuffer_.Get();
-        bgEntries[4].offset = 0;
-        bgEntries[4].size = indirectArgsBufferSize_;
-
-        WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        bgDesc.layout = bindGroupLayout_.Get();
-        bgDesc.entryCount = bgEntries.size();
-        bgDesc.entries = bgEntries.data();
-        bgDesc.label = ToWgpuStringView("GpuCull_BindGroup");
-        bindGroup_ = wgpuDeviceCreateBindGroup(device_, &bgDesc);
-        if (!bindGroup_) {
+        const std::array<rhi::BindGroupEntry, 5> bgEntries{{
+            rhi::BindGroupEntry::Buffer(0, uniformBuffer_.Get(), 0, sizeof(GpuCullUniforms)),
+            rhi::BindGroupEntry::Buffer(1, boundsStorageBuffer_.Get(), 0, boundsBufferSize_),
+            rhi::BindGroupEntry::Buffer(2, visibilityStorageBuffer_.Get(), 0, visibilityBufferSize_),
+            rhi::BindGroupEntry::Buffer(3, atomicCounterBuffer_.Get(), 0, sizeof(uint32_t)),
+            rhi::BindGroupEntry::Buffer(4, indirectArgsBuffer_.Get(), 0, indirectArgsBufferSize_),
+        }};
+        auto bgRes = device_->CreateBindGroup({
+            .label = "GpuCull_BindGroup",
+            .layout = bindGroupLayout_.Get(),
+            .entries = bgEntries,
+        });
+        if (!bgRes) {
             primitiveCount_ = 0;
             return;
         }
+        bindGroup_ = std::move(*bgRes);
     }
 
-    wgpuQueueWriteBuffer(queue_, boundsStorageBuffer_.Get(), 0, cpuBounds_.data(), neededBytes);
-    wgpuQueueWriteBuffer(queue_, indirectArgsBuffer_.Get(), 0, cpuIndirectArgs_.data(), indirectNeededBytes);
+    device_->WriteBuffer(boundsStorageBuffer_.Get(),
+                         std::span<const GpuBoundingBox>{cpuBounds_.data(), cpuBounds_.size()}, 0);
+    device_->WriteBuffer(indirectArgsBuffer_.Get(),
+                         std::span<const DrawIndexedIndirectArgs>{cpuIndirectArgs_.data(), cpuIndirectArgs_.size()}, 0);
 }
 
-void GpuCuller::Dispatch(WGPUCommandEncoder encoder, const core::Frustum& frustum) {
-    if (!encoder || !computePipeline_ || !bindGroup_ || primitiveCount_ == 0)
+void GpuCuller::Dispatch(rhi::CommandEncoder& encoder, const core::Frustum& frustum) {
+    if (!device_ || !device_->IsValid() || !computePipeline_ || !bindGroup_ || primitiveCount_ == 0) {
         return;
+    }
 
     GpuCullUniforms uniforms{};
-    for (size_t i = 0; i < 6; ++i) {
+    for (size_t i{0}; i < 6; ++i) {
         uniforms.frustumPlanes[i] = glm::vec4{frustum.planes[i].normal, frustum.planes[i].distance};
     }
     uniforms.primitiveCount = static_cast<uint32_t>(primitiveCount_);
 
-    wgpuQueueWriteBuffer(queue_, uniformBuffer_.Get(), 0, &uniforms, sizeof(uniforms));
-    const uint32_t zeroCount = 0;
-    wgpuQueueWriteBuffer(queue_, atomicCounterBuffer_.Get(), 0, &zeroCount, sizeof(uint32_t));
+    device_->WriteBufferValue(uniformBuffer_.Get(), uniforms, 0);
+    const uint32_t zeroCount{0};
+    device_->WriteBufferValue(atomicCounterBuffer_.Get(), zeroCount, 0);
 
-    WGPUComputePassDescriptor cpDesc = WGPU_COMPUTE_PASS_DESCRIPTOR_INIT;
-    cpDesc.label = ToWgpuStringView("GpuCull_Pass");
-    ComputePassEncoderHandle pass{wgpuCommandEncoderBeginComputePass(encoder, &cpDesc)};
-    if (!pass)
+    auto pass{encoder.BeginComputePass({.label = "GpuCull_Pass"})};
+    if (!pass) {
         return;
+    }
 
-    wgpuComputePassEncoderSetPipeline(pass.Get(), computePipeline_.Get());
-    wgpuComputePassEncoderSetBindGroup(pass.Get(), 0, bindGroup_.Get(), 0, nullptr);
+    pass.SetPipeline(computePipeline_.Get());
+    pass.SetBindGroup(0, bindGroup_.Get());
 
-    const uint32_t workgroups = static_cast<uint32_t>((primitiveCount_ + 63) / 64);
-    wgpuComputePassEncoderDispatchWorkgroups(pass.Get(), workgroups, 1, 1);
-    wgpuComputePassEncoderEnd(pass.Get());
+    const uint32_t workgroups{static_cast<uint32_t>((primitiveCount_ + 63) / 64)};
+    pass.Dispatch(workgroups, 1, 1);
+    pass.End();
 }
 
 } // namespace bgl::gpu

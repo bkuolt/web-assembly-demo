@@ -1,11 +1,13 @@
 /**
  * @file Scene.hpp
- * @brief Scene graph node hierarchy, PBR material definitions, and std::pmr vertex storage with WebGPU resources.
+ * @brief Scene graph node hierarchy, PBR material definitions, and std::pmr vertex storage with RHI GPU resources.
  */
 #ifndef BGL_SCENE_SCENE_HPP
 #define BGL_SCENE_SCENE_HPP
 
 #include "core/Types.hpp"
+#include "rhi/Handles.hpp"
+#include "rhi/Types.hpp"
 #include "scene/Animation.hpp"
 #include "scene/TextureDecoder.hpp"
 #include <array>
@@ -15,14 +17,13 @@
 #include <span>
 #include <string>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::scene {
 
 struct TextureGpuResource {
-    WGPUTexture texture{nullptr};
-    WGPUTextureView view{nullptr};
-    WGPUSampler sampler{nullptr};
+    rhi::UniqueTexture texture{};
+    rhi::UniqueTextureView view{};
+    rhi::SamplerHandle sampler{};
     uint32_t width{0};
     uint32_t height{0};
     size_t vramBytes{0};
@@ -164,7 +165,7 @@ struct LodSubMesh {
 
 /**
  * @struct MeshPrimitive
- * @brief PMR-backed mesh primitive holding GPU vertices, indices, multi-tier LOD slices, and WebGPU buffers.
+ * @brief PMR-backed mesh primitive holding GPU vertices, indices, multi-tier LOD slices, and RHI GPU buffers.
  */
 struct MeshPrimitive {
     std::pmr::vector<core::Vertex> vertices;
@@ -177,21 +178,21 @@ struct MeshPrimitive {
     core::AABB boundingBox{};
     int materialIndex{-1};
 
-    WGPUIndexFormat indexFormat{WGPUIndexFormat_Uint32};
-    WGPUBuffer gpuVertexBuffer{nullptr};
-    WGPUBuffer gpuIndexBuffer{nullptr};
-    WGPUBuffer gpuWireframeIndexBuffer{nullptr};
+    rhi::IndexFormat indexFormat{rhi::IndexFormat::Uint32};
+    rhi::UniqueBuffer gpuVertexBuffer{};
+    rhi::UniqueBuffer gpuIndexBuffer{};
+    rhi::UniqueBuffer gpuWireframeIndexBuffer{};
     uint64_t gpuVertexBufferSize{0};
     uint64_t gpuIndexBufferSize{0};
     uint64_t gpuWireframeIndexBufferSize{0};
     uint32_t wireframeIndexCount{0};
-    WGPUBuffer gpuUniformBuffer{nullptr};
+    rhi::UniqueBuffer gpuUniformBuffer{};
     uint64_t gpuUniformBufferSize{0};
-    WGPUBuffer gpuMorphDeltaBuffer{nullptr};
+    rhi::UniqueBuffer gpuMorphDeltaBuffer{};
     uint64_t gpuMorphDeltaBufferSize{0};
     uint32_t gpuMorphTargetCount{0};
     uint32_t gpuMorphVertexCount{0};
-    WGPUBindGroup gpuBindGroup{nullptr};
+    rhi::UniqueBindGroup gpuBindGroup{};
 
     explicit MeshPrimitive(std::pmr::memory_resource* mr = std::pmr::get_default_resource());
     MeshPrimitive(const MeshPrimitive& other);
@@ -217,7 +218,7 @@ struct MeshPrimitive {
      * @brief Resolves the active index-buffer slice for a requested LOD tier [0..3], falling back to LOD0.
      */
     [[nodiscard]] LodSubMesh GetLodSlice(uint32_t level) const noexcept {
-        const size_t idx = std::min<size_t>(level, 3);
+        const size_t idx{std::min<size_t>(level, 3)};
         if (lodLevels[idx].indexCount > 0) {
             return lodLevels[idx];
         }

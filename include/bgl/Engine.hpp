@@ -24,23 +24,25 @@ namespace bgl {
  * @brief Startup parameters passed to `Engine::Create()` or returned from `App::Configure()`.
  */
 struct EngineConfig {
-    uint32_t width{1280};            ///< Initial window / viewport width in pixels.
-    uint32_t height{720};            ///< Initial window / viewport height in pixels.
-    std::string title{"bgl Engine"}; ///< Native window title bar text (unused in browser builds).
-    RenderSettings render{};         ///< Initial rendering and post-processing configuration.
+    uint32_t width{1280};                   ///< Initial window / viewport width in pixels.
+    uint32_t height{720};                   ///< Initial window / viewport height in pixels.
+    std::string title{"bgl Engine"};        ///< Native window title bar text (unused in browser builds).
+    BackendType backend{BackendType::Auto}; ///< Preferred RHI graphics backend (`Auto`, `Vulkan`, or `WebGpu`).
+    RenderSettings render{};                ///< Initial rendering and post-processing configuration.
     bool defaultCameraControls{
-        true}; ///< LMB orbit, RMB pan, wheel zoom, WASD/arrow movement when GUI doesn't capture input.
+        true};                   ///< LMB orbit, RMB pan, wheel zoom, WASD/arrow movement when GUI doesn't capture input.
     bool loadDroppedFiles{true}; ///< Automatically load dragged-and-dropped `.glb`/`.gltf` files or URLs.
+    bool headless{false};        ///< Run offscreen without creating a visible OS window (useful for tests/CI).
 };
 
 /**
  * @class Engine
- * @brief Owns the window, WebGPU device, renderer, camera, and active scene. Instantiate with `Engine::Create()`.
+ * @brief Owns the window, RHI device, renderer, camera, and active scene. Instantiate with `Engine::Create()`.
  */
 class Engine {
 public:
     /**
-     * @brief Creates the native/WASM window, initializes WebGPU, and configures pipelines.
+     * @brief Creates the native/WASM window, initializes the RHI backend, and configures pipelines.
      * @param config Window dimensions, title, and initial render settings.
      * @return Owning handle on success, or a human-readable error string (e.g. missing GPU adapter) on failure.
      */
@@ -140,6 +142,11 @@ public:
      * @return Viewport height in pixels.
      */
     [[nodiscard]] uint32_t Height() const noexcept;
+
+    /**
+     * @brief Returns the active RHI backend (`BackendType::Vulkan` or `BackendType::WebGpu`) selected at runtime.
+     */
+    [[nodiscard]] BackendType GetBackend() const noexcept;
 
     /**
      * @brief Registers a callback invoked whenever the window or swapchain resizes.

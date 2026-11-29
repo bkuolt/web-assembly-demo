@@ -9,6 +9,7 @@
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
 #include "gpu/Uniforms.hpp"
+#include "rhi/Device.hpp"
 #include "scene/Scene.hpp"
 #include <algorithm>
 #include <array>
@@ -16,26 +17,28 @@
 #include <cstddef>
 #include <cstring>
 #include <glm/glm.hpp>
+#include <limits>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace bgl::gpu {
 
 struct PreparedDrawBindings {
     PerDrawUniforms uniforms{};
-    WGPUBindGroup skinBindGroup{nullptr};
+    rhi::BindGroupHandle skinBindGroup{};
 };
 
 /**
  * @brief Populates per-draw transform/skinning/morph uniforms and uploads cached skin matrices when needed.
  */
-inline void PopulatePerDrawMorphAndSkin(WGPUQueue queue, scene::MeshPrimitive& prim, const scene::SceneNode* node,
+inline void PopulatePerDrawMorphAndSkin(rhi::Device* device, scene::MeshPrimitive& prim, const scene::SceneNode* node,
                                         const glm::mat4& worldMat, const glm::mat4& viewProj,
                                         const glm::mat4& lightViewProj, uint32_t baseDrawFlags, float lodTransition,
                                         std::span<const scene::Skin> skins,
                                         std::span<const std::shared_ptr<scene::SceneNode>> allNodes,
-                                        uint64_t skinFrameId, WGPUBindGroup dummySkinBg,
+                                        uint64_t skinFrameId, rhi::BindGroupHandle dummySkinBg,
                                         PreparedDrawBindings& out) noexcept {
     out.uniforms = PerDrawUniforms{};
     out.uniforms.viewProj = viewProj;
@@ -44,9 +47,10 @@ inline void PopulatePerDrawMorphAndSkin(WGPUQueue queue, scene::MeshPrimitive& p
     out.uniforms.drawParams = glm::vec4{lodTransition, 0.035f, 0.0f, 0.0f};
     uint32_t flags{baseDrawFlags};
 
-    if (prim.morphDirty && !prim.gpuMorphDeltaBuffer && prim.gpuVertexBuffer && !prim.vertices.empty()) {
-        wgpuQueueWriteBuffer(queue, prim.gpuVertexBuffer, 0, prim.vertices.data(),
-                             prim.vertices.size() * sizeof(core::Vertex));
+    if (device && device->IsValid() && prim.morphDirty && !prim.gpuMorphDeltaBuffer && prim.gpuVertexBuffer &&
+        !prim.vertices.empty()) {
+        device->WriteBuffer(prim.gpuVertexBuffer.Get(),
+                            std::span<const core::Vertex>{prim.vertices.data(), prim.vertices.size()}, 0);
         prim.morphDirty = false;
     }
 
@@ -74,16 +78,16 @@ inline void PopulatePerDrawMorphAndSkin(WGPUQueue queue, scene::MeshPrimitive& p
 
     out.skinBindGroup = dummySkinBg;
     if (node && node->skinIndex >= 0 && static_cast<size_t>(node->skinIndex) < skins.size()) {
-        const auto& skin = skins[static_cast<size_t>(node->skinIndex)];
-        WGPUBuffer jointBuf{nullptr};
-        WGPUBindGroup skinBg{nullptr};
+        const auto& skin{skins[static_cast<size_t>(node->skinIndex)]};
+        rhi::BufferHandle jointBuf{};
+        rhi::BindGroupHandle skinBg{};
         bool needsUpload{false};
         skin.ResolveNodeGpuBinding(node, skinFrameId, jointBuf, skinBg, needsUpload);
         if (jointBuf && skinBg) {
-            const auto jointsSpan = skin.GetOrComputeJointMatrices(skinFrameId, node, worldMat, allNodes);
+            const auto jointsSpan{skin.GetOrComputeJointMatrices(skinFrameId, node, worldMat, allNodes)};
             if (!jointsSpan.empty()) {
-                if (needsUpload) {
-                    wgpuQueueWriteBuffer(queue, jointBuf, 0, jointsSpan.data(), jointsSpan.size() * sizeof(glm::mat4));
+                if (needsUpload && device && device->IsValid()) {
+                    device->WriteBuffer(jointBuf, jointsSpan, 0);
                     skin.MarkNodeGpuUploaded(skinFrameId, node);
                 }
                 out.uniforms.jointCount = static_cast<uint32_t>(jointsSpan.size());
@@ -101,9 +105,9 @@ inline void PopulatePerDrawMorphAndSkin(WGPUQueue queue, scene::MeshPrimitive& p
  * @brief Non-movable storage backing the 2-slot vertex + instance buffer layout (locations 0..9).
  */
 struct VertexAndInstanceLayoutStorage {
-    std::array<WGPUVertexAttribute, 6> vertexAttributes{};
-    std::array<WGPUVertexAttribute, 4> instanceAttributes{};
-    std::array<WGPUVertexBufferLayout, 2> layouts{};
+    std::array<rhi::VertexAttribute, 6> vertexAttributes{};
+    std::array<rhi::VertexAttribute, 4> instanceAttributes{};
+    std::array<rhi::VertexBufferLayout, 2> layouts{};
 
     VertexAndInstanceLayoutStorage() = default;
     ~VertexAndInstanceLayoutStorage() = default;
@@ -117,45 +121,37 @@ struct VertexAndInstanceLayoutStorage {
  * @brief Populates Slot 0 (per-vertex core::Vertex, `@location` 0..5) and Slot 1 (per-instance mat4, `@location` 6..9).
  */
 inline void FillVertexAndInstanceLayouts(VertexAndInstanceLayoutStorage& storage) noexcept {
-    const auto makeAttr = [](WGPUVertexFormat fmt, uint64_t offset, uint32_t location) noexcept {
-        WGPUVertexAttribute attr{};
-        attr.format = fmt;
-        attr.offset = offset;
-        attr.shaderLocation = location;
-        return attr;
+    storage.vertexAttributes[0] = {rhi::VertexFormat::Float32x3, offsetof(core::Vertex, position), 0};
+    storage.vertexAttributes[1] = {rhi::VertexFormat::Float32x3, offsetof(core::Vertex, normal), 1};
+    storage.vertexAttributes[2] = {rhi::VertexFormat::Float32x4, offsetof(core::Vertex, tangent), 2};
+    storage.vertexAttributes[3] = {rhi::VertexFormat::Float32x2, offsetof(core::Vertex, uv), 3};
+    storage.vertexAttributes[4] = {rhi::VertexFormat::Uint32x4, offsetof(core::Vertex, joints), 4};
+    storage.vertexAttributes[5] = {rhi::VertexFormat::Float32x4, offsetof(core::Vertex, weights), 5};
+
+    storage.layouts[0] = rhi::VertexBufferLayout{
+        .arrayStride = sizeof(core::Vertex),
+        .stepMode = rhi::VertexStepMode::Vertex,
+        .attributes = storage.vertexAttributes,
     };
 
-    storage.vertexAttributes[0] = makeAttr(WGPUVertexFormat_Float32x3, offsetof(core::Vertex, position), 0);
-    storage.vertexAttributes[1] = makeAttr(WGPUVertexFormat_Float32x3, offsetof(core::Vertex, normal), 1);
-    storage.vertexAttributes[2] = makeAttr(WGPUVertexFormat_Float32x4, offsetof(core::Vertex, tangent), 2);
-    storage.vertexAttributes[3] = makeAttr(WGPUVertexFormat_Float32x2, offsetof(core::Vertex, uv), 3);
-    storage.vertexAttributes[4] = makeAttr(WGPUVertexFormat_Uint32x4, offsetof(core::Vertex, joints), 4);
-    storage.vertexAttributes[5] = makeAttr(WGPUVertexFormat_Float32x4, offsetof(core::Vertex, weights), 5);
-
-    storage.layouts[0] = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
-    storage.layouts[0].arrayStride = sizeof(core::Vertex);
-    storage.layouts[0].stepMode = WGPUVertexStepMode_Vertex;
-    storage.layouts[0].attributeCount = static_cast<uint32_t>(storage.vertexAttributes.size());
-    storage.layouts[0].attributes = storage.vertexAttributes.data();
-
-    for (uint32_t col = 0; col < 4; ++col) {
-        storage.instanceAttributes[col] =
-            makeAttr(WGPUVertexFormat_Float32x4, static_cast<uint64_t>(col) * sizeof(glm::vec4), 6u + col);
+    for (uint32_t col{0}; col < 4; ++col) {
+        storage.instanceAttributes[col] = {
+            rhi::VertexFormat::Float32x4,
+            static_cast<uint64_t>(col) * sizeof(glm::vec4),
+            6u + col,
+        };
     }
 
-    storage.layouts[1] = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
-    storage.layouts[1].arrayStride = sizeof(glm::mat4);
-    storage.layouts[1].stepMode = WGPUVertexStepMode_Instance;
-    storage.layouts[1].attributeCount = static_cast<uint32_t>(storage.instanceAttributes.size());
-    storage.layouts[1].attributes = storage.instanceAttributes.data();
+    storage.layouts[1] = rhi::VertexBufferLayout{
+        .arrayStride = sizeof(glm::mat4),
+        .stepMode = rhi::VertexStepMode::Instance,
+        .attributes = storage.instanceAttributes,
+    };
 }
 
 /**
  * @class DynamicInstanceBuffer
- * @brief Dynamic WebGPU slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.
- *
- * Keeping `glm::mat4(1.0f)` at byte offset 0 allows non-instanced draws (`startIdx = 0`) and batched instanced
- * draws (`startIdx >= 1`) to share the same 2-slot pipeline without `firstInstance` indirect draw extensions.
+ * @brief Dynamic RHI slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.
  */
 class DynamicInstanceBuffer {
 public:
@@ -175,15 +171,15 @@ public:
         return *this;
     }
 
-    [[nodiscard]] core::Result<void> Initialize(WGPUDevice device, size_t initialInstanceCapacity = 256,
+    [[nodiscard]] core::Result<void> Initialize(rhi::Device* device, size_t initialInstanceCapacity = 256,
                                                 std::string_view label = "DynamicInstanceBuffer") {
-        if (!device) {
-            return std::unexpected("Cannot initialize DynamicInstanceBuffer with null device");
+        if (!device || !device->IsValid()) {
+            return std::unexpected("Cannot initialize DynamicInstanceBuffer with invalid device");
         }
         device_ = device;
         label_ = std::string(label);
-        const size_t minCapacity = std::max<size_t>(initialInstanceCapacity, 1);
-        return EnsureCapacityBytes(nullptr, minCapacity * sizeof(glm::mat4), true);
+        const size_t minCapacity{std::max<size_t>(initialInstanceCapacity, 1)};
+        return EnsureCapacityBytes(minCapacity * sizeof(glm::mat4));
     }
 
     void Shutdown() noexcept {
@@ -193,16 +189,16 @@ public:
         identityWritten_ = false;
     }
 
-    void Upload(WGPUQueue queue, std::span<const glm::mat4> instances) {
-        if (!device_ || !queue) {
+    void Upload(std::span<const glm::mat4> instances) {
+        if (!device_ || !device_->IsValid()) {
             return;
         }
-        constexpr size_t kMaxSize = std::numeric_limits<size_t>::max();
+        constexpr size_t kMaxSize{std::numeric_limits<size_t>::max()};
         if (instances.size() > (kMaxSize / sizeof(glm::mat4)) - 1u) {
             return;
         }
-        const size_t requiredBytes = (1u + instances.size()) * sizeof(glm::mat4);
-        const bool resized = !buffer_ || requiredBytes > capacityBytes_;
+        const size_t requiredBytes{(1u + instances.size()) * sizeof(glm::mat4)};
+        const bool resized{!buffer_ || requiredBytes > capacityBytes_};
         if (resized) {
             size_t nextBytes = std::max<size_t>(sizeof(glm::mat4) * 64u, capacityBytes_ == 0 ? 16384u : capacityBytes_);
             while (nextBytes < requiredBytes) {
@@ -212,22 +208,21 @@ public:
                 }
                 nextBytes *= 2u;
             }
-            if (!EnsureCapacityBytes(queue, nextBytes, true)) {
+            if (!EnsureCapacityBytes(nextBytes)) {
                 return;
             }
         } else if (!identityWritten_) {
             const glm::mat4 identity{1.0f};
-            wgpuQueueWriteBuffer(queue, buffer_.Get(), 0, &identity, sizeof(glm::mat4));
+            device_->WriteBufferValue(buffer_.Get(), identity, 0);
             identityWritten_ = true;
         }
 
         if (!instances.empty() && buffer_) {
-            wgpuQueueWriteBuffer(queue, buffer_.Get(), sizeof(glm::mat4), instances.data(),
-                                 instances.size() * sizeof(glm::mat4));
+            device_->WriteBuffer(buffer_.Get(), instances, sizeof(glm::mat4));
         }
     }
 
-    [[nodiscard]] WGPUBuffer GetBuffer() const noexcept { return buffer_.Get(); }
+    [[nodiscard]] rhi::BufferHandle GetBuffer() const noexcept { return buffer_.Get(); }
     [[nodiscard]] size_t GetCapacityBytes() const noexcept { return capacityBytes_; }
 
     [[nodiscard]] static constexpr uint64_t GetByteOffset(uint32_t instanceStartIndex) noexcept {
@@ -240,14 +235,11 @@ public:
 
 private:
     void MoveFrom(DynamicInstanceBuffer& other) noexcept {
-        device_ = other.device_;
+        device_ = std::exchange(other.device_, nullptr);
         buffer_ = std::move(other.buffer_);
-        capacityBytes_ = other.capacityBytes_;
-        identityWritten_ = other.identityWritten_;
+        capacityBytes_ = std::exchange(other.capacityBytes_, 0);
+        identityWritten_ = std::exchange(other.identityWritten_, false);
         label_ = std::move(other.label_);
-        other.device_ = nullptr;
-        other.capacityBytes_ = 0;
-        other.identityWritten_ = false;
     }
 
     void ReleaseBuffer() noexcept {
@@ -261,40 +253,27 @@ private:
         identityWritten_ = false;
     }
 
-    [[nodiscard]] core::Result<void> EnsureCapacityBytes(WGPUQueue queue, size_t newCapacityBytes,
-                                                         bool mappedIdentity) {
+    [[nodiscard]] core::Result<void> EnsureCapacityBytes(size_t newCapacityBytes) {
         ReleaseBuffer();
-        WGPUBufferDescriptor desc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        desc.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
-        desc.size = newCapacityBytes;
-        desc.label = ToWgpuStringView(label_);
-        desc.mappedAtCreation = (mappedIdentity && queue == nullptr) ? 1u : 0u;
-
-        BufferHandle nextBuf{wgpuDeviceCreateBuffer(device_, &desc)};
-        if (!nextBuf) {
-            return std::unexpected("Failed to create DynamicInstanceBuffer");
-        }
-        if (desc.mappedAtCreation) {
-            void* mapped = wgpuBufferGetMappedRange(nextBuf.Get(), 0, sizeof(glm::mat4));
-            if (mapped) {
-                const glm::mat4 identity{1.0f};
-                std::memcpy(mapped, &identity, sizeof(glm::mat4));
-                identityWritten_ = true;
-            }
-            wgpuBufferUnmap(nextBuf.Get());
-        } else if (queue != nullptr) {
-            const glm::mat4 identity{1.0f};
-            wgpuQueueWriteBuffer(queue, nextBuf.Get(), 0, &identity, sizeof(glm::mat4));
-            identityWritten_ = true;
+        const glm::mat4 identity{1.0f};
+        auto nextBufRes = device_->CreateBuffer({
+            .label = label_,
+            .size = newCapacityBytes,
+            .usage = rhi::BufferUsage::Vertex | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+            .initialData = std::as_bytes(std::span<const glm::mat4, 1>{&identity, 1}),
+        });
+        if (!nextBufRes) {
+            return std::unexpected(nextBufRes.error());
         }
 
         core::MemoryTracker::Instance().TrackBufferAlloc(newCapacityBytes);
-        buffer_ = std::move(nextBuf);
+        buffer_ = std::move(*nextBufRes);
         capacityBytes_ = newCapacityBytes;
+        identityWritten_ = true;
         return {};
     }
 
-    WGPUDevice device_{nullptr};
+    rhi::Device* device_{nullptr};
     BufferHandle buffer_{};
     size_t capacityBytes_{0};
     bool identityWritten_{false};

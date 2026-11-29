@@ -1,6 +1,6 @@
 /**
  * @file PipelineIBL.cpp
- * @brief IBL cubemap generation, BRDF LUT & GGX prefilter compute pipelines, and L2 SH irradiance.
+ * @brief IBL cubemap generation, BRDF LUT & GGX prefilter compute pipelines, and L2 SH irradiance via `bgl::rhi`.
  */
 #include "core/Log.hpp"
 #include "core/ThreadPool.hpp"
@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstring>
 #include <span>
 #include <utility>
@@ -160,8 +161,9 @@ std::vector<float> PipelineManager::GenerateProceduralHdrCubemapFace(uint32_t fa
 std::vector<float> PipelineManager::ConvertEquirectHdrToCubemapFace(const scene::DecodedHdrImage& hdrImg,
                                                                     uint32_t faceIndex, uint32_t faceSize) {
     std::vector<float> rgba(static_cast<size_t>(faceSize) * faceSize * 4, 1.0f);
-    if (!hdrImg.IsValid())
+    if (!hdrImg.IsValid()) {
         return rgba;
+    }
 
     constexpr float kInvPi{1.0f / 3.14159265358979323846f};
     constexpr float kInvTwoPi{1.0f / 6.28318530717958647692f};
@@ -222,9 +224,10 @@ PipelineManager::ComputeSphericalHarmonicsL2(const std::array<std::vector<float>
 
     double weightSum{0.0};
     for (uint32_t face{0}; face < 6; ++face) {
-        const auto& faceData = cubemapFaces[face];
-        if (faceData.size() < static_cast<size_t>(faceSize) * faceSize * 4)
+        const auto& faceData{cubemapFaces[face]};
+        if (faceData.size() < static_cast<size_t>(faceSize) * faceSize * 4) {
             continue;
+        }
 
         for (uint32_t y{0}; y < faceSize; ++y) {
             for (uint32_t x{0}; x < faceSize; ++x) {
@@ -236,7 +239,6 @@ PipelineManager::ComputeSphericalHarmonicsL2(const std::array<std::vector<float>
                 const glm::vec3 dir{CubeFaceDirection(face, u, v)};
 
                 const size_t idx{(static_cast<size_t>(y) * faceSize + x) * 4};
-                // Clamp extreme sun spikes and reject NaN/Inf during diffuse SH projection to avoid ringing/poisoning
                 auto sanitizeDiffuse = [](float v) noexcept {
                     return std::isfinite(v) ? std::clamp(v, 0.0f, 25.0f) : 0.0f;
                 };
@@ -267,7 +269,6 @@ PipelineManager::ComputeSphericalHarmonicsL2(const std::array<std::vector<float>
 glm::vec3 PipelineManager::EvaluateSphericalHarmonicsL2(const std::array<glm::vec4, 9>& shCoeffs,
                                                         const glm::vec3& normal) noexcept {
     const glm::vec3 n{glm::length(normal) > 1e-5f ? glm::normalize(normal) : glm::vec3{0.0f, 1.0f, 0.0f}};
-    // Ramamoorthi & Hanrahan irradiance divided by pi so multiplying by diffuseColor yields diffuse exitance
     constexpr float kInvPi{1.0f / 3.14159265358979323846f};
     const glm::vec3 irr = glm::vec3{shCoeffs[0]} * 0.886227f + glm::vec3{shCoeffs[1]} * (1.023327f * n.y) +
                           glm::vec3{shCoeffs[2]} * (1.023327f * n.z) + glm::vec3{shCoeffs[3]} * (1.023327f * n.x) +
@@ -329,53 +330,61 @@ glm::vec3 PipelineManager::ApplyToneMappingCPU(const glm::vec3& linearHdr, float
 }
 
 void PipelineManager::InitializeComputeIBLPipelines() {
-    if (!device_)
+    if (!device_ || !device_->IsValid()) {
         return;
+    }
 
     // 1. 2D Split-Sum BRDF LUT Texture (128x128 RGBA16Float with StorageBinding + TextureBinding)
-    WGPUTextureDescriptor lutDesc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    lutDesc.usage = WGPUTextureUsage_StorageBinding | WGPUTextureUsage_TextureBinding;
-    lutDesc.dimension = WGPUTextureDimension_2D;
-    lutDesc.size = WGPUExtent3D{kBrdfLutSize, kBrdfLutSize, 1};
-    lutDesc.format = WGPUTextureFormat_RGBA16Float;
-    lutDesc.mipLevelCount = 1;
-    lutDesc.sampleCount = 1;
-    lutDesc.label = ToWgpuStringView("IBL_SplitSum_BRDF_LUT");
-    brdfLutTexture_ = wgpuDeviceCreateTexture(device_, &lutDesc);
-    if (brdfLutTexture_) {
-        brdfLutView_ = wgpuTextureCreateView(brdfLutTexture_, nullptr);
+    if (auto texRes = device_->CreateTexture({
+            .label = "IBL_SplitSum_BRDF_LUT",
+            .size = {kBrdfLutSize, kBrdfLutSize, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA16Float,
+            .usage = rhi::TextureUsage::StorageBinding | rhi::TextureUsage::TextureBinding,
+        });
+        texRes) {
+        brdfLutTexture_ = std::move(*texRes);
+        if (auto viewRes{device_->CreateTextureView(brdfLutTexture_.Get(), {.label = "IBL_SplitSum_BRDF_LUT_View"})};
+            viewRes) {
+            brdfLutView_ = std::move(*viewRes);
+        }
     }
 
     // 2. BRDF LUT Compute Pipeline
-    auto lutModuleRes = ShaderManager::Instance().LoadAndCompile(device_, "brdf_lut.wgsl", "BRDF_LUT_Compute_WGSL");
+    auto lutModuleRes{ShaderManager::Instance().LoadAndCompile(device_, "brdf_lut.wgsl", "BRDF_LUT_Compute_WGSL")};
     if (!lutModuleRes) {
         BGL_LOG_WARN("BRDF LUT shader compilation failed: {}", lutModuleRes.error());
     }
 
-    WGPUBindGroupLayoutEntry lutBglEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    lutBglEntry.binding = 0;
-    lutBglEntry.visibility = WGPUShaderStage_Compute;
-    lutBglEntry.storageTexture.access = WGPUStorageTextureAccess_WriteOnly;
-    lutBglEntry.storageTexture.format = WGPUTextureFormat_RGBA16Float;
-    lutBglEntry.storageTexture.viewDimension = WGPUTextureViewDimension_2D;
+    const std::array<rhi::BindGroupLayoutEntry, 1> lutBglEntries{{
+        rhi::BindGroupLayoutEntry::StorageTexture(0, rhi::ShaderStage::Compute, rhi::Format::RGBA16Float,
+                                                  rhi::StorageTextureAccess::WriteOnly,
+                                                  rhi::TextureViewDimension::View2D),
+    }};
+    if (auto res{device_->CreateBindGroupLayout({.label = "BRDF_LUT_BGL", .entries = lutBglEntries})}; res) {
+        brdfLutComputeBgl_ = std::move(*res);
+    }
 
-    WGPUBindGroupLayoutDescriptor lutBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    lutBglDesc.entryCount = 1;
-    lutBglDesc.entries = &lutBglEntry;
-    brdfLutComputeBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &lutBglDesc);
-
-    WGPUPipelineLayoutDescriptor lutPlDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    lutPlDesc.bindGroupLayoutCount = 1;
-    lutPlDesc.bindGroupLayouts = brdfLutComputeBgl_.AddressOf();
-    PipelineLayoutHandle lutPl{wgpuDeviceCreatePipelineLayout(device_, &lutPlDesc)};
+    PipelineLayoutHandle lutPl{};
+    if (brdfLutComputeBgl_) {
+        const std::array<rhi::BindGroupLayoutHandle, 1> bgls{brdfLutComputeBgl_.Get()};
+        if (auto plRes{device_->CreatePipelineLayout({.label = "BRDF_LUT_PL", .bindGroupLayouts = bgls})}; plRes) {
+            lutPl = std::move(*plRes);
+        }
+    }
 
     if (lutModuleRes && *lutModuleRes && lutPl) {
-        WGPUComputePipelineDescriptor cpDesc = WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT;
-        cpDesc.layout = lutPl;
-        cpDesc.compute.module = *lutModuleRes;
-        cpDesc.compute.entryPoint = ToWgpuStringView("cs_brdf_lut");
-        cpDesc.label = ToWgpuStringView("BRDF_LUT_ComputePipeline");
-        brdfLutComputePipeline_ = wgpuDeviceCreateComputePipeline(device_, &cpDesc);
+        if (auto cpRes = device_->CreateComputePipeline({
+                .label = "BRDF_LUT_ComputePipeline",
+                .layout = lutPl.Get(),
+                .shader = lutModuleRes->Get(),
+                .entryPoint = "cs_brdf_lut",
+            });
+            cpRes) {
+            brdfLutComputePipeline_ = std::move(*cpRes);
+        }
     }
 
     DispatchBrdfLutCompute();
@@ -387,98 +396,82 @@ void PipelineManager::InitializeComputeIBLPipelines() {
         BGL_LOG_WARN("GGX Prefilter shader compilation failed: {}", ggxModuleRes.error());
     }
 
-    std::array<WGPUBindGroupLayoutEntry, 4> ggxEntries{};
-    ggxEntries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    ggxEntries[0].binding = 0;
-    ggxEntries[0].visibility = WGPUShaderStage_Compute;
-    ggxEntries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    ggxEntries[0].buffer.hasDynamicOffset = WGPU_TRUE;
-    ggxEntries[0].buffer.minBindingSize = sizeof(PrefilterComputeParams);
-
-    ggxEntries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    ggxEntries[1].binding = 1;
-    ggxEntries[1].visibility = WGPUShaderStage_Compute;
-    ggxEntries[1].sampler.type = WGPUSamplerBindingType_Filtering;
-
-    ggxEntries[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    ggxEntries[2].binding = 2;
-    ggxEntries[2].visibility = WGPUShaderStage_Compute;
-    ggxEntries[2].texture.sampleType = WGPUTextureSampleType_Float;
-    ggxEntries[2].texture.viewDimension = WGPUTextureViewDimension_Cube;
-    ggxEntries[2].texture.multisampled = WGPU_FALSE;
-
-    ggxEntries[3] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    ggxEntries[3].binding = 3;
-    ggxEntries[3].visibility = WGPUShaderStage_Compute;
-    ggxEntries[3].storageTexture.access = WGPUStorageTextureAccess_WriteOnly;
-    ggxEntries[3].storageTexture.format = WGPUTextureFormat_RGBA16Float;
-    ggxEntries[3].storageTexture.viewDimension = WGPUTextureViewDimension_2DArray;
-
-    WGPUBindGroupLayoutDescriptor ggxBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    ggxBglDesc.entryCount = ggxEntries.size();
-    ggxBglDesc.entries = ggxEntries.data();
-    ggxPrefilterComputeBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &ggxBglDesc);
-
-    WGPUPipelineLayoutDescriptor ggxPlDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    ggxPlDesc.bindGroupLayoutCount = 1;
-    ggxPlDesc.bindGroupLayouts = ggxPrefilterComputeBgl_.AddressOf();
-    PipelineLayoutHandle ggxPl{wgpuDeviceCreatePipelineLayout(device_, &ggxPlDesc)};
-
-    if (ggxModuleRes && *ggxModuleRes && ggxPl) {
-        WGPUComputePipelineDescriptor cpDesc = WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT;
-        cpDesc.layout = ggxPl;
-        cpDesc.compute.module = *ggxModuleRes;
-        cpDesc.compute.entryPoint = ToWgpuStringView("cs_ggx_prefilter");
-        cpDesc.label = ToWgpuStringView("GGX_Prefilter_ComputePipeline");
-        ggxPrefilterComputePipeline_ = wgpuDeviceCreateComputePipeline(device_, &cpDesc);
+    const std::array<rhi::BindGroupLayoutEntry, 4> ggxEntries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Compute, true, sizeof(PrefilterComputeParams)),
+        rhi::BindGroupLayoutEntry::Sampler(1, rhi::ShaderStage::Compute, rhi::SamplerBindingType::Filtering),
+        rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Compute, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::ViewCube),
+        rhi::BindGroupLayoutEntry::StorageTexture(3, rhi::ShaderStage::Compute, rhi::Format::RGBA16Float,
+                                                  rhi::StorageTextureAccess::WriteOnly,
+                                                  rhi::TextureViewDimension::View2DArray),
+    }};
+    if (auto res{device_->CreateBindGroupLayout({.label = "GGX_Prefilter_BGL", .entries = ggxEntries})}; res) {
+        ggxPrefilterComputeBgl_ = std::move(*res);
     }
 
-    WGPUBufferDescriptor paramBufDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    paramBufDesc.size = 16u * 256u; // Up to 16 GGX mip levels at 256-byte dynamic uniform offset stride
-    paramBufDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    paramBufDesc.label = ToWgpuStringView("GGXPrefilterParamsBuffer");
-    ggxPrefilterUniformBuffer_ = wgpuDeviceCreateBuffer(device_, &paramBufDesc);
+    PipelineLayoutHandle ggxPl{};
+    if (ggxPrefilterComputeBgl_) {
+        const std::array<rhi::BindGroupLayoutHandle, 1> bgls{ggxPrefilterComputeBgl_.Get()};
+        if (auto plRes{device_->CreatePipelineLayout({.label = "GGX_Prefilter_PL", .bindGroupLayouts = bgls})}; plRes) {
+            ggxPl = std::move(*plRes);
+        }
+    }
+
+    if (ggxModuleRes && *ggxModuleRes && ggxPl) {
+        if (auto cpRes = device_->CreateComputePipeline({
+                .label = "GGX_Prefilter_ComputePipeline",
+                .layout = ggxPl.Get(),
+                .shader = ggxModuleRes->Get(),
+                .entryPoint = "cs_ggx_prefilter",
+            });
+            cpRes) {
+            ggxPrefilterComputePipeline_ = std::move(*cpRes);
+        }
+    }
+
+    if (auto bufRes = device_->CreateBuffer({
+            .label = "GGXPrefilterParamsBuffer",
+            .size = 16u * 256u, // Up to 16 GGX mip levels at 256-byte dynamic uniform offset stride
+            .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+        });
+        bufRes) {
+        ggxPrefilterUniformBuffer_ = std::move(*bufRes);
+    }
 }
 
 void PipelineManager::DispatchBrdfLutCompute() {
-    if (!device_ || !queue_ || !brdfLutComputePipeline_ || !brdfLutComputeBgl_ || !brdfLutView_)
-        return;
-
-    WGPUBindGroupEntry bgEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-    bgEntry.binding = 0;
-    bgEntry.textureView = brdfLutView_;
-
-    WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    bgDesc.layout = brdfLutComputeBgl_;
-    bgDesc.entryCount = 1;
-    bgDesc.entries = &bgEntry;
-    BindGroupHandle bindGroup{wgpuDeviceCreateBindGroup(device_, &bgDesc)};
-    if (!bindGroup) {
+    if (!device_ || !device_->IsValid() || !brdfLutComputePipeline_ || !brdfLutComputeBgl_ || !brdfLutView_) {
         return;
     }
 
-    CommandEncoderHandle enc{wgpuDeviceCreateCommandEncoder(device_, nullptr)};
-    if (!enc) {
+    const std::array<rhi::BindGroupEntry, 1> bgEntries{{
+        rhi::BindGroupEntry::TextureView(0, brdfLutView_.Get()),
+    }};
+    auto bgRes = device_->CreateBindGroup({
+        .label = "BRDF_LUT_BindGroup",
+        .layout = brdfLutComputeBgl_.Get(),
+        .entries = bgEntries,
+    });
+    if (!bgRes) {
         return;
     }
-    if (ComputePassEncoderHandle cpass{wgpuCommandEncoderBeginComputePass(enc, nullptr)}) {
-        wgpuComputePassEncoderSetPipeline(cpass, brdfLutComputePipeline_);
-        wgpuComputePassEncoderSetBindGroup(cpass, 0, bindGroup, 0, nullptr);
-        wgpuComputePassEncoderDispatchWorkgroups(cpass, (kBrdfLutSize + 7) / 8, (kBrdfLutSize + 7) / 8, 1);
-        wgpuComputePassEncoderEnd(cpass);
-    }
 
-    if (CommandBufferHandle cmd{wgpuCommandEncoderFinish(enc, nullptr)}) {
-        WGPUCommandBuffer rawCmd{cmd.Get()};
-        wgpuQueueSubmit(queue_, 1, &rawCmd);
-        BGL_LOG_INFO("Computed 128x128 RGBA16Float Split-Sum BRDF LUT on GPU via WebGPU Compute Shader.");
+    rhi::CommandEncoder enc{"BRDF_LUT_Encoder"};
+    if (auto cpass{enc.BeginComputePass({.label = "BRDF_LUT_ComputePass"})}) {
+        cpass.SetPipeline(brdfLutComputePipeline_.Get());
+        cpass.SetBindGroup(0, bgRes->Get());
+        cpass.Dispatch((kBrdfLutSize + 7u) / 8u, (kBrdfLutSize + 7u) / 8u, 1u);
+        cpass.End();
     }
+    device_->Submit(enc);
+    BGL_LOG_INFO("Computed 128x128 RGBA16Float Split-Sum BRDF LUT on GPU via RHI Compute Shader.");
 }
 
 void PipelineManager::BuildEnvironmentFromHdrFaces(const std::array<std::vector<float>, 6>& hdrFaces,
                                                    uint32_t faceSize) {
-    if (!device_ || !queue_ || faceSize == 0 || faceSize > 2048u)
+    if (!device_ || !device_->IsValid() || faceSize == 0 || faceSize > 2048u) {
         return;
+    }
 
     const size_t expectedFaceFloats{static_cast<size_t>(faceSize) * faceSize * 4u};
     for (uint32_t face{0}; face < 6; ++face) {
@@ -489,7 +482,6 @@ void PipelineManager::BuildEnvironmentFromHdrFaces(const std::array<std::vector<
 
     // 1. Compute L2 Spherical Harmonics (9 coefficients) on CPU from the linear HDR cubemap faces
     shIrradiance_ = ComputeSphericalHarmonicsL2(hdrFaces, faceSize);
-    // Pre-apply 1/pi Lambertian factor to shIrradiance_ so shader evaluation directly yields diffuse irradiance
     constexpr float kInvPi{1.0f / 3.14159265358979323846f};
     for (auto& coeff : shIrradiance_) {
         coeff *= kInvPi;
@@ -497,54 +489,45 @@ void PipelineManager::BuildEnvironmentFromHdrFaces(const std::array<std::vector<
 
     // 2. Create RGBA16Float Environment Cubemap Texture with StorageBinding + TextureBinding + CopyDst
     envMipLevels_ = CalculateMipLevels(faceSize, faceSize);
-    WGPUTextureDescriptor cubeDesc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    cubeDesc.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_StorageBinding | WGPUTextureUsage_CopyDst;
-    cubeDesc.dimension = WGPUTextureDimension_2D;
-    cubeDesc.size = WGPUExtent3D{faceSize, faceSize, 6};
-    cubeDesc.format = WGPUTextureFormat_RGBA16Float;
-    cubeDesc.mipLevelCount = envMipLevels_;
-    cubeDesc.sampleCount = 1;
-    cubeDesc.label = ToWgpuStringView("HDR_EnvironmentCubemap_RGBA16F");
-    TextureHandle nextCubeTex{wgpuDeviceCreateTexture(device_, &cubeDesc)};
-    if (!nextCubeTex) {
+    auto cubeRes = device_->CreateTexture({
+        .label = "HDR_EnvironmentCubemap_RGBA16F",
+        .size = {faceSize, faceSize, 6},
+        .mipLevelCount = envMipLevels_,
+        .sampleCount = 1,
+        .dimension = rhi::TextureDimension::Tex2D,
+        .format = rhi::Format::RGBA16Float,
+        .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::StorageBinding | rhi::TextureUsage::CopyDst,
+    });
+    if (!cubeRes) {
         return;
     }
     envCubemapView_.Reset();
-    envCubemapTexture_ = std::move(nextCubeTex);
+    envCubemapTexture_ = std::move(*cubeRes);
 
     // 3. Upload Mip 0 (6 faces packed as FP16)
     for (uint32_t face{0}; face < 6; ++face) {
-        const auto fp16Pixels = PackRgba32FloatToRgba16Float(hdrFaces[face]);
-
-        WGPUTexelCopyTextureInfo copyDst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-        copyDst.texture = envCubemapTexture_;
-        copyDst.mipLevel = 0;
-        copyDst.origin = WGPUOrigin3D{0, 0, face};
-        copyDst.aspect = WGPUTextureAspect_All;
-
-        WGPUTexelCopyBufferLayout dataLayout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-        dataLayout.offset = 0;
-        dataLayout.bytesPerRow = faceSize * 8; // 4 * sizeof(uint16_t)
-        dataLayout.rowsPerImage = faceSize;
-
-        WGPUExtent3D writeSize{faceSize, faceSize, 1};
-        wgpuQueueWriteTexture(queue_, &copyDst, fp16Pixels.data(), fp16Pixels.size() * sizeof(uint16_t), &dataLayout,
-                              &writeSize);
+        const auto fp16Pixels{PackRgba32FloatToRgba16Float(hdrFaces[face])};
+        device_->WriteTexture({.texture = envCubemapTexture_.Get(), .mipLevel = 0, .origin = {0, 0, face}},
+                              std::as_bytes(std::span<const uint16_t>{fp16Pixels}),
+                              {.offset = 0, .bytesPerRow = faceSize * 8u, .rowsPerImage = faceSize},
+                              {faceSize, faceSize, 1});
     }
 
     // 4. Create Mip-0 Cube View for Compute Shader input sampling
-    WGPUTextureViewDescriptor mip0CubeViewDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    mip0CubeViewDesc.format = WGPUTextureFormat_RGBA16Float;
-    mip0CubeViewDesc.dimension = WGPUTextureViewDimension_Cube;
-    mip0CubeViewDesc.baseMipLevel = 0;
-    mip0CubeViewDesc.mipLevelCount = 1;
-    mip0CubeViewDesc.baseArrayLayer = 0;
-    mip0CubeViewDesc.arrayLayerCount = 6;
-    mip0CubeViewDesc.aspect = WGPUTextureAspect_All;
-    TextureViewHandle mip0CubeView{wgpuTextureCreateView(envCubemapTexture_, &mip0CubeViewDesc)};
+    auto mip0CubeViewRes =
+        device_->CreateTextureView(envCubemapTexture_.Get(), {
+                                                                 .label = "EnvCube_Mip0View",
+                                                                 .format = rhi::Format::RGBA16Float,
+                                                                 .dimension = rhi::TextureViewDimension::ViewCube,
+                                                                 .baseMipLevel = 0,
+                                                                 .mipLevelCount = 1,
+                                                                 .baseArrayLayer = 0,
+                                                                 .arrayLayerCount = 6,
+                                                                 .aspect = rhi::TextureAspect::All,
+                                                             });
 
     // 5. Batch all GGX Specular Prefilter mip passes (1 .. envMipLevels_ - 1) into a single encoder/submit
-    if (ggxPrefilterComputePipeline_ && ggxPrefilterComputeBgl_ && ggxPrefilterUniformBuffer_ && mip0CubeView &&
+    if (ggxPrefilterComputePipeline_ && ggxPrefilterComputeBgl_ && ggxPrefilterUniformBuffer_ && mip0CubeViewRes &&
         defaultSampler_ && envMipLevels_ > 1) {
         constexpr uint32_t kParamStride{256u};
         const uint32_t maxMips{std::min(envMipLevels_, 16u)};
@@ -558,88 +541,77 @@ void PipelineManager::BuildEnvironmentFromHdrFaces(const std::array<std::vector<
                                                 .sampleCount = 64u};
             std::memcpy(stagedParams.data() + static_cast<size_t>(mip) * kParamStride, &params, sizeof(params));
         }
-        wgpuQueueWriteBuffer(queue_, ggxPrefilterUniformBuffer_, 0, stagedParams.data(),
-                             static_cast<uint64_t>(maxMips) * kParamStride);
+        device_->WriteBufferBytes(
+            ggxPrefilterUniformBuffer_.Get(), 0,
+            std::span<const std::byte>{stagedParams.data(), static_cast<size_t>(maxMips) * kParamStride});
 
-        if (CommandEncoderHandle enc{wgpuDeviceCreateCommandEncoder(device_, nullptr)}) {
-            std::vector<TextureViewHandle> dstViews;
-            std::vector<BindGroupHandle> bindGroups;
-            dstViews.reserve(maxMips);
-            bindGroups.reserve(maxMips);
+        rhi::CommandEncoder enc{"GGX_Prefilter_Encoder"};
+        std::vector<TextureViewHandle> dstViews;
+        std::vector<BindGroupHandle> bindGroups;
+        dstViews.reserve(maxMips);
+        bindGroups.reserve(maxMips);
 
-            for (uint32_t mip{1}; mip < maxMips; ++mip) {
-                const uint32_t mipSize{std::max(1u, faceSize >> mip)};
-                WGPUTextureViewDescriptor dstMipViewDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-                dstMipViewDesc.format = WGPUTextureFormat_RGBA16Float;
-                dstMipViewDesc.dimension = WGPUTextureViewDimension_2DArray;
-                dstMipViewDesc.baseMipLevel = mip;
-                dstMipViewDesc.mipLevelCount = 1;
-                dstMipViewDesc.baseArrayLayer = 0;
-                dstMipViewDesc.arrayLayerCount = 6;
-                dstMipViewDesc.aspect = WGPUTextureAspect_All;
-                TextureViewHandle dstMipView{wgpuTextureCreateView(envCubemapTexture_, &dstMipViewDesc)};
-                if (!dstMipView) {
-                    continue;
-                }
-
-                std::array<WGPUBindGroupEntry, 4> entries{};
-                entries[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-                entries[0].binding = 0;
-                entries[0].buffer = ggxPrefilterUniformBuffer_;
-                entries[0].offset = 0;
-                entries[0].size = sizeof(PrefilterComputeParams);
-
-                entries[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-                entries[1].binding = 1;
-                entries[1].sampler = defaultSampler_;
-
-                entries[2] = WGPU_BIND_GROUP_ENTRY_INIT;
-                entries[2].binding = 2;
-                entries[2].textureView = mip0CubeView;
-
-                entries[3] = WGPU_BIND_GROUP_ENTRY_INIT;
-                entries[3].binding = 3;
-                entries[3].textureView = dstMipView;
-
-                WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-                bgDesc.layout = ggxPrefilterComputeBgl_;
-                bgDesc.entryCount = entries.size();
-                bgDesc.entries = entries.data();
-                BindGroupHandle bg{wgpuDeviceCreateBindGroup(device_, &bgDesc)};
-                if (!bg) {
-                    continue;
-                }
-
-                const uint32_t dynOffset{mip * kParamStride};
-                if (ComputePassEncoderHandle cpass{wgpuCommandEncoderBeginComputePass(enc, nullptr)}) {
-                    wgpuComputePassEncoderSetPipeline(cpass, ggxPrefilterComputePipeline_);
-                    wgpuComputePassEncoderSetBindGroup(cpass, 0, bg, 1, &dynOffset);
-                    wgpuComputePassEncoderDispatchWorkgroups(cpass, (mipSize + 7) / 8, (mipSize + 7) / 8, 6);
-                    wgpuComputePassEncoderEnd(cpass);
-                }
-
-                dstViews.push_back(std::move(dstMipView));
-                bindGroups.push_back(std::move(bg));
+        for (uint32_t mip{1}; mip < maxMips; ++mip) {
+            const uint32_t mipSize{std::max(1u, faceSize >> mip)};
+            auto dstMipViewRes = device_->CreateTextureView(envCubemapTexture_.Get(),
+                                                            {
+                                                                .label = "EnvCube_DstMipView",
+                                                                .format = rhi::Format::RGBA16Float,
+                                                                .dimension = rhi::TextureViewDimension::View2DArray,
+                                                                .baseMipLevel = mip,
+                                                                .mipLevelCount = 1,
+                                                                .baseArrayLayer = 0,
+                                                                .arrayLayerCount = 6,
+                                                                .aspect = rhi::TextureAspect::All,
+                                                            });
+            if (!dstMipViewRes) {
+                continue;
             }
 
-            if (CommandBufferHandle cmd{wgpuCommandEncoderFinish(enc, nullptr)}) {
-                WGPUCommandBuffer rawCmd{cmd.Get()};
-                wgpuQueueSubmit(queue_, 1, &rawCmd);
+            const std::array<rhi::BindGroupEntry, 4> entries{{
+                rhi::BindGroupEntry::Buffer(0, ggxPrefilterUniformBuffer_.Get(), 0, sizeof(PrefilterComputeParams)),
+                rhi::BindGroupEntry::Sampler(1, defaultSampler_.Get()),
+                rhi::BindGroupEntry::TextureView(2, mip0CubeViewRes->Get()),
+                rhi::BindGroupEntry::TextureView(3, dstMipViewRes->Get()),
+            }};
+            auto bgRes = device_->CreateBindGroup({
+                .label = "GGX_Prefilter_MipBg",
+                .layout = ggxPrefilterComputeBgl_.Get(),
+                .entries = entries,
+            });
+            if (!bgRes) {
+                continue;
             }
+
+            const uint32_t dynOffset{mip * kParamStride};
+            if (auto cpass{enc.BeginComputePass({.label = "GGX_Prefilter_MipPass"})}) {
+                cpass.SetPipeline(ggxPrefilterComputePipeline_.Get());
+                cpass.SetBindGroup(0, bgRes->Get(), std::span<const uint32_t, 1>{&dynOffset, 1});
+                cpass.Dispatch((mipSize + 7u) / 8u, (mipSize + 7u) / 8u, 6u);
+                cpass.End();
+            }
+
+            dstViews.push_back(std::move(*dstMipViewRes));
+            bindGroups.push_back(std::move(*bgRes));
         }
+
+        device_->Submit(enc);
     }
 
     // 6. Create Full Mip-Chain Cube View for PBR & Skybox sampling
-    WGPUTextureViewDescriptor fullCubeViewDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    fullCubeViewDesc.format = WGPUTextureFormat_RGBA16Float;
-    fullCubeViewDesc.dimension = WGPUTextureViewDimension_Cube;
-    fullCubeViewDesc.baseMipLevel = 0;
-    fullCubeViewDesc.mipLevelCount = envMipLevels_;
-    fullCubeViewDesc.baseArrayLayer = 0;
-    fullCubeViewDesc.arrayLayerCount = 6;
-    fullCubeViewDesc.aspect = WGPUTextureAspect_All;
-    envCubemapView_ = wgpuTextureCreateView(envCubemapTexture_, &fullCubeViewDesc);
-    if (envCubemapView_) {
+    if (auto fullViewRes = device_->CreateTextureView(envCubemapTexture_.Get(),
+                                                      {
+                                                          .label = "EnvCube_FullView",
+                                                          .format = rhi::Format::RGBA16Float,
+                                                          .dimension = rhi::TextureViewDimension::ViewCube,
+                                                          .baseMipLevel = 0,
+                                                          .mipLevelCount = envMipLevels_,
+                                                          .baseArrayLayer = 0,
+                                                          .arrayLayerCount = 6,
+                                                          .aspect = rhi::TextureAspect::All,
+                                                      });
+        fullViewRes) {
+        envCubemapView_ = std::move(*fullViewRes);
         RebuildSceneGlobalsBindGroup();
     }
 }
@@ -647,8 +619,9 @@ void PipelineManager::BuildEnvironmentFromHdrFaces(const std::array<std::vector<
 void PipelineManager::SetEnvironmentPreset(EnvironmentPreset preset, scene::Scene* activeScene) {
     (void)activeScene;
     currentEnvPreset_ = preset;
-    if (!device_ || !queue_)
+    if (!device_ || !device_->IsValid()) {
         return;
+    }
 
     std::array<std::vector<float>, 6> hdrFaces{};
 #if !defined(__EMSCRIPTEN__)
@@ -686,7 +659,7 @@ void PipelineManager::CycleEnvironmentPreset(scene::Scene* activeScene) {
 }
 
 bool PipelineManager::LoadCustomHdrEnvironment(const scene::DecodedHdrImage& hdrImage, scene::Scene* activeScene) {
-    if (!hdrImage.IsValid() || !device_ || !queue_) {
+    if (!hdrImage.IsValid() || !device_ || !device_->IsValid()) {
         return false;
     }
 

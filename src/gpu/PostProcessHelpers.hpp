@@ -6,15 +6,18 @@
 #define BGL_GPU_POSTPROCESSHELPERS_HPP
 
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include <array>
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <span>
 #include <string_view>
 
 namespace bgl::gpu::detail {
 
-inline constexpr uint32_t kPostUniformSlotStride = 256u;
-inline constexpr uint32_t kMaxBloomUniformSlots = 12u;
+inline constexpr uint32_t kPostUniformSlotStride{256u};
+inline constexpr uint32_t kMaxBloomUniformSlots{12u};
 
 struct alignas(16) DepthLinearizeUniformData {
     glm::mat4 invProj{1.0f};
@@ -42,56 +45,54 @@ struct alignas(16) FxaaUniformData {
     glm::vec4 flags{0.0f, 0.0312f, 1.0f, 0.0f};
 };
 
-[[nodiscard]] inline bool IsSrgbSwapchainFormat(WGPUTextureFormat fmt) noexcept {
-    return fmt == WGPUTextureFormat_BGRA8UnormSrgb || fmt == WGPUTextureFormat_RGBA8UnormSrgb;
+[[nodiscard]] inline bool IsSrgbSwapchainFormat(rhi::Format fmt) noexcept {
+    return fmt == rhi::Format::BGRA8UnormSrgb || fmt == rhi::Format::RGBA8UnormSrgb;
 }
 
-[[nodiscard]] inline BindGroupHandle CreateBloomPassBindGroup(WGPUDevice device, WGPUBindGroupLayout bgl,
-                                                              WGPUBuffer uniformBuffer, WGPUSampler linearSampler,
-                                                              WGPUTextureView sourceView) {
-    std::array<WGPUBindGroupEntry, 3> be{};
-    be[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-    be[0].binding = 0;
-    be[0].buffer = uniformBuffer;
-    be[0].size = sizeof(BloomUniformData);
-    be[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-    be[1].binding = 1;
-    be[1].sampler = linearSampler;
-    be[2] = WGPU_BIND_GROUP_ENTRY_INIT;
-    be[2].binding = 2;
-    be[2].textureView = sourceView;
-
-    WGPUBindGroupDescriptor bDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    bDesc.layout = bgl;
-    bDesc.entryCount = be.size();
-    bDesc.entries = be.data();
-    return BindGroupHandle{wgpuDeviceCreateBindGroup(device, &bDesc)};
+[[nodiscard]] inline BindGroupHandle CreateBloomPassBindGroup(rhi::Device* device, rhi::BindGroupLayoutHandle bgl,
+                                                              rhi::BufferHandle uniformBuffer,
+                                                              rhi::SamplerHandle linearSampler,
+                                                              rhi::TextureViewHandle sourceView) {
+    if (!device || !device->IsValid() || !bgl || !uniformBuffer || !linearSampler || !sourceView) {
+        return {};
+    }
+    const std::array<rhi::BindGroupEntry, 3> be{
+        rhi::BindGroupEntry::Buffer(0, uniformBuffer, 0, sizeof(BloomUniformData)),
+        rhi::BindGroupEntry::Sampler(1, linearSampler),
+        rhi::BindGroupEntry::TextureView(2, sourceView),
+    };
+    if (auto res{device->CreateBindGroup({.layout = bgl, .entries = be})}; res) {
+        return std::move(*res);
+    }
+    return {};
 }
 
-inline void DrawFullscreenPass(WGPUCommandEncoder encoder, WGPUTextureView targetView, WGPURenderPipeline pipeline,
-                               WGPUBindGroup bindGroup, const char* label, bool loadExisting = false,
-                               const uint32_t* dynOffset = nullptr) {
-    if (!encoder || !targetView || !pipeline || !bindGroup) {
+inline void DrawFullscreenPass(rhi::CommandEncoder& encoder, rhi::TextureViewHandle targetView,
+                               rhi::RenderPipelineHandle pipeline, rhi::BindGroupHandle bindGroup,
+                               std::string_view label, bool loadExisting = false, const uint32_t* dynOffset = nullptr) {
+    if (!targetView || !pipeline || !bindGroup) {
         return;
     }
-    WGPURenderPassColorAttachment colorAtt = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-    colorAtt.view = targetView;
-    colorAtt.depthSlice = WGPU_DEPTH_SLICE_UNDEFINED;
-    colorAtt.loadOp = loadExisting ? WGPULoadOp_Load : WGPULoadOp_Clear;
-    colorAtt.storeOp = WGPUStoreOp_Store;
-    colorAtt.clearValue = WGPUColor{0.0, 0.0, 0.0, 1.0};
-
-    WGPURenderPassDescriptor rpDesc = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-    rpDesc.colorAttachmentCount = 1;
-    rpDesc.colorAttachments = &colorAtt;
-    rpDesc.label = ToWgpuStringView(label);
-
-    if (RenderPassEncoderHandle pass{wgpuCommandEncoderBeginRenderPass(encoder, &rpDesc)}) {
-        wgpuRenderPassEncoderSetPipeline(pass.Get(), pipeline);
-        wgpuRenderPassEncoderSetBindGroup(pass.Get(), 0, bindGroup, dynOffset ? 1u : 0u, dynOffset);
-        wgpuRenderPassEncoderDraw(pass.Get(), 3, 1, 0, 0);
-        wgpuRenderPassEncoderEnd(pass.Get());
+    const std::array<rhi::RenderPassColorAttachment, 1> colorAtts{{
+        {
+            .view = targetView,
+            .loadOp = loadExisting ? rhi::LoadOp::Load : rhi::LoadOp::Clear,
+            .storeOp = rhi::StoreOp::Store,
+            .clearValue = {0.0, 0.0, 0.0, 1.0},
+        },
+    }};
+    auto pass{encoder.BeginRenderPass({
+        .label = label,
+        .colorAttachments = colorAtts,
+    })};
+    pass.SetPipeline(pipeline);
+    if (dynOffset) {
+        pass.SetBindGroup(0, bindGroup, std::span<const uint32_t, 1>{dynOffset, 1});
+    } else {
+        pass.SetBindGroup(0, bindGroup);
     }
+    pass.Draw(3, 1, 0, 0);
+    pass.End();
 }
 
 } // namespace bgl::gpu::detail

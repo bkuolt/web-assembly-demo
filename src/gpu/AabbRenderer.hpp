@@ -7,12 +7,13 @@
 
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include "scene/Quadtree.hpp"
 #include "scene/Scene.hpp"
 #include <array>
 #include <glm/glm.hpp>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -44,29 +45,28 @@ public:
     AabbRenderer(AabbRenderer&& other) noexcept;
     AabbRenderer& operator=(AabbRenderer&& other) noexcept;
 
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat colorFormat,
-                                  uint32_t sampleCount, WGPUTextureFormat depthFormat = WGPUTextureFormat_Depth24Plus);
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format colorFormat, uint32_t sampleCount,
+                                  rhi::Format depthFormat = rhi::Format::Depth24Plus);
     core::Result<void> ReloadShader();
     void Shutdown() noexcept;
 
     void AppendAABBLines(const core::AABB& aabb, const glm::vec4& color);
     void BatchSceneAABBs(const scene::Scene& scene, bool showSceneAABB = true, bool showPrimitiveAABBs = true);
     void BatchQuadtreeBounds(const scene::Quadtree& quadtree);
-    void FlushAABBLines(WGPURenderPassEncoder pass, const glm::mat4& viewProj);
-    void RenderAABB(WGPURenderPassEncoder pass, const core::AABB& aabb, const glm::mat4& viewProj,
+    void FlushAABBLines(rhi::RenderPassEncoder& pass, const glm::mat4& viewProj);
+    void RenderAABB(rhi::RenderPassEncoder& pass, const core::AABB& aabb, const glm::mat4& viewProj,
                     const glm::vec4& color);
 
     void ResetFrameOffset() noexcept { aabbFrameByteOffset_ = 0; }
-    [[nodiscard]] bool IsInitialized() const noexcept { return aabbPipeline_ != nullptr; }
+    [[nodiscard]] bool IsInitialized() const noexcept { return static_cast<bool>(aabbPipeline_); }
 
 private:
-    core::Result<void> CreateRenderPipeline(WGPUShaderModule shaderModule);
+    core::Result<void> CreateRenderPipeline(rhi::ShaderHandle shaderModule);
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUTextureFormat colorFormat_{WGPUTextureFormat_RGBA16Float};
+    rhi::Device* device_{nullptr};
+    rhi::Format colorFormat_{rhi::Format::RGBA16Float};
     uint32_t sampleCount_{4};
-    WGPUTextureFormat depthFormat_{WGPUTextureFormat_Depth24Plus};
+    rhi::Format depthFormat_{rhi::Format::Depth24Plus};
 
     PipelineLayoutHandle aabbPipelineLayout_{};
     RenderPipelineHandle aabbPipeline_{};

@@ -1,13 +1,15 @@
 /**
  * @file Skybox.cpp
- * @brief Implementation of HDR Environment Cubemap & Procedural Atmospheric Skybox with WebGPU 4x MSAA pipeline.
+ * @brief Implementation of HDR Environment Cubemap & Procedural Atmospheric Skybox with 4x MSAA RHI pipeline.
  */
 #include "gpu/Skybox.hpp"
 #include "core/Log.hpp"
 #include "gpu/ShaderManager.hpp"
 #include <array>
+#include <cmath>
 #include <cstring>
 #include <glm/gtc/matrix_transform.hpp>
+#include <span>
 #include <utility>
 
 namespace bgl::gpu {
@@ -26,180 +28,178 @@ void Skybox::Shutdown() noexcept {
     pipelineLayout_.Reset();
     bindGroupLayout_.Reset();
     device_ = nullptr;
-    queue_ = nullptr;
     initialized_ = false;
     hasCustomCubemap_ = false;
 }
 
-core::Result<void> Skybox::CreateRenderPipeline(WGPUShaderModule shaderModule) {
-    if (!device_ || !shaderModule || !pipelineLayout_) {
+core::Result<void> Skybox::CreateRenderPipeline(rhi::ShaderHandle shaderModule) {
+    if (!device_ || !device_->IsValid() || !shaderModule || !pipelineLayout_) {
         return std::unexpected("Cannot create Skybox render pipeline with invalid state");
     }
 
-    WGPUColorTargetState colorTarget = WGPU_COLOR_TARGET_STATE_INIT;
-    colorTarget.format = hdrFormat_;
-    colorTarget.writeMask = WGPUColorWriteMask_All;
+    const std::array<rhi::ColorTargetState, 1> colorTargets{{
+        {
+            .format = hdrFormat_,
+            .writeMask = rhi::ColorWriteMask::All,
+        },
+    }};
 
-    WGPUFragmentState fragmentState = WGPU_FRAGMENT_STATE_INIT;
-    fragmentState.module = shaderModule;
-    fragmentState.entryPoint = ToWgpuStringView("fs_sky");
-    fragmentState.targetCount = 1;
-    fragmentState.targets = &colorTarget;
+    const rhi::DepthStencilState depthStencil{
+        .format = rhi::Format::Depth24Plus,
+        .depthWriteEnabled = false,
+        .depthCompare = rhi::CompareOp::LessEqual,
+    };
 
-    WGPUDepthStencilState depthStencil = WGPU_DEPTH_STENCIL_STATE_INIT;
-    depthStencil.format = WGPUTextureFormat_Depth24Plus;
-    depthStencil.depthWriteEnabled = WGPUOptionalBool_False;
-    depthStencil.depthCompare = WGPUCompareFunction_LessEqual;
-
-    WGPURenderPipelineDescriptor rpDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-    rpDesc.layout = pipelineLayout_;
-    rpDesc.vertex.module = shaderModule;
-    rpDesc.vertex.entryPoint = ToWgpuStringView("vs_sky");
-    rpDesc.vertex.bufferCount = 0;
-    rpDesc.vertex.buffers = nullptr;
-    rpDesc.fragment = &fragmentState;
-    rpDesc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-    rpDesc.primitive.cullMode = WGPUCullMode_None;
-    rpDesc.depthStencil = &depthStencil;
-    rpDesc.multisample.count = sampleCount_;
-    rpDesc.multisample.mask = 0xFFFFFFFF;
-    rpDesc.multisample.alphaToCoverageEnabled = WGPU_FALSE;
-
-    RenderPipelineHandle nextPipe{wgpuDeviceCreateRenderPipeline(device_, &rpDesc)};
-    if (!nextPipe) {
-        return std::unexpected("Failed to create Skybox render pipeline");
+    auto pipeRes = device_->CreateRenderPipeline({
+        .label = "SkyboxRenderPipeline",
+        .layout = pipelineLayout_.Get(),
+        .vertexShader = shaderModule,
+        .vertexEntry = "vs_sky",
+        .fragmentShader = shaderModule,
+        .fragmentEntry = "fs_sky",
+        .colorTargets = colorTargets,
+        .depthStencil = depthStencil,
+        .topology = rhi::Topology::TriangleList,
+        .cullMode = rhi::CullMode::None,
+        .sampleCount = sampleCount_,
+    });
+    if (!pipeRes) {
+        return std::unexpected(pipeRes.error());
     }
-    pipeline_ = std::move(nextPipe);
+    pipeline_ = std::move(*pipeRes);
     return {};
 }
 
 core::Result<void> Skybox::ReloadShader() {
-    if (!initialized_ || !device_ || !pipelineLayout_) {
+    if (!initialized_ || !device_ || !device_->IsValid() || !pipelineLayout_) {
         return std::unexpected("Skybox not initialized");
     }
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "skybox.wgsl", "Skybox_WGSL", true);
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "skybox.wgsl", "Skybox_WGSL", true)};
     if (!modRes) {
         return std::unexpected(modRes.error());
     }
     return CreateRenderPipeline(modRes->Get());
 }
 
-core::Result<void> Skybox::Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat hdrFormat,
-                                      uint32_t sampleCount) {
-    if (!device || !queue) {
-        return std::unexpected("Cannot initialize Skybox without valid WGPUDevice and WGPUQueue");
+core::Result<void> Skybox::Initialize(rhi::Device* device, rhi::Format hdrFormat, uint32_t sampleCount) {
+    if (!device || !device->IsValid()) {
+        return std::unexpected("Cannot initialize Skybox without a valid RHI Device");
     }
     Shutdown();
     device_ = device;
-    queue_ = queue;
     hdrFormat_ = hdrFormat;
     sampleCount_ = sampleCount;
 
-    // 1. Load & Compile WGSL Shader
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "skybox.wgsl", "Skybox_WGSL");
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "skybox.wgsl", "Skybox_WGSL")};
     if (!modRes) {
         Shutdown();
         return std::unexpected(modRes.error());
     }
     ShaderModuleHandle shaderModule{std::move(*modRes)};
 
-    // 2. Bind Group Layout (0: SkyboxUniforms, 1: Sampler, 2: Environment Cubemap)
-    std::array<WGPUBindGroupLayoutEntry, 3> bglEntries{};
-    bglEntries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    bglEntries[0].binding = 0;
-    bglEntries[0].visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
-    bglEntries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    bglEntries[0].buffer.minBindingSize = sizeof(SkyboxUniforms);
-
-    bglEntries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    bglEntries[1].binding = 1;
-    bglEntries[1].visibility = WGPUShaderStage_Fragment;
-    bglEntries[1].sampler.type = WGPUSamplerBindingType_Filtering;
-
-    bglEntries[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    bglEntries[2].binding = 2;
-    bglEntries[2].visibility = WGPUShaderStage_Fragment;
-    bglEntries[2].texture.sampleType = WGPUTextureSampleType_Float;
-    bglEntries[2].texture.viewDimension = WGPUTextureViewDimension_Cube;
-    bglEntries[2].texture.multisampled = WGPU_FALSE;
-
-    WGPUBindGroupLayoutDescriptor bglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    bglDesc.entryCount = bglEntries.size();
-    bglDesc.entries = bglEntries.data();
-    bindGroupLayout_ = wgpuDeviceCreateBindGroupLayout(device_, &bglDesc);
-    if (!bindGroupLayout_) {
+    const std::array<rhi::BindGroupLayoutEntry, 3> bglEntries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::VertexFragment, false, sizeof(SkyboxUniforms)),
+        rhi::BindGroupLayoutEntry::Sampler(1, rhi::ShaderStage::Fragment, rhi::SamplerBindingType::Filtering),
+        rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::ViewCube, false),
+    }};
+    auto bglRes = device_->CreateBindGroupLayout({
+        .label = "SkyboxBindGroupLayout",
+        .entries = bglEntries,
+    });
+    if (!bglRes) {
         Shutdown();
-        return std::unexpected("Failed to create Skybox bind group layout");
+        return std::unexpected(bglRes.error());
     }
+    bindGroupLayout_ = std::move(*bglRes);
 
-    // 3. Pipeline Layout
-    WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    plDesc.bindGroupLayoutCount = 1;
-    plDesc.bindGroupLayouts = bindGroupLayout_.AddressOf();
-    pipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
-    if (!pipelineLayout_) {
+    const std::array<rhi::BindGroupLayoutHandle, 1> bgls{bindGroupLayout_.Get()};
+    auto plRes = device_->CreatePipelineLayout({
+        .label = "SkyboxPipelineLayout",
+        .bindGroupLayouts = bgls,
+    });
+    if (!plRes) {
         Shutdown();
-        return std::unexpected("Failed to create Skybox pipeline layout");
+        return std::unexpected(plRes.error());
     }
+    pipelineLayout_ = std::move(*plRes);
 
-    // 4. Create Render Pipeline (renders into RGBA16Float 4x MSAA HDR target)
-    if (auto pipeRes = CreateRenderPipeline(shaderModule.Get()); !pipeRes) {
+    if (auto pipeRes{CreateRenderPipeline(shaderModule.Get())}; !pipeRes) {
         Shutdown();
         return std::unexpected(pipeRes.error());
     }
 
-    // 6. Uniform Buffer
-    WGPUBufferDescriptor ubDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    ubDesc.size = sizeof(SkyboxUniforms);
-    ubDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    ubDesc.label = ToWgpuStringView("SkyboxUniformBuffer");
-    uniformBuffer_ = wgpuDeviceCreateBuffer(device_, &ubDesc);
-    if (!uniformBuffer_) {
+    auto ubRes = device_->CreateBuffer({
+        .label = "SkyboxUniformBuffer",
+        .size = sizeof(SkyboxUniforms),
+        .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+    });
+    if (!ubRes) {
         Shutdown();
-        return std::unexpected("Failed to allocate Skybox uniform buffer");
+        return std::unexpected(ubRes.error());
     }
+    uniformBuffer_ = std::move(*ubRes);
 
-    // 7. Create 1x1x6 fallback cubemap and trilinear sampler
-    WGPUTextureDescriptor cubeDesc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    cubeDesc.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-    cubeDesc.dimension = WGPUTextureDimension_2D;
-    cubeDesc.size = WGPUExtent3D{1, 1, 6};
-    cubeDesc.format = WGPUTextureFormat_RGBA8Unorm;
-    cubeDesc.mipLevelCount = 1;
-    cubeDesc.sampleCount = 1;
-    cubeDesc.label = ToWgpuStringView("SkyboxFallbackCubemap");
-    fallbackCubeTexture_ = wgpuDeviceCreateTexture(device_, &cubeDesc);
-    if (!fallbackCubeTexture_) {
+    auto cubeRes = device_->CreateTexture({
+        .label = "SkyboxFallbackCubemap",
+        .size = {1, 1, 6},
+        .mipLevelCount = 1,
+        .sampleCount = 1,
+        .dimension = rhi::TextureDimension::Tex2D,
+        .format = rhi::Format::RGBA8Unorm,
+        .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst,
+    });
+    if (!cubeRes) {
         Shutdown();
-        return std::unexpected("Failed to allocate Skybox fallback cubemap");
+        return std::unexpected(cubeRes.error());
     }
+    fallbackCubeTexture_ = std::move(*cubeRes);
 
-    WGPUTextureViewDescriptor cubeViewDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    cubeViewDesc.format = WGPUTextureFormat_RGBA8Unorm;
-    cubeViewDesc.dimension = WGPUTextureViewDimension_Cube;
-    cubeViewDesc.baseMipLevel = 0;
-    cubeViewDesc.mipLevelCount = 1;
-    cubeViewDesc.baseArrayLayer = 0;
-    cubeViewDesc.arrayLayerCount = 6;
-    cubeViewDesc.aspect = WGPUTextureAspect_All;
-    fallbackCubeView_ = wgpuTextureCreateView(fallbackCubeTexture_, &cubeViewDesc);
+    std::array<uint8_t, 24> fallbackPixels{};
+    for (size_t face{0}; face < 6; ++face) {
+        fallbackPixels[face * 4 + 3] = 255u;
+    }
+    device_->WriteTexture({.texture = fallbackCubeTexture_.Get()}, std::as_bytes(std::span{fallbackPixels}),
+                          {.offset = 0, .bytesPerRow = 4, .rowsPerImage = 1}, {1, 1, 6});
 
-    WGPUSamplerDescriptor sampDesc = WGPU_SAMPLER_DESCRIPTOR_INIT;
-    sampDesc.addressModeU = WGPUAddressMode_ClampToEdge;
-    sampDesc.addressModeV = WGPUAddressMode_ClampToEdge;
-    sampDesc.addressModeW = WGPUAddressMode_ClampToEdge;
-    sampDesc.magFilter = WGPUFilterMode_Linear;
-    sampDesc.minFilter = WGPUFilterMode_Linear;
-    sampDesc.mipmapFilter = WGPUMipmapFilterMode_Linear;
-    sampDesc.lodMinClamp = 0.0f;
-    sampDesc.lodMaxClamp = 16.0f;
-    sampDesc.maxAnisotropy = 1;
-    fallbackSampler_ = wgpuDeviceCreateSampler(device_, &sampDesc);
+    auto cubeViewRes =
+        device_->CreateTextureView(fallbackCubeTexture_.Get(), {
+                                                                   .label = "SkyboxFallbackCubemapView",
+                                                                   .format = rhi::Format::RGBA8Unorm,
+                                                                   .dimension = rhi::TextureViewDimension::ViewCube,
+                                                                   .baseMipLevel = 0,
+                                                                   .mipLevelCount = 1,
+                                                                   .baseArrayLayer = 0,
+                                                                   .arrayLayerCount = 6,
+                                                               });
+    if (!cubeViewRes) {
+        Shutdown();
+        return std::unexpected(cubeViewRes.error());
+    }
+    fallbackCubeView_ = std::move(*cubeViewRes);
+
+    auto sampRes = device_->CreateSampler({
+        .label = "SkyboxFallbackSampler",
+        .addressModeU = rhi::AddressMode::ClampToEdge,
+        .addressModeV = rhi::AddressMode::ClampToEdge,
+        .addressModeW = rhi::AddressMode::ClampToEdge,
+        .magFilter = rhi::FilterMode::Linear,
+        .minFilter = rhi::FilterMode::Linear,
+        .mipmapFilter = rhi::FilterMode::Linear,
+        .lodMinClamp = 0.0f,
+        .lodMaxClamp = 16.0f,
+        .maxAnisotropy = 1,
+    });
+    if (!sampRes) {
+        Shutdown();
+        return std::unexpected(sampRes.error());
+    }
+    fallbackSampler_ = std::move(*sampRes);
 
     hasCustomCubemap_ = false;
-    RebuildBindGroup(fallbackCubeView_, fallbackSampler_);
+    RebuildBindGroup(fallbackCubeView_.Get(), fallbackSampler_.Get());
 
-    initialized_ = (pipeline_ != nullptr && uniformBuffer_ != nullptr && bindGroup_ != nullptr);
+    initialized_ = static_cast<bool>(pipeline_) && static_cast<bool>(uniformBuffer_) && static_cast<bool>(bindGroup_);
     if (!initialized_) {
         Shutdown();
         return std::unexpected("Failed to finalize Skybox resources");
@@ -208,46 +208,42 @@ core::Result<void> Skybox::Initialize(WGPUDevice device, WGPUQueue queue, WGPUTe
     return {};
 }
 
-void Skybox::RebuildBindGroup(WGPUTextureView cubemapView, WGPUSampler sampler) {
-    if (!device_ || !bindGroupLayout_ || !uniformBuffer_)
+void Skybox::RebuildBindGroup(rhi::TextureViewHandle cubemapView, rhi::SamplerHandle sampler) {
+    if (!device_ || !device_->IsValid() || !bindGroupLayout_ || !uniformBuffer_) {
         return;
+    }
 
-    std::array<WGPUBindGroupEntry, 3> entries{};
-    entries[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-    entries[0].binding = 0;
-    entries[0].buffer = uniformBuffer_;
-    entries[0].offset = 0;
-    entries[0].size = sizeof(SkyboxUniforms);
+    const std::array<rhi::BindGroupEntry, 3> entries{{
+        rhi::BindGroupEntry::Buffer(0, uniformBuffer_.Get(), 0, sizeof(SkyboxUniforms)),
+        rhi::BindGroupEntry::Sampler(1, sampler ? sampler : fallbackSampler_.Get()),
+        rhi::BindGroupEntry::TextureView(2, cubemapView ? cubemapView : fallbackCubeView_.Get()),
+    }};
 
-    entries[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-    entries[1].binding = 1;
-    entries[1].sampler = sampler ? sampler : fallbackSampler_.Get();
-
-    entries[2] = WGPU_BIND_GROUP_ENTRY_INIT;
-    entries[2].binding = 2;
-    entries[2].textureView = cubemapView ? cubemapView : fallbackCubeView_.Get();
-
-    WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    bgDesc.layout = bindGroupLayout_;
-    bgDesc.entryCount = entries.size();
-    bgDesc.entries = entries.data();
-    bindGroup_ = wgpuDeviceCreateBindGroup(device_, &bgDesc);
+    if (auto bgRes = device_->CreateBindGroup({
+            .label = "SkyboxBindGroup",
+            .layout = bindGroupLayout_.Get(),
+            .entries = entries,
+        });
+        bgRes) {
+        bindGroup_ = std::move(*bgRes);
+    }
 }
 
-void Skybox::SetEnvironmentCubemap(WGPUTextureView cubemapView, WGPUSampler sampler) {
-    hasCustomCubemap_ = (cubemapView != nullptr);
+void Skybox::SetEnvironmentCubemap(rhi::TextureViewHandle cubemapView, rhi::SamplerHandle sampler) {
+    hasCustomCubemap_ = cubemapView.IsValid();
     RebuildBindGroup(cubemapView, sampler);
 }
 
-void Skybox::Render(WGPURenderPassEncoder pass, const glm::mat4& viewProj, const glm::vec3& cameraPos,
+void Skybox::Render(rhi::RenderPassEncoder& pass, const glm::mat4& viewProj, const glm::vec3& cameraPos,
                     const glm::vec3& sunDir, float solarElevation, uint32_t weatherMode, float weatherIntensity) {
-    if (!pass || !initialized_ || !enabled_ || mode_ == SkyboxMode::Hidden)
+    if (!pass || !device_ || !device_->IsValid() || !initialized_ || !enabled_ || mode_ == SkyboxMode::Hidden) {
         return;
+    }
 
     SkyboxUniforms uniforms{};
-    const float det = glm::determinant(viewProj);
+    const float det{glm::determinant(viewProj)};
     uniforms.invViewProj = (std::isfinite(det) && std::abs(det) > 1e-12f) ? glm::inverse(viewProj) : glm::mat4{1.0f};
-    const float sunLen = glm::length(sunDir);
+    const float sunLen{glm::length(sunDir)};
     const glm::vec3 safeSun =
         (std::isfinite(sunLen) && sunLen > 1e-4f) ? (sunDir / sunLen) : glm::normalize(glm::vec3{0.35f, 1.0f, 0.25f});
     uniforms.sunDir = glm::vec4{safeSun, std::isfinite(solarElevation) ? solarElevation : 0.5f};
@@ -259,11 +255,11 @@ void Skybox::Render(WGPURenderPassEncoder pass, const glm::mat4& viewProj, const
     uniforms.params = glm::vec4{rotation_, blurLod, hasCustomCubemap_ ? 1.0f : 0.0f,
                                 std::isfinite(weatherIntensity) ? weatherIntensity : 0.0f};
 
-    wgpuQueueWriteBuffer(queue_, uniformBuffer_, 0, &uniforms, sizeof(uniforms));
+    device_->WriteBufferValue(uniformBuffer_.Get(), uniforms, 0);
 
-    wgpuRenderPassEncoderSetPipeline(pass, pipeline_);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, bindGroup_, 0, nullptr);
-    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
+    pass.SetPipeline(pipeline_.Get());
+    pass.SetBindGroup(0, bindGroup_.Get());
+    pass.Draw(3, 1, 0, 0);
 }
 
 } // namespace bgl::gpu

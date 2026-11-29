@@ -6,13 +6,14 @@
 #define BGL_UI_DEBUGOVERLAY_HPP
 
 #include "core/Types.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Types.hpp"
 #include "text/FontAtlas.hpp"
 #include "text/TextRenderer.hpp"
 #include <glm/glm.hpp>
 #include <memory>
 #include <string>
 #include <string_view>
-#include <webgpu/webgpu.h>
 
 namespace bgl::ui {
 
@@ -26,6 +27,7 @@ struct OverlayStats {
     glm::vec3 cameraTarget{0.0f};
     float cameraDistance{0.0f};
 
+    std::string backendName{"WebGPU"};
     std::string sceneName{"None"};
     size_t primitiveCount{0};
     size_t vertexCount{0};
@@ -97,32 +99,21 @@ public:
 
     /**
      * @brief Initializes font atlas (system LiberationMono or embedded fallback) and TextRenderer.
-     * @param device WebGPU device handle.
-     * @param queue WebGPU queue handle.
-     * @param surfaceFormat Swapchain presentation format.
-     * @param sampleCount Multisample count for the presentation surface.
-     * @return Result indicating success or error string.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat,
-                                  uint32_t sampleCount);
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount);
 
-    /** @brief Releases WebGPU text renderer and font atlas resources cleanly prior to device teardown. */
+    /** @brief Releases RHI text renderer and font atlas resources cleanly prior to device teardown. */
     void Shutdown() noexcept;
 
     /**
      * @brief Ingests current engine telemetry metrics and updates exponential moving averages for FPS.
-     * @param deltaTime Elapsed frame time in seconds.
-     * @param stats Live telemetry metrics snapshot.
      */
     void Update(float deltaTime, const OverlayStats& stats);
 
     /**
      * @brief Renders the glassmorphism telemetry panel and shaped text over the presentation pass.
-     * @param pass Active render pass encoder targeting the presentation swapchain.
-     * @param viewportWidth Framebuffer width in pixels.
-     * @param viewportHeight Framebuffer height in pixels.
      */
-    void Render(WGPURenderPassEncoder pass, uint32_t viewportWidth, uint32_t viewportHeight);
+    void Render(rhi::RenderPassEncoder& pass, uint32_t viewportWidth, uint32_t viewportHeight);
 
     /**
      * @brief Cycles overlay mode: Full -> Minimal -> Hidden -> Full.

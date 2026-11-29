@@ -1,0 +1,380 @@
+/**
+ * @file WebGpuBackend.cpp
+ * @brief WebGPU instance, SDL2 surface, adapter/device negotiation, and swapchain lifecycle for `bgl::rhi`.
+ */
+#include "rhi/webgpu/WebGpuCommon.hpp"
+#include "core/Log.hpp"
+
+#if defined(BGL_PLATFORM_NATIVE)
+
+#include <atomic>
+
+namespace bgl::rhi::wgpu_backend {
+
+namespace {
+
+[[nodiscard]] WGPUPresentMode SelectPresentMode(WGPUSurface surface, WGPUAdapter adapter) noexcept {
+    WGPUPresentMode chosen{WGPUPresentMode_Fifo};
+    if (!surface || !adapter) {
+        return chosen;
+    }
+    WGPUSurfaceCapabilities caps{WGPU_SURFACE_CAPABILITIES_INIT};
+    wgpuSurfaceGetCapabilities(surface, adapter, &caps);
+    if (caps.presentModeCount > 0 && caps.presentModes != nullptr) {
+        for (size_t i{0}; i < caps.presentModeCount; ++i) {
+            if (caps.presentModes[i] == WGPUPresentMode_Immediate) {
+                chosen = WGPUPresentMode_Immediate;
+                break;
+            }
+            if (caps.presentModes[i] == WGPUPresentMode_Mailbox) {
+                chosen = WGPUPresentMode_Mailbox;
+            }
+        }
+    }
+    wgpuSurfaceCapabilitiesFreeMembers(caps);
+    return chosen;
+}
+
+} // namespace
+
+WebGpuBackend::~WebGpuBackend() {
+    Shutdown();
+}
+
+core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
+    width_ = std::max(1u, config.width);
+    height_ = std::max(1u, config.height);
+
+    WGPUInstanceDescriptor instanceDesc{WGPU_INSTANCE_DESCRIPTOR_INIT};
+    WGPUInstanceFeatureName instFeat{WGPUInstanceFeatureName_ShaderSourceSPIRV};
+    instanceDesc.requiredFeatureCount = 1;
+    instanceDesc.requiredFeatures = &instFeat;
+    instance_ = WgpuInstance{wgpuCreateInstance(&instanceDesc)};
+    if (!instance_) {
+        WGPUInstanceDescriptor fallbackDesc{WGPU_INSTANCE_DESCRIPTOR_INIT};
+        instance_ = WgpuInstance{wgpuCreateInstance(&fallbackDesc)};
+    }
+    if (!instance_) {
+        return std::unexpected("Failed to create WGPUInstance");
+    }
+
+    if (config.nativeWindowHandle != nullptr) {
+        auto* sdlWindow{static_cast<SDL_Window*>(config.nativeWindowHandle)};
+        SDL_SysWMinfo wmInfo{};
+        SDL_VERSION(&wmInfo.version);
+        if (!SDL_GetWindowWMInfo(sdlWindow, &wmInfo)) {
+            return std::unexpected("Failed to query SDL_SysWMinfo for WebGPU surface");
+        }
+        if (wmInfo.subsystem == SDL_SYSWM_X11) {
+            WGPUSurfaceSourceXlibWindow fromXlib{WGPU_SURFACE_SOURCE_XLIB_WINDOW_INIT};
+            fromXlib.display = wmInfo.info.x11.display;
+            fromXlib.window = wmInfo.info.x11.window;
+            WGPUSurfaceDescriptor surfDesc{WGPU_SURFACE_DESCRIPTOR_INIT};
+            surfDesc.nextInChain = reinterpret_cast<WGPUChainedStruct*>(&fromXlib);
+            surface_ = WgpuSurface{wgpuInstanceCreateSurface(instance_.Get(), &surfDesc)};
+        }
+#if defined(SDL_VIDEO_DRIVER_WAYLAND)
+        else if (wmInfo.subsystem == SDL_SYSWM_WAYLAND) {
+            WGPUSurfaceSourceWaylandSurface fromWayland{WGPU_SURFACE_SOURCE_WAYLAND_SURFACE_INIT};
+            fromWayland.display = wmInfo.info.wl.display;
+            fromWayland.surface = wmInfo.info.wl.surface;
+            WGPUSurfaceDescriptor surfDesc{WGPU_SURFACE_DESCRIPTOR_INIT};
+            surfDesc.nextInChain = reinterpret_cast<WGPUChainedStruct*>(&fromWayland);
+            surface_ = WgpuSurface{wgpuInstanceCreateSurface(instance_.Get(), &surfDesc)};
+        }
+#endif
+        else {
+            return std::unexpected("Unsupported Linux windowing system for WebGPU surface");
+        }
+        if (!surface_) {
+            return std::unexpected("Failed to create WGPUSurface from native SDL2 window");
+        }
+    }
+
+    WGPURequestAdapterOptions adapterOpts{WGPU_REQUEST_ADAPTER_OPTIONS_INIT};
+    adapterOpts.compatibleSurface = surface_.Get();
+    adapterOpts.powerPreference = WGPUPowerPreference_HighPerformance;
+
+    struct AdapterReq {
+        WGPUAdapter adapter{nullptr};
+        std::atomic<bool> done{false};
+    } adapterReq{};
+
+    WGPURequestAdapterCallbackInfo adapterCb{WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT};
+    adapterCb.mode = WGPUCallbackMode_AllowProcessEvents;
+    adapterCb.userdata1 = &adapterReq;
+    adapterCb.callback = [](WGPURequestAdapterStatus status, WGPUAdapter adapter, WGPUStringView msg, void* ud1,
+                            void*) {
+        auto* st{static_cast<AdapterReq*>(ud1)};
+        if (status == WGPURequestAdapterStatus_Success) {
+            st->adapter = adapter;
+        } else {
+            BGL_LOG_ERROR("WebGPU RequestAdapter failed: {}", FromWgpuStr(msg, "Unknown"));
+        }
+        st->done.store(true, std::memory_order_release);
+    };
+    wgpuInstanceRequestAdapter(instance_.Get(), &adapterOpts, adapterCb);
+    for (int i{0}; !adapterReq.done.load(std::memory_order_acquire) && i < 1000; ++i) {
+        wgpuInstanceProcessEvents(instance_.Get());
+    }
+    if (!adapterReq.adapter) {
+        return std::unexpected("Failed to acquire suitable WebGPU hardware adapter");
+    }
+    adapter_ = WgpuAdapter{adapterReq.adapter};
+
+    WGPUAdapterInfo info{WGPU_ADAPTER_INFO_INIT};
+    wgpuAdapterGetInfo(adapter_.Get(), &info);
+    adapterName_ = std::string{FromWgpuStr(info.device, "WebGPU Adapter")};
+    wgpuAdapterInfoFreeMembers(info);
+
+    std::vector<WGPUFeatureName> requestedFeatures{};
+    if (wgpuAdapterHasFeature(adapter_.Get(), WGPUFeatureName_TextureCompressionBC)) {
+        requestedFeatures.push_back(WGPUFeatureName_TextureCompressionBC);
+        caps_.supportsBC = true;
+    }
+    if (wgpuAdapterHasFeature(adapter_.Get(), WGPUFeatureName_TextureCompressionASTC)) {
+        requestedFeatures.push_back(WGPUFeatureName_TextureCompressionASTC);
+        caps_.supportsASTC = true;
+    }
+    if (wgpuAdapterHasFeature(adapter_.Get(), WGPUFeatureName_TextureCompressionETC2)) {
+        requestedFeatures.push_back(WGPUFeatureName_TextureCompressionETC2);
+        caps_.supportsETC2 = true;
+    }
+    if (wgpuAdapterHasFeature(adapter_.Get(), WGPUFeatureName_TimestampQuery)) {
+        requestedFeatures.push_back(WGPUFeatureName_TimestampQuery);
+        caps_.supportsTimestampQueries = true;
+    }
+    const auto subgroupFeat{static_cast<WGPUFeatureName>(WGPUNativeFeature_Subgroup)};
+    if (wgpuAdapterHasFeature(adapter_.Get(), subgroupFeat)) {
+        requestedFeatures.push_back(subgroupFeat);
+        caps_.supportsSubgroups = true;
+    }
+
+    const auto texArrayFeat{static_cast<WGPUFeatureName>(WGPUNativeFeature_TextureBindingArray)};
+    const auto nonUniformFeat{
+        static_cast<WGPUFeatureName>(WGPUNativeFeature_SampledTextureAndStorageBufferArrayNonUniformIndexing)};
+    const auto partialArrayFeat{static_cast<WGPUFeatureName>(WGPUNativeFeature_PartiallyBoundBindingArray)};
+    const bool hasBindlessBase{wgpuAdapterHasFeature(adapter_.Get(), texArrayFeat) != 0u &&
+                               wgpuAdapterHasFeature(adapter_.Get(), nonUniformFeat) != 0u};
+    const bool hasPartialBind{wgpuAdapterHasFeature(adapter_.Get(), partialArrayFeat) != 0u};
+
+    WGPULimits supportedLimits{WGPU_LIMITS_INIT};
+    WGPUNativeLimits supportedNativeLimits{WGPU_NATIVE_LIMITS_INIT};
+    supportedLimits.nextInChain = reinterpret_cast<WGPUChainedStruct*>(&supportedNativeLimits);
+
+    WGPULimits requiredLimits{WGPU_LIMITS_INIT};
+    WGPUNativeLimits requiredNativeLimits{WGPU_NATIVE_LIMITS_INIT};
+
+    if (wgpuAdapterGetLimits(adapter_.Get(), &supportedLimits) == WGPUStatus_Success) {
+        if (supportedLimits.maxBindGroups >= 4u) {
+            requiredLimits.maxBindGroups = 4u;
+        }
+        if (supportedLimits.maxDynamicUniformBuffersPerPipelineLayout >= 2u) {
+            requiredLimits.maxDynamicUniformBuffersPerPipelineLayout = 2u;
+        }
+        if (supportedLimits.maxStorageBuffersPerShaderStage >= 4u) {
+            caps_.maxStorageBuffersPerShaderStage = std::min(supportedLimits.maxStorageBuffersPerShaderStage, 10u);
+            requiredLimits.maxStorageBuffersPerShaderStage = caps_.maxStorageBuffersPerShaderStage;
+        }
+        if (supportedLimits.maxStorageTexturesPerShaderStage >= 4u) {
+            requiredLimits.maxStorageTexturesPerShaderStage =
+                std::min(supportedLimits.maxStorageTexturesPerShaderStage, 8u);
+        }
+        if (supportedLimits.maxStorageBufferBindingSize >= (128ull * 1024ull * 1024ull)) {
+            requiredLimits.maxStorageBufferBindingSize =
+                std::min<uint64_t>(supportedLimits.maxStorageBufferBindingSize, 256ull * 1024ull * 1024ull);
+            caps_.maxStorageBufferBindingSize = requiredLimits.maxStorageBufferBindingSize;
+        }
+        if (supportedLimits.maxBufferSize >= (256ull * 1024ull * 1024ull)) {
+            requiredLimits.maxBufferSize =
+                std::min<uint64_t>(supportedLimits.maxBufferSize, 512ull * 1024ull * 1024ull);
+        }
+        if (supportedLimits.minUniformBufferOffsetAlignment <= 256u) {
+            requiredLimits.minUniformBufferOffsetAlignment = 256u;
+        }
+
+        if (hasBindlessBase &&
+            supportedNativeLimits.maxBindingArrayElementsPerShaderStage != WGPU_LIMIT_U32_UNDEFINED &&
+            supportedNativeLimits.maxBindingArrayElementsPerShaderStage >= 128u) {
+            caps_.maxBindingArrayElements = 128u;
+            requiredNativeLimits.maxBindingArrayElementsPerShaderStage = caps_.maxBindingArrayElements;
+            requiredLimits.nextInChain = reinterpret_cast<WGPUChainedStruct*>(&requiredNativeLimits);
+            requestedFeatures.push_back(texArrayFeat);
+            requestedFeatures.push_back(nonUniformFeat);
+            if (hasPartialBind) {
+                requestedFeatures.push_back(partialArrayFeat);
+            }
+            caps_.supportsBindlessTextures = true;
+        }
+    }
+    caps_.supportsDesktopRayTracing = (caps_.maxStorageBuffersPerShaderStage >= 7u);
+
+    WGPUDeviceDescriptor devDesc{WGPU_DEVICE_DESCRIPTOR_INIT};
+    devDesc.label = ToWgpuStr("BglRhiWebGpuDevice");
+    devDesc.requiredFeatureCount = requestedFeatures.size();
+    devDesc.requiredFeatures = requestedFeatures.empty() ? nullptr : requestedFeatures.data();
+    devDesc.requiredLimits = &requiredLimits;
+    devDesc.deviceLostCallbackInfo.mode = WGPUCallbackMode_AllowProcessEvents;
+    devDesc.deviceLostCallbackInfo.callback = [](WGPUDevice const*, WGPUDeviceLostReason reason, WGPUStringView msg,
+                                                 void*, void*) {
+        BGL_LOG_ERROR("WebGPU device lost (reason={}): {}", static_cast<int>(reason), FromWgpuStr(msg, "none"));
+    };
+    devDesc.uncapturedErrorCallbackInfo.callback = [](WGPUDevice const*, WGPUErrorType type, WGPUStringView msg, void*,
+                                                      void*) {
+        BGL_LOG_ERROR("WebGPU uncaptured error (type={}): {}", static_cast<int>(type), FromWgpuStr(msg, "unknown"));
+    };
+
+    struct DeviceReq {
+        WGPUDevice device{nullptr};
+        std::atomic<bool> done{false};
+    } devReq{};
+
+    WGPURequestDeviceCallbackInfo devCb{WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT};
+    devCb.mode = WGPUCallbackMode_AllowProcessEvents;
+    devCb.userdata1 = &devReq;
+    devCb.callback = [](WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView msg, void* ud1, void*) {
+        auto* st{static_cast<DeviceReq*>(ud1)};
+        if (status == WGPURequestDeviceStatus_Success) {
+            st->device = device;
+        } else {
+            BGL_LOG_ERROR("WebGPU RequestDevice failed: {}", FromWgpuStr(msg, "Unknown"));
+        }
+        st->done.store(true, std::memory_order_release);
+    };
+    wgpuAdapterRequestDevice(adapter_.Get(), &devDesc, devCb);
+    for (int i{0}; !devReq.done.load(std::memory_order_acquire) && i < 1000; ++i) {
+        wgpuInstanceProcessEvents(instance_.Get());
+    }
+    if (!devReq.device) {
+        return std::unexpected("Failed to create WebGPU logical device");
+    }
+    device_ = WgpuDevice{devReq.device};
+    queue_ = WgpuQueue{wgpuDeviceGetQueue(device_.Get())};
+    const float period{wgpuQueueGetTimestampPeriod(queue_.Get())};
+    if (period > 0.0f) {
+        caps_.timestampPeriodNs = period;
+    }
+
+    if (surface_) {
+        WGPUSurfaceCapabilities surfCaps{WGPU_SURFACE_CAPABILITIES_INIT};
+        wgpuSurfaceGetCapabilities(surface_.Get(), adapter_.Get(), &surfCaps);
+        if (surfCaps.formatCount > 0 && surfCaps.formats != nullptr) {
+            wgpuSurfaceFormat_ = surfCaps.formats[0];
+            caps_.preferredSurfaceFormat = FromWgpuFormat(wgpuSurfaceFormat_);
+        }
+        wgpuSurfaceCapabilitiesFreeMembers(surfCaps);
+        ConfigureSurface();
+    }
+    return {};
+}
+
+void WebGpuBackend::Shutdown() noexcept {
+    DiscardActiveSurfaceView();
+    computePipelines_.Clear();
+    renderPipelines_.Clear();
+    bindGroups_.Clear();
+    pipelineLayouts_.Clear();
+    bindGroupLayouts_.Clear();
+    shaders_.Clear();
+    samplers_.Clear();
+    textureViews_.Clear();
+    textures_.Clear();
+    buffers_.Clear();
+    querySets_.Clear();
+    queue_.Reset();
+    device_.Reset();
+    surface_.Reset();
+    adapter_.Reset();
+    instance_.Reset();
+}
+
+void WebGpuBackend::ConfigureSurface() {
+    if (!surface_ || !adapter_ || !device_) {
+        return;
+    }
+    WGPUSurfaceConfiguration cfg{};
+    cfg.device = device_.Get();
+    cfg.format = wgpuSurfaceFormat_;
+    cfg.usage = WGPUTextureUsage_RenderAttachment;
+    cfg.width = width_;
+    cfg.height = height_;
+    cfg.presentMode = SelectPresentMode(surface_.Get(), adapter_.Get());
+    cfg.alphaMode = WGPUCompositeAlphaMode_Auto;
+    wgpuSurfaceConfigure(surface_.Get(), &cfg);
+}
+
+void WebGpuBackend::ResizeSurface(uint32_t width, uint32_t height) {
+    if (width == 0 || height == 0) {
+        return;
+    }
+    width_ = width;
+    height_ = height;
+    ConfigureSurface();
+}
+
+TextureViewHandle WebGpuBackend::AcquireNextSurfaceView() {
+    if (!surface_ || !device_) {
+        return TextureViewHandle{};
+    }
+    DiscardActiveSurfaceView();
+
+    wgpuSurfaceGetCurrentTexture(surface_.Get(), &activeSurfaceTexture_);
+    if (activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_Timeout ||
+        activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_Outdated) {
+        DiscardActiveSurfaceView();
+        ConfigureSurface();
+        return TextureViewHandle{};
+    }
+    if (activeSurfaceTexture_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal &&
+        activeSurfaceTexture_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal) {
+        DiscardActiveSurfaceView();
+        return TextureViewHandle{};
+    }
+
+    WgpuTextureView view{wgpuTextureCreateView(activeSurfaceTexture_.texture, nullptr)};
+    if (!view) {
+        DiscardActiveSurfaceView();
+        return TextureViewHandle{};
+    }
+    activeSurfaceViewHandle_ = textureViews_.Insert(std::move(view));
+    return activeSurfaceViewHandle_;
+}
+
+void WebGpuBackend::PresentSurface() {
+    if (surface_) {
+        wgpuSurfacePresent(surface_.Get());
+    }
+    DiscardActiveSurfaceView();
+}
+
+void WebGpuBackend::DiscardActiveSurfaceView() noexcept {
+    if (activeSurfaceViewHandle_.IsValid()) {
+        (void)textureViews_.Remove(activeSurfaceViewHandle_);
+        activeSurfaceViewHandle_ = TextureViewHandle{};
+    }
+    if (activeSurfaceTexture_.texture) {
+        wgpuTextureRelease(activeSurfaceTexture_.texture);
+        activeSurfaceTexture_.texture = nullptr;
+    }
+}
+
+} // namespace bgl::rhi::wgpu_backend
+
+#endif // BGL_PLATFORM_NATIVE
+
+namespace bgl::rhi {
+
+core::Result<std::shared_ptr<IDeviceBackend>> CreateWebGpuBackend(const DeviceConfig& config) {
+#if defined(BGL_PLATFORM_NATIVE)
+    auto backend{std::make_shared<wgpu_backend::WebGpuBackend>()};
+    if (auto res = backend->Initialize(config); !res) {
+        return std::unexpected(res.error());
+    }
+    return backend;
+#else
+    (void)config;
+    return std::unexpected("WebGpuBackend native layer unavailable on this target");
+#endif
+}
+
+} // namespace bgl::rhi

@@ -1,16 +1,17 @@
 /**
  * @file GpuRayPicker.hpp
- * @brief WebGPU Compute-shader-driven parallel Ray-Bounding & Geometry Picking.
+ * @brief Compute-shader-driven parallel Ray-Bounding & Geometry Picking via `bgl::rhi`.
  */
 #ifndef BGL_GPU_GPURAYPICKER_HPP
 #define BGL_GPU_GPURAYPICKER_HPP
 
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include "scene/Scene.hpp"
 #include <glm/glm.hpp>
 #include <optional>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -48,15 +49,15 @@ public:
     GpuRayPicker(GpuRayPicker&& other) noexcept;
     GpuRayPicker& operator=(GpuRayPicker&& other) noexcept;
 
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue);
+    core::Result<void> Initialize(rhi::Device* device);
     core::Result<void> ReloadShader();
     void Shutdown() noexcept;
 
     /**
      * @brief Dispatches parallel GPU ray intersection test.
      */
-    void Dispatch(WGPUCommandEncoder encoder, WGPUBuffer boundsBuffer, uint32_t primitiveCount, const core::Ray& ray,
-                  uint64_t boundsGeneration = 0);
+    void Dispatch(rhi::CommandEncoder& encoder, rhi::BufferHandle boundsBuffer, uint32_t primitiveCount,
+                  const core::Ray& ray, uint64_t boundsGeneration = 0);
 
     /** @brief Clears cached bind-group references to prevent pointer-reuse ABA hazards across buffer reallocations. */
     void InvalidateBindGroup() noexcept {
@@ -67,15 +68,14 @@ public:
     }
 
     [[nodiscard]] bool IsInitialized() const noexcept {
-        return computePipeline_ != nullptr && resolvePipeline_ != nullptr;
+        return static_cast<bool>(computePipeline_) && static_cast<bool>(resolvePipeline_);
     }
 
 private:
     void MoveFrom(GpuRayPicker& other) noexcept;
-    core::Result<void> CreateComputePipelines(WGPUShaderModule shaderModule);
+    core::Result<void> CreateComputePipelines(rhi::ShaderHandle shaderModule);
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
+    rhi::Device* device_{nullptr};
 
     ComputePipelineHandle computePipeline_{};
     ComputePipelineHandle resolvePipeline_{};
@@ -85,7 +85,7 @@ private:
 
     BufferHandle uniformBuffer_{};
     BufferHandle resultBuffer_{};
-    WGPUBuffer cachedBoundsBuffer_{nullptr};
+    rhi::BufferHandle cachedBoundsBuffer_{};
     uint32_t cachedPrimitiveCount_{0};
     uint64_t cachedBoundsGeneration_{0};
 };

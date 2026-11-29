@@ -9,6 +9,8 @@
 #include "gpu/DrawHelpers.hpp"
 #include "gpu/Handle.hpp"
 #include "gpu/Uniforms.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include "scene/Quadtree.hpp"
 #include "scene/Scene.hpp"
 #include <cstdint>
@@ -16,7 +18,6 @@
 #include <limits>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -35,9 +36,9 @@ public:
     /**
      * @brief Initializes shadow depth target, PCF sampler, shared 3-group pipeline layout, and dynamic UBO ring.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout perDrawBgl,
-                                  WGPUBindGroupLayout materialBgl, WGPUBindGroupLayout skinBgl,
-                                  WGPUBindGroup dummySkinBindGroup);
+    core::Result<void> Initialize(rhi::Device* device, rhi::BindGroupLayoutHandle perDrawBgl,
+                                  rhi::BindGroupLayoutHandle materialBgl, rhi::BindGroupLayoutHandle skinBgl,
+                                  rhi::BindGroupHandle dummySkinBindGroup);
     core::Result<void> ReloadShader();
     void Shutdown() noexcept;
 
@@ -55,25 +56,25 @@ public:
     /**
      * @brief Clears the shadow depth map to 1.0 (unshadowed) if not already cleared.
      */
-    void Clear(WGPUCommandEncoder encoder);
+    void Clear(rhi::CommandEncoder& encoder);
 
     /**
      * @brief Records directional shadow map depth pre-pass (cached for static scenes).
      */
-    void Render(WGPUCommandEncoder encoder, scene::Scene& scene, const glm::vec3& lightDir,
+    void Render(rhi::CommandEncoder& encoder, scene::Scene& scene, const glm::vec3& lightDir,
                 const scene::Quadtree* spatialIndex = nullptr, uint64_t skinFrameId = 0);
 
-    [[nodiscard]] WGPUTextureView GetShadowMapView() const noexcept { return shadowTextureView_.Get(); }
-    [[nodiscard]] WGPUSampler GetShadowSampler() const noexcept { return shadowSampler_.Get(); }
+    [[nodiscard]] rhi::TextureViewHandle GetShadowMapView() const noexcept { return shadowTextureView_.Get(); }
+    [[nodiscard]] rhi::SamplerHandle GetShadowSampler() const noexcept { return shadowSampler_.Get(); }
     [[nodiscard]] glm::mat4 GetLightViewProjMatrix() const noexcept { return lightViewProj_; }
     [[nodiscard]] bool IsInitialized() const noexcept {
-        return shadowPipeline_ != nullptr && instanceBuffer_.GetBuffer() != nullptr;
+        return static_cast<bool>(shadowPipeline_) && static_cast<bool>(instanceBuffer_.GetBuffer());
     }
 
 private:
     struct ShadowDrawItem {
         scene::MeshPrimitive* prim{nullptr};
-        WGPUBindGroup skinBindGroup{nullptr};
+        rhi::BindGroupHandle skinBindGroup{};
         uint32_t dynamicOffset{0};
         uint32_t instanceStart{0};
         uint32_t instanceCount{1};
@@ -82,15 +83,14 @@ private:
     core::Result<void> CreatePipeline(bool validateScope);
     void MoveFrom(ShadowPass& other) noexcept;
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
+    rhi::Device* device_{nullptr};
 
     RenderPipelineHandle shadowPipeline_{};
     PipelineLayoutHandle pipelineLayout_{};
     TextureHandle shadowTexture_{};
     TextureViewHandle shadowTextureView_{};
     SamplerHandle shadowSampler_{};
-    WGPUBindGroup dummySkinBindGroup_{nullptr};
+    rhi::BindGroupHandle dummySkinBindGroup_{};
 
     DynamicUniformRing<PerDrawUniforms> perDrawRing_{};
     DynamicInstanceBuffer instanceBuffer_{};

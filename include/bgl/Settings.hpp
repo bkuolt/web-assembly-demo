@@ -89,7 +89,7 @@ struct RenderSettings {
     float windStrength{0.3f};        ///< Normalized horizontal wind strength affecting rain/snow/smoke.
     // Diagnostics
     DebugView debugView{DebugView::LitPbr}; ///< Final PBR view or diagnostic inspection shading mode.
-    // Desktop WebGPU Ray Tracing (no-op on WebAssembly)
+    // Desktop Ray Tracing (Vulkan / WebGPU RHI; no-op on WebAssembly)
     bool rayTracing{true};             ///< Master desktop hybrid ray tracing toggle.
     bool rtShadows{true};              ///< Enables ray-traced soft directional + punctual light shadows.
     bool rtAmbientOcclusion{true};     ///< Enables ray-traced hemisphere ambient occlusion (RTAO).
