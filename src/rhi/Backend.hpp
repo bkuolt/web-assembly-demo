@@ -19,6 +19,7 @@
 
 namespace bgl::rhi {
 
+/** @brief Move-only completion callback invoked with mapped buffer bytes on readback completion. */
 using ReadbackCallback = std::move_only_function<void(bool success, std::span<const std::byte> data)>;
 
 /**
@@ -69,7 +70,18 @@ public:
     virtual void DiscardActiveSurfaceView() noexcept = 0;
 };
 
+/**
+ * @brief Initializes and returns a runtime WebGPU (`wgpu-native`) backend implementation.
+ * @param config Device, surface, and validation configuration.
+ * @return Initialized backend pointer on success, or an error string on failure.
+ */
 [[nodiscard]] core::Result<std::shared_ptr<IDeviceBackend>> CreateWebGpuBackend(const DeviceConfig& config);
+
+/**
+ * @brief Initializes and returns a native Vulkan 1.3 (`vulkan.hpp` + VMA) backend implementation.
+ * @param config Device, surface, and validation configuration.
+ * @return Initialized backend pointer on success, or an error string on failure.
+ */
 [[nodiscard]] core::Result<std::shared_ptr<IDeviceBackend>> CreateVulkanBackend(const DeviceConfig& config);
 
 } // namespace bgl::rhi

@@ -19,32 +19,7 @@ core::Result<BufferHandle> VulkanBackend::CreateBuffer(const BufferDesc& desc) {
     const uint64_t requestedSize{std::max<uint64_t>(desc.size, desc.initialData.size_bytes())};
     const uint64_t alignedSize{std::max<uint64_t>(16u, (requestedSize + 3ULL) & ~3ULL)};
 
-    vk::BufferUsageFlags vkUsage{};
-    if (HasFlag(desc.usage, BufferUsage::Vertex)) {
-        vkUsage |= vk::BufferUsageFlagBits::eVertexBuffer;
-    }
-    if (HasFlag(desc.usage, BufferUsage::Index)) {
-        vkUsage |= vk::BufferUsageFlagBits::eIndexBuffer;
-    }
-    if (HasFlag(desc.usage, BufferUsage::Uniform)) {
-        vkUsage |= vk::BufferUsageFlagBits::eUniformBuffer;
-    }
-    if (HasFlag(desc.usage, BufferUsage::Storage)) {
-        vkUsage |= vk::BufferUsageFlagBits::eStorageBuffer;
-    }
-    if (HasFlag(desc.usage, BufferUsage::Indirect)) {
-        vkUsage |= vk::BufferUsageFlagBits::eIndirectBuffer;
-    }
-    if (HasFlag(desc.usage, BufferUsage::CopySrc)) {
-        vkUsage |= vk::BufferUsageFlagBits::eTransferSrc;
-    }
-    if (HasFlag(desc.usage, BufferUsage::CopyDst) || HasFlag(desc.usage, BufferUsage::QueryResolve) ||
-        !desc.initialData.empty()) {
-        vkUsage |= vk::BufferUsageFlagBits::eTransferDst;
-    }
-    if (vkUsage == vk::BufferUsageFlags{}) {
-        vkUsage = vk::BufferUsageFlagBits::eTransferSrc | vk::BufferUsageFlagBits::eTransferDst;
-    }
+    const vk::BufferUsageFlags vkUsage{ToVkBufferUsage(desc.usage, !desc.initialData.empty())};
 
     const bool hostRead{HasFlag(desc.usage, BufferUsage::MapRead)};
     const bool hostWrite{HasFlag(desc.usage, BufferUsage::CpuRing) || HasFlag(desc.usage, BufferUsage::Uniform) ||
@@ -103,26 +78,7 @@ core::Result<TextureHandle> VulkanBackend::CreateTexture(const TextureDesc& desc
         return std::unexpected("Unsupported texture format in VulkanBackend::CreateTexture");
     }
 
-    vk::ImageUsageFlags vkUsage{};
-    if (HasFlag(desc.usage, TextureUsage::CopySrc)) {
-        vkUsage |= vk::ImageUsageFlagBits::eTransferSrc;
-    }
-    if (HasFlag(desc.usage, TextureUsage::CopyDst)) {
-        vkUsage |= vk::ImageUsageFlagBits::eTransferDst;
-    }
-    if (HasFlag(desc.usage, TextureUsage::TextureBinding)) {
-        vkUsage |= vk::ImageUsageFlagBits::eSampled;
-    }
-    if (HasFlag(desc.usage, TextureUsage::StorageBinding)) {
-        vkUsage |= vk::ImageUsageFlagBits::eStorage;
-    }
-    if (HasFlag(desc.usage, TextureUsage::RenderAttachment)) {
-        if (IsDepthFormat(desc.format)) {
-            vkUsage |= vk::ImageUsageFlagBits::eDepthStencilAttachment;
-        } else {
-            vkUsage |= vk::ImageUsageFlagBits::eColorAttachment;
-        }
-    }
+    const vk::ImageUsageFlags vkUsage{ToVkImageUsage(desc.usage, desc.format)};
 
     vk::ImageType imgType{vk::ImageType::e2D};
     if (desc.dimension == TextureDimension::Tex1D) {
@@ -215,37 +171,7 @@ core::Result<TextureViewHandle> VulkanBackend::CreateTextureView(TextureHandle t
                                   ? (texRec->arrayLayers - baseLayer)
                                   : desc.arrayLayerCount};
 
-    vk::ImageViewType viewType{vk::ImageViewType::e2D};
-    switch (desc.dimension) {
-    case TextureViewDimension::View1D:
-        viewType = vk::ImageViewType::e1D;
-        break;
-    case TextureViewDimension::View2D:
-        viewType = vk::ImageViewType::e2D;
-        break;
-    case TextureViewDimension::View2DArray:
-        viewType = vk::ImageViewType::e2DArray;
-        break;
-    case TextureViewDimension::ViewCube:
-        viewType = vk::ImageViewType::eCube;
-        break;
-    case TextureViewDimension::ViewCubeArray:
-        viewType = vk::ImageViewType::eCubeArray;
-        break;
-    case TextureViewDimension::View3D:
-        viewType = vk::ImageViewType::e3D;
-        break;
-    case TextureViewDimension::Undefined:
-    default:
-        if (texRec->dimension == TextureDimension::Tex3D) {
-            viewType = vk::ImageViewType::e3D;
-        } else if (layerCount > 1u) {
-            viewType = vk::ImageViewType::e2DArray;
-        } else {
-            viewType = vk::ImageViewType::e2D;
-        }
-        break;
-    }
+    const vk::ImageViewType viewType{ToVkImageViewType(desc.dimension, texRec->dimension, layerCount)};
 
     const vk::ImageViewCreateInfo viewInfo{
         .image = texRec->image,
@@ -367,25 +293,10 @@ void VulkanBackend::WriteBuffer(BufferHandle dst, uint64_t offset, std::span<con
         std::memcpy(stageRec->mappedPtr, data.data(), static_cast<size_t>(size));
         (void)vmaFlushAllocation(allocator_, stageRec->allocation, 0, size);
 
-        const vk::CommandBufferAllocateInfo allocInfo{
-            .commandPool = commandPool_,
-            .level = vk::CommandBufferLevel::ePrimary,
-            .commandBufferCount = 1,
-        };
-        vk::CommandBuffer cmd{};
-        if (device_.allocateCommandBuffers(&allocInfo, &cmd) == vk::Result::eSuccess && cmd) {
-            const vk::CommandBufferBeginInfo beginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
-            (void)cmd.begin(&beginInfo);
+        if (const vk::CommandBuffer cmd{BeginOneTimeCommands()}) {
             const vk::BufferCopy copyRegion{.srcOffset = 0, .dstOffset = offset, .size = size};
             cmd.copyBuffer(stageRec->buffer, rec->buffer, 1, &copyRegion);
-            (void)cmd.end();
-
-            (void)device_.resetFences(1, &submitFence_);
-            vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
-            const vk::SubmitInfo2 subInfo{.commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo};
-            (void)graphicsQueue_.submit2(1, &subInfo, submitFence_);
-            (void)device_.waitForFences(1, &submitFence_, VK_TRUE, UINT64_MAX);
-            device_.freeCommandBuffers(commandPool_, 1, &cmd);
+            EndAndSubmitOneTimeCommands(cmd);
         }
     }
     DestroyBuffer(stageHandle);
@@ -439,16 +350,7 @@ void VulkanBackend::WriteTexture(const TextureWriteInfo& dst, std::span<const st
                                                                           : 1u};
     const vk::ImageAspectFlags aspectMask{ToVkAspectMask(texRec->format, dst.aspect)};
 
-    const vk::CommandBufferAllocateInfo allocInfo{
-        .commandPool = commandPool_,
-        .level = vk::CommandBufferLevel::ePrimary,
-        .commandBufferCount = 1,
-    };
-    vk::CommandBuffer cmd{};
-    if (device_.allocateCommandBuffers(&allocInfo, &cmd) == vk::Result::eSuccess && cmd) {
-        const vk::CommandBufferBeginInfo beginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
-        (void)cmd.begin(&beginInfo);
-
+    if (const vk::CommandBuffer cmd{BeginOneTimeCommands()}) {
         TransitionImageSubresources(cmd, *texRec, aspectMask, dst.mipLevel, 1u, baseLayer, layerCount,
                                     vk::ImageLayout::eTransferDstOptimal);
 
@@ -470,19 +372,11 @@ void VulkanBackend::WriteTexture(const TextureWriteInfo& dst, std::span<const st
         cmd.copyBufferToImage(stageRec->buffer, texRec->image, vk::ImageLayout::eTransferDstOptimal, 1, &region);
 
         if (HasFlag(texRec->usage, TextureUsage::TextureBinding)) {
-            const vk::ImageLayout readLayout{IsDepthFormat(texRec->format)
-                                                 ? vk::ImageLayout::eDepthStencilReadOnlyOptimal
-                                                 : vk::ImageLayout::eShaderReadOnlyOptimal};
+            const vk::ImageLayout readLayout{ResolveDescriptorImageLayout(false, texRec->format)};
             TransitionImageSubresources(cmd, *texRec, aspectMask, dst.mipLevel, 1u, baseLayer, layerCount, readLayout);
         }
 
-        (void)cmd.end();
-        (void)device_.resetFences(1, &submitFence_);
-        vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
-        const vk::SubmitInfo2 subInfo{.commandBufferInfoCount = 1, .pCommandBufferInfos = &cmdInfo};
-        (void)graphicsQueue_.submit2(1, &subInfo, submitFence_);
-        (void)device_.waitForFences(1, &submitFence_, VK_TRUE, UINT64_MAX);
-        device_.freeCommandBuffers(commandPool_, 1, &cmd);
+        EndAndSubmitOneTimeCommands(cmd);
     }
 
     DestroyBuffer(stageHandle);

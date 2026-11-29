@@ -138,234 +138,25 @@ struct VkQuerySetRecord {
     uint32_t count{0};
 };
 
-[[nodiscard]] inline vk::Format ToVkFormat(Format fmt) noexcept {
-    switch (fmt) {
-    case Format::R8Unorm:
-        return vk::Format::eR8Unorm;
-    case Format::RG8Unorm:
-        return vk::Format::eR8G8Unorm;
-    case Format::RGBA8Unorm:
-        return vk::Format::eR8G8B8A8Unorm;
-    case Format::RGBA8UnormSrgb:
-        return vk::Format::eR8G8B8A8Srgb;
-    case Format::BGRA8Unorm:
-        return vk::Format::eB8G8R8A8Unorm;
-    case Format::BGRA8UnormSrgb:
-        return vk::Format::eB8G8R8A8Srgb;
-    case Format::R16Float:
-        return vk::Format::eR16Sfloat;
-    case Format::RG16Float:
-        return vk::Format::eR16G16Sfloat;
-    case Format::RGBA16Float:
-        return vk::Format::eR16G16B16A16Sfloat;
-    case Format::R32Float:
-        return vk::Format::eR32Sfloat;
-    case Format::R32Uint:
-        return vk::Format::eR32Uint;
-    case Format::RG32Float:
-        return vk::Format::eR32G32Sfloat;
-    case Format::RGBA32Float:
-        return vk::Format::eR32G32B32A32Sfloat;
-    case Format::Depth24Plus:
-        return vk::Format::eD32Sfloat;
-    case Format::Depth32Float:
-        return vk::Format::eD32Sfloat;
-    case Format::BC7RGBAUnorm:
-        return vk::Format::eBc7UnormBlock;
-    case Format::BC7RGBAUnormSrgb:
-        return vk::Format::eBc7SrgbBlock;
-    case Format::ASTC4x4Unorm:
-        return vk::Format::eAstc4x4UnormBlock;
-    case Format::ASTC4x4UnormSrgb:
-        return vk::Format::eAstc4x4SrgbBlock;
-    case Format::ETC2RGBA8Unorm:
-        return vk::Format::eEtc2R8G8B8A8UnormBlock;
-    case Format::ETC2RGBA8UnormSrgb:
-        return vk::Format::eEtc2R8G8B8A8SrgbBlock;
-    case Format::Undefined:
-    default:
-        return vk::Format::eUndefined;
-    }
-}
-
-[[nodiscard]] inline vk::ImageAspectFlags ToVkAspectMask(Format fmt, TextureAspect aspect) noexcept {
-    if (aspect == TextureAspect::DepthOnly || IsDepthFormat(fmt)) {
-        return vk::ImageAspectFlagBits::eDepth;
-    }
-    return vk::ImageAspectFlagBits::eColor;
-}
-
-[[nodiscard]] inline vk::ShaderStageFlags ToVkShaderStages(ShaderStage stage) noexcept {
-    vk::ShaderStageFlags out{};
-    if (HasFlag(stage, ShaderStage::Vertex)) {
-        out |= vk::ShaderStageFlagBits::eVertex;
-    }
-    if (HasFlag(stage, ShaderStage::Fragment)) {
-        out |= vk::ShaderStageFlagBits::eFragment;
-    }
-    if (HasFlag(stage, ShaderStage::Compute)) {
-        out |= vk::ShaderStageFlagBits::eCompute;
-    }
-    return out;
-}
-
-[[nodiscard]] inline vk::Filter ToVkFilter(FilterMode mode) noexcept {
-    return (mode == FilterMode::Nearest) ? vk::Filter::eNearest : vk::Filter::eLinear;
-}
-
-[[nodiscard]] inline vk::SamplerMipmapMode ToVkMipmapMode(FilterMode mode) noexcept {
-    return (mode == FilterMode::Nearest) ? vk::SamplerMipmapMode::eNearest : vk::SamplerMipmapMode::eLinear;
-}
-
-[[nodiscard]] inline vk::SamplerAddressMode ToVkAddressMode(AddressMode mode) noexcept {
-    switch (mode) {
-    case AddressMode::Repeat:
-        return vk::SamplerAddressMode::eRepeat;
-    case AddressMode::MirrorRepeat:
-        return vk::SamplerAddressMode::eMirroredRepeat;
-    case AddressMode::ClampToEdge:
-    default:
-        return vk::SamplerAddressMode::eClampToEdge;
-    }
-}
-
-[[nodiscard]] inline vk::CompareOp ToVkCompareOp(CompareOp op) noexcept {
-    switch (op) {
-    case CompareOp::Never:
-        return vk::CompareOp::eNever;
-    case CompareOp::Less:
-        return vk::CompareOp::eLess;
-    case CompareOp::Equal:
-        return vk::CompareOp::eEqual;
-    case CompareOp::LessEqual:
-        return vk::CompareOp::eLessOrEqual;
-    case CompareOp::Greater:
-        return vk::CompareOp::eGreater;
-    case CompareOp::NotEqual:
-        return vk::CompareOp::eNotEqual;
-    case CompareOp::GreaterEqual:
-        return vk::CompareOp::eGreaterOrEqual;
-    case CompareOp::Always:
-    default:
-        return vk::CompareOp::eAlways;
-    }
-}
-
-[[nodiscard]] inline vk::BlendFactor ToVkBlendFactor(BlendFactor f) noexcept {
-    switch (f) {
-    case BlendFactor::Zero:
-        return vk::BlendFactor::eZero;
-    case BlendFactor::One:
-        return vk::BlendFactor::eOne;
-    case BlendFactor::Src:
-        return vk::BlendFactor::eSrcColor;
-    case BlendFactor::OneMinusSrc:
-        return vk::BlendFactor::eOneMinusSrcColor;
-    case BlendFactor::SrcAlpha:
-        return vk::BlendFactor::eSrcAlpha;
-    case BlendFactor::OneMinusSrcAlpha:
-        return vk::BlendFactor::eOneMinusSrcAlpha;
-    case BlendFactor::Dst:
-        return vk::BlendFactor::eDstColor;
-    case BlendFactor::OneMinusDst:
-        return vk::BlendFactor::eOneMinusDstColor;
-    case BlendFactor::DstAlpha:
-        return vk::BlendFactor::eDstAlpha;
-    case BlendFactor::OneMinusDstAlpha:
-        return vk::BlendFactor::eOneMinusDstAlpha;
-    default:
-        return vk::BlendFactor::eOne;
-    }
-}
-
-[[nodiscard]] inline vk::BlendOp ToVkBlendOp(BlendOp op) noexcept {
-    switch (op) {
-    case BlendOp::Subtract:
-        return vk::BlendOp::eSubtract;
-    case BlendOp::ReverseSubtract:
-        return vk::BlendOp::eReverseSubtract;
-    case BlendOp::Min:
-        return vk::BlendOp::eMin;
-    case BlendOp::Max:
-        return vk::BlendOp::eMax;
-    case BlendOp::Add:
-    default:
-        return vk::BlendOp::eAdd;
-    }
-}
-
-[[nodiscard]] inline vk::PrimitiveTopology ToVkTopology(Topology t) noexcept {
-    switch (t) {
-    case Topology::LineList:
-        return vk::PrimitiveTopology::eLineList;
-    case Topology::LineStrip:
-        return vk::PrimitiveTopology::eLineStrip;
-    case Topology::PointList:
-        return vk::PrimitiveTopology::ePointList;
-    case Topology::TriangleStrip:
-        return vk::PrimitiveTopology::eTriangleStrip;
-    case Topology::TriangleList:
-    default:
-        return vk::PrimitiveTopology::eTriangleList;
-    }
-}
-
-[[nodiscard]] inline vk::CullModeFlags ToVkCullMode(CullMode c) noexcept {
-    switch (c) {
-    case CullMode::Front:
-        return vk::CullModeFlagBits::eFront;
-    case CullMode::Back:
-        return vk::CullModeFlagBits::eBack;
-    case CullMode::None:
-    default:
-        return vk::CullModeFlagBits::eNone;
-    }
-}
-
-[[nodiscard]] inline vk::FrontFace ToVkFrontFace(FrontFace ff) noexcept {
-    return (ff == FrontFace::CW) ? vk::FrontFace::eClockwise : vk::FrontFace::eCounterClockwise;
-}
-
-[[nodiscard]] inline vk::Format ToVkVertexFormat(VertexFormat vf) noexcept {
-    switch (vf) {
-    case VertexFormat::Float32:
-        return vk::Format::eR32Sfloat;
-    case VertexFormat::Float32x2:
-        return vk::Format::eR32G32Sfloat;
-    case VertexFormat::Float32x3:
-        return vk::Format::eR32G32B32Sfloat;
-    case VertexFormat::Float32x4:
-        return vk::Format::eR32G32B32A32Sfloat;
-    case VertexFormat::Uint32:
-        return vk::Format::eR32Uint;
-    case VertexFormat::Uint32x2:
-        return vk::Format::eR32G32Uint;
-    case VertexFormat::Uint32x3:
-        return vk::Format::eR32G32B32Uint;
-    case VertexFormat::Uint32x4:
-        return vk::Format::eR32G32B32A32Uint;
-    case VertexFormat::Sint32x4:
-        return vk::Format::eR32G32B32A32Sint;
-    case VertexFormat::Unorm8x4:
-        return vk::Format::eR8G8B8A8Unorm;
-    default:
-        return vk::Format::eR32G32B32A32Sfloat;
-    }
-}
-
-[[nodiscard]] inline vk::SampleCountFlagBits ToVkSampleCount(uint32_t samples) noexcept {
-    switch (samples) {
-    case 8:
-        return vk::SampleCountFlagBits::e8;
-    case 4:
-        return vk::SampleCountFlagBits::e4;
-    case 2:
-        return vk::SampleCountFlagBits::e2;
-    case 1:
-    default:
-        return vk::SampleCountFlagBits::e1;
-    }
-}
+[[nodiscard]] vk::Format ToVkFormat(Format fmt) noexcept;
+[[nodiscard]] vk::ImageAspectFlags ToVkAspectMask(Format fmt, TextureAspect aspect) noexcept;
+[[nodiscard]] vk::ImageViewType ToVkImageViewType(TextureViewDimension dim, TextureDimension texDim,
+                                                  uint32_t layerCount) noexcept;
+[[nodiscard]] vk::BufferUsageFlags ToVkBufferUsage(BufferUsage usage, bool hasInitialData) noexcept;
+[[nodiscard]] vk::ImageUsageFlags ToVkImageUsage(TextureUsage usage, Format format) noexcept;
+[[nodiscard]] vk::ShaderStageFlags ToVkShaderStages(ShaderStage stage) noexcept;
+[[nodiscard]] vk::Filter ToVkFilter(FilterMode mode) noexcept;
+[[nodiscard]] vk::SamplerMipmapMode ToVkMipmapMode(FilterMode mode) noexcept;
+[[nodiscard]] vk::SamplerAddressMode ToVkAddressMode(AddressMode mode) noexcept;
+[[nodiscard]] vk::CompareOp ToVkCompareOp(CompareOp op) noexcept;
+[[nodiscard]] vk::BlendFactor ToVkBlendFactor(BlendFactor f) noexcept;
+[[nodiscard]] vk::BlendOp ToVkBlendOp(BlendOp op) noexcept;
+[[nodiscard]] vk::PrimitiveTopology ToVkTopology(Topology t) noexcept;
+[[nodiscard]] vk::CullModeFlags ToVkCullMode(CullMode c) noexcept;
+[[nodiscard]] vk::FrontFace ToVkFrontFace(FrontFace ff) noexcept;
+[[nodiscard]] vk::Format ToVkVertexFormat(VertexFormat vf) noexcept;
+[[nodiscard]] vk::SampleCountFlagBits ToVkSampleCount(uint32_t samples) noexcept;
+[[nodiscard]] vk::ImageLayout ResolveDescriptorImageLayout(bool isStorage, Format fmt) noexcept;
 
 class VulkanBackend final : public IDeviceBackend {
 public:
@@ -431,6 +222,12 @@ public:
 
 private:
     [[nodiscard]] core::Result<vk::DescriptorPool> AllocateDescriptorPool();
+    [[nodiscard]] core::Result<std::pair<vk::DescriptorSet, vk::DescriptorPool>>
+    AllocateDescriptorSet(vk::DescriptorSetLayout layout, std::string_view label);
+    [[nodiscard]] vk::CommandBuffer BeginOneTimeCommands() noexcept;
+    void EndAndSubmitOneTimeCommands(vk::CommandBuffer cmd, vk::Fence fence = {}, vk::Semaphore waitSem = {},
+                                     vk::PipelineStageFlags2 waitStage = {}, vk::Semaphore signalSem = {},
+                                     vk::PipelineStageFlags2 signalStage = {}) noexcept;
     [[nodiscard]] core::Result<void> CreateSwapchain(uint32_t width, uint32_t height);
     void DestroySwapchain() noexcept;
 

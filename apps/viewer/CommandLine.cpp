@@ -235,7 +235,7 @@ template <typename Range, typename ApplyFn>
         return true;
     }
     return DispatchValue(kEnumOpts, flag, inlineVal, args, index, [&](const EnumOpt& e, std::string_view val) {
-        if (const auto choice = LookupChoice(e.choices, val)) {
+        if (const auto choice{LookupChoice(e.choices, val)}) {
             opt.*(e.field) = *choice;
         }
     });
@@ -247,8 +247,8 @@ void PrintRow(std::string_view label, std::string_view desc) {
 
 template <typename OptT>
 void PrintOptionRow(const OptT& opt) {
-    const std::string flag =
-        opt.shortFlag.empty() ? std::string{opt.longFlag} : std::format("{}, {}", opt.shortFlag, opt.longFlag);
+    const std::string flag{opt.shortFlag.empty() ? std::string{opt.longFlag}
+                                                 : std::format("{}, {}", opt.shortFlag, opt.longFlag)};
     PrintRow(opt.hint.empty() ? flag : std::format("{} {}", flag, opt.hint), opt.help);
 }
 

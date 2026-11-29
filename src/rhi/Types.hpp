@@ -15,56 +15,70 @@ namespace bgl::rhi {
 
 using BackendType = core::BackendType;
 
-/**
- * @brief Trait opting an enum class into strongly-typed constexpr bitwise operators.
- */
+/** @brief Trait opting an enum class into strongly-typed constexpr bitwise operators. */
 template <typename E>
 struct EnableBitmaskOperators : std::false_type {};
 
+/** @brief Concept satisfied by enum types opted into `EnableBitmaskOperators`. */
 template <typename E>
 concept BitmaskEnum = std::is_enum_v<E> && EnableBitmaskOperators<E>::value;
 
+/** @brief Bitwise OR for `BitmaskEnum` flags. */
 template <BitmaskEnum E>
 [[nodiscard]] constexpr E operator|(E lhs, E rhs) noexcept {
     return static_cast<E>(std::to_underlying(lhs) | std::to_underlying(rhs));
 }
 
+/** @brief Bitwise AND for `BitmaskEnum` flags. */
 template <BitmaskEnum E>
 [[nodiscard]] constexpr E operator&(E lhs, E rhs) noexcept {
     return static_cast<E>(std::to_underlying(lhs) & std::to_underlying(rhs));
 }
 
+/** @brief Bitwise XOR for `BitmaskEnum` flags. */
 template <BitmaskEnum E>
 [[nodiscard]] constexpr E operator^(E lhs, E rhs) noexcept {
     return static_cast<E>(std::to_underlying(lhs) ^ std::to_underlying(rhs));
 }
 
+/** @brief Bitwise NOT for `BitmaskEnum` flags. */
 template <BitmaskEnum E>
 [[nodiscard]] constexpr E operator~(E val) noexcept {
     return static_cast<E>(~std::to_underlying(val));
 }
 
+/** @brief Compound bitwise OR assignment for `BitmaskEnum` flags. */
 template <BitmaskEnum E>
 constexpr E& operator|=(E& lhs, E rhs) noexcept {
     lhs = lhs | rhs;
     return lhs;
 }
 
+/** @brief Compound bitwise AND assignment for `BitmaskEnum` flags. */
 template <BitmaskEnum E>
 constexpr E& operator&=(E& lhs, E rhs) noexcept {
     lhs = lhs & rhs;
     return lhs;
 }
 
+/**
+ * @brief Checks whether all bits of `bit` are set in `mask`.
+ * @param mask Combined bitmask value to test.
+ * @param bit Bitmask flag(s) to check.
+ * @return `true` if the intersection is non-zero.
+ */
 template <BitmaskEnum E>
 [[nodiscard]] constexpr bool HasFlag(E mask, E bit) noexcept {
     return (std::to_underlying(mask) & std::to_underlying(bit)) != 0;
 }
 
-inline constexpr uint64_t kWholeSize{std::numeric_limits<uint64_t>::max()};
-inline constexpr uint32_t kRemainingMipLevels{std::numeric_limits<uint32_t>::max()};
-inline constexpr uint32_t kRemainingArrayLayers{std::numeric_limits<uint32_t>::max()};
-inline constexpr uint32_t kQueryIndexUndefined{std::numeric_limits<uint32_t>::max()};
+inline constexpr uint64_t kWholeSize{std::numeric_limits<uint64_t>::max()}; ///< Sentinel for full buffer range.
+inline constexpr uint32_t kRemainingMipLevels{
+    std::numeric_limits<uint32_t>::max()}; ///< Sentinel for all remaining mips.
+inline constexpr uint32_t kRemainingArrayLayers{
+    std::numeric_limits<uint32_t>::max()}; ///< Sentinel for all remaining layers.
+inline constexpr uint32_t kQueryIndexUndefined{
+    std::numeric_limits<uint32_t>::max()}; ///< Sentinel for omitted pass timestamp.
 
 /**
  * @enum Format
@@ -95,20 +109,24 @@ enum class Format : uint8_t {
     ETC2RGBA8UnormSrgb,
 };
 
+/** @brief Returns `true` if `fmt` is a depth or depth-stencil format. */
 [[nodiscard]] constexpr bool IsDepthFormat(Format fmt) noexcept {
     return fmt == Format::Depth24Plus || fmt == Format::Depth32Float;
 }
 
+/** @brief Returns `true` if `fmt` uses hardware sRGB-to-linear decode / linear-to-sRGB encode. */
 [[nodiscard]] constexpr bool IsSrgbFormat(Format fmt) noexcept {
     return fmt == Format::RGBA8UnormSrgb || fmt == Format::BGRA8UnormSrgb || fmt == Format::BC7RGBAUnormSrgb ||
            fmt == Format::ASTC4x4UnormSrgb || fmt == Format::ETC2RGBA8UnormSrgb;
 }
 
+/** @brief Returns `true` if `fmt` is a block-compressed GPU format (BC7, ASTC, ETC2). */
 [[nodiscard]] constexpr bool IsCompressedFormat(Format fmt) noexcept {
     return fmt == Format::BC7RGBAUnorm || fmt == Format::BC7RGBAUnormSrgb || fmt == Format::ASTC4x4Unorm ||
            fmt == Format::ASTC4x4UnormSrgb || fmt == Format::ETC2RGBA8Unorm || fmt == Format::ETC2RGBA8UnormSrgb;
 }
 
+/** @brief Returns the byte size of one texel or 4x4 compressed block for `fmt`. */
 [[nodiscard]] constexpr uint32_t FormatBytesPerBlock(Format fmt) noexcept {
     switch (fmt) {
     case Format::R8Unorm:
@@ -212,8 +230,10 @@ enum class ColorWriteMask : uint8_t {
 template <>
 struct EnableBitmaskOperators<ColorWriteMask> : std::true_type {};
 
+/** @brief Texture resource dimensionality (`1D`, `2D`, or `3D`). */
 enum class TextureDimension : uint8_t { Tex1D = 0, Tex2D = 1, Tex3D = 2 };
 
+/** @brief Texture view dimensionality used for shader binding and attachments. */
 enum class TextureViewDimension : uint8_t {
     Undefined = 0,
     View1D,
@@ -224,12 +244,16 @@ enum class TextureViewDimension : uint8_t {
     View3D,
 };
 
+/** @brief Selects which subresource aspect of a texture a view or transfer targets. */
 enum class TextureAspect : uint8_t { All = 0, DepthOnly = 1, StencilOnly = 2 };
 
+/** @brief Sampler coordinate wrapping behavior outside `[0, 1]`. */
 enum class AddressMode : uint8_t { ClampToEdge = 0, Repeat = 1, MirrorRepeat = 2 };
 
+/** @brief Texture sampling interpolation filter mode. */
 enum class FilterMode : uint8_t { Nearest = 0, Linear = 1 };
 
+/** @brief Depth or comparison sampler predicate function. */
 enum class CompareOp : uint8_t {
     Undefined = 0,
     Never,
@@ -242,10 +266,13 @@ enum class CompareOp : uint8_t {
     Always,
 };
 
+/** @brief Attachment action executed at the start of a render pass. */
 enum class LoadOp : uint8_t { Clear = 0, Load = 1 };
 
+/** @brief Attachment action executed at the end of a render pass. */
 enum class StoreOp : uint8_t { Store = 0, Discard = 1 };
 
+/** @brief Source or destination color/alpha blend factor. */
 enum class BlendFactor : uint8_t {
     Zero = 0,
     One,
@@ -259,18 +286,25 @@ enum class BlendFactor : uint8_t {
     OneMinusDstAlpha,
 };
 
+/** @brief Blending arithmetic operation combining source and destination components. */
 enum class BlendOp : uint8_t { Add = 0, Subtract, ReverseSubtract, Min, Max };
 
+/** @brief Input assembly primitive topology for draw calls. */
 enum class Topology : uint8_t { PointList = 0, LineList, LineStrip, TriangleList, TriangleStrip };
 
+/** @brief Backface/frontface rasterization culling mode. */
 enum class CullMode : uint8_t { None = 0, Front = 1, Back = 2 };
 
+/** @brief Polygon winding order defining front-facing triangles. */
 enum class FrontFace : uint8_t { CCW = 0, CW = 1 };
 
+/** @brief Index buffer element integer width. */
 enum class IndexFormat : uint8_t { Uint16 = 0, Uint32 = 1 };
 
+/** @brief Frequency at which a vertex buffer advances (`Vertex` or `Instance`). */
 enum class VertexStepMode : uint8_t { Vertex = 0, Instance = 1 };
 
+/** @brief Vertex attribute component layout format. */
 enum class VertexFormat : uint8_t {
     Float32 = 0,
     Float32x2,
@@ -284,33 +318,41 @@ enum class VertexFormat : uint8_t {
     Unorm8x4,
 };
 
+/** @brief Shader buffer descriptor binding kind. */
 enum class BufferBindingType : uint8_t { Undefined = 0, Uniform, Storage, ReadOnlyStorage };
 
+/** @brief Shader sampler descriptor binding capability class. */
 enum class SamplerBindingType : uint8_t { Undefined = 0, Filtering, NonFiltering, Comparison };
 
+/** @brief Shader sampled texture numeric return interpretation. */
 enum class TextureSampleType : uint8_t { Undefined = 0, Float, UnfilterableFloat, Depth, Sint, Uint };
 
+/** @brief Storage image read/write access mode in compute or fragment shaders. */
 enum class StorageTextureAccess : uint8_t { Undefined = 0, WriteOnly, ReadOnly, ReadWrite };
 
+/** @brief GPU hardware query type. */
 enum class QueryType : uint8_t { Timestamp = 0 };
 
+/** @brief 3D texel coordinate offset for texture writes and copies. */
 struct Origin3D {
-    uint32_t x{0};
-    uint32_t y{0};
-    uint32_t z{0};
+    uint32_t x{0}; ///< X texel offset.
+    uint32_t y{0}; ///< Y texel offset.
+    uint32_t z{0}; ///< Z texel or array slice offset.
 };
 
+/** @brief 3D texture dimensions (`width`, `height`, `depthOrArrayLayers`). */
 struct Extent3D {
-    uint32_t width{1};
-    uint32_t height{1};
-    uint32_t depthOrArrayLayers{1};
+    uint32_t width{1};              ///< Width in texels.
+    uint32_t height{1};             ///< Height in texels.
+    uint32_t depthOrArrayLayers{1}; ///< 3D depth slices or 2D array layers.
 };
 
+/** @brief Linear RGBA clear color specification. */
 struct Color {
-    double r{0.0};
-    double g{0.0};
-    double b{0.0};
-    double a{1.0};
+    double r{0.0}; ///< Red channel clear value.
+    double g{0.0}; ///< Green channel clear value.
+    double b{0.0}; ///< Blue channel clear value.
+    double a{1.0}; ///< Alpha channel clear value.
 };
 
 } // namespace bgl::rhi

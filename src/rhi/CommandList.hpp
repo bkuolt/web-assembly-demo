@@ -41,10 +41,12 @@ struct Overloaded : Ts... {
     using Ts::operator()...;
 };
 
+/** @brief Binds a graphics pipeline inside a render pass. */
 struct SetRenderPipeline {
     RenderPipelineHandle pipeline{};
 };
 
+/** @brief Binds a descriptor set (`@group(index)`) with up to 4 dynamic uniform/storage offsets. */
 struct SetBindGroup {
     uint32_t index{0};
     BindGroupHandle group{};
@@ -52,6 +54,17 @@ struct SetBindGroup {
     uint8_t dynamicOffsetCount{0};
 };
 
+/** @brief Constructs a `SetBindGroup` command copying up to 4 dynamic buffer offsets. */
+[[nodiscard]] inline SetBindGroup MakeSetBindGroup(uint32_t index, BindGroupHandle group,
+                                                   std::span<const uint32_t> dynamicOffsets) noexcept {
+    SetBindGroup cmd{.index = index, .group = group};
+    const size_t n{std::min(dynamicOffsets.size(), cmd.dynamicOffsets.size())};
+    cmd.dynamicOffsetCount = static_cast<uint8_t>(n);
+    std::ranges::copy_n(dynamicOffsets.begin(), static_cast<std::ptrdiff_t>(n), cmd.dynamicOffsets.begin());
+    return cmd;
+}
+
+/** @brief Binds a vertex buffer slice to `slot`. */
 struct SetVertexBuffer {
     uint32_t slot{0};
     BufferHandle buffer{};
@@ -59,6 +72,7 @@ struct SetVertexBuffer {
     uint64_t size{kWholeSize};
 };
 
+/** @brief Binds an index buffer slice (`Uint16` or `Uint32`). */
 struct SetIndexBuffer {
     BufferHandle buffer{};
     IndexFormat format{IndexFormat::Uint32};
@@ -66,6 +80,7 @@ struct SetIndexBuffer {
     uint64_t size{kWholeSize};
 };
 
+/** @brief Updates the active scissor rectangle inside a render pass. */
 struct SetScissorRect {
     uint32_t x{0};
     uint32_t y{0};
@@ -73,6 +88,7 @@ struct SetScissorRect {
     uint32_t height{0};
 };
 
+/** @brief Non-indexed draw command. */
 struct Draw {
     uint32_t vertexCount{0};
     uint32_t instanceCount{1};
@@ -80,6 +96,7 @@ struct Draw {
     uint32_t firstInstance{0};
 };
 
+/** @brief Indexed draw command. */
 struct DrawIndexed {
     uint32_t indexCount{0};
     uint32_t instanceCount{1};
@@ -88,21 +105,26 @@ struct DrawIndexed {
     uint32_t firstInstance{0};
 };
 
+/** @brief Variant of all commands valid inside a `RenderPassRecord`. */
 using RenderCmd =
     std::variant<SetRenderPipeline, SetBindGroup, SetVertexBuffer, SetIndexBuffer, SetScissorRect, Draw, DrawIndexed>;
 
+/** @brief Binds a compute pipeline inside a compute pass. */
 struct SetComputePipeline {
     ComputePipelineHandle pipeline{};
 };
 
+/** @brief Compute shader workgroup dispatch command. */
 struct Dispatch {
     uint32_t x{1};
     uint32_t y{1};
     uint32_t z{1};
 };
 
+/** @brief Variant of all commands valid inside a `ComputePassRecord`. */
 using ComputeCmd = std::variant<SetComputePipeline, SetBindGroup, Dispatch>;
 
+/** @brief Recorded graphics pass attachments and command stream in PMR memory. */
 struct RenderPassRecord {
     std::pmr::string label;
     std::pmr::vector<RenderPassColorAttachment> colorAttachments;
@@ -113,6 +135,7 @@ struct RenderPassRecord {
     explicit RenderPassRecord(std::pmr::memory_resource* mr) : label{mr}, colorAttachments{mr}, commands{mr} {}
 };
 
+/** @brief Recorded compute pass metadata and command stream in PMR memory. */
 struct ComputePassRecord {
     std::pmr::string label;
     std::optional<PassTimestampWrites> timestampWrites{};
@@ -121,6 +144,7 @@ struct ComputePassRecord {
     explicit ComputePassRecord(std::pmr::memory_resource* mr) : label{mr}, commands{mr} {}
 };
 
+/** @brief Buffer-to-buffer GPU copy command. */
 struct CopyBufferToBuffer {
     BufferHandle src{};
     uint64_t srcOffset{0};
@@ -129,18 +153,21 @@ struct CopyBufferToBuffer {
     uint64_t size{0};
 };
 
+/** @brief Texture-to-texture GPU subresource copy command. */
 struct CopyTextureToTexture {
     TextureCopyLocation src{};
     TextureCopyLocation dst{};
     Extent3D copySize{};
 };
 
+/** @brief Texture-to-buffer readback copy command. */
 struct CopyTextureToBuffer {
     TextureCopyLocation src{};
     BufferCopyLocation dst{};
     Extent3D copySize{};
 };
 
+/** @brief Resolves hardware timestamp/occlusion queries into a destination buffer. */
 struct ResolveQuerySet {
     QuerySetHandle querySet{};
     uint32_t firstQuery{0};
@@ -149,6 +176,7 @@ struct ResolveQuerySet {
     uint64_t destinationOffset{0};
 };
 
+/** @brief Variant of all top-level commands submitted to `IDeviceBackend::Submit()`. */
 using EncoderCommand = std::variant<RenderPassRecord, ComputePassRecord, CopyBufferToBuffer, CopyTextureToTexture,
                                     CopyTextureToBuffer, ResolveQuerySet>;
 
@@ -192,15 +220,12 @@ public:
         record_->commands.emplace_back(cmd::SetRenderPipeline{.pipeline = pipeline});
     }
 
+    /** @brief Binds `group` at set `index` with optional dynamic buffer offsets. */
     void SetBindGroup(uint32_t index, BindGroupHandle group, std::span<const uint32_t> dynamicOffsets = {}) {
         if (!record_ || !group.IsValid()) {
             return;
         }
-        cmd::SetBindGroup c{.index = index, .group = group};
-        const size_t n{std::min(dynamicOffsets.size(), c.dynamicOffsets.size())};
-        c.dynamicOffsetCount = static_cast<uint8_t>(n);
-        std::ranges::copy_n(dynamicOffsets.begin(), static_cast<std::ptrdiff_t>(n), c.dynamicOffsets.begin());
-        record_->commands.emplace_back(c);
+        record_->commands.emplace_back(cmd::MakeSetBindGroup(index, group, dynamicOffsets));
     }
 
     void SetVertexBuffer(uint32_t slot, BufferHandle buffer, uint64_t offset = 0, uint64_t size = kWholeSize) {
@@ -299,15 +324,12 @@ public:
         record_->commands.emplace_back(cmd::SetComputePipeline{.pipeline = pipeline});
     }
 
+    /** @brief Binds `group` at set `index` with optional dynamic buffer offsets. */
     void SetBindGroup(uint32_t index, BindGroupHandle group, std::span<const uint32_t> dynamicOffsets = {}) {
         if (!record_ || !group.IsValid()) {
             return;
         }
-        cmd::SetBindGroup c{.index = index, .group = group};
-        const size_t n{std::min(dynamicOffsets.size(), c.dynamicOffsets.size())};
-        c.dynamicOffsetCount = static_cast<uint8_t>(n);
-        std::ranges::copy_n(dynamicOffsets.begin(), static_cast<std::ptrdiff_t>(n), c.dynamicOffsets.begin());
-        record_->commands.emplace_back(c);
+        record_->commands.emplace_back(cmd::MakeSetBindGroup(index, group, dynamicOffsets));
     }
 
     void Dispatch(uint32_t workgroupsX, uint32_t workgroupsY = 1, uint32_t workgroupsZ = 1) {

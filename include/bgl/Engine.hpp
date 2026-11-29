@@ -144,7 +144,8 @@ public:
     [[nodiscard]] uint32_t Height() const noexcept;
 
     /**
-     * @brief Returns the active RHI backend (`BackendType::Vulkan` or `BackendType::WebGpu`) selected at runtime.
+     * @brief Returns the active RHI backend selected at runtime.
+     * @return Active `BackendType` (`BackendType::Vulkan` or `BackendType::WebGpu`).
      */
     [[nodiscard]] BackendType GetBackend() const noexcept;
 

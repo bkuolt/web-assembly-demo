@@ -284,10 +284,12 @@ endif()
 # ==============================================================================
 add_library(bgl_rhi ${BGL_LIB_TYPE}
     src/rhi/Device.cpp
+    src/rhi/webgpu/WebGpuTypes.cpp
     src/rhi/webgpu/WebGpuBackend.cpp
     src/rhi/webgpu/WebGpuResources.cpp
     src/rhi/webgpu/WebGpuPipelines.cpp
     src/rhi/webgpu/WebGpuCommand.cpp
+    src/rhi/vulkan/VulkanTypes.cpp
     src/rhi/vulkan/VulkanBackend.cpp
     src/rhi/vulkan/VulkanSwapchain.cpp
     src/rhi/vulkan/VulkanResources.cpp

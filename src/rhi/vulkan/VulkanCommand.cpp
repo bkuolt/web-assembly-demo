@@ -370,12 +370,10 @@ void VulkanBackend::ReplayComputePass(vk::CommandBuffer cmd, const cmd::ComputeP
     }
 }
 
-void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::string_view label) {
-    (void)label;
-    if (commands.empty() || !device_ || !commandPool_) {
-        return;
+vk::CommandBuffer VulkanBackend::BeginOneTimeCommands() noexcept {
+    if (!device_ || !commandPool_) {
+        return vk::CommandBuffer{};
     }
-
     const vk::CommandBufferAllocateInfo allocInfo{
         .commandPool = commandPool_,
         .level = vk::CommandBufferLevel::ePrimary,
@@ -383,11 +381,52 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
     };
     vk::CommandBuffer cmd{};
     if (device_.allocateCommandBuffers(&allocInfo, &cmd) != vk::Result::eSuccess || !cmd) {
+        return vk::CommandBuffer{};
+    }
+    const vk::CommandBufferBeginInfo beginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
+    if (cmd.begin(&beginInfo) != vk::Result::eSuccess) {
+        device_.freeCommandBuffers(commandPool_, 1, &cmd);
+        return vk::CommandBuffer{};
+    }
+    return cmd;
+}
+
+void VulkanBackend::EndAndSubmitOneTimeCommands(vk::CommandBuffer cmd, vk::Fence fence, vk::Semaphore waitSem,
+                                                vk::PipelineStageFlags2 waitStage, vk::Semaphore signalSem,
+                                                vk::PipelineStageFlags2 signalStage) noexcept {
+    if (!cmd || !device_) {
+        return;
+    }
+    (void)cmd.end();
+    const vk::Fence targetFence{fence ? fence : submitFence_};
+    (void)device_.resetFences(1, &targetFence);
+
+    vk::SemaphoreSubmitInfo waitSemInfo{.semaphore = waitSem, .stageMask = waitStage};
+    vk::SemaphoreSubmitInfo sigSemInfo{.semaphore = signalSem, .stageMask = signalStage};
+    vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
+    const vk::SubmitInfo2 subInfo{
+        .waitSemaphoreInfoCount = waitSem ? 1u : 0u,
+        .pWaitSemaphoreInfos = waitSem ? &waitSemInfo : nullptr,
+        .commandBufferInfoCount = 1u,
+        .pCommandBufferInfos = &cmdInfo,
+        .signalSemaphoreInfoCount = signalSem ? 1u : 0u,
+        .pSignalSemaphoreInfos = signalSem ? &sigSemInfo : nullptr,
+    };
+    (void)graphicsQueue_.submit2(1, &subInfo, targetFence);
+    (void)device_.waitForFences(1, &targetFence, VK_TRUE, UINT64_MAX);
+    device_.freeCommandBuffers(commandPool_, 1, &cmd);
+}
+
+void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::string_view label) {
+    (void)label;
+    if (commands.empty() || !device_ || !commandPool_) {
         return;
     }
 
-    const vk::CommandBufferBeginInfo beginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
-    (void)cmd.begin(&beginInfo);
+    const vk::CommandBuffer cmd{BeginOneTimeCommands()};
+    if (!cmd) {
+        return;
+    }
 
     for (const auto& entry : commands) {
         std::visit(
@@ -515,26 +554,12 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
     const vk::DependencyInfo hostDep{.memoryBarrierCount = 1, .pMemoryBarriers = &hostBarrier};
     cmd.pipelineBarrier2(&hostDep);
 
-    (void)cmd.end();
-
-    (void)device_.resetFences(1, &submitFence_);
-    vk::SemaphoreSubmitInfo waitSemInfo{
-        .semaphore = imageAvailableSemaphores_[frameIndex_],
-        .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-    };
-    vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
-    const vk::SubmitInfo2 subInfo{
-        .waitSemaphoreInfoCount = (imageAcquired_ && needWaitImageAvailable_) ? 1u : 0u,
-        .pWaitSemaphoreInfos = (imageAcquired_ && needWaitImageAvailable_) ? &waitSemInfo : nullptr,
-        .commandBufferInfoCount = 1u,
-        .pCommandBufferInfos = &cmdInfo,
-    };
+    vk::Semaphore waitSem{};
     if (imageAcquired_ && needWaitImageAvailable_) {
+        waitSem = imageAvailableSemaphores_[frameIndex_];
         needWaitImageAvailable_ = false;
     }
-    (void)graphicsQueue_.submit2(1, &subInfo, submitFence_);
-    (void)device_.waitForFences(1, &submitFence_, VK_TRUE, UINT64_MAX);
-    device_.freeCommandBuffers(commandPool_, 1, &cmd);
+    EndAndSubmitOneTimeCommands(cmd, {}, waitSem, vk::PipelineStageFlagBits2::eColorAttachmentOutput);
 }
 
 void VulkanBackend::Poll(bool wait) noexcept {

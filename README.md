@@ -223,14 +223,16 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   │   ├── SlotPool.hpp               # Generational ABA-safe slot allocator
 │   │   ├── Types.hpp                  # RHI enums, BitmaskEnum operators & format helpers
 │   │   ├── vulkan/                    # Native Vulkan 1.3 backend (vulkan.hpp + VMA)
-│   │   │   ├── VulkanCommon.hpp       # Resource records, DynamicDispatcher & enum mappers
+│   │   │   ├── VulkanCommon.hpp       # Resource records & VulkanBackend declarations
+│   │   │   ├── VulkanTypes.cpp        # RHI <-> Vulkan enum & usage flag mappers
 │   │   │   ├── VulkanBackend.cpp      # Instance, physical/logical device & VMA setup
 │   │   │   ├── VulkanSwapchain.cpp    # KHR swapchain, resize recovery & present semaphores
 │   │   │   ├── VulkanResources.cpp    # VMA buffers/images, views, samplers, SPIR-V & readback
 │   │   │   ├── VulkanPipelines.cpp    # Bindless descriptor sets & graphics/compute pipelines
 │   │   │   └── VulkanCommand.cpp      # Dynamic Rendering, Synchronization2 & staged bind groups
 │   │   └── webgpu/                    # WebGPU backend (wgpu-native)
-│   │       ├── WebGpuCommon.hpp       # RAII WGPU wrappers & enum translation helpers
+│   │       ├── WebGpuCommon.hpp       # RAII WGPU wrappers & WebGpuBackend declarations
+│   │       ├── WebGpuTypes.cpp        # RHI <-> WebGPU enum & usage flag mappers
 │   │       ├── WebGpuBackend.cpp      # WGPU instance, adapter, device & surface swapchain
 │   │       ├── WebGpuResources.cpp    # Buffers, textures, views, samplers & async readback
 │   │       ├── WebGpuPipelines.cpp    # Bindless layouts & graphics/compute pipelines

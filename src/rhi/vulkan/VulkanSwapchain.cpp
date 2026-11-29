@@ -245,46 +245,18 @@ void VulkanBackend::PresentSurface() {
         return;
     }
 
-    const vk::CommandBufferAllocateInfo allocInfo{
-        .commandPool = commandPool_,
-        .level = vk::CommandBufferLevel::ePrimary,
-        .commandBufferCount = 1,
-    };
-    vk::CommandBuffer cmd{};
-    if (device_.allocateCommandBuffers(&allocInfo, &cmd) == vk::Result::eSuccess && cmd) {
-        const vk::CommandBufferBeginInfo beginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
-        (void)cmd.begin(&beginInfo);
-
+    if (const vk::CommandBuffer cmd{BeginOneTimeCommands()}) {
         if (activeSwapchainImageIndex_ < swapchainTextures_.size()) {
             if (auto* texRec{textures_.Get(swapchainTextures_[activeSwapchainImageIndex_])}) {
                 TransitionImageSubresources(cmd, *texRec, vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1,
                                             vk::ImageLayout::ePresentSrcKHR);
             }
         }
-        (void)cmd.end();
-
-        vk::SemaphoreSubmitInfo waitSemInfo{
-            .semaphore = imageAvailableSemaphores_[frameIndex_],
-            .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-        };
-        vk::SemaphoreSubmitInfo sigSemInfo{
-            .semaphore = renderFinishedSemaphores_[activeSwapchainImageIndex_],
-            .stageMask = vk::PipelineStageFlagBits2::eAllCommands,
-        };
-        vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
-
-        const vk::SubmitInfo2 subInfo{
-            .waitSemaphoreInfoCount = needWaitImageAvailable_ ? 1u : 0u,
-            .pWaitSemaphoreInfos = needWaitImageAvailable_ ? &waitSemInfo : nullptr,
-            .commandBufferInfoCount = 1u,
-            .pCommandBufferInfos = &cmdInfo,
-            .signalSemaphoreInfoCount = 1u,
-            .pSignalSemaphoreInfos = &sigSemInfo,
-        };
+        const vk::Semaphore waitSem{needWaitImageAvailable_ ? imageAvailableSemaphores_[frameIndex_] : vk::Semaphore{}};
         needWaitImageAvailable_ = false;
-        (void)graphicsQueue_.submit2(1, &subInfo, frameFences_[frameIndex_]);
-        (void)device_.waitForFences(1, &frameFences_[frameIndex_], VK_TRUE, UINT64_MAX);
-        device_.freeCommandBuffers(commandPool_, 1, &cmd);
+        EndAndSubmitOneTimeCommands(
+            cmd, frameFences_[frameIndex_], waitSem, vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+            renderFinishedSemaphores_[activeSwapchainImageIndex_], vk::PipelineStageFlagBits2::eAllCommands);
     }
 
     const vk::PresentInfoKHR presentInfo{
@@ -310,30 +282,9 @@ void VulkanBackend::DiscardActiveSurfaceView() noexcept {
         return;
     }
     if (needWaitImageAvailable_) {
-        const vk::CommandBufferAllocateInfo allocInfo{
-            .commandPool = commandPool_,
-            .level = vk::CommandBufferLevel::ePrimary,
-            .commandBufferCount = 1,
-        };
-        vk::CommandBuffer cmd{};
-        if (device_.allocateCommandBuffers(&allocInfo, &cmd) == vk::Result::eSuccess && cmd) {
-            const vk::CommandBufferBeginInfo beginInfo{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
-            (void)cmd.begin(&beginInfo);
-            (void)cmd.end();
-            vk::SemaphoreSubmitInfo waitSemInfo{
-                .semaphore = imageAvailableSemaphores_[frameIndex_],
-                .stageMask = vk::PipelineStageFlagBits2::eAllCommands,
-            };
-            vk::CommandBufferSubmitInfo cmdInfo{.commandBuffer = cmd};
-            const vk::SubmitInfo2 subInfo{
-                .waitSemaphoreInfoCount = 1u,
-                .pWaitSemaphoreInfos = &waitSemInfo,
-                .commandBufferInfoCount = 1u,
-                .pCommandBufferInfos = &cmdInfo,
-            };
-            (void)graphicsQueue_.submit2(1, &subInfo, frameFences_[frameIndex_]);
-            (void)device_.waitForFences(1, &frameFences_[frameIndex_], VK_TRUE, UINT64_MAX);
-            device_.freeCommandBuffers(commandPool_, 1, &cmd);
+        if (const vk::CommandBuffer cmd{BeginOneTimeCommands()}) {
+            EndAndSubmitOneTimeCommands(cmd, frameFences_[frameIndex_], imageAvailableSemaphores_[frameIndex_],
+                                        vk::PipelineStageFlagBits2::eAllCommands);
         }
         needWaitImageAvailable_ = false;
     } else {

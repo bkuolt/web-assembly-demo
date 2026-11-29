@@ -46,6 +46,7 @@ struct DeviceCapabilities {
     Format preferredSurfaceFormat{Format::BGRA8Unorm};
 };
 
+/** @brief Buffer allocation parameters for `Device::CreateBuffer()`. */
 struct BufferDesc {
     std::string_view label{};
     uint64_t size{0};
@@ -53,6 +54,7 @@ struct BufferDesc {
     std::span<const std::byte> initialData{};
 };
 
+/** @brief Texture allocation parameters for `Device::CreateTexture()`. */
 struct TextureDesc {
     std::string_view label{};
     Extent3D size{1, 1, 1};
@@ -63,6 +65,7 @@ struct TextureDesc {
     TextureUsage usage{TextureUsage::TextureBinding | TextureUsage::CopyDst};
 };
 
+/** @brief Subresource view configuration passed to `Device::CreateTextureView()`. */
 struct TextureViewDesc {
     std::string_view label{};
     Format format{Format::Undefined}; ///< `Undefined` inherits the parent texture's format.
@@ -74,6 +77,7 @@ struct TextureViewDesc {
     TextureAspect aspect{TextureAspect::All};
 };
 
+/** @brief Texture sampler parameters passed to `Device::CreateSampler()`. */
 struct SamplerDesc {
     std::string_view label{};
     AddressMode addressModeU{AddressMode::ClampToEdge};
@@ -88,6 +92,7 @@ struct SamplerDesc {
     uint16_t maxAnisotropy{1};
 };
 
+/** @brief Dual-source shader module descriptor supplying WGSL (WebGPU) and precompiled SPIR-V (Vulkan). */
 struct ShaderDesc {
     std::string_view label{};
     std::string_view wgsl{};
@@ -95,6 +100,7 @@ struct ShaderDesc {
     bool validate{false};
 };
 
+/** @brief Single slot definition inside a `BindGroupLayoutDesc`. */
 struct BindGroupLayoutEntry {
     uint32_t binding{0};
     ShaderStage visibility{ShaderStage::VertexFragment};
@@ -117,6 +123,7 @@ struct BindGroupLayoutEntry {
     StorageTextureAccess storageTextureAccess{StorageTextureAccess::Undefined};
     Format storageTextureFormat{Format::Undefined};
 
+    /** @brief Creates a uniform buffer layout entry. */
     [[nodiscard]] static constexpr BindGroupLayoutEntry
     UniformBuffer(uint32_t binding, ShaderStage visibility, bool dynamicOffset = false, uint64_t minSize = 0) noexcept {
         return BindGroupLayoutEntry{
@@ -128,6 +135,7 @@ struct BindGroupLayoutEntry {
         };
     }
 
+    /** @brief Creates a read-only or read-write storage buffer layout entry. */
     [[nodiscard]] static constexpr BindGroupLayoutEntry StorageBuffer(uint32_t binding, ShaderStage visibility,
                                                                       bool readOnly = true, bool dynamicOffset = false,
                                                                       uint64_t minSize = 0) noexcept {
@@ -140,6 +148,7 @@ struct BindGroupLayoutEntry {
         };
     }
 
+    /** @brief Creates a sampler layout entry. */
     [[nodiscard]] static constexpr BindGroupLayoutEntry
     Sampler(uint32_t binding, ShaderStage visibility,
             SamplerBindingType type = SamplerBindingType::Filtering) noexcept {
@@ -150,6 +159,7 @@ struct BindGroupLayoutEntry {
         };
     }
 
+    /** @brief Creates a sampled texture or bindless texture-array (`count > 1`) layout entry. */
     [[nodiscard]] static constexpr BindGroupLayoutEntry Texture(uint32_t binding, ShaderStage visibility,
                                                                 TextureSampleType sampleType = TextureSampleType::Float,
                                                                 TextureViewDimension dim = TextureViewDimension::View2D,
@@ -165,6 +175,7 @@ struct BindGroupLayoutEntry {
         };
     }
 
+    /** @brief Creates a storage image layout entry. */
     [[nodiscard]] static constexpr BindGroupLayoutEntry
     StorageTexture(uint32_t binding, ShaderStage visibility, Format format,
                    StorageTextureAccess access = StorageTextureAccess::WriteOnly,
@@ -179,16 +190,19 @@ struct BindGroupLayoutEntry {
     }
 };
 
+/** @brief Bind-group layout creation descriptor for `Device::CreateBindGroupLayout()`. */
 struct BindGroupLayoutDesc {
     std::string_view label{};
     std::span<const BindGroupLayoutEntry> entries{};
 };
 
+/** @brief Pipeline layout descriptor ordering bind-group layouts across `@group(0..N)`. */
 struct PipelineLayoutDesc {
     std::string_view label{};
     std::span<const BindGroupLayoutHandle> bindGroupLayouts{};
 };
 
+/** @brief Concrete resource binding inside a `BindGroupDesc`. */
 struct BindGroupEntry {
     uint32_t binding{0};
     BufferHandle buffer{};
@@ -198,53 +212,63 @@ struct BindGroupEntry {
     TextureViewHandle textureView{};
     std::span<const TextureViewHandle> textureViewArray{};
 
+    /** @brief Binds a buffer slice at `binding`. */
     [[nodiscard]] static constexpr BindGroupEntry Buffer(uint32_t binding, BufferHandle buf, uint64_t offset = 0,
                                                          uint64_t size = kWholeSize) noexcept {
         return BindGroupEntry{.binding = binding, .buffer = buf, .offset = offset, .size = size};
     }
 
+    /** @brief Binds a sampler at `binding`. */
     [[nodiscard]] static constexpr BindGroupEntry Sampler(uint32_t binding, SamplerHandle s) noexcept {
         return BindGroupEntry{.binding = binding, .sampler = s};
     }
 
+    /** @brief Binds a single texture view at `binding`. */
     [[nodiscard]] static constexpr BindGroupEntry TextureView(uint32_t binding, TextureViewHandle view) noexcept {
         return BindGroupEntry{.binding = binding, .textureView = view};
     }
 
+    /** @brief Binds a bindless span of texture views at `binding`. */
     [[nodiscard]] static constexpr BindGroupEntry TextureViewArray(uint32_t binding,
                                                                    std::span<const TextureViewHandle> views) noexcept {
         return BindGroupEntry{.binding = binding, .textureViewArray = views};
     }
 };
 
+/** @brief Descriptor set allocation parameters for `Device::CreateBindGroup()`. */
 struct BindGroupDesc {
     std::string_view label{};
     BindGroupLayoutHandle layout{};
     std::span<const BindGroupEntry> entries{};
 };
 
+/** @brief Vertex attribute stream mapping (`location`, byte offset, and format). */
 struct VertexAttribute {
     VertexFormat format{VertexFormat::Float32x3};
     uint64_t offset{0};
     uint32_t shaderLocation{0};
 };
 
+/** @brief Vertex buffer binding stride and attribute span for a render pipeline. */
 struct VertexBufferLayout {
     uint64_t arrayStride{0};
     VertexStepMode stepMode{VertexStepMode::Vertex};
     std::span<const VertexAttribute> attributes{};
 };
 
+/** @brief Blend equation parameters for either color or alpha channels. */
 struct BlendComponent {
     BlendOp operation{BlendOp::Add};
     BlendFactor srcFactor{BlendFactor::One};
     BlendFactor dstFactor{BlendFactor::Zero};
 };
 
+/** @brief Combined color + alpha blending state with common presets. */
 struct BlendState {
     BlendComponent color{};
     BlendComponent alpha{};
 
+    /** @brief Returns standard premultiplied-alpha / straight-alpha composite blend state. */
     [[nodiscard]] static constexpr BlendState AlphaBlend() noexcept {
         return BlendState{
             .color = {.operation = BlendOp::Add,
@@ -256,6 +280,7 @@ struct BlendState {
         };
     }
 
+    /** @brief Returns additive (`src + dst`) color/alpha blend state. */
     [[nodiscard]] static constexpr BlendState Additive() noexcept {
         return BlendState{
             .color = {.operation = BlendOp::Add, .srcFactor = BlendFactor::One, .dstFactor = BlendFactor::One},
@@ -264,12 +289,14 @@ struct BlendState {
     }
 };
 
+/** @brief Per-attachment format, blend state, and write mask in `RenderPipelineDesc`. */
 struct ColorTargetState {
     Format format{Format::BGRA8Unorm};
     std::optional<BlendState> blend{};
     ColorWriteMask writeMask{ColorWriteMask::All};
 };
 
+/** @brief Depth test, write, and depth-bias state for a graphics pipeline. */
 struct DepthStencilState {
     Format format{Format::Depth24Plus};
     bool depthWriteEnabled{true};
@@ -279,6 +306,7 @@ struct DepthStencilState {
     float depthBiasClamp{0.0f};
 };
 
+/** @brief Graphics pipeline creation parameters for `Device::CreateRenderPipeline()`. */
 struct RenderPipelineDesc {
     std::string_view label{};
     PipelineLayoutHandle layout{};
@@ -295,6 +323,7 @@ struct RenderPipelineDesc {
     uint32_t sampleCount{1};
 };
 
+/** @brief Compute pipeline creation parameters for `Device::CreateComputePipeline()`. */
 struct ComputePipelineDesc {
     std::string_view label{};
     PipelineLayoutHandle layout{};
@@ -302,18 +331,21 @@ struct ComputePipelineDesc {
     std::string_view entryPoint{"cs_main"};
 };
 
+/** @brief GPU timestamp/occlusion query pool descriptor for `Device::CreateQuerySet()`. */
 struct QuerySetDesc {
     std::string_view label{};
     QueryType type{QueryType::Timestamp};
     uint32_t count{1};
 };
 
+/** @brief Pass start/end GPU timestamp write configuration. */
 struct PassTimestampWrites {
     QuerySetHandle querySet{};
     uint32_t beginningOfPassWriteIndex{kQueryIndexUndefined};
     uint32_t endOfPassWriteIndex{kQueryIndexUndefined};
 };
 
+/** @brief Color attachment configuration for a `RenderPassDesc`. */
 struct RenderPassColorAttachment {
     TextureViewHandle view{};
     TextureViewHandle resolveTarget{};
@@ -322,6 +354,7 @@ struct RenderPassColorAttachment {
     Color clearValue{0.0, 0.0, 0.0, 1.0};
 };
 
+/** @brief Depth attachment configuration for a `RenderPassDesc`. */
 struct RenderPassDepthAttachment {
     TextureViewHandle view{};
     LoadOp depthLoadOp{LoadOp::Clear};
@@ -330,6 +363,7 @@ struct RenderPassDepthAttachment {
     bool depthReadOnly{false};
 };
 
+/** @brief Graphics render pass descriptor passed to `CommandEncoder::BeginRenderPass()`. */
 struct RenderPassDesc {
     std::string_view label{};
     std::span<const RenderPassColorAttachment> colorAttachments{};
@@ -337,17 +371,20 @@ struct RenderPassDesc {
     std::optional<PassTimestampWrites> timestampWrites{};
 };
 
+/** @brief Compute pass descriptor passed to `CommandEncoder::BeginComputePass()`. */
 struct ComputePassDesc {
     std::string_view label{};
     std::optional<PassTimestampWrites> timestampWrites{};
 };
 
+/** @brief Linear memory stride and slice layout for texture transfers. */
 struct TextureDataLayout {
     uint64_t offset{0};
     uint32_t bytesPerRow{0};
     uint32_t rowsPerImage{0};
 };
 
+/** @brief Destination mip and texel origin for `Device::WriteTexture()`. */
 struct TextureWriteInfo {
     TextureHandle texture{};
     uint32_t mipLevel{0};
@@ -355,6 +392,7 @@ struct TextureWriteInfo {
     TextureAspect aspect{TextureAspect::All};
 };
 
+/** @brief Texture subresource copy endpoint for `CommandEncoder::CopyTextureTo*`. */
 struct TextureCopyLocation {
     TextureHandle texture{};
     uint32_t mipLevel{0};
@@ -362,6 +400,7 @@ struct TextureCopyLocation {
     TextureAspect aspect{TextureAspect::All};
 };
 
+/** @brief Buffer copy endpoint with texel layout for `CommandEncoder::CopyTextureToBuffer`. */
 struct BufferCopyLocation {
     BufferHandle buffer{};
     TextureDataLayout layout{};

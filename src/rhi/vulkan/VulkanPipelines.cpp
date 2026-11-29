@@ -138,12 +138,8 @@ core::Result<vk::DescriptorPool> VulkanBackend::AllocateDescriptorPool() {
     return pool;
 }
 
-core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc& desc) {
-    const auto* bglRec{bindGroupLayouts_.Get(desc.layout)};
-    if (!bglRec || !bglRec->layout) {
-        return std::unexpected("Invalid BindGroupLayoutHandle in VulkanBackend::CreateBindGroup");
-    }
-
+core::Result<std::pair<vk::DescriptorSet, vk::DescriptorPool>>
+VulkanBackend::AllocateDescriptorSet(vk::DescriptorSetLayout layout, std::string_view label) {
     if (descriptorPools_.empty()) {
         if (auto pRes{AllocateDescriptorPool()}; !pRes) {
             return std::unexpected(pRes.error());
@@ -155,24 +151,39 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
     const vk::DescriptorSetAllocateInfo allocInfo{
         .descriptorPool = ownerPool,
         .descriptorSetCount = 1,
-        .pSetLayouts = &bglRec->layout,
+        .pSetLayouts = &layout,
     };
-
-    if (device_.allocateDescriptorSets(&allocInfo, &vkSet) != vk::Result::eSuccess || !vkSet) {
-        auto newPoolRes{AllocateDescriptorPool()};
-        if (!newPoolRes) {
-            return std::unexpected(newPoolRes.error());
-        }
-        ownerPool = *newPoolRes;
-        const vk::DescriptorSetAllocateInfo retryInfo{
-            .descriptorPool = ownerPool,
-            .descriptorSetCount = 1,
-            .pSetLayouts = &bglRec->layout,
-        };
-        if (device_.allocateDescriptorSets(&retryInfo, &vkSet) != vk::Result::eSuccess || !vkSet) {
-            return std::unexpected("Failed to allocate Vulkan descriptor set for '" + std::string{desc.label} + "'");
-        }
+    if (device_.allocateDescriptorSets(&allocInfo, &vkSet) == vk::Result::eSuccess && vkSet) {
+        return std::pair{vkSet, ownerPool};
     }
+
+    auto newPoolRes{AllocateDescriptorPool()};
+    if (!newPoolRes) {
+        return std::unexpected(newPoolRes.error());
+    }
+    ownerPool = *newPoolRes;
+    const vk::DescriptorSetAllocateInfo retryInfo{
+        .descriptorPool = ownerPool,
+        .descriptorSetCount = 1,
+        .pSetLayouts = &layout,
+    };
+    if (device_.allocateDescriptorSets(&retryInfo, &vkSet) != vk::Result::eSuccess || !vkSet) {
+        return std::unexpected("Failed to allocate Vulkan descriptor set for '" + std::string{label} + "'");
+    }
+    return std::pair{vkSet, ownerPool};
+}
+
+core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc& desc) {
+    const auto* bglRec{bindGroupLayouts_.Get(desc.layout)};
+    if (!bglRec || !bglRec->layout) {
+        return std::unexpected("Invalid BindGroupLayoutHandle in VulkanBackend::CreateBindGroup");
+    }
+
+    auto allocRes{AllocateDescriptorSet(bglRec->layout, desc.label)};
+    if (!allocRes) {
+        return std::unexpected(allocRes.error());
+    }
+    const auto [vkSet, ownerPool] = *allocRes;
 
     auto findLayoutEntry = [&](uint32_t binding) -> const BindGroupLayoutEntry* {
         for (const auto& le : bglRec->entries) {
@@ -260,10 +271,7 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
                 return std::unexpected("Invalid TextureViewHandle in VulkanBackend::CreateBindGroup");
             }
             const bool isStorage{layoutEntry->storageTextureAccess != StorageTextureAccess::Undefined};
-            const vk::ImageLayout reqLayout{isStorage ? vk::ImageLayout::eGeneral
-                                                      : (IsDepthFormat(tvRec->format)
-                                                             ? vk::ImageLayout::eDepthStencilReadOnlyOptimal
-                                                             : vk::ImageLayout::eShaderReadOnlyOptimal)};
+            const vk::ImageLayout reqLayout{ResolveDescriptorImageLayout(isStorage, tvRec->format)};
             const size_t idx{imageInfos.size()};
             imageInfos.push_back(vk::DescriptorImageInfo{
                 .sampler = vk::Sampler{},
@@ -289,9 +297,7 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
                 if (!tvRec || !tvRec->view) {
                     continue;
                 }
-                const vk::ImageLayout reqLayout{IsDepthFormat(tvRec->format)
-                                                    ? vk::ImageLayout::eDepthStencilReadOnlyOptimal
-                                                    : vk::ImageLayout::eShaderReadOnlyOptimal};
+                const vk::ImageLayout reqLayout{ResolveDescriptorImageLayout(false, tvRec->format)};
                 imageInfos.push_back(vk::DescriptorImageInfo{
                     .sampler = vk::Sampler{},
                     .imageView = tvRec->view,
