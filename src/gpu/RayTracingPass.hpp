@@ -270,17 +270,17 @@ private:
                            uint64_t skinFrameId);
     void RenderFullscreenComposite(rhi::CommandEncoder& encoder, rhi::RenderPipelineHandle pipeline,
                                    rhi::BindGroupHandle bindGroup, rhi::TextureViewHandle targetView, uint32_t srcW,
-                                   uint32_t srcH, bool clearTarget, std::string_view label) noexcept;
+                                   uint32_t srcH, bool clearTarget, std::string_view label);
     void DispatchComputePass(rhi::CommandEncoder& encoder, rhi::ComputePipelineHandle pipe, rhi::BindGroupHandle bg0,
                              rhi::BindGroupHandle bg1, rhi::BindGroupHandle bg2, uint32_t slotIdx, uint32_t wgX,
                              uint32_t wgY, std::string_view label, uint32_t startTsIdx = kNoTimestampIndex,
-                             uint32_t endTsIdx = kNoTimestampIndex) noexcept;
+                             uint32_t endTsIdx = kNoTimestampIndex);
     void ExecuteDenoise8Chain(rhi::CommandEncoder& encoder, rhi::ComputePipelineHandle tracePipe,
                               rhi::BindGroupHandle traceBg, rhi::BindGroupHandle rtSceneBg,
                               const DenoiseBindGroupSet& denoiseSet, uint32_t baseSlot, uint32_t traceWgX,
                               uint32_t traceWgY, uint32_t fullWgX, uint32_t fullWgY, const DenoisePassLabels& labels,
-                              bool writeStartTs, bool writeEndTs) noexcept;
-    void ResolveTimestampQueries(rhi::CommandEncoder& encoder) noexcept;
+                              bool writeStartTs, bool writeEndTs);
+    void ResolveTimestampQueries(rhi::CommandEncoder& encoder);
 
     bool initialized_{false};
     bool bindlessActive_{false};

@@ -17,7 +17,8 @@ Checks: >
   -bugprone-implicit-widening-of-multiplication-result,
   -bugprone-branch-clone,
   -bugprone-argument-comment,
-  -performance-enum-size
+  -performance-enum-size,
+  -clang-analyzer-optin.core.EnumCastOutOfRange
 WarningsAsErrors: '*'
 HeaderFilterRegex: '^(src|tests)/'
 FormatStyle: file

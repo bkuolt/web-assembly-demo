@@ -149,13 +149,13 @@ void RayTracingPass::WriteAtrousUniformBlock(uint32_t baseSlot, RtPassUniforms& 
 void RayTracingPass::DispatchComputePass(rhi::CommandEncoder& encoder, rhi::ComputePipelineHandle pipe,
                                          rhi::BindGroupHandle bg0, rhi::BindGroupHandle bg1, rhi::BindGroupHandle bg2,
                                          uint32_t slotIdx, uint32_t wgX, uint32_t wgY, std::string_view label,
-                                         uint32_t startTsIdx, uint32_t endTsIdx) noexcept {
+                                         uint32_t startTsIdx, uint32_t endTsIdx) {
     if (!pipe || !bg0) {
         return;
     }
     rhi::ComputePassDesc cpDesc{.label = label};
-    const bool writeStart = (startTsIdx != kNoTimestampIndex);
-    const bool writeEnd = (endTsIdx != kNoTimestampIndex);
+    const bool writeStart{startTsIdx != kNoTimestampIndex};
+    const bool writeEnd{endTsIdx != kNoTimestampIndex};
     if (supportsTimestampQueries_ && timestampQuerySet_ && (writeStart || writeEnd)) {
         cpDesc.timestampWrites = rhi::PassTimestampWrites{
             .querySet = timestampQuerySet_.Get(),
@@ -184,8 +184,7 @@ void RayTracingPass::ExecuteDenoise8Chain(rhi::CommandEncoder& encoder, rhi::Com
                                           rhi::BindGroupHandle traceBg, rhi::BindGroupHandle rtSceneBg,
                                           const DenoiseBindGroupSet& denoiseSet, uint32_t baseSlot, uint32_t traceWgX,
                                           uint32_t traceWgY, uint32_t fullWgX, uint32_t fullWgY,
-                                          const DenoisePassLabels& labels, bool writeStartTs,
-                                          bool writeEndTs) noexcept {
+                                          const DenoisePassLabels& labels, bool writeStartTs, bool writeEndTs) {
     DispatchComputePass(encoder, tracePipe, traceBg, rtSceneBg, nullptr, baseSlot + 0u, traceWgX, traceWgY,
                         labels.trace, writeStartTs ? 0u : kNoTimestampIndex);
     DispatchComputePass(encoder, temporal8Pipeline_.Get(), denoiseSet.temporal[currHistIdx_].Get(), nullptr, nullptr,
@@ -200,7 +199,7 @@ void RayTracingPass::ExecuteDenoise8Chain(rhi::CommandEncoder& encoder, rhi::Com
                         fullWgX, fullWgY, labels.upsample, kNoTimestampIndex, writeEndTs ? 1u : kNoTimestampIndex);
 }
 
-void RayTracingPass::ResolveTimestampQueries(rhi::CommandEncoder& encoder) noexcept {
+void RayTracingPass::ResolveTimestampQueries(rhi::CommandEncoder& encoder) {
     const bool inFlight{timestampMapState_ && timestampMapState_->inFlight.load(std::memory_order_acquire)};
     if (supportsTimestampQueries_ && timestampQuerySet_ && timestampResolveBuf_ && timestampReadbackBuf_ &&
         timestampDataWritten_ && !inFlight) {
@@ -331,8 +330,7 @@ void RayTracingPass::RenderGBufferPass(rhi::CommandEncoder& encoder, scene::Scen
 
 void RayTracingPass::RenderFullscreenComposite(rhi::CommandEncoder& encoder, rhi::RenderPipelineHandle pipeline,
                                                rhi::BindGroupHandle bindGroup, rhi::TextureViewHandle targetView,
-                                               uint32_t srcW, uint32_t srcH, bool clearTarget,
-                                               std::string_view label) noexcept {
+                                               uint32_t srcW, uint32_t srcH, bool clearTarget, std::string_view label) {
     if (!device_ || !device_->IsValid() || !pipeline || !bindGroup || !targetView) {
         return;
     }

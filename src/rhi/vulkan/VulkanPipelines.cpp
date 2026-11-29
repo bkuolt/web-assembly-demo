@@ -51,7 +51,7 @@ core::Result<BindGroupLayoutHandle> VulkanBackend::CreateBindGroupLayout(const B
                                    vk::DescriptorBindingFlagBits::eUpdateUnusedWhilePending |
                                    vk::DescriptorBindingFlagBits::eUpdateAfterBind);
         } else {
-            bindingFlags.push_back(vk::DescriptorBindingFlags{});
+            bindingFlags.emplace_back();
         }
     }
 

@@ -228,13 +228,13 @@ void WebGpuBackend::WriteTexture(const TextureWriteInfo& dst, std::span<const st
 
 void WebGpuBackend::MapReadAsync(BufferHandle buffer, uint64_t offset, uint64_t size, ReadbackCallback callback) {
     auto* rec{buffers_.Get(buffer)};
-    if (!rec || !rec->buffer) {
+    if (!rec || !rec->buffer || offset >= rec->size) {
         if (callback) {
             callback(false, {});
         }
         return;
     }
-    const uint64_t readSize{(size == kWholeSize) ? (rec->size - offset) : size};
+    const uint64_t readSize{(size == kWholeSize) ? (rec->size - offset) : std::min(size, rec->size - offset)};
     struct AsyncCtx {
         WGPUBuffer buf{nullptr};
         uint64_t offset{0};

@@ -61,6 +61,14 @@ struct StagedBindGroupState {
     }
 };
 
+void WriteTimestampAtStage(vk::CommandBuffer cb, const VkQuerySetRecord* poolRec, uint32_t queryIdx,
+                           vk::PipelineStageFlags2 stage) {
+    if (poolRec && poolRec->pool && queryIdx != kQueryIndexUndefined && queryIdx < poolRec->count) {
+        cb.resetQueryPool(poolRec->pool, queryIdx, 1);
+        cb.writeTimestamp2(stage, poolRec->pool, queryIdx);
+    }
+}
+
 } // namespace
 
 void VulkanBackend::TransitionImageSubresources(vk::CommandBuffer cmd, VkTextureRecord& texRec,
@@ -228,12 +236,8 @@ void VulkanBackend::ReplayRenderPass(vk::CommandBuffer cmd, const cmd::RenderPas
     const VkQuerySetRecord* tsPoolRec{nullptr};
     if (rec.timestampWrites.has_value() && caps_.supportsTimestampQueries) {
         tsPoolRec = querySets_.Get(rec.timestampWrites->querySet);
-        if (tsPoolRec && tsPoolRec->pool && rec.timestampWrites->beginningOfPassWriteIndex != kQueryIndexUndefined &&
-            rec.timestampWrites->beginningOfPassWriteIndex < tsPoolRec->count) {
-            const uint32_t qIdx{rec.timestampWrites->beginningOfPassWriteIndex};
-            cmd.resetQueryPool(tsPoolRec->pool, qIdx, 1);
-            cmd.writeTimestamp2(vk::PipelineStageFlagBits2::eTopOfPipe, tsPoolRec->pool, qIdx);
-        }
+        WriteTimestampAtStage(cmd, tsPoolRec, rec.timestampWrites->beginningOfPassWriteIndex,
+                              vk::PipelineStageFlagBits2::eTopOfPipe);
     }
 
     const vk::RenderingInfo renderingInfo{
@@ -307,11 +311,9 @@ void VulkanBackend::ReplayRenderPass(vk::CommandBuffer cmd, const cmd::RenderPas
 
     cmd.endRendering();
 
-    if (tsPoolRec && tsPoolRec->pool && rec.timestampWrites->endOfPassWriteIndex != kQueryIndexUndefined &&
-        rec.timestampWrites->endOfPassWriteIndex < tsPoolRec->count) {
-        const uint32_t qIdx{rec.timestampWrites->endOfPassWriteIndex};
-        cmd.resetQueryPool(tsPoolRec->pool, qIdx, 1);
-        cmd.writeTimestamp2(vk::PipelineStageFlagBits2::eBottomOfPipe, tsPoolRec->pool, qIdx);
+    if (rec.timestampWrites.has_value()) {
+        WriteTimestampAtStage(cmd, tsPoolRec, rec.timestampWrites->endOfPassWriteIndex,
+                              vk::PipelineStageFlagBits2::eBottomOfPipe);
     }
 }
 
@@ -338,12 +340,8 @@ void VulkanBackend::ReplayComputePass(vk::CommandBuffer cmd, const cmd::ComputeP
     const VkQuerySetRecord* tsPoolRec{nullptr};
     if (rec.timestampWrites.has_value() && caps_.supportsTimestampQueries) {
         tsPoolRec = querySets_.Get(rec.timestampWrites->querySet);
-        if (tsPoolRec && tsPoolRec->pool && rec.timestampWrites->beginningOfPassWriteIndex != kQueryIndexUndefined &&
-            rec.timestampWrites->beginningOfPassWriteIndex < tsPoolRec->count) {
-            const uint32_t qIdx{rec.timestampWrites->beginningOfPassWriteIndex};
-            cmd.resetQueryPool(tsPoolRec->pool, qIdx, 1);
-            cmd.writeTimestamp2(vk::PipelineStageFlagBits2::eTopOfPipe, tsPoolRec->pool, qIdx);
-        }
+        WriteTimestampAtStage(cmd, tsPoolRec, rec.timestampWrites->beginningOfPassWriteIndex,
+                              vk::PipelineStageFlagBits2::eTopOfPipe);
     }
 
     StagedBindGroupState bgState{};
@@ -366,11 +364,9 @@ void VulkanBackend::ReplayComputePass(vk::CommandBuffer cmd, const cmd::ComputeP
                    c);
     }
 
-    if (tsPoolRec && tsPoolRec->pool && rec.timestampWrites->endOfPassWriteIndex != kQueryIndexUndefined &&
-        rec.timestampWrites->endOfPassWriteIndex < tsPoolRec->count) {
-        const uint32_t qIdx{rec.timestampWrites->endOfPassWriteIndex};
-        cmd.resetQueryPool(tsPoolRec->pool, qIdx, 1);
-        cmd.writeTimestamp2(vk::PipelineStageFlagBits2::eBottomOfPipe, tsPoolRec->pool, qIdx);
+    if (rec.timestampWrites.has_value()) {
+        WriteTimestampAtStage(cmd, tsPoolRec, rec.timestampWrites->endOfPassWriteIndex,
+                              vk::PipelineStageFlagBits2::eBottomOfPipe);
     }
 }
 

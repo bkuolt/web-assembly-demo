@@ -301,6 +301,7 @@ void RunHeadlessHybridAndPathTracePasses(rhi::BackendType backend) {
         .width = 64,
         .height = 64,
         .nativeWindowHandle = nullptr,
+        .enableValidation = (backend == rhi::BackendType::Vulkan),
     })};
     if (!devRes) {
         GTEST_SKIP() << "Headless RHI device unavailable for " << core::GetBackendTypeName(backend) << ": "

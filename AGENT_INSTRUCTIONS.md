@@ -48,7 +48,7 @@
      - `libbgl_viewer_lib.so`
 
 7. **Module Layering (`scripts/check_layering.py`):**
-   - `include/bgl` may only include `core/*` and `bgl/*` — **never** WebGPU (`WGPU*`/`webgpu.h`) or `SDL*`.
+   - `include/bgl` may only include `core/*` and `bgl/*` — **never** WebGPU (`WGPU*`/`webgpu.h`), Vulkan (`vulkan.hpp`/`vk_mem_alloc.h`), or `SDL*`.
    - `samples` may only include `bgl/*`.
    - `src/engine` must never include `apps/viewer` or reference `Application`.
    - `src/core` → `{core}`, `src/rhi` → `{core, rhi}`, `src/audio` → `{core, audio}`, `src/scene` → `{core, rhi, scene}`, `src/gpu` → `{core, rhi, gpu, scene}`, `src/text` → `{core, rhi, text}`, `src/ui` → `{core, rhi, text, ui}`.
@@ -68,6 +68,7 @@ All third-party dependencies are pinned via `conan.lock` and managed determinist
 - `miniaudio/0.11.25` (3D Spatial Audio and Web Audio backend)
 - `freetype/2.13.2` (TrueType font rasterization and glyph metrics)
 - `harfbuzz/11.4.1` (Unicode script and bidirectional text shaping)
+- `vulkan-headers/1.4.357.0` & `vulkan-memory-allocator/3.3.0` (Vulkan C++ headers and GPU allocator)
 - `gtest/1.17.0` (Unit testing framework)
 
 ---

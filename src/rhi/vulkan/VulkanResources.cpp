@@ -344,7 +344,7 @@ void VulkanBackend::WriteBuffer(BufferHandle dst, uint64_t offset, std::span<con
     }
     const auto* rec{buffers_.Get(dst)};
     const uint64_t size{data.size_bytes()};
-    if (!rec || !rec->buffer || offset + size > rec->size) {
+    if (!rec || !rec->buffer || offset > rec->size || size > rec->size - offset) {
         return;
     }
 

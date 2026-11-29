@@ -289,6 +289,7 @@ add_library(bgl_rhi ${BGL_LIB_TYPE}
     src/rhi/webgpu/WebGpuPipelines.cpp
     src/rhi/webgpu/WebGpuCommand.cpp
     src/rhi/vulkan/VulkanBackend.cpp
+    src/rhi/vulkan/VulkanSwapchain.cpp
     src/rhi/vulkan/VulkanResources.cpp
     src/rhi/vulkan/VulkanPipelines.cpp
     src/rhi/vulkan/VulkanCommand.cpp
