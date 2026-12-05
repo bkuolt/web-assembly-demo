@@ -12,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include "helpers/RenderTestHarness.hpp"
 #include <cstring>
 #include <gtest/gtest.h>
 #include <span>
@@ -660,5 +661,74 @@ fn cs_main() {
     auto valRes{dev.ReadBufferSyncValue<uint32_t>(readBufRes->Get(), 0)};
     ASSERT_TRUE(valRes.has_value()) << valRes.error();
     EXPECT_EQ(*valRes, 70u);
+    EXPECT_EQ(dev.GetUncapturedErrorCount(), 0u);
+}
+
+TEST(RhiTest, WebGpuIndirectDrawAndClearBuffer) {
+    bgl::tests::RenderTestHarness harness{64, 64, rhi::Format::RGBA8Unorm};
+    ASSERT_TRUE(harness.Initialize(rhi::BackendType::WebGpu, true)) << harness.LastError();
+    auto& dev{harness.Device()};
+
+    constexpr const char* kIndirectWgsl = R"(
+@vertex
+fn vs_main(@builtin(vertex_index) vid: u32) -> @builtin(position) vec4<f32> {
+    var pos = array<vec2<f32>, 3>(
+        vec2<f32>(0.0, 0.8),
+        vec2<f32>(-0.8, -0.8),
+        vec2<f32>(0.8, -0.8)
+    );
+    return vec4<f32>(pos[vid], 0.0, 1.0);
+}
+@fragment
+fn fs_main() -> @location(0) vec4<f32> {
+    return vec4<f32>(0.0, 1.0, 0.0, 1.0);
+}
+)";
+    auto shRes{dev.CreateShader({.label = "IndirectTri", .wgsl = kIndirectWgsl, .validate = true})};
+    ASSERT_TRUE(shRes.has_value()) << shRes.error();
+    auto plRes{dev.CreatePipelineLayout({.label = "IndirectPl"})};
+    ASSERT_TRUE(plRes.has_value()) << plRes.error();
+    const std::array<rhi::ColorTargetState, 1> targets{{{.format = rhi::Format::RGBA8Unorm}}};
+    auto rpRes{dev.CreateRenderPipeline({
+        .label = "IndirectRp",
+        .layout = plRes->Get(),
+        .vertexShader = shRes->Get(),
+        .vertexEntry = "vs_main",
+        .fragmentShader = shRes->Get(),
+        .fragmentEntry = "fs_main",
+        .colorTargets = targets,
+    })};
+    ASSERT_TRUE(rpRes.has_value()) << rpRes.error();
+
+    // DrawIndirectArgs: {vertexCount=3, instanceCount=1, firstVertex=0, firstInstance=0}
+    const std::array<uint32_t, 4> args{3u, 1u, 0u, 0u};
+    auto indirectBufRes{dev.CreateBuffer({
+        .label = "IndirectArgsBuf",
+        .size = 16,
+        .usage = rhi::BufferUsage::Indirect | rhi::BufferUsage::CopyDst,
+        .initialData = std::as_bytes(std::span{args}),
+    })};
+    ASSERT_TRUE(indirectBufRes.has_value()) << indirectBufRes.error();
+
+    rhi::CommandEncoder enc{"IndirectEnc"};
+    const std::array<rhi::RenderPassColorAttachment, 1> colorAtt{{
+        {.view = harness.ColorView(),
+         .loadOp = rhi::LoadOp::Clear,
+         .storeOp = rhi::StoreOp::Store,
+         .clearValue = {0.0f, 0.0f, 0.0f, 1.0f}},
+    }};
+    {
+        auto rp{enc.BeginRenderPass({.label = "IndirectPass", .colorAttachments = colorAtt})};
+        rp.SetViewport(0.0f, 0.0f, 64.0f, 64.0f, 0.0f, 1.0f);
+        rp.SetPipeline(rpRes->Get());
+        rp.DrawIndirect(indirectBufRes->Get(), 0);
+    }
+    auto pxRes{harness.SubmitAndReadbackRGBA8(enc)};
+    ASSERT_TRUE(pxRes.has_value()) << pxRes.error();
+    const size_t centerOff{(32u * 64u + 32u) * 4u};
+    EXPECT_EQ((*pxRes)[centerOff + 0], 0);
+    EXPECT_EQ((*pxRes)[centerOff + 1], 255);
+    EXPECT_EQ((*pxRes)[centerOff + 2], 0);
+    EXPECT_EQ((*pxRes)[centerOff + 3], 255);
     EXPECT_EQ(dev.GetUncapturedErrorCount(), 0u);
 }
