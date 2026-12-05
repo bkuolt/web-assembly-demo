@@ -179,7 +179,7 @@ public:
      */
     void RenderRayTracingPostOpaque(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
                                     const glm::mat4& viewProj, const glm::vec3& cameraPos, const glm::vec3& lightDir,
-                                    uint32_t viewportW, uint32_t viewportH);
+                                    uint32_t viewportW, uint32_t viewportH, const scene::Scene* scene = nullptr);
 
     /**
      * @brief Executes Progressive Compute Path Tracing and presents onto `hdrResolveView`.
@@ -642,7 +642,7 @@ public:
 
 private:
     struct RenderItem {
-        scene::SceneNode* node{nullptr};
+        const scene::SceneNode* node{nullptr};
         size_t primitiveIndex{0};
         glm::mat4 worldTransform{1.0f};
         float distance{0.0f};
@@ -656,7 +656,7 @@ private:
     };
 
     struct DrawDispatchItem {
-        scene::MeshPrimitive* prim{nullptr};
+        const scene::MeshPrimitive* prim{nullptr};
         rhi::BindGroupHandle skinBindGroup{};
         rhi::RenderPipelineHandle pipeline{};
         uint32_t dynamicOffset{0};

@@ -8,6 +8,7 @@
 #include "gpu/Pipeline.hpp"
 #include "gpu/PipelineHelpers.hpp"
 #include "scene/Scene.hpp"
+#include "scene/SceneTraversal.hpp"
 #include "scene/TextureDecoder.hpp"
 #include <algorithm>
 #include <array>
@@ -78,8 +79,8 @@ void ClassifySceneTextureRoles(const scene::Scene& scene, std::vector<bool>& isN
     isSrgbTexture.assign(scene.cpuImages.size(), false);
     auto mark = [&](int idx, bool isNorm, bool isSrgb) {
         if (idx >= 0 && static_cast<size_t>(idx) < isSrgbTexture.size()) {
-            isNormalTexture[idx] = isNorm;
-            isSrgbTexture[idx] = isSrgb;
+            isNormalTexture[idx] = isNormalTexture[idx] || isNorm;
+            isSrgbTexture[idx] = isSrgbTexture[idx] || isSrgb;
         }
     };
     for (const auto& mat : scene.materials) {
@@ -89,6 +90,10 @@ void ClassifySceneTextureRoles(const scene::Scene& scene, std::vector<bool>& isN
         mark(mat.normalTextureIndex, true, false);
         mark(mat.metallicRoughnessTextureIndex, false, false);
         mark(mat.occlusionTextureIndex, false, false);
+        mark(mat.clearcoatTextureIndex, false, false);
+        mark(mat.transmissionTextureIndex, false, false);
+        mark(mat.specularTextureIndex, false, false);
+        mark(mat.thicknessTextureIndex, false, false);
     }
 }
 
@@ -400,18 +405,7 @@ void UploadSceneSkins(rhi::Device* device, rhi::BindGroupLayoutHandle skinBgl, s
     for (const auto& node : scene.allNodes) {
         prebindNode(node.get());
     }
-    auto walkRoots = [&](auto& self, const scene::SceneNode* nodePtr, uint32_t depth) -> void {
-        if (!nodePtr || depth >= 256u) {
-            return;
-        }
-        prebindNode(nodePtr);
-        for (const auto& ch : nodePtr->children) {
-            self(self, ch.get(), depth + 1u);
-        }
-    };
-    for (const auto& root : scene.rootNodes) {
-        walkRoots(walkRoots, root.get(), 0u);
-    }
+    scene::TraverseSceneNodes(scene.rootNodes, [&](const scene::SceneNode& node, uint32_t) { prebindNode(&node); });
 }
 
 } // namespace

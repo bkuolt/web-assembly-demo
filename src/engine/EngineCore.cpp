@@ -280,8 +280,8 @@ void EngineCore::Render() {
 
     if (activeScene_) {
         pipelineManager_.RenderRayTracingPostOpaque(gpuContext_.GetCommandEncoder(), gpuContext_.GetHdrResolveView(),
-                                                    vp, camPos, sunDir, gpuContext_.GetWidth(),
-                                                    gpuContext_.GetHeight());
+                                                    vp, camPos, sunDir, gpuContext_.GetWidth(), gpuContext_.GetHeight(),
+                                                    activeScene_.get());
     }
 
     if (activeScene_ && selectedNode_) {

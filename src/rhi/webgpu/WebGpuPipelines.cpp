@@ -195,12 +195,16 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
     bgDesc.entryCount = entries.size();
     bgDesc.entries = entries.empty() ? nullptr : entries.data();
 
-    wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
+    if (enableValidation_) {
+        wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
+    }
     WgpuBindGroup bg{wgpuDeviceCreateBindGroup(device_.Get(), &bgDesc)};
-    const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
-    if (!scopeRes.ok) {
-        return std::unexpected(std::format("WebGPU CreateBindGroup validation error for '{}': {}", desc.label,
-                                           scopeRes.message));
+    if (enableValidation_) {
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        if (!scopeRes.ok) {
+            return std::unexpected(
+                std::format("WebGPU CreateBindGroup validation error for '{}': {}", desc.label, scopeRes.message));
+        }
     }
     if (!bg) {
         return std::unexpected(std::format("WebGPU CreateBindGroup failed for '{}'", desc.label));
@@ -270,7 +274,7 @@ core::Result<RenderPipelineHandle> WebGpuBackend::CreateRenderPipeline(const Ren
     }
     rpDesc.primitive.frontFace = (desc.frontFace == FrontFace::CW) ? WGPUFrontFace_CW : WGPUFrontFace_CCW;
     rpDesc.primitive.cullMode = ToWgpuCullMode(desc.cullMode);
-    rpDesc.primitive.unclippedDepth = desc.unclippedDepth ? WGPU_TRUE : WGPU_FALSE;
+    rpDesc.primitive.unclippedDepth = (desc.unclippedDepth && supportsDepthClipControl_) ? WGPU_TRUE : WGPU_FALSE;
 
     rpDesc.multisample.count = std::max(1u, desc.sampleCount);
     rpDesc.multisample.mask = ~uint32_t{0};
@@ -345,12 +349,16 @@ core::Result<RenderPipelineHandle> WebGpuBackend::CreateRenderPipeline(const Ren
         rpDesc.fragment = &fragState;
     }
 
-    wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
+    if (enableValidation_) {
+        wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
+    }
     WgpuRenderPipeline rp{wgpuDeviceCreateRenderPipeline(device_.Get(), &rpDesc)};
-    const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
-    if (!scopeRes.ok) {
-        return std::unexpected(std::format("WebGPU CreateRenderPipeline validation error for '{}': {}", desc.label,
-                                           scopeRes.message));
+    if (enableValidation_) {
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        if (!scopeRes.ok) {
+            return std::unexpected(
+                std::format("WebGPU CreateRenderPipeline validation error for '{}': {}", desc.label, scopeRes.message));
+        }
     }
     if (!rp) {
         return std::unexpected(std::format("WebGPU CreateRenderPipeline failed for '{}'", desc.label));
@@ -389,12 +397,16 @@ core::Result<ComputePipelineHandle> WebGpuBackend::CreateComputePipeline(const C
     cpDesc.compute.constantCount = csConstants.size();
     cpDesc.compute.constants = csConstants.empty() ? nullptr : csConstants.data();
 
-    wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
+    if (enableValidation_) {
+        wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
+    }
     WgpuComputePipeline cp{wgpuDeviceCreateComputePipeline(device_.Get(), &cpDesc)};
-    const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
-    if (!scopeRes.ok) {
-        return std::unexpected(std::format("WebGPU CreateComputePipeline validation error for '{}': {}", desc.label,
-                                           scopeRes.message));
+    if (enableValidation_) {
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        if (!scopeRes.ok) {
+            return std::unexpected(std::format("WebGPU CreateComputePipeline validation error for '{}': {}", desc.label,
+                                               scopeRes.message));
+        }
     }
     if (!cp) {
         return std::unexpected(std::format("WebGPU CreateComputePipeline failed for '{}'", desc.label));

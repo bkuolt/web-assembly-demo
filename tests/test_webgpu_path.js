@@ -64,8 +64,10 @@ class MockGPUDevice {
   }
 
   createRenderPipeline(desc) {
-    assert(desc.vertex && (desc.vertex.entryPoint === 'vs_main' || desc.vertex.entryPoint === 'vs_main_skinned' || desc.vertex.entryPoint === 'vs_mip'), 'Vertex entry point must be vs_main, vs_main_skinned, or vs_mip');
-    assert(desc.fragment && (desc.fragment.entryPoint === 'fs_main' || desc.fragment.entryPoint === 'fs_mip'), 'Fragment entry point must be fs_main or fs_mip');
+    const validVs = ['vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox'];
+    const validFs = ['fs_main', 'fs_mip', 'fs_mip_normal', 'fs_bbox'];
+    assert(desc.vertex && validVs.includes(desc.vertex.entryPoint), `Invalid vertex entry point: ${desc.vertex && desc.vertex.entryPoint}`);
+    assert(desc.fragment && validFs.includes(desc.fragment.entryPoint), `Invalid fragment entry point: ${desc.fragment && desc.fragment.entryPoint}`);
     return { id: Math.random(), desc };
   }
 
@@ -624,6 +626,106 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   assert(boundPipelines.includes(BglWebGpuRenderer.transparentPipeline),
     'alphaMode === 2 primitive must bind transparentPipeline');
   console.log('✓ Transparent BLEND pipeline binding and cyclic hierarchy guard verified');
+
+  console.log('--- Step 14: Verifying Per-Frame Back-to-Front Transparent Sort, Normal Mip Pipeline, 3D AABB Overlay & Lifecycle ---');
+  const makeBlendPrim = (zPos, matIdx) => {
+    const vb = mockGpuDevice.createBuffer({ size: 144, usage: 0x28 });
+    const ub = mockGpuDevice.createBuffer({ size: 512, usage: 0x48 });
+    const bg = mockGpuDevice.createBindGroup({ layout: BglWebGpuRenderer.bindGroupLayout, entries: [] });
+    const m = BglWebGpuRenderer.mat4.create();
+    m[14] = zPos;
+    return {
+      label: `z_${zPos}`,
+      vertexBuffer: vb,
+      skinVertexBuffer: null,
+      indexBuffer: null,
+      indexFormat: 'uint16',
+      hasIndices: false,
+      indexCount: 0,
+      vertexCount: 3,
+      uniformBuffer: ub,
+      bindGroup: bg,
+      modelMatrix: m,
+      localMin: [-0.5, -0.5, -0.5],
+      localMax: [0.5, 0.5, 0.5],
+      localCenter: [0, 0, 0],
+      localRadius: 0.87,
+      baseColorFactor: [1, 1, 1, 0.5],
+      metallicFactor: 0,
+      roughnessFactor: 0.5,
+      normalScale: 1,
+      occlusionStrength: 1,
+      emissiveFactor: [0, 0, 0],
+      alphaCutoff: 0.5,
+      alphaMode: 2,
+      doubleSided: false,
+      isSkinned: false,
+      skinIdx: -1,
+      flags: 0,
+      materialIdx: matIdx
+    };
+  };
+
+  const primNearPosZ = makeBlendPrim(2.0, 0);
+  const primFarNegZ = makeBlendPrim(-2.0, 1);
+  BglWebGpuRenderer.primitives = [primNearPosZ, primFarNegZ];
+  BglWebGpuRenderer.rebuildSortedPrimitives();
+
+  const recordedVbs = [];
+  const origSetVb = MockGPURenderPassEncoder.prototype.setVertexBuffer;
+  MockGPURenderPassEncoder.prototype.setVertexBuffer = function(slot, vb) {
+    if (slot === 0) recordedVbs.push(vb);
+    return origSetVb.call(this, slot, vb);
+  };
+
+  // Camera on +Z looking toward origin (yaw = 0, pitch = 0 -> eye at +Z)
+  BglWebGpuRenderer.camera.target = [0, 0, 0];
+  BglWebGpuRenderer.camera.distance = 8.0;
+  BglWebGpuRenderer.camera.pitch = 0.0;
+  BglWebGpuRenderer.camera.yaw = 0.0;
+  BglWebGpuRenderer.draw();
+  assert.strictEqual(recordedVbs[0], primFarNegZ.vertexBuffer, 'From +Z eye, -Z transparent primitive must draw first (back-to-front)');
+  assert.strictEqual(recordedVbs[1], primNearPosZ.vertexBuffer, 'From +Z eye, +Z transparent primitive must draw second');
+
+  // Orbit camera to -Z looking toward origin (yaw = PI -> eye at -Z) without rebuilding static lists
+  recordedVbs.length = 0;
+  BglWebGpuRenderer.camera.yaw = Math.PI;
+  BglWebGpuRenderer.draw();
+  assert.strictEqual(recordedVbs[0], primNearPosZ.vertexBuffer, 'From -Z eye, +Z transparent primitive must draw first (back-to-front)');
+  assert.strictEqual(recordedVbs[1], primFarNegZ.vertexBuffer, 'From -Z eye, -Z transparent primitive must draw second');
+  MockGPURenderPassEncoder.prototype.setVertexBuffer = origSetVb;
+
+  // Verify normal-map mipmap renormalization pipeline selection
+  assert(BglWebGpuRenderer.mipmapNormalPipeline, 'mipmapNormalPipeline (fs_mip_normal) must be initialized');
+  const mipTex = mockGpuDevice.createTexture({ size: [8, 8, 1], format: 'rgba8unorm', usage: 0x1F });
+  mockGpuDevice.submittedCommands = [];
+  BglWebGpuRenderer.generateMipmaps(mipTex, 8, 8, 4, true);
+  assert.strictEqual(mockGpuDevice.submittedCommands.length, 1, 'Normal mipmap generation must submit 1 batched command buffer');
+  assert.strictEqual(mockGpuDevice.submittedCommands[0].pass.pipeline, BglWebGpuRenderer.mipmapNormalPipeline,
+    'Normal-map mip generation must bind mipmapNormalPipeline');
+
+  // Verify 3D AABB wireframe overlay renders line-list without mutating wireframe flag
+  assert.strictEqual(BglWebGpuRenderer.wireframe, false, 'wireframe must remain false');
+  BglWebGpuRenderer.showBBox = true;
+  const bboxPipelines = [];
+  MockGPURenderPassEncoder.prototype.setPipeline = function(p) {
+    bboxPipelines.push(p);
+    return origSetPipeline.call(this, p);
+  };
+  BglWebGpuRenderer.draw();
+  MockGPURenderPassEncoder.prototype.setPipeline = origSetPipeline;
+  assert(bboxPipelines.includes(BglWebGpuRenderer.bboxPipeline), 'showBBox=true must bind line-list bboxPipeline');
+  assert.strictEqual(BglWebGpuRenderer.bboxPipeline.desc.primitive.topology, 'line-list', 'bboxPipeline must use line-list topology');
+  assert.strictEqual(BglWebGpuRenderer.wireframe, false, 'showBBox must not mutate solid mesh wireframe flag');
+  BglWebGpuRenderer.showBBox = false;
+
+  // Verify clearResources calls context.unconfigure() safely
+  let unconfiguredCount = 0;
+  BglWebGpuRenderer.context.unconfigure = () => { unconfiguredCount++; };
+  BglWebGpuRenderer.clearResources();
+  assert.strictEqual(unconfiguredCount, 1, 'clearResources() must unconfigure WebGPU canvas context');
+  assert.strictEqual(BglWebGpuRenderer.isActive, false, 'clearResources() must mark renderer inactive');
+  console.log('✓ Per-frame transparent sorting, normal-map mip renormalization, 3D AABB line-list overlay, and context teardown verified');
 
   console.log('--- ALL WEBGPU PIPELINE TESTS PASSED (100%) ---');
   process.exit(0);

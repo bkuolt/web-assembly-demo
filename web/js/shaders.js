@@ -16,7 +16,7 @@ struct Uniforms {
     pbrFactors : vec4<f32>,      // x=metallic, y=roughness, z=normalScale, w=occlusionStrength
     emissiveFactor : vec4<f32>,  // xyz=emissive, w=alphaCutoff
     uvTransform : vec4<f32>,     // baseColor: xy=scale, zw=offset
-    flags : vec4<u32>,           // x=texFlags, y=wireframe, z=doubleSided, w=alphaMode
+    flags : vec4<u32>,           // x=texFlags, y=bit0:wireframe|bit1:srgbSurface, z=doubleSided, w=alphaMode
     params : vec4<f32>,          // x=bumpScale, y=pomScale, z=isPomActive, w=isBumpActive
     weather : vec4<f32>,         // x=weatherMode (0=none, 1=rain, 2=snow), y=intensity, z=wind, w=timeSec
     lodParams : vec4<f32>,       // x=lodLevel, y=lodTransition, z=debugViewMode, w=lodBias
@@ -113,6 +113,36 @@ fn safeNormalize(v : vec3<f32>, fallback : vec3<f32>) -> vec3<f32> {
         return v * inverseSqrt(lenSq);
     }
     return fallback;
+}
+
+@fragment
+fn fs_mip_normal(in : MipVertexOutput) -> @location(0) vec4<f32> {
+    let s = textureSample(baseColorTexture, defaultSampler, in.uv);
+    let n = safeNormalize(s.xyz * 2.0 - 1.0, vec3<f32>(0.0, 0.0, 1.0));
+    return vec4<f32>(n * 0.5 + 0.5, s.a);
+}
+
+struct BBoxVertexInput {
+    @location(0) position : vec3<f32>,
+    @location(1) color : vec4<f32>,
+};
+
+struct BBoxVertexOutput {
+    @builtin(position) clipPos : vec4<f32>,
+    @location(0) color : vec4<f32>,
+};
+
+@vertex
+fn vs_bbox(in : BBoxVertexInput) -> BBoxVertexOutput {
+    var out : BBoxVertexOutput;
+    out.clipPos = ubo.viewProj * vec4<f32>(in.position, 1.0);
+    out.color = in.color;
+    return out;
+}
+
+@fragment
+fn fs_bbox(in : BBoxVertexOutput) -> @location(0) vec4<f32> {
+    return in.color;
 }
 
 fn getTBN(worldPos : vec3<f32>, geomNormal : vec3<f32>, uv : vec2<f32>, tangent : vec4<f32>, dp1 : vec3<f32>, dp2 : vec3<f32>, duv1 : vec2<f32>, duv2 : vec2<f32>) -> mat3x3<f32> {
@@ -566,7 +596,7 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let normDuv2 = transformUvDeriv(rawDuv2, ubo.normalUvTransform, ubo.uvRotations0.z);
 
     // Wireframe debug override
-    if (ubo.flags.y != 0u) {
+    if ((ubo.flags.y & 1u) != 0u) {
         return vec4<f32>(0.22, 0.74, 0.97, 1.0);
     }
 
@@ -876,7 +906,7 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     }
 
     totalColor = tonemapKhronosPbrNeutral(totalColor);
-    let finalColor = linearToSrgb(totalColor);
+    let finalColor = select(linearToSrgb(totalColor), totalColor, (ubo.flags.y & 2u) != 0u);
 
     return vec4<f32>(finalColor, baseColor.a);
 }

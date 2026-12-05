@@ -10,12 +10,12 @@
 #include "gpu/PipelineHelpers.hpp"
 #include "gpu/ShaderManager.hpp"
 #include "scene/Scene.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <span>
 #include <string_view>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -31,7 +31,13 @@ void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl
         return;
     }
 
-    // Execute per-mip downsample passes to populate the texture mip chain.
+    std::vector<rhi::UniqueTextureView> transientViews;
+    std::vector<rhi::UniqueBindGroup> transientBgs;
+    transientViews.reserve((mipLevels - 1u) * 2u);
+    transientBgs.reserve(mipLevels - 1u);
+
+    rhi::CommandEncoder batchEnc{passLabel};
+    // Record all per-mip downsample passes into a single command encoder.
     for (uint32_t level{1}; level < mipLevels; ++level) {
         auto srcViewRes = device->CreateTextureView(texture, {
                                                                  .label = "MipGen_SrcView",
@@ -69,7 +75,6 @@ void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl
             break;
         }
 
-        rhi::CommandEncoder stepEnc{passLabel};
         const std::array<rhi::RenderPassColorAttachment, 1> colorAtts{{
             {
                 .view = dstViewRes->Get(),
@@ -78,13 +83,18 @@ void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl
                 .clearValue = {0.0, 0.0, 0.0, 1.0},
             },
         }};
-        if (auto pass = stepEnc.BeginRenderPass({.label = passLabel, .colorAttachments = colorAtts})) {
+        if (auto pass = batchEnc.BeginRenderPass({.label = passLabel, .colorAttachments = colorAtts})) {
             pass.SetPipeline(pipeline);
             pass.SetBindGroup(0, srcBgRes->Get());
             pass.Draw(3, 1, 0, 0);
             pass.End();
         }
-        device->Submit(stepEnc);
+        transientViews.push_back(std::move(*srcViewRes));
+        transientViews.push_back(std::move(*dstViewRes));
+        transientBgs.push_back(std::move(*srcBgRes));
+    }
+    if (!batchEnc.Empty()) {
+        device->Submit(batchEnc);
     }
     (void)encoder;
 }
@@ -520,51 +530,41 @@ void PipelineManager::RenderSelectionOutline(rhi::CommandEncoder& encoder, scene
     drawCallsScratch_.clear();
     frameInstanceTransformsScratch_.clear();
 
-    std::unordered_set<const scene::SceneNode*> visitedNodes;
-    constexpr uint32_t kMaxTraversalDepth{256u};
-    auto collectNode = [&](auto& self, scene::SceneNode& node, uint32_t depth) -> void {
-        if (depth >= kMaxTraversalDepth || !visitedNodes.insert(&node).second) {
+    scene::TraverseNodeSubtree(*selectedNode, [&](const scene::SceneNode& node, uint32_t) {
+        auto prims = node.GetPrimitives();
+        if (prims.empty()) {
             return;
         }
-        auto prims = node.GetPrimitives();
-        if (!prims.empty()) {
-            uint32_t instStart = 0u;
-            uint32_t instCount = 1u;
-            if (!node.instanceTransforms.empty()) {
-                instStart = static_cast<uint32_t>(1u + frameInstanceTransformsScratch_.size());
-                instCount = static_cast<uint32_t>(node.instanceTransforms.size());
-                frameInstanceTransformsScratch_.insert(frameInstanceTransformsScratch_.end(),
-                                                       node.instanceTransforms.begin(), node.instanceTransforms.end());
-            }
+        uint32_t instStart = 0u;
+        uint32_t instCount = 1u;
+        if (!node.instanceTransforms.empty()) {
+            instStart = static_cast<uint32_t>(1u + frameInstanceTransformsScratch_.size());
+            instCount = static_cast<uint32_t>(node.instanceTransforms.size());
+            frameInstanceTransformsScratch_.insert(frameInstanceTransformsScratch_.end(),
+                                                   node.instanceTransforms.begin(), node.instanceTransforms.end());
+        }
 
-            for (scene::MeshPrimitive& prim : prims) {
-                if (!prim.gpuVertexBuffer || !prim.gpuBindGroup) {
-                    continue;
-                }
-                PreparedDrawBindings prepared{};
-                PopulatePerDrawMorphAndSkin(device_, prim, &node, node.worldTransform, viewProj, currentLightViewProj_,
-                                            0u, 0.0f, scene.skins, scene.allNodes, skinFrameId_,
-                                            dummySkinBindGroup_.Get(), prepared);
-                const uint32_t dynOffset = static_cast<uint32_t>(mainPerDrawScratch_.size() * sizeof(PerDrawUniforms));
-                mainPerDrawScratch_.push_back(prepared.uniforms);
-                drawCallsScratch_.push_back(DrawDispatchItem{
-                    .prim = &prim,
-                    .skinBindGroup = prepared.skinBindGroup,
-                    .pipeline = outlineMaskPipeline_.Get(),
-                    .dynamicOffset = dynOffset,
-                    .clampedLod = 0u,
-                    .instanceStart = instStart,
-                    .instanceCount = instCount,
-                });
+        for (const scene::MeshPrimitive& prim : prims) {
+            if (!prim.gpuVertexBuffer || !prim.gpuBindGroup) {
+                continue;
             }
+            PreparedDrawBindings prepared{};
+            PopulatePerDrawMorphAndSkin(device_, prim, &node, node.worldTransform, viewProj, currentLightViewProj_, 0u,
+                                        0.0f, scene.skins, scene.allNodes, skinFrameId_, dummySkinBindGroup_.Get(),
+                                        prepared);
+            const uint32_t dynOffset = static_cast<uint32_t>(mainPerDrawScratch_.size() * sizeof(PerDrawUniforms));
+            mainPerDrawScratch_.push_back(prepared.uniforms);
+            drawCallsScratch_.push_back(DrawDispatchItem{
+                .prim = &prim,
+                .skinBindGroup = prepared.skinBindGroup,
+                .pipeline = outlineMaskPipeline_.Get(),
+                .dynamicOffset = dynOffset,
+                .clampedLod = 0u,
+                .instanceStart = instStart,
+                .instanceCount = instCount,
+            });
         }
-        for (const auto& child : node.children) {
-            if (child) {
-                self(self, *child, depth + 1u);
-            }
-        }
-    };
-    collectNode(collectNode, *const_cast<scene::SceneNode*>(selectedNode), 0u);
+    });
 
     if (drawCallsScratch_.empty()) {
         return;
@@ -595,7 +595,7 @@ void PipelineManager::RenderSelectionOutline(rhi::CommandEncoder& encoder, scene
             pass.SetPipeline(outlineMaskPipeline_.Get());
             pass.SetBindGroup(0, sceneGlobalsBindGroup_.Get());
             for (const auto& dc : drawCallsScratch_) {
-                scene::MeshPrimitive& prim = *dc.prim;
+                const scene::MeshPrimitive& prim = *dc.prim;
                 pass.SetBindGroup(1, perDrawBg, std::span<const uint32_t, 1>{&dc.dynamicOffset, 1});
                 pass.SetBindGroup(2, prim.gpuBindGroup.Get());
                 pass.SetBindGroup(3, dc.skinBindGroup);

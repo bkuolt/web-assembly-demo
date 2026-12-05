@@ -17,6 +17,9 @@ INPUT                  = README.md \
                          docs/ARCHITECTURE.md \
                          docs/GETTING_STARTED.md \
                          docs/CHEATSHEET.md \
+                         docs/WGSL_SHADER_CONTRACTS.md \
+                         docs/AAA_FEATURE_ROADMAP_REPORT.md \
+                         docs/ADR \
                          CHANGELOG.md \
                          AGENT_INSTRUCTIONS.md \
                          web/README.md \
@@ -27,7 +30,7 @@ INPUT                  = README.md \
                          samples
 FILE_PATTERNS          = *.hpp *.cpp *.dox *.md
 RECURSIVE              = YES
-EXCLUDE                = src/text/EmbeddedFont.cpp \
+EXCLUDE                = src/ui/font/UiEmbeddedFont.cpp \
                          src/gpu/shaders \
                          src/ui/shaders \
                          third_party \

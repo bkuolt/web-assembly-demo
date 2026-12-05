@@ -7,12 +7,12 @@
 #include "core/MemoryTracker.hpp"
 #include "gpu/Handle.hpp"
 #include "gpu/ShaderManager.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <array>
 #include <cstring>
 #include <span>
 #include <string_view>
-#include <unordered_set>
 #include <utility>
 
 namespace bgl::gpu {
@@ -212,60 +212,46 @@ core::Result<void> GpuCuller::Initialize(rhi::Device* device) {
 void GpuCuller::UploadSceneBounds(const scene::Scene& scene) {
     cpuBounds_.clear();
     cpuIndirectArgs_.clear();
-    std::unordered_set<const scene::SceneNode*> visitedBounds{};
-    auto collectBounds = [&](auto& self, const scene::SceneNode& node, const glm::mat4& parentMat,
-                             size_t depth) -> void {
-        if (depth > 256u || !visitedBounds.insert(&node).second) {
-            return;
-        }
-        const glm::mat4 worldMat{parentMat * node.localTransform};
-        auto prims{node.GetPrimitives()};
-        for (size_t pIdx{0}; pIdx < prims.size(); ++pIdx) {
-            const auto& prim{prims[pIdx]};
-            if (prim.boundingBox.IsValid()) {
-                core::AABB worldBox{};
-                if (node.instanceTransforms.empty()) {
-                    worldBox = prim.boundingBox.Transformed(worldMat);
-                } else {
-                    for (const glm::mat4& instMat : node.instanceTransforms) {
-                        worldBox.Expand(prim.boundingBox.Transformed(worldMat * instMat));
+    scene::TraverseSceneTransforms(
+        scene.rootNodes,
+        [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) {
+            auto prims{node.GetPrimitives()};
+            for (size_t pIdx{0}; pIdx < prims.size(); ++pIdx) {
+                const auto& prim{prims[pIdx]};
+                if (prim.boundingBox.IsValid()) {
+                    core::AABB worldBox{};
+                    if (node.instanceTransforms.empty()) {
+                        worldBox = prim.boundingBox.Transformed(worldMat);
+                    } else {
+                        for (const glm::mat4& instMat : node.instanceTransforms) {
+                            worldBox.Expand(prim.boundingBox.Transformed(worldMat * instMat));
+                        }
                     }
-                }
-                const uint32_t instCount =
-                    node.instanceTransforms.empty() ? 1u : static_cast<uint32_t>(node.instanceTransforms.size());
-                GpuBoundingBox box{};
-                box.minBound = glm::vec4{worldBox.minBound, 1.0f};
-                box.maxBound = glm::vec4{worldBox.maxBound, 1.0f};
-                box.nodeIndex = static_cast<uint32_t>(node.nodeIndex >= 0 ? node.nodeIndex : 0);
-                box.primitiveIndex = static_cast<uint32_t>(pIdx);
-                box.instanceCount = instCount;
-                cpuBounds_.push_back(box);
+                    const uint32_t instCount =
+                        node.instanceTransforms.empty() ? 1u : static_cast<uint32_t>(node.instanceTransforms.size());
+                    GpuBoundingBox box{};
+                    box.minBound = glm::vec4{worldBox.minBound, 1.0f};
+                    box.maxBound = glm::vec4{worldBox.maxBound, 1.0f};
+                    box.nodeIndex = static_cast<uint32_t>(node.nodeIndex >= 0 ? node.nodeIndex : 0);
+                    box.primitiveIndex = static_cast<uint32_t>(pIdx);
+                    box.instanceCount = instCount;
+                    cpuBounds_.push_back(box);
 
-                DrawIndexedIndirectArgs args{};
-                if (prim.lodLevels[0].indexCount > 0) {
-                    args.indexCount = prim.lodLevels[0].indexCount;
-                    args.firstIndex = prim.lodLevels[0].firstIndex;
-                } else if (!prim.indices.empty()) {
-                    args.indexCount = static_cast<uint32_t>(prim.indices.size());
-                } else {
-                    args.indexCount = static_cast<uint32_t>(prim.vertices.size());
+                    DrawIndexedIndirectArgs args{};
+                    if (prim.lodLevels[0].indexCount > 0) {
+                        args.indexCount = prim.lodLevels[0].indexCount;
+                        args.firstIndex = prim.lodLevels[0].firstIndex;
+                    } else if (!prim.indices.empty()) {
+                        args.indexCount = static_cast<uint32_t>(prim.indices.size());
+                    } else {
+                        args.indexCount = static_cast<uint32_t>(prim.vertices.size());
+                    }
+                    args.instanceCount = instCount;
+                    cpuIndirectArgs_.push_back(args);
                 }
-                args.instanceCount = instCount;
-                cpuIndirectArgs_.push_back(args);
             }
-        }
-        for (const auto& child : node.children) {
-            if (child) {
-                self(self, *child, worldMat, depth + 1u);
-            }
-        }
-    };
-
-    for (const auto& root : scene.rootNodes) {
-        if (root) {
-            collectBounds(collectBounds, *root, glm::mat4{1.0f}, 0u);
-        }
-    }
+        },
+        257u);
 
     primitiveCount_ = cpuBounds_.size();
     if (primitiveCount_ == 0 || !device_ || !device_->IsValid()) {
@@ -337,8 +323,7 @@ void GpuCuller::Dispatch(rhi::CommandEncoder& encoder, const core::Frustum& frus
     uniforms.primitiveCount = static_cast<uint32_t>(primitiveCount_);
 
     device_->WriteBufferValue(uniformBuffer_.Get(), uniforms, 0);
-    const uint32_t zeroCount{0};
-    device_->WriteBufferValue(atomicCounterBuffer_.Get(), zeroCount, 0);
+    encoder.ClearBuffer(atomicCounterBuffer_.Get(), 0, sizeof(uint32_t));
 
     auto pass{encoder.BeginComputePass({.label = "GpuCull_Pass"})};
     if (!pass) {

@@ -57,7 +57,10 @@ public:
     void RenderAABB(rhi::RenderPassEncoder& pass, const core::AABB& aabb, const glm::mat4& viewProj,
                     const glm::vec4& color);
 
-    void ResetFrameOffset() noexcept { aabbFrameByteOffset_ = 0; }
+    void ResetFrameOffset() noexcept {
+        aabbFrameByteOffset_ = 0;
+        aabbUniformSlot_ = 0;
+    }
     [[nodiscard]] bool IsInitialized() const noexcept { return static_cast<bool>(aabbPipeline_); }
 
 private:
@@ -74,8 +77,12 @@ private:
     BufferHandle aabbVertexBuffer_{};
     BufferHandle aabbUniformBuffer_{};
     BindGroupHandle aabbBindGroup_{};
+    static constexpr uint32_t kMaxUniformSlots{16};
+    static constexpr uint32_t kUniformStride{256};
+
     size_t aabbVertexBufferSize_{0};
     size_t aabbFrameByteOffset_{0};
+    uint32_t aabbUniformSlot_{0};
 
     std::vector<AabbVertex> batchedAabbVertices_{};
 };

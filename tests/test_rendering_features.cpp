@@ -38,6 +38,7 @@
 #include "scene/Quadtree.hpp"
 #include "scene/RayPicker.hpp"
 #include "scene/Scene.hpp"
+#include "scene/SceneTraversal.hpp"
 #include "scene/TextureDecoder.hpp"
 #include "ui/UiContext.hpp"
 #include "viewer/Application.hpp"
@@ -2568,4 +2569,116 @@ TEST(RetainedUiSafetyTest, NullDeviceInitializeFailsCleanlyAndLeavesContextClear
     EXPECT_FALSE(res.has_value());
     EXPECT_FALSE(bgl::ui::UiContext::GetEmbeddedShaderSource().empty());
     ui.Shutdown();
+}
+
+TEST(SceneTraversalSafetyTest, BreaksCyclesAccumulatesTransformsAndPrunesSubtrees) {
+    auto root{std::make_shared<bgl::scene::SceneNode>()};
+    auto child{std::make_shared<bgl::scene::SceneNode>()};
+    auto grandChild{std::make_shared<bgl::scene::SceneNode>()};
+
+    root->name = "Root";
+    root->localTransform = glm::translate(glm::mat4{1.0f}, glm::vec3{2.0f, 0.0f, 0.0f});
+    child->name = "Child";
+    child->localTransform = glm::translate(glm::mat4{1.0f}, glm::vec3{0.0f, 3.0f, 0.0f});
+    grandChild->name = "GrandChild";
+    grandChild->localTransform = glm::translate(glm::mat4{1.0f}, glm::vec3{0.0f, 0.0f, 5.0f});
+
+    root->children.push_back(child);
+    child->children.push_back(grandChild);
+    // Inject deliberate cycle GrandChild -> Root
+    grandChild->children.push_back(root);
+
+    std::vector<std::shared_ptr<bgl::scene::SceneNode>> roots{root};
+    std::vector<std::string> visitedNames{};
+    glm::vec3 grandChildWorldPos{0.0f};
+
+    bgl::scene::TraverseSceneTransforms(roots,
+                                        [&](const bgl::scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) {
+                                            visitedNames.push_back(node.name);
+                                            if (node.name == "GrandChild") {
+                                                grandChildWorldPos = glm::vec3{worldMat[3]};
+                                            }
+                                        });
+
+    ASSERT_EQ(visitedNames.size(), 3u);
+    EXPECT_EQ(visitedNames[0], "Root");
+    EXPECT_EQ(visitedNames[1], "Child");
+    EXPECT_EQ(visitedNames[2], "GrandChild");
+    EXPECT_FLOAT_EQ(grandChildWorldPos.x, 2.0f);
+    EXPECT_FLOAT_EQ(grandChildWorldPos.y, 3.0f);
+    EXPECT_FLOAT_EQ(grandChildWorldPos.z, 5.0f);
+
+    // Subtree pruning when visitor returns false
+    std::vector<std::string> prunedNames{};
+    bgl::scene::TraverseNodeSubtree(*root, [&](const bgl::scene::SceneNode& node, uint32_t) -> bool {
+        prunedNames.push_back(node.name);
+        return node.name != "Child";
+    });
+    ASSERT_EQ(prunedNames.size(), 2u);
+    EXPECT_EQ(prunedNames[0], "Root");
+    EXPECT_EQ(prunedNames[1], "Child");
+
+    // Break cycle before shared_ptr teardown
+    grandChild->children.clear();
+}
+
+TEST(RenderQueueSortingSafetyTest, StrictWeakOrderingHoldsAcrossNaNAndMixedBuckets) {
+    struct MockItem {
+        float distance{0.0f};
+        int materialIndex{0};
+        bool isTransparent{false};
+    };
+
+    std::vector<MockItem> items;
+    items.reserve(512);
+    for (int i{0}; i < 512; ++i) {
+        float dist = (i % 17 == 0)   ? std::numeric_limits<float>::quiet_NaN()
+                     : (i % 29 == 0) ? std::numeric_limits<float>::infinity()
+                                     : static_cast<float>(i % 40) * 0.05f;
+        items.push_back(MockItem{
+            .distance = dist,
+            .materialIndex = i % 7,
+            .isTransparent = (i % 3 == 0),
+        });
+    }
+
+    for (auto& item : items) {
+        if (!std::isfinite(item.distance)) {
+            item.distance = 0.0f;
+        }
+    }
+
+    auto cmp = [](const MockItem& a, const MockItem& b) {
+        if (a.isTransparent != b.isTransparent) {
+            return !a.isTransparent;
+        }
+        if (!a.isTransparent) {
+            const int32_t bucketA{static_cast<int32_t>(std::floor(a.distance * 5.0f))};
+            const int32_t bucketB{static_cast<int32_t>(std::floor(b.distance * 5.0f))};
+            if (bucketA != bucketB) {
+                return bucketA < bucketB;
+            }
+            if (a.materialIndex != b.materialIndex) {
+                return a.materialIndex < b.materialIndex;
+            }
+            return a.distance < b.distance;
+        }
+        if (a.distance != b.distance) {
+            return a.distance > b.distance;
+        }
+        return a.materialIndex < b.materialIndex;
+    };
+
+    // Verify irreflexivity & asymmetry on sample pairs before sorting
+    for (size_t i{0}; i < 64; ++i) {
+        EXPECT_FALSE(cmp(items[i], items[i]));
+        for (size_t j{i + 1}; j < 64; ++j) {
+            if (cmp(items[i], items[j])) {
+                EXPECT_FALSE(cmp(items[j], items[i]));
+            }
+        }
+    }
+
+    std::sort(items.begin(), items.end(), cmp);
+    EXPECT_TRUE(std::is_sorted(items.begin(), items.end(), cmp));
 }

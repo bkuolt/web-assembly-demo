@@ -44,8 +44,7 @@ namespace bgl::tests {
     rhi::CommandEncoder enc{"ReadbackTex"};
     enc.CopyTextureToBuffer(
         {.texture = tex, .mipLevel = 0, .origin = {0, 0, 0}, .aspect = rhi::TextureAspect::All},
-        {.buffer = readBufRes->Get(),
-         .layout = {.offset = 0, .bytesPerRow = alignedRowBytes, .rowsPerImage = height}},
+        {.buffer = readBufRes->Get(), .layout = {.offset = 0, .bytesPerRow = alignedRowBytes, .rowsPerImage = height}},
         {.width = width, .height = height, .depthOrArrayLayers = 1});
     dev.Submit(enc);
     dev.WaitIdle();

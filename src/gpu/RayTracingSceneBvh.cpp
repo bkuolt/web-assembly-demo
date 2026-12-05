@@ -5,12 +5,12 @@
 #include "core/Types.hpp"
 #include "gpu/RayTracingScene.hpp"
 #include "scene/Scene.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <limits>
 #include <span>
-#include <unordered_set>
 #include <vector>
 
 namespace bgl::gpu {
@@ -366,69 +366,59 @@ void RayTracingScene::RebuildTlasInternal(const scene::Scene& scene, bool forceU
     instances_.clear();
     tlasNodes_.clear();
 
-    std::unordered_set<const scene::SceneNode*> visitedNodes{};
-    auto appendInstances = [&](auto& self, const std::shared_ptr<scene::SceneNode>& node, const glm::mat4& parentMat,
-                               size_t depth) -> void {
-        if (!node || depth > 256u || !visitedNodes.insert(node.get()).second) {
-            return;
-        }
-        const glm::mat4 worldMat = parentMat * node->localTransform;
-        for (const auto& prim : node->GetPrimitives()) {
-            auto it = primSliceMap_.find(&prim);
-            if (it == primSliceMap_.end() || it->second.triCount == 0u) {
-                continue;
-            }
-            const PrimitiveBlasSlice& slice = it->second;
-            const uint32_t matIdx =
-                (prim.materialIndex >= 0 && (static_cast<size_t>(prim.materialIndex) + 1u) < materials_.size())
-                    ? (static_cast<uint32_t>(prim.materialIndex) + 1u)
-                    : 0u;
-            const auto& rtMat = materials_[matIdx];
-            const uint32_t instFlags = (rtMat.flagsAlpha.z != 0u ? 1u : 0u) | (rtMat.flagsAlpha.w != 0u ? 2u : 0u);
+    scene::TraverseSceneTransforms(
+        scene.rootNodes,
+        [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) {
+            for (const auto& prim : node.GetPrimitives()) {
+                auto it = primSliceMap_.find(&prim);
+                if (it == primSliceMap_.end() || it->second.triCount == 0u) {
+                    continue;
+                }
+                const PrimitiveBlasSlice& slice = it->second;
+                const uint32_t matIdx =
+                    (prim.materialIndex >= 0 && (static_cast<size_t>(prim.materialIndex) + 1u) < materials_.size())
+                        ? (static_cast<uint32_t>(prim.materialIndex) + 1u)
+                        : 0u;
+                const auto& rtMat = materials_[matIdx];
+                const uint32_t instFlags = (rtMat.flagsAlpha.z != 0u ? 1u : 0u) | (rtMat.flagsAlpha.w != 0u ? 2u : 0u);
 
-            auto pushInstance = [&](const glm::mat4& modelMat) {
-                for (int c = 0; c < 4; ++c) {
-                    for (int r = 0; r < 4; ++r) {
-                        if (!std::isfinite(modelMat[c][r])) {
-                            return;
+                auto pushInstance = [&](const glm::mat4& modelMat) {
+                    for (int c = 0; c < 4; ++c) {
+                        for (int r = 0; r < 4; ++r) {
+                            if (!std::isfinite(modelMat[c][r])) {
+                                return;
+                            }
                         }
                     }
-                }
-                const float det = glm::determinant(glm::mat3{modelMat});
-                if (!std::isfinite(det) || std::abs(det) < 1e-24f) {
-                    return;
-                }
-                RtInstance inst{};
-                inst.model = modelMat;
-                inst.invModel = glm::inverse(modelMat);
-                const core::AABB worldBox = slice.localBounds.Transformed(modelMat);
-                inst.aabbMin = worldBox.minBound;
-                inst.aabbMax = worldBox.maxBound;
-                inst.blasRootNode = slice.blasRootNode;
-                inst.materialIdx = matIdx;
-                inst.vertexOffset = slice.vertexOffset;
-                inst.triOffset = slice.triOffset;
-                inst.flags = instFlags;
-                inst.nodeIndex = static_cast<uint32_t>(std::max(0, node->nodeIndex));
-                instances_.push_back(inst);
-            };
+                    const float det = glm::determinant(glm::mat3{modelMat});
+                    if (!std::isfinite(det) || std::abs(det) < 1e-24f) {
+                        return;
+                    }
+                    RtInstance inst{};
+                    inst.model = modelMat;
+                    inst.invModel = glm::inverse(modelMat);
+                    const core::AABB worldBox = slice.localBounds.Transformed(modelMat);
+                    inst.aabbMin = worldBox.minBound;
+                    inst.aabbMax = worldBox.maxBound;
+                    inst.blasRootNode = slice.blasRootNode;
+                    inst.materialIdx = matIdx;
+                    inst.vertexOffset = slice.vertexOffset;
+                    inst.triOffset = slice.triOffset;
+                    inst.flags = instFlags;
+                    inst.nodeIndex = static_cast<uint32_t>(std::max(0, node.nodeIndex));
+                    instances_.push_back(inst);
+                };
 
-            if (!node->instanceTransforms.empty()) {
-                for (const glm::mat4& instLocal : node->instanceTransforms) {
-                    pushInstance(worldMat * instLocal);
+                if (!node.instanceTransforms.empty()) {
+                    for (const glm::mat4& instLocal : node.instanceTransforms) {
+                        pushInstance(worldMat * instLocal);
+                    }
+                } else {
+                    pushInstance(worldMat);
                 }
-            } else {
-                pushInstance(worldMat);
             }
-        }
-        for (const auto& child : node->children) {
-            self(self, child, worldMat, depth + 1u);
-        }
-    };
-
-    for (const auto& root : scene.rootNodes) {
-        appendInstances(appendInstances, root, glm::mat4{1.0f}, 0u);
-    }
+        },
+        257u);
 
     if (!instances_.empty()) {
         const uint32_t instCount = static_cast<uint32_t>(instances_.size());

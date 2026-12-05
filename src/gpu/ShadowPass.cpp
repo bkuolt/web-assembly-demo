@@ -8,10 +8,10 @@
 #include "gpu/DrawHelpers.hpp"
 #include "gpu/Handle.hpp"
 #include "gpu/ShaderManager.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <array>
 #include <span>
-#include <unordered_set>
 #include <utility>
 
 namespace bgl::gpu {
@@ -266,7 +266,8 @@ void ShadowPass::Render(rhi::CommandEncoder& encoder, scene::Scene& scene, const
     const core::Frustum lightFrustum{core::Frustum::FromViewProjection(lightViewProj_)};
     const bool isAnimating{scene.animationPlaying && scene.activeAnimationIndex >= 0};
 
-    auto pushPrimitiveDraw = [&](scene::SceneNode& node, scene::MeshPrimitive& prim, const glm::mat4& worldMat) {
+    auto pushPrimitiveDraw = [&](const scene::SceneNode& node, const scene::MeshPrimitive& prim,
+                                 const glm::mat4& worldMat) {
         if (!prim.gpuVertexBuffer || !prim.gpuBindGroup) {
             return;
         }
@@ -319,34 +320,17 @@ void ShadowPass::Render(rhi::CommandEncoder& encoder, scene::Scene& scene, const
             pushPrimitiveDraw(*vis.node, prims[vis.primitiveIndex], vis.node->worldTransform);
         }
     } else {
-        std::unordered_set<const scene::SceneNode*> visitedNodes{};
-        constexpr size_t kMaxTraversalDepth{256u};
-        auto collectNodeShadow = [&](auto& self, scene::SceneNode& node, const glm::mat4& parentMat,
-                                     size_t depth) -> void {
-            if (depth >= kMaxTraversalDepth || !visitedNodes.insert(&node).second) {
-                return;
-            }
-            const glm::mat4 worldMat{parentMat * node.localTransform};
-            for (auto& prim : node.GetPrimitives()) {
-                const core::AABB worldBox =
-                    !node.instanceTransforms.empty() ? node.worldAABB : prim.boundingBox.Transformed(worldMat);
-                if (worldBox.IsValid() && !lightFrustum.IntersectsAABB(worldBox)) {
-                    continue;
+        scene::TraverseSceneTransforms(
+            scene.rootNodes, [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) {
+                for (const auto& prim : node.GetPrimitives()) {
+                    const core::AABB worldBox =
+                        !node.instanceTransforms.empty() ? node.worldAABB : prim.boundingBox.Transformed(worldMat);
+                    if (worldBox.IsValid() && !lightFrustum.IntersectsAABB(worldBox)) {
+                        continue;
+                    }
+                    pushPrimitiveDraw(node, prim, worldMat);
                 }
-                pushPrimitiveDraw(node, prim, worldMat);
-            }
-            for (const auto& child : node.children) {
-                if (child) {
-                    self(self, *child, worldMat, depth + 1u);
-                }
-            }
-        };
-
-        for (const auto& root : scene.rootNodes) {
-            if (root) {
-                collectNodeShadow(collectNodeShadow, *root, glm::mat4{1.0f}, 0u);
-            }
-        }
+            });
     }
 
     rhi::BindGroupHandle perDrawBg{};

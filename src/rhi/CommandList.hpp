@@ -138,9 +138,9 @@ struct DrawIndexedIndirect {
 };
 
 /** @brief Variant of all commands valid inside a `RenderPassRecord`. */
-using RenderCmd = std::variant<SetRenderPipeline, SetBindGroup, SetVertexBuffer, SetIndexBuffer, SetScissorRect,
-                               SetViewport, SetBlendConstant, SetStencilReference, Draw, DrawIndexed, DrawIndirect,
-                               DrawIndexedIndirect>;
+using RenderCmd =
+    std::variant<SetRenderPipeline, SetBindGroup, SetVertexBuffer, SetIndexBuffer, SetScissorRect, SetViewport,
+                 SetBlendConstant, SetStencilReference, Draw, DrawIndexed, DrawIndirect, DrawIndexedIndirect>;
 
 /** @brief Binds a compute pipeline inside a compute pass. */
 struct SetComputePipeline {

@@ -3,6 +3,7 @@
  * @brief Unit tests for `bgl::rhi` C++23 generational handles, SlotPool ABA safety, PMR CommandEncoder,
  *        runtime backend switching (`Auto`, `Vulkan`, `WebGpu`), and cross-backend compute/render parity.
  */
+#include "helpers/RenderTestHarness.hpp"
 #include "rhi/CommandList.hpp"
 #include "rhi/Descriptors.hpp"
 #include "rhi/Device.hpp"
@@ -12,7 +13,6 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
-#include "helpers/RenderTestHarness.hpp"
 #include <cstring>
 #include <gtest/gtest.h>
 #include <span>
@@ -524,9 +524,9 @@ TEST(RhiTest, WebGpuWriteTextureUnalignedRowPitch) {
     ASSERT_TRUE(readBufRes.has_value()) << readBufRes.error();
 
     rhi::CommandEncoder enc{"CopyTex"};
-    enc.CopyTextureToBuffer({.texture = texRes->Get()},
-                            {.buffer = readBufRes->Get(), .layout = {.offset = 0, .bytesPerRow = 256, .rowsPerImage = 3}},
-                            {5, 3, 1});
+    enc.CopyTextureToBuffer(
+        {.texture = texRes->Get()},
+        {.buffer = readBufRes->Get(), .layout = {.offset = 0, .bytesPerRow = 256, .rowsPerImage = 3}}, {5, 3, 1});
     dev.Submit(enc);
     dev.WaitIdle();
 

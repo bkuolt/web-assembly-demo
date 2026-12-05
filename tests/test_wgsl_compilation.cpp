@@ -60,7 +60,8 @@ TEST(WgslCompilationTest, InvalidWgslIsRejectedByValidation) {
 
     auto bad{dev.CreateShader({
         .label = "InvalidWgsl",
-        .wgsl = "@fragment fn fs_main() -> @location(0) vec4<f32> { let x: non_existent_type = 1; return vec4<f32>(1.0); }",
+        .wgsl =
+            "@fragment fn fs_main() -> @location(0) vec4<f32> { let x: non_existent_type = 1; return vec4<f32>(1.0); }",
         .validate = true,
     })};
     EXPECT_FALSE(bad.has_value());

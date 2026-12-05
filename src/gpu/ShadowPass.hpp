@@ -73,7 +73,7 @@ public:
 
 private:
     struct ShadowDrawItem {
-        scene::MeshPrimitive* prim{nullptr};
+        const scene::MeshPrimitive* prim{nullptr};
         rhi::BindGroupHandle skinBindGroup{};
         uint32_t dynamicOffset{0};
         uint32_t instanceStart{0};

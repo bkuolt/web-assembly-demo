@@ -495,6 +495,7 @@
 
     if (gpuOperational) {
       BglState.backend = 'webgpu';
+      BglWebGpuRenderer.showBBox = Boolean(BglState.isBboxActive);
       const vendorStr = (window.cachedGpuInfo && window.cachedGpuInfo.vendor) ? ` (${window.cachedGpuInfo.vendor})` : '';
       const sub = document.querySelector('.hud-subtitle');
       if (sub) sub.textContent = `Native WebGPU PBR & Wasm Runtime${vendorStr}`;
@@ -540,7 +541,7 @@
     }
     const activeRenderer = getActiveRenderer();
     if (activeRenderer) {
-      activeRenderer.wireframe = BglState.isBboxActive;
+      activeRenderer.showBBox = BglState.isBboxActive;
     }
     BglLogger.log('Engine', `Toggle Bounding Boxes: ${BglState.isBboxActive ? 'ENABLED' : 'DISABLED'}`);
     if (BglState.wasmExports && BglState.wasmExports.bgl_toggle_bbox) {

@@ -33,10 +33,10 @@ struct PreparedDrawBindings {
 /**
  * @brief Populates per-draw transform/skinning/morph uniforms and uploads cached skin matrices when needed.
  */
-inline void PopulatePerDrawMorphAndSkin(rhi::Device* device, scene::MeshPrimitive& prim, const scene::SceneNode* node,
-                                        const glm::mat4& worldMat, const glm::mat4& viewProj,
-                                        const glm::mat4& lightViewProj, uint32_t baseDrawFlags, float lodTransition,
-                                        std::span<const scene::Skin> skins,
+inline void PopulatePerDrawMorphAndSkin(rhi::Device* device, const scene::MeshPrimitive& prim,
+                                        const scene::SceneNode* node, const glm::mat4& worldMat,
+                                        const glm::mat4& viewProj, const glm::mat4& lightViewProj,
+                                        uint32_t baseDrawFlags, float lodTransition, std::span<const scene::Skin> skins,
                                         std::span<const std::shared_ptr<scene::SceneNode>> allNodes,
                                         uint64_t skinFrameId, rhi::BindGroupHandle dummySkinBg,
                                         PreparedDrawBindings& out) noexcept {

@@ -23,8 +23,8 @@
 
 #include <algorithm>
 #include <array>
-#include <cstddef>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string>
@@ -207,6 +207,8 @@ private:
 
     uint32_t width_{1280};
     uint32_t height_{720};
+    bool enableValidation_{false};
+    bool supportsDepthClipControl_{false};
     bool vsync_{true};
     bool enableSurfaceCopySrc_{false};
     bool surfaceNeedsReconfigure_{false};

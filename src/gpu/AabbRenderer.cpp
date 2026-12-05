@@ -7,10 +7,10 @@
 #include "core/MemoryTracker.hpp"
 #include "gpu/Handle.hpp"
 #include "gpu/ShaderManager.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <cstring>
 #include <span>
-#include <unordered_set>
 #include <utility>
 
 namespace bgl::gpu {
@@ -28,6 +28,7 @@ AabbRenderer::AabbRenderer(AabbRenderer&& other) noexcept
       aabbBindGroup_{std::move(other.aabbBindGroup_)},
       aabbVertexBufferSize_{std::exchange(other.aabbVertexBufferSize_, 0)},
       aabbFrameByteOffset_{std::exchange(other.aabbFrameByteOffset_, 0)},
+      aabbUniformSlot_{std::exchange(other.aabbUniformSlot_, 0)},
       batchedAabbVertices_{std::move(other.batchedAabbVertices_)} {}
 
 AabbRenderer& AabbRenderer::operator=(AabbRenderer&& other) noexcept {
@@ -45,6 +46,7 @@ AabbRenderer& AabbRenderer::operator=(AabbRenderer&& other) noexcept {
         aabbBindGroup_ = std::move(other.aabbBindGroup_);
         aabbVertexBufferSize_ = std::exchange(other.aabbVertexBufferSize_, 0);
         aabbFrameByteOffset_ = std::exchange(other.aabbFrameByteOffset_, 0);
+        aabbUniformSlot_ = std::exchange(other.aabbUniformSlot_, 0);
         batchedAabbVertices_ = std::move(other.batchedAabbVertices_);
     }
     return *this;
@@ -52,7 +54,7 @@ AabbRenderer& AabbRenderer::operator=(AabbRenderer&& other) noexcept {
 
 void AabbRenderer::Shutdown() noexcept {
     if (aabbUniformBuffer_) {
-        core::MemoryTracker::Instance().TrackBufferFree(sizeof(AabbUniforms));
+        core::MemoryTracker::Instance().TrackBufferFree(static_cast<size_t>(kMaxUniformSlots) * kUniformStride);
     }
     if (aabbVertexBuffer_) {
         core::MemoryTracker::Instance().TrackBufferFree(aabbVertexBufferSize_);
@@ -66,6 +68,7 @@ void AabbRenderer::Shutdown() noexcept {
     batchedAabbVertices_.clear();
     aabbVertexBufferSize_ = 0;
     aabbFrameByteOffset_ = 0;
+    aabbUniformSlot_ = 0;
     device_ = nullptr;
 }
 
@@ -152,7 +155,7 @@ core::Result<void> AabbRenderer::Initialize(rhi::Device* device, rhi::Format col
     ShaderModuleHandle shaderModule{std::move(*modRes)};
 
     const std::array<rhi::BindGroupLayoutEntry, 1> bglEntries{{
-        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Vertex, false, sizeof(AabbUniforms)),
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Vertex, true, sizeof(AabbUniforms)),
     }};
     auto bglRes = device_->CreateBindGroupLayout({
         .label = "AABB_BindGroupLayout",
@@ -194,9 +197,10 @@ core::Result<void> AabbRenderer::Initialize(rhi::Device* device, rhi::Format col
     aabbVertexBufferSize_ = kInitialVertexBytes;
     core::MemoryTracker::Instance().TrackBufferAlloc(aabbVertexBufferSize_);
 
+    constexpr size_t kTotalUniformBytes{static_cast<size_t>(kMaxUniformSlots) * kUniformStride};
     auto ubRes = device_->CreateBuffer({
         .label = "AABB_Uniforms",
-        .size = sizeof(AabbUniforms),
+        .size = kTotalUniformBytes,
         .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
     });
     if (!ubRes) {
@@ -204,7 +208,7 @@ core::Result<void> AabbRenderer::Initialize(rhi::Device* device, rhi::Format col
         return std::unexpected(ubRes.error());
     }
     aabbUniformBuffer_ = std::move(*ubRes);
-    core::MemoryTracker::Instance().TrackBufferAlloc(sizeof(AabbUniforms));
+    core::MemoryTracker::Instance().TrackBufferAlloc(kTotalUniformBytes);
 
     const std::array<rhi::BindGroupEntry, 1> bgEntries{{
         rhi::BindGroupEntry::Buffer(0, aabbUniformBuffer_.Get(), 0, sizeof(AabbUniforms)),
@@ -282,12 +286,14 @@ void AabbRenderer::FlushAABBLines(rhi::RenderPassEncoder& pass, const glm::mat4&
                          std::span<const AabbVertex>{batchedAabbVertices_.data(), batchedAabbVertices_.size()},
                          writeOffset);
 
+    const uint32_t slot{aabbUniformSlot_ < kMaxUniformSlots ? aabbUniformSlot_++ : (kMaxUniformSlots - 1u)};
+    const uint32_t dynOffset{slot * kUniformStride};
     AabbUniforms uniforms{};
     uniforms.viewProj = viewProj;
-    device_->WriteBufferValue(aabbUniformBuffer_.Get(), uniforms, 0);
+    device_->WriteBufferValue(aabbUniformBuffer_.Get(), uniforms, dynOffset);
 
     pass.SetPipeline(aabbPipeline_.Get());
-    pass.SetBindGroup(0, aabbBindGroup_.Get());
+    pass.SetBindGroup(0, aabbBindGroup_.Get(), std::span<const uint32_t, 1>{&dynOffset, 1});
     pass.SetVertexBuffer(0, aabbVertexBuffer_.Get(), writeOffset, requiredBytes);
     pass.Draw(static_cast<uint32_t>(batchedAabbVertices_.size()), 1, 0, 0);
 
@@ -307,31 +313,14 @@ void AabbRenderer::BatchSceneAABBs(const scene::Scene& scene, bool showSceneAABB
     }
 
     if (showPrimitiveAABBs) {
-        std::unordered_set<const scene::SceneNode*> visitedNodes;
-        constexpr uint32_t kMaxTraversalDepth{256u};
-        auto renderNodeAABBs = [&](auto& self, const scene::SceneNode& node, const glm::mat4& parentTransform,
-                                   uint32_t depth) -> void {
-            if (depth >= kMaxTraversalDepth || !visitedNodes.insert(&node).second) {
-                return;
-            }
-            const glm::mat4 worldMat{parentTransform * node.localTransform};
-            for (const auto& prim : node.GetPrimitives()) {
-                if (prim.boundingBox.IsValid()) {
-                    AppendAABBLines(prim.boundingBox.Transformed(worldMat), glm::vec4{0.2f, 0.85f, 1.0f, 0.8f});
+        scene::TraverseSceneTransforms(
+            scene.rootNodes, [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) {
+                for (const auto& prim : node.GetPrimitives()) {
+                    if (prim.boundingBox.IsValid()) {
+                        AppendAABBLines(prim.boundingBox.Transformed(worldMat), glm::vec4{0.2f, 0.85f, 1.0f, 0.8f});
+                    }
                 }
-            }
-            for (const auto& child : node.children) {
-                if (child) {
-                    self(self, *child, worldMat, depth + 1u);
-                }
-            }
-        };
-
-        for (const auto& rootNode : scene.rootNodes) {
-            if (rootNode) {
-                renderNodeAABBs(renderNodeAABBs, *rootNode, glm::mat4{1.0f}, 0u);
-            }
-        }
+            });
     }
 }
 

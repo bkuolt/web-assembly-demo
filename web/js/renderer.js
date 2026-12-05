@@ -98,10 +98,12 @@
     lastMouseY: 0,
     dragButton: 0,
     wireframe: false,
+    showBBox: false,
     turntable: false,
     turntableSpeed: 0.35,
     lastFrameTime: performance.now(),
     modelBounds: null,
+    _initPromise: null,
 
     mat4: globalThis.BglWebGpuMath.mat4,
 
@@ -110,6 +112,17 @@
     },
 
     async init() {
+      if (this.isActive && this.device) return true;
+      if (this._initPromise) return this._initPromise;
+      this._initPromise = this._initImpl();
+      try {
+        return await this._initPromise;
+      } finally {
+        this._initPromise = null;
+      }
+    },
+
+    async _initImpl() {
       if (this.isActive && this.device) return true;
       this.canvas = document.getElementById('canvas');
       if (!this.canvas) return false;
@@ -380,6 +393,57 @@
           fragment: { module: shaderModule, entryPoint: 'fs_mip', targets: [{ format: 'rgba8unorm' }] },
           primitive: { topology: 'triangle-list' }
         });
+        this.mipmapNormalPipeline = this.device.createRenderPipeline({
+          layout: this.mipmapPipelineLayout,
+          vertex: { module: shaderModule, entryPoint: 'vs_mip' },
+          fragment: { module: shaderModule, entryPoint: 'fs_mip_normal', targets: [{ format: 'rgba8unorm' }] },
+          primitive: { topology: 'triangle-list' }
+        });
+
+        this.bboxBindGroupLayout = this.device.createBindGroupLayout({
+          entries: [
+            { binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform' } }
+          ]
+        });
+        this.bboxPipelineLayout = this.device.createPipelineLayout({
+          bindGroupLayouts: [this.bboxBindGroupLayout]
+        });
+        this.bboxPipeline = this.device.createRenderPipeline({
+          layout: this.bboxPipelineLayout,
+          vertex: {
+            module: shaderModule,
+            entryPoint: 'vs_bbox',
+            buffers: [{
+              arrayStride: 28,
+              attributes: [
+                { shaderLocation: 0, offset: 0, format: 'float32x3' },
+                { shaderLocation: 1, offset: 12, format: 'float32x4' }
+              ]
+            }]
+          },
+          fragment: {
+            module: shaderModule,
+            entryPoint: 'fs_bbox',
+            targets: [{ format: this.format, blend: transparentBlend }]
+          },
+          primitive: { topology: 'line-list' },
+          depthStencil: {
+            format: 'depth24plus',
+            depthWriteEnabled: false,
+            depthCompare: 'less-equal'
+          }
+        });
+        this.bboxUniformBuffer = this.device.createBuffer({
+          size: 512,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        this.bboxBindGroup = this.device.createBindGroup({
+          layout: this.bboxBindGroupLayout,
+          entries: [{ binding: 0, resource: { buffer: this.bboxUniformBuffer } }]
+        });
+        this.bboxVertexBuffer = null;
+        this._bboxVertexCapacityFloats = 0;
+        this._bboxScratchF32 = null;
 
         // Initialize reusable scratch buffers for zero-allocation rendering
         this._scratchProj = this.mat4.create();
@@ -393,6 +457,9 @@
         this._hierarchyVersion = 0;
         this._lastDomTelemetryMs = 0;
         this._sortedPrimitives = [];
+        this._opaquePrimitives = [];
+        this._transparentPrimitives = [];
+        this._frameDrawOrder = [];
 
         this.isActive = true;
         this.initEvents();
@@ -697,6 +764,9 @@
       this.textureCache.clear();
       this.primitives = [];
       this._sortedPrimitives = [];
+      this._opaquePrimitives = [];
+      this._transparentPrimitives = [];
+      this._frameDrawOrder = [];
       this._pendingMipmaps = [];
       this._mipBatchScheduled = false;
       this.nodes = [];
@@ -744,6 +814,22 @@
       this.mipmapBindGroupLayout = null;
       this.mipmapPipelineLayout = null;
       this.mipmapPipeline = null;
+      this.mipmapNormalPipeline = null;
+      if (this.bboxUniformBuffer && this.bboxUniformBuffer.destroy) this.bboxUniformBuffer.destroy();
+      if (this.bboxVertexBuffer && this.bboxVertexBuffer.destroy) this.bboxVertexBuffer.destroy();
+      this.bboxBindGroupLayout = null;
+      this.bboxPipelineLayout = null;
+      this.bboxPipeline = null;
+      this.bboxUniformBuffer = null;
+      this.bboxBindGroup = null;
+      this.bboxVertexBuffer = null;
+      this._bboxVertexCapacityFloats = 0;
+      this._bboxScratchF32 = null;
+      if (this.context && typeof this.context.unconfigure === 'function') {
+        try {
+          this.context.unconfigure();
+        } catch (_) {}
+      }
       this.device = null;
       this.context = null;
       this.adapter = null;
@@ -1166,13 +1252,26 @@
             const hasNormals = normData && normData.length >= vertexCount * 3;
             const hasUvs = uvData && uvData.length >= vertexCount * 2;
             const hasTangents = tanData && tanData.length >= vertexCount * 4;
+            const primLocalMin = [Infinity, Infinity, Infinity];
+            const primLocalMax = [-Infinity, -Infinity, -Infinity];
             const interleaved = new Float32Array(vertexCount * 12);
             for (let i = 0; i < vertexCount; ++i) {
               const base = i * 12;
               const pIdx = i * 3;
-              interleaved[base + 0] = posData[pIdx + 0];
-              interleaved[base + 1] = posData[pIdx + 1];
-              interleaved[base + 2] = posData[pIdx + 2];
+              const px = posData[pIdx + 0];
+              const py = posData[pIdx + 1];
+              const pz = posData[pIdx + 2];
+              interleaved[base + 0] = px;
+              interleaved[base + 1] = py;
+              interleaved[base + 2] = pz;
+              if (Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(pz)) {
+                if (px < primLocalMin[0]) primLocalMin[0] = px;
+                if (py < primLocalMin[1]) primLocalMin[1] = py;
+                if (pz < primLocalMin[2]) primLocalMin[2] = pz;
+                if (px > primLocalMax[0]) primLocalMax[0] = px;
+                if (py > primLocalMax[1]) primLocalMax[1] = py;
+                if (pz > primLocalMax[2]) primLocalMax[2] = pz;
+              }
 
               if (hasNormals) {
                 interleaved[base + 3] = normData[pIdx + 0];
@@ -1256,23 +1355,7 @@
             let localCenter = [0, 0, 0];
             let localRadius = 1.0;
             if (indexData && indexData.length >= 3) {
-              let validIndexData = indexData;
-              let hasOobIndex = false;
-              for (let k = 0; k < indexData.length; ++k) {
-                if (indexData[k] >= vertexCount) {
-                  hasOobIndex = true;
-                  break;
-                }
-              }
-              if (hasOobIndex) {
-                BglLogger.warn('glTF', `Clamping out-of-bounds primitive index (>= ${vertexCount}).`);
-                const cloned = new Uint32Array(indexData.length);
-                for (let k = 0; k < indexData.length; ++k) {
-                  cloned[k] = indexData[k] < vertexCount ? indexData[k] : 0;
-                }
-                validIndexData = cloned;
-              }
-              const lodInfo = this.generateLodData(posData, hasNormals ? normData : null, validIndexData, vertexCount);
+              const lodInfo = this.generateLodData(posData, hasNormals ? normData : null, indexData, vertexCount);
               const gpuIndexData = lodInfo.gpuIndexData;
               indexFormat = lodInfo.indexFormat;
               indexCount = lodInfo.indexCount;
@@ -1417,10 +1500,13 @@
                 indexCount,
                 indexFormat,
                 lodSlices,
+                localMin: primLocalMin[0] <= primLocalMax[0] ? primLocalMin : null,
+                localMax: primLocalMin[0] <= primLocalMax[0] ? primLocalMax : null,
                 localCenter,
                 localRadius,
                 worldCenter: [0, 0, 0],
                 worldRadius: localRadius,
+                _camDistSq: 0,
                 normalMatrix: this.mat4.normalMatrix4(this.mat4.create(), worldMatrix),
                 worldMatrixVersion: -1,
                 vertexCount,
@@ -1499,8 +1585,17 @@
                   }
                 };
 
+                const deleteIfCurrentGen = () => {
+                  if (this._loadGeneration === loadGen) {
+                    this.textureCache.delete(imgIdx);
+                  }
+                };
+
                 if (this.textureCache.has(imgIdx)) {
                   const cached = this.textureCache.get(imgIdx);
+                  if (flagBit === 4) {
+                    cached.isNormal = true;
+                  }
                   if (cached.view) {
                     applyView(cached.view);
                   } else if (cached.waiters) {
@@ -1510,20 +1605,20 @@
                 }
 
                 // Register pending entry immediately to deduplicate concurrent async decodes across primitives
-                this.textureCache.set(imgIdx, { texture: null, view: null, waiters: [applyView] });
+                this.textureCache.set(imgIdx, { texture: null, view: null, waiters: [applyView], isNormal: flagBit === 4 });
 
                 const onImageReady = (bmp) => {
                   try {
                     if (!this.device || this._loadGeneration !== loadGen) {
-                      if (typeof bmp.close === 'function') bmp.close();
-                      this.textureCache.delete(imgIdx);
+                      if (bmp && typeof bmp.close === 'function') bmp.close();
+                      if (!this.device) deleteIfCurrentGen();
                       return;
                     }
                     const maxDim = (this.device.limits && this.device.limits.maxTextureDimension2D) ? this.device.limits.maxTextureDimension2D : 8192;
                     if (!bmp || bmp.width <= 0 || bmp.height <= 0 || bmp.width > maxDim || bmp.height > maxDim) {
                       BglLogger.warn('WebGPU', `Rejected texture #${imgIdx} with invalid dimensions ${bmp ? bmp.width : 0}x${bmp ? bmp.height : 0}.`);
                       if (bmp && typeof bmp.close === 'function') bmp.close();
-                      this.textureCache.delete(imgIdx);
+                      deleteIfCurrentGen();
                       return;
                     }
                     const mipLevelCount = Math.max(1, Math.floor(Math.log2(Math.max(bmp.width, bmp.height))) + 1);
@@ -1538,21 +1633,22 @@
                       { texture: gpuTex, mipLevel: 0 },
                       [bmp.width, bmp.height]
                     );
+                    const prevEntry = this.textureCache.get(imgIdx);
+                    const isNormalMap = (flagBit === 4) || Boolean(prevEntry && prevEntry.isNormal);
                     if (mipLevelCount > 1) {
-                      this.queueMipmapGeneration(gpuTex, bmp.width, bmp.height, mipLevelCount);
+                      this.queueMipmapGeneration(gpuTex, bmp.width, bmp.height, mipLevelCount, isNormalMap);
                     }
                     if (typeof bmp.close === 'function') {
                       bmp.close();
                     }
                     const gpuView = gpuTex.createView();
-                    const prevEntry = this.textureCache.get(imgIdx);
                     const waiters = (prevEntry && prevEntry.waiters) ? prevEntry.waiters : [applyView];
-                    this.textureCache.set(imgIdx, { texture: gpuTex, view: gpuView, waiters: null });
+                    this.textureCache.set(imgIdx, { texture: gpuTex, view: gpuView, waiters: null, isNormal: isNormalMap });
                     for (const fn of waiters) {
                       fn(gpuView);
                     }
                   } catch (texErr) {
-                    this.textureCache.delete(imgIdx);
+                    deleteIfCurrentGen();
                     BglLogger.warn('WebGPU', `Failed to upload texture image #${imgIdx}:`, texErr);
                   }
                 };
@@ -1563,7 +1659,7 @@
                   createImageBitmap(srcObj, opts).then(onImageReady).catch(() => {
                     if (this._loadGeneration !== loadGen) return;
                     createImageBitmap(srcObj).then(onImageReady).catch((err) => {
-                      this.textureCache.delete(imgIdx);
+                      deleteIfCurrentGen();
                       BglLogger.warn('WebGPU', `createImageBitmap failed for image #${imgIdx}:`, err);
                     });
                   });
@@ -1579,14 +1675,14 @@
                     });
                     decodeBitmap(blob);
                   } else {
-                    this.textureCache.delete(imgIdx);
+                    deleteIfCurrentGen();
                   }
                 } else if (typeof imgObj.uri === 'string') {
                   const uriCheck = (globalThis.BglNetwork && globalThis.BglNetwork.validateAssetUrl)
                     ? globalThis.BglNetwork.validateAssetUrl(imgObj.uri, { allowData: true, allowCustomHttps: true })
                     : { ok: /^(?:https:\/\/|assets\/|data:image\/(?:png|jpeg|webp)[;,])/i.test(imgObj.uri.trim()), url: imgObj.uri.trim() };
                   if (!uriCheck.ok) {
-                    this.textureCache.delete(imgIdx);
+                    deleteIfCurrentGen();
                     BglLogger.warn('WebGPU', `Blocked unsafe external texture URI #${imgIdx}: ${uriCheck.reason || 'Disallowed URI'}`);
                   } else {
                     const safeTexUrl = uriCheck.url;
@@ -1597,13 +1693,13 @@
                       decodeBitmap(img);
                     };
                     img.onerror = () => {
-                      this.textureCache.delete(imgIdx);
+                      deleteIfCurrentGen();
                       BglLogger.warn('WebGPU', `Failed to load external texture image #${imgIdx}: ${safeTexUrl}`);
                     };
                     img.src = safeTexUrl;
                   }
                 } else {
-                  this.textureCache.delete(imgIdx);
+                  deleteIfCurrentGen();
                 }
               };
 
@@ -1673,10 +1769,7 @@
     },
 
     rebuildSortedPrimitives() {
-      this._sortedPrimitives = this.primitives.slice().sort((a, b) => {
-        const transA = a.alphaMode === 2 ? 1 : 0;
-        const transB = b.alphaMode === 2 ? 1 : 0;
-        if (transA !== transB) return transA - transB;
+      const compareState = (a, b) => {
         const skinA = a.isSkinned ? 1 : 0;
         const skinB = b.isSkinned ? 1 : 0;
         if (skinA !== skinB) return skinA - skinB;
@@ -1684,7 +1777,21 @@
         const dsB = b.doubleSided ? 1 : 0;
         if (dsA !== dsB) return dsA - dsB;
         return (a.materialIdx || 0) - (b.materialIdx || 0);
-      });
+      };
+      this._opaquePrimitives = [];
+      this._transparentPrimitives = [];
+      for (let i = 0; i < this.primitives.length; ++i) {
+        const p = this.primitives[i];
+        if (p.alphaMode === 2) {
+          this._transparentPrimitives.push(p);
+        } else {
+          this._opaquePrimitives.push(p);
+        }
+      }
+      this._opaquePrimitives.sort(compareState);
+      this._transparentPrimitives.sort(compareState);
+      this._sortedPrimitives = this._opaquePrimitives.concat(this._transparentPrimitives);
+      this._frameDrawOrder = new Array(this._sortedPrimitives.length);
     },
 
     updateNodeHierarchy() {
@@ -1930,7 +2037,8 @@
       this.animationPlaying = !!playing;
     },
 
-    encodeMipmapPasses(encoder, gpuTex, mipLevelCount) {
+    encodeMipmapPasses(encoder, gpuTex, mipLevelCount, isNormalMap = false) {
+      const activePipeline = (isNormalMap && this.mipmapNormalPipeline) ? this.mipmapNormalPipeline : this.mipmapPipeline;
       for (let mip = 1; mip < mipLevelCount; ++mip) {
         const srcView = gpuTex.createView({ baseMipLevel: mip - 1, mipLevelCount: 1 });
         const dstView = gpuTex.createView({ baseMipLevel: mip, mipLevelCount: 1 });
@@ -1949,17 +2057,17 @@
             storeOp: 'store'
           }]
         });
-        pass.setPipeline(this.mipmapPipeline);
+        pass.setPipeline(activePipeline);
         pass.setBindGroup(0, bindGroup);
         pass.draw(3);
         pass.end();
       }
     },
 
-    queueMipmapGeneration(gpuTex, width, height, mipLevelCount) {
+    queueMipmapGeneration(gpuTex, width, height, mipLevelCount, isNormalMap = false) {
       if (!this.device || !this.mipmapPipeline || mipLevelCount <= 1 || typeof this.device.createCommandEncoder !== 'function') return;
       if (!this._pendingMipmaps) this._pendingMipmaps = [];
-      this._pendingMipmaps.push({ gpuTex, mipLevelCount });
+      this._pendingMipmaps.push({ gpuTex, mipLevelCount, isNormalMap: !!isNormalMap });
       if (!this._mipBatchScheduled) {
         this._mipBatchScheduled = true;
         const schedule = typeof queueMicrotask === 'function' ? queueMicrotask : (fn) => Promise.resolve().then(fn);
@@ -1978,7 +2086,7 @@
       try {
         const encoder = this.device.createCommandEncoder();
         for (let i = 0; i < batch.length; ++i) {
-          this.encodeMipmapPasses(encoder, batch[i].gpuTex, batch[i].mipLevelCount);
+          this.encodeMipmapPasses(encoder, batch[i].gpuTex, batch[i].mipLevelCount, batch[i].isNormalMap);
         }
         this.device.queue.submit([encoder.finish()]);
       } catch (mipErr) {
@@ -1986,15 +2094,110 @@
       }
     },
 
-    generateMipmaps(gpuTex, width, height, mipLevelCount) {
+    generateMipmaps(gpuTex, width, height, mipLevelCount, isNormalMap = false) {
       if (!this.device || !this.mipmapPipeline || mipLevelCount <= 1 || typeof this.device.createCommandEncoder !== 'function') return;
       try {
         const encoder = this.device.createCommandEncoder();
-        this.encodeMipmapPasses(encoder, gpuTex, mipLevelCount);
+        this.encodeMipmapPasses(encoder, gpuTex, mipLevelCount, isNormalMap);
         this.device.queue.submit([encoder.finish()]);
       } catch (mipErr) {
         BglLogger.warn('WebGPU', 'Mipmap generation notice:', mipErr);
       }
+    },
+
+    _writeAabbWireframe(dst, off, minX, minY, minZ, maxX, maxY, maxZ, r, g, b, a) {
+      if (!Number.isFinite(minX) || !Number.isFinite(maxX) || minX > maxX) return off;
+      const writeEdge = (x0, y0, z0, x1, y1, z1) => {
+        dst[off] = x0; dst[off + 1] = y0; dst[off + 2] = z0;
+        dst[off + 3] = r; dst[off + 4] = g; dst[off + 5] = b; dst[off + 6] = a;
+        dst[off + 7] = x1; dst[off + 8] = y1; dst[off + 9] = z1;
+        dst[off + 10] = r; dst[off + 11] = g; dst[off + 12] = b; dst[off + 13] = a;
+        off += 14;
+      };
+      writeEdge(minX, minY, minZ, maxX, minY, minZ);
+      writeEdge(maxX, minY, minZ, maxX, minY, maxZ);
+      writeEdge(maxX, minY, maxZ, minX, minY, maxZ);
+      writeEdge(minX, minY, maxZ, minX, minY, minZ);
+      writeEdge(minX, maxY, minZ, maxX, maxY, minZ);
+      writeEdge(maxX, maxY, minZ, maxX, maxY, maxZ);
+      writeEdge(maxX, maxY, maxZ, minX, maxY, maxZ);
+      writeEdge(minX, maxY, maxZ, minX, maxY, minZ);
+      writeEdge(minX, minY, minZ, minX, maxY, minZ);
+      writeEdge(maxX, minY, minZ, maxX, maxY, minZ);
+      writeEdge(maxX, minY, maxZ, maxX, maxY, maxZ);
+      writeEdge(minX, minY, maxZ, minX, maxY, maxZ);
+      return off;
+    },
+
+    encodeBBoxOverlay(pass, viewProj) {
+      if (!this.bboxPipeline || !this.bboxUniformBuffer || !this.bboxBindGroup) return;
+      const maxBoxes = 1 + this.primitives.length;
+      const neededFloats = maxBoxes * 24 * 7;
+      if (neededFloats <= 0) return;
+      if (!this._bboxScratchF32 || this._bboxVertexCapacityFloats < neededFloats || !this.bboxVertexBuffer) {
+        const capFloats = Math.max(neededFloats, 256 * 7);
+        this._bboxScratchF32 = new Float32Array(capFloats);
+        this._bboxVertexCapacityFloats = capFloats;
+        if (this.bboxVertexBuffer && this.bboxVertexBuffer.destroy) {
+          this.bboxVertexBuffer.destroy();
+        }
+        this.bboxVertexBuffer = this.device.createBuffer({
+          size: capFloats * 4,
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+      }
+
+      const dst = this._bboxScratchF32;
+      let off = 0;
+      if (this.modelBounds && this.modelBounds.minBound && this.modelBounds.maxBound) {
+        const sbMin = this.modelBounds.minBound;
+        const sbMax = this.modelBounds.maxBound;
+        off = this._writeAabbWireframe(dst, off, sbMin[0], sbMin[1], sbMin[2], sbMax[0], sbMax[1], sbMax[2], 1.0, 0.84, 0.0, 0.95);
+      }
+
+      for (let i = 0; i < this.primitives.length; ++i) {
+        const prim = this.primitives[i];
+        const m = prim.modelMatrix;
+        if (!m) continue;
+        if (prim.localMin && prim.localMax) {
+          const lMin = prim.localMin;
+          const lMax = prim.localMax;
+          let wMinX = m[12], wMinY = m[13], wMinZ = m[14];
+          let wMaxX = wMinX, wMaxY = wMinY, wMaxZ = wMinZ;
+          const ax0 = m[0] * lMin[0], bx0 = m[0] * lMax[0];
+          wMinX += ax0 < bx0 ? ax0 : bx0; wMaxX += ax0 < bx0 ? bx0 : ax0;
+          const ay0 = m[1] * lMin[0], by0 = m[1] * lMax[0];
+          wMinY += ay0 < by0 ? ay0 : by0; wMaxY += ay0 < by0 ? by0 : ay0;
+          const az0 = m[2] * lMin[0], bz0 = m[2] * lMax[0];
+          wMinZ += az0 < bz0 ? az0 : bz0; wMaxZ += az0 < bz0 ? bz0 : az0;
+          const ax1 = m[4] * lMin[1], bx1 = m[4] * lMax[1];
+          wMinX += ax1 < bx1 ? ax1 : bx1; wMaxX += ax1 < bx1 ? bx1 : ax1;
+          const ay1 = m[5] * lMin[1], by1 = m[5] * lMax[1];
+          wMinY += ay1 < by1 ? ay1 : by1; wMaxY += ay1 < by1 ? by1 : ay1;
+          const az1 = m[6] * lMin[1], bz1 = m[6] * lMax[1];
+          wMinZ += az1 < bz1 ? az1 : bz1; wMaxZ += az1 < bz1 ? bz1 : az1;
+          const ax2 = m[8] * lMin[2], bx2 = m[8] * lMax[2];
+          wMinX += ax2 < bx2 ? ax2 : bx2; wMaxX += ax2 < bx2 ? bx2 : ax2;
+          const ay2 = m[9] * lMin[2], by2 = m[9] * lMax[2];
+          wMinY += ay2 < by2 ? ay2 : by2; wMaxY += ay2 < by2 ? by2 : ay2;
+          const az2 = m[10] * lMin[2], bz2 = m[10] * lMax[2];
+          wMinZ += az2 < bz2 ? az2 : bz2; wMaxZ += az2 < bz2 ? bz2 : az2;
+          off = this._writeAabbWireframe(dst, off, wMinX, wMinY, wMinZ, wMaxX, wMaxY, wMaxZ, 0.2, 0.85, 1.0, 0.82);
+        } else if (prim.worldCenter && prim.worldRadius > 0) {
+          const wc = prim.worldCenter;
+          const r = prim.worldRadius;
+          off = this._writeAabbWireframe(dst, off, wc[0] - r, wc[1] - r, wc[2] - r, wc[0] + r, wc[1] + r, wc[2] + r, 0.2, 0.85, 1.0, 0.82);
+        }
+      }
+
+      const vertexCount = Math.floor(off / 7);
+      if (vertexCount <= 0) return;
+      this.device.queue.writeBuffer(this.bboxUniformBuffer, 0, viewProj);
+      this.device.queue.writeBuffer(this.bboxVertexBuffer, 0, dst, 0, off);
+      pass.setPipeline(this.bboxPipeline);
+      pass.setBindGroup(0, this.bboxBindGroup);
+      pass.setVertexBuffer(0, this.bboxVertexBuffer);
+      pass.draw(vertexCount);
     },
 
     stepFrame(time) {
@@ -2211,23 +2414,11 @@
       let frameTotalTris = 0;
       const frameLodCounts = [0, 0, 0, 0];
       const hierarchyVer = this._hierarchyVersion || 0;
-      const drawList = (this._sortedPrimitives && this._sortedPrimitives.length === this.primitives.length)
-        ? this._sortedPrimitives
-        : this.primitives;
+      const isSrgbSurface = typeof this.format === 'string' && this.format.endsWith('-srgb');
 
-      let lastPipeline = null;
-      let lastBg0 = null;
-      let lastBg1 = null;
-      let lastVb0 = null;
-      let lastVb1 = null;
-      let lastIb = null;
-      let lastIbFmt = null;
-
-      for (let i = 0; i < drawList.length; ++i) {
-        const prim = drawList[i];
-        const m = prim.modelMatrix;
-
+      const updatePrimWorldState = (prim) => {
         if (prim.worldMatrixVersion !== hierarchyVer || !prim.normalMatrix || !prim.worldCenter) {
+          const m = prim.modelMatrix;
           if (!prim.normalMatrix) prim.normalMatrix = this.mat4.create();
           if (!prim.worldCenter) prim.worldCenter = [0, 0, 0];
           this.mat4.normalMatrix4(prim.normalMatrix, m);
@@ -2241,6 +2432,66 @@
           prim.worldRadius = (prim.localRadius || 1.0) * Math.max(sx, sy, sz, 0.001);
           prim.worldMatrixVersion = hierarchyVer;
         }
+      };
+
+      let drawList = (this._sortedPrimitives && this._sortedPrimitives.length === this.primitives.length)
+        ? this._sortedPrimitives
+        : this.primitives;
+
+      const opaques = this._opaquePrimitives;
+      const transparents = this._transparentPrimitives;
+      if (opaques && transparents && (opaques.length + transparents.length === this.primitives.length) && transparents.length > 0) {
+        for (let t = 0; t < transparents.length; ++t) {
+          const tp = transparents[t];
+          updatePrimWorldState(tp);
+          const dx = eye[0] - tp.worldCenter[0];
+          const dy = eye[1] - tp.worldCenter[1];
+          const dz = eye[2] - tp.worldCenter[2];
+          const dSq = dx * dx + dy * dy + dz * dz;
+          tp._camDistSq = Number.isFinite(dSq) ? dSq : 0;
+        }
+        // In-place insertion sort back-to-front (zero closure/array allocations per frame)
+        for (let t = 1; t < transparents.length; ++t) {
+          const key = transparents[t];
+          const keyDist = key._camDistSq;
+          const keyMat = key.materialIdx || 0;
+          let j = t - 1;
+          while (j >= 0) {
+            const prev = transparents[j];
+            const prevDist = prev._camDistSq;
+            if (prevDist > keyDist || (prevDist === keyDist && (prev.materialIdx || 0) <= keyMat)) {
+              break;
+            }
+            transparents[j + 1] = prev;
+            --j;
+          }
+          transparents[j + 1] = key;
+        }
+        if (!this._frameDrawOrder || this._frameDrawOrder.length !== this.primitives.length) {
+          this._frameDrawOrder = new Array(this.primitives.length);
+        }
+        let outIdx = 0;
+        for (let o = 0; o < opaques.length; ++o) {
+          this._frameDrawOrder[outIdx++] = opaques[o];
+        }
+        for (let t = 0; t < transparents.length; ++t) {
+          this._frameDrawOrder[outIdx++] = transparents[t];
+        }
+        drawList = this._frameDrawOrder;
+      }
+
+      let lastPipeline = null;
+      let lastBg0 = null;
+      let lastBg1 = null;
+      let lastVb0 = null;
+      let lastVb1 = null;
+      let lastIb = null;
+      let lastIbFmt = null;
+
+      for (let i = 0; i < drawList.length; ++i) {
+        const prim = drawList[i];
+        const m = prim.modelMatrix;
+        updatePrimWorldState(prim);
 
         const wc = prim.worldCenter;
         const worldRadius = prim.worldRadius;
@@ -2286,7 +2537,7 @@
         uboF32[71] = baseOff[1];
 
         uboU32[0] = prim.flags;
-        uboU32[1] = this.wireframe ? 1 : 0;
+        uboU32[1] = (this.wireframe ? 1 : 0) | (isSrgbSurface ? 2 : 0);
         uboU32[2] = prim.doubleSided ? 1 : 0;
         uboU32[3] = prim.alphaMode;
 
@@ -2393,6 +2644,10 @@
             }
           }
         }
+      }
+
+      if (this.showBBox) {
+        this.encodeBBoxOverlay(pass, viewProj);
       }
 
       pass.end();

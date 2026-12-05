@@ -174,7 +174,7 @@ struct MeshPrimitive {
     std::array<std::vector<uint32_t>, 4> lodIndices{};
     std::array<LodSubMesh, 4> lodLevels{};
     std::vector<MorphTarget> morphTargets{};
-    bool morphDirty{false};
+    mutable bool morphDirty{false};
     core::AABB boundingBox{};
     int materialIndex{-1};
 

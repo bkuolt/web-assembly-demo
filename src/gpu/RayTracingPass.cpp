@@ -6,6 +6,7 @@
 #include "core/Log.hpp"
 #include "gpu/PipelineHelpers.hpp"
 #include "scene/Scene.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -15,7 +16,6 @@
 #include <span>
 #include <string>
 #include <string_view>
-#include <unordered_set>
 
 namespace bgl::gpu {
 
@@ -81,36 +81,28 @@ void RayTracingPass::PopulateUniformTemplate(RtPassUniforms& out, const scene::S
     if (scene) {
         uint32_t pCount{0u};
         bool hasExplicitDir{false};
-        std::unordered_set<const scene::SceneNode*> visitedNodes;
-        constexpr uint32_t kMaxTraversalDepth{256u};
-        auto collect = [&](auto& self, const std::shared_ptr<scene::SceneNode>& node, const glm::mat4& parentMat,
-                           uint32_t depth) -> void {
-            if (!node || pCount >= 4u || depth >= kMaxTraversalDepth || !visitedNodes.insert(node.get()).second) {
-                return;
-            }
-            const glm::mat4 worldMat{parentMat * node->localTransform};
-            if (node->lightIndex >= 0 && static_cast<size_t>(node->lightIndex) < scene->lights.size()) {
-                const auto& l{scene->lights[static_cast<size_t>(node->lightIndex)]};
-                const glm::vec3 worldPos{glm::vec3{worldMat[3]}};
-                const glm::vec3 rawDir{glm::vec3{worldMat * glm::vec4{0.0f, 0.0f, -1.0f, 0.0f}}};
-                const glm::vec3 dirToTarget =
-                    (glm::length(rawDir) > 1e-5f) ? glm::normalize(rawDir) : glm::vec3{0.0f, -1.0f, 0.0f};
-                if (l.type == scene::LightType::Directional) {
-                    out.lightsPos[pCount] = glm::vec4{-dirToTarget, 0.0f};
-                    hasExplicitDir = true;
-                } else {
-                    out.lightsPos[pCount] = glm::vec4{worldPos, (l.type == scene::LightType::Point) ? 1.0f : 2.0f};
+        scene::TraverseSceneTransforms(
+            scene->rootNodes, [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) -> bool {
+                if (pCount >= 4u) {
+                    return false;
                 }
-                out.lightsCol[pCount] = glm::vec4{l.color * l.intensity, l.range};
-                ++pCount;
-            }
-            for (const auto& c : node->children) {
-                self(self, c, worldMat, depth + 1u);
-            }
-        };
-        for (const auto& r : scene->rootNodes) {
-            collect(collect, r, glm::mat4{1.0f}, 0u);
-        }
+                if (node.lightIndex >= 0 && static_cast<size_t>(node.lightIndex) < scene->lights.size()) {
+                    const auto& l{scene->lights[static_cast<size_t>(node.lightIndex)]};
+                    const glm::vec3 worldPos{glm::vec3{worldMat[3]}};
+                    const glm::vec3 rawDir{glm::vec3{worldMat * glm::vec4{0.0f, 0.0f, -1.0f, 0.0f}}};
+                    const glm::vec3 dirToTarget =
+                        (glm::length(rawDir) > 1e-5f) ? glm::normalize(rawDir) : glm::vec3{0.0f, -1.0f, 0.0f};
+                    if (l.type == scene::LightType::Directional) {
+                        out.lightsPos[pCount] = glm::vec4{-dirToTarget, 0.0f};
+                        hasExplicitDir = true;
+                    } else {
+                        out.lightsPos[pCount] = glm::vec4{worldPos, (l.type == scene::LightType::Point) ? 1.0f : 2.0f};
+                    }
+                    out.lightsCol[pCount] = glm::vec4{l.color * l.intensity, l.range};
+                    ++pCount;
+                }
+                return pCount < 4u;
+            });
         if (pCount == 0u && !scene->lights.empty()) {
             for (const auto& l : scene->lights) {
                 if (pCount >= 4u) {
@@ -230,11 +222,11 @@ void RayTracingPass::RenderGBufferPass(rhi::CommandEncoder& encoder, scene::Scen
         if (!node) {
             continue;
         }
-        auto prims{const_cast<scene::SceneNode*>(node)->GetPrimitives()};
+        auto prims{node->GetPrimitives()};
         if (primIdx >= prims.size()) {
             continue;
         }
-        scene::MeshPrimitive& prim{prims[primIdx]};
+        const scene::MeshPrimitive& prim{prims[primIdx]};
         if (!prim.gpuVertexBuffer || !prim.gpuBindGroup) {
             continue;
         }
@@ -426,7 +418,8 @@ void RayTracingPass::ExecutePrePass(rhi::CommandEncoder& encoder, const RayTraci
 void RayTracingPass::ExecutePostOpaque(rhi::CommandEncoder& encoder, const RayTracingScene& rtScene,
                                        rhi::TextureViewHandle hdrResolveView, const glm::mat4& viewProj,
                                        const glm::vec3& cameraPos, const glm::vec3& sunDir, float solarElev,
-                                       float envRotation, uint32_t viewportW, uint32_t viewportH) {
+                                       float envRotation, uint32_t viewportW, uint32_t viewportH,
+                                       const scene::Scene* scene) {
     if (!initialized_ || !device_ || !device_->IsValid() || !config_.enabled || config_.pathTracing ||
         !hdrResolveView || !rtScene.IsReady()) {
         return;
@@ -444,7 +437,7 @@ void RayTracingPass::ExecutePostOpaque(rhi::CommandEncoder& encoder, const RayTr
         }
 
         RtPassUniforms reflUbo{};
-        PopulateUniformTemplate(reflUbo, nullptr, viewProj, cameraPos, sunDir, solarElev, envRotation, fullWidth_,
+        PopulateUniformTemplate(reflUbo, scene, viewProj, cameraPos, sunDir, solarElev, envRotation, fullWidth_,
                                 fullHeight_);
         WriteAtrousUniformBlock(8u, reflUbo);
         device_->WriteBufferBytes(

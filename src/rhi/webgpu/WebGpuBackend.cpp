@@ -8,6 +8,8 @@
 #if defined(BGL_PLATFORM_NATIVE)
 
 #include <atomic>
+#include <chrono>
+#include <thread>
 
 namespace bgl::rhi::wgpu_backend {
 
@@ -132,6 +134,9 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     wgpuInstanceRequestAdapter(instance_.Get(), &adapterOpts, adapterCb);
     for (int i{0}; !adapterReq.done.load(std::memory_order_acquire) && i < 1000; ++i) {
         wgpuInstanceProcessEvents(instance_.Get());
+        if (!adapterReq.done.load(std::memory_order_acquire)) {
+            std::this_thread::sleep_for(std::chrono::microseconds(100));
+        }
     }
     if (!adapterReq.adapter) {
         return std::unexpected("Failed to acquire suitable WebGPU hardware adapter");
@@ -159,6 +164,10 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     if (wgpuAdapterHasFeature(adapter_.Get(), WGPUFeatureName_TimestampQuery)) {
         requestedFeatures.push_back(WGPUFeatureName_TimestampQuery);
         caps_.supportsTimestampQueries = true;
+    }
+    if (wgpuAdapterHasFeature(adapter_.Get(), WGPUFeatureName_DepthClipControl)) {
+        requestedFeatures.push_back(WGPUFeatureName_DepthClipControl);
+        supportsDepthClipControl_ = true;
     }
     const auto subgroupFeat{static_cast<WGPUFeatureName>(WGPUNativeFeature_Subgroup)};
     if (wgpuAdapterHasFeature(adapter_.Get(), subgroupFeat)) {
@@ -253,6 +262,7 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     }
     caps_.supportsDesktopRayTracing = (caps_.maxStorageBuffersPerShaderStage >= 7u);
 
+    enableValidation_ = config.enableValidation;
     vsync_ = config.vsync;
     enableSurfaceCopySrc_ = config.enableSurfaceCopySrc;
 
@@ -299,6 +309,9 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     wgpuAdapterRequestDevice(adapter_.Get(), &devDesc, devCb);
     for (int i{0}; !devReq.done.load(std::memory_order_acquire) && i < 1000; ++i) {
         wgpuInstanceProcessEvents(instance_.Get());
+        if (!devReq.done.load(std::memory_order_acquire)) {
+            std::this_thread::sleep_for(std::chrono::microseconds(100));
+        }
     }
     if (!devReq.device) {
         return std::unexpected("Failed to create WebGPU logical device");

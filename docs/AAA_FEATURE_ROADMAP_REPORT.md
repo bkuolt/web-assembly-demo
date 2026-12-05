@@ -1,98 +1,94 @@
 # bgl-Engine AAA Feature Roadmap & Module Architecture Report
 
-**Stand:** 2026-12-05 | **Basis:** Commit `50f1738` (`RHI-01..08`, `TEST-01..03`, `SceneTraversal`, `Owned*`-Handles, `WGSL_SHADER_CONTRACTS.md`, `ADR 0001..0003`)
+**Date:** 2026-12-05 | **Baseline:** `v1.4.0+` (`bgl::rhi` Vulkan 1.3 & WebGPU, `SceneTraversal`, `Owned*` RHI handles, `RenderTestHarness`, `WGSL_SHADER_CONTRACTS.md`, `ADR 0001..0003`)
 
-Dieses Dokument beschreibt die vollständige **AAA-Feature-Roadmap** für die Gesamt-App (`bgl_viewer` & Web-Viewer) sowie jedes einzelne Engine-Modul (`bgl_rhi`, `bgl_gpu`, `bgl_scene`, `bgl_ui`, `bgl_engine`, `bgl_audio`, `web/js` & `wasm`, `tests` & `CI`). Jedes Feature enthält Architektur-Spezifikation, Ziel-Dateien, Abhängigkeiten und messbare Akzeptanzkriterien.
-
----
-
-## 1. Gesamt-App (`apps/viewer/` & `web/`)
-
-### 1.1 Live-Material- & PostFX-Inspector
-- **Ziel:** Echtzeit-Debugging und Feintuning von PBR-Materialien (`baseColor`, `metallic`, `roughness`, `clearcoat`, `transmission`, `ior`, `sheen`) sowie Post-Processing-Parametern (Tonemapper: Khronos PBR Neutral / AgX / ACES, Exposure, Bloom-Threshold, Vignette, Film Grain) direkt im Studio-UI.
-- **Technik:** Dirty-Flag-Synchronisation auf `MaterialUniforms` (256B Stride) mit `WriteBuffer` ohne Pipeline-Rebuild; Export als JSON-Preset oder `.glb`-Patch.
-- **Akzeptanzkriterium:** Parameter-Änderung im UI wirkt innerhalb von 1 Frame ohne Frame-Drop oder Pipeline-Stutter.
-
-### 1.2 GPU-Profiler & Render-Pass-Visualizer
-- **Ziel:** Sichtbarkeit über GPU-Framezeit pro Pass (`DepthPrepass`, `ShadowCSM`, `OpaquePBR`, `GTAO`, `SSR`, `TAA`, `Bloom`, `Tonemap`) sowie Debug-View-Modi (Lit, Albedo, WorldNormals, MetallicRoughness, Overdraw, MotionVectors).
-- **Technik:** Ringpuffer aus `rhi::QuerySet` (Timestamp) + `ResolveQuerySet` -> `MapReadAsync` mit `timestampPeriodNs` Umrechnung.
-- **Akzeptanzkriterium:** `< 0.1 ms` CPU-Overhead; 0 Main-Thread-Stalls durch asynchrone Readbacks.
-
-### 1.3 Turntable- & High-Res-Screenshot-Studio
-- **Ziel:** Deterministische 4K/8K-Offscreen-Renders über TAA-Supersampling + automatische Kamera-Turntable-Presets und `KHR_materials_variants`-Umschaltung.
-- **Technik:** `RenderTestHarness`-ähnlicher Offscreen-Target-Pfad mit `CopyTextureToBuffer` -> PNG/EXR-Export.
+This report outlines the **AAA Feature & Architecture Roadmap** across the full application (`bgl_viewer` and the browser WebGPU viewer) and every engine subsystem (`bgl_rhi`, `bgl_gpu`, `bgl_scene`, `bgl_ui`, `bgl_engine`, `bgl_audio`, `web/js` & `wasm`, and `tests` / `CI`). Each item defines the architectural goal, implementation strategy, and measurable acceptance criteria.
 
 ---
 
-## 2. Modul `bgl_rhi` (`src/rhi/`)
+## 1. Application Layer (`apps/viewer/` & `web/`)
 
-| Feature | Beschreibung | Priorität |
+### 1.1 Live Material & Post-FX Inspector
+- **Goal:** Real-time inspection and tuning of glTF PBR material properties (`baseColor`, `metallic`, `roughness`, `clearcoat`, `transmission`, `ior`, `sheen`) and post-processing controls (tonemapper: Khronos PBR Neutral / AgX / ACES, exposure, bloom threshold, vignette, film grain) directly inside the Studio UI.
+- **Design:** Dirty-flag synchronization on 256-byte `MaterialUniforms` via `Device::WriteBuffer` without pipeline rebuilds, plus JSON preset export.
+- **Acceptance Criteria:** UI parameter edits apply within 1 frame with zero pipeline stutter.
+
+### 1.2 GPU Pass Profiler & Diagnostic Views
+- **Goal:** Per-pass GPU frame timing (`ShadowPass`, `RT PrePass`, `OpaquePBR`, `GTAO`, `SSR`, `Bloom`, `Tonemap`, `UI`) alongside diagnostic render modes (`Lit`, `LOD Heatmap`, `World Normals`, `Metallic/Roughness/AO`, `UV Checker`, `Clay + Wireframe`, `Cel`).
+- **Design:** Triple-buffered `rhi::QuerySet` timestamp ring (`ResolveQuerySet` -> non-blocking `MapReadAsync`) scaled by `timestampPeriodNs`.
+- **Acceptance Criteria:** `< 0.1 ms` CPU overhead and zero main-thread stalls.
+
+### 1.3 High-Resolution Offscreen Capture & Material Variants
+- **Goal:** Deterministic 4K/8K supersampled offscreen captures, automated camera turntable presets, and `KHR_materials_variants` switching.
+- **Design:** Offscreen `RGBA16Float` + post-process target path using `CopyTextureToBuffer` -> PNG/EXR export.
+
+---
+
+## 2. `bgl_rhi` Module (`src/rhi/`)
+
+| Feature | Architectural Description | Priority |
 | :--- | :--- | :---: |
-| **Render Bundles (`WGPURenderBundle`)** | Einmaliges Aufzeichnen statischer Draw-Calls in ein `RenderBundle`, Replay in `O(1)` pro Frame. | Hoch |
-| **Async Timestamp- & Occlusion-Ring** | `QueryRing<N=3>` kapselt `QuerySet` + `MapReadAsync` für non-blocking GPU-Timings & Occlusion-Queries. | Hoch |
-| **Subgroup- & Compute-Atomics-Flags** | `DeviceCapabilities::supportsSubgroups` sauber in `WebGpuBackend` & `VulkanBackend` verdrahten. | Mittel |
-| **Bindless-Fallback-Policy** | Klare Trennung zwischen Standard-WebGPU (`<= 16` Sampled Textures) und Native-Bindless (`binding_array`). | Hoch |
+| **Completed RHI Hardening** | 4-byte tail-safe `WriteBuffer`, automatic 256-byte row-pitch staging in `WriteTexture`, ref-counted `MapReadAsync` (`wgpuBufferAddRef`), validation-gated error scopes, `DepthClipControl` negotiation, `ClearBuffer`, and `Draw(Indexed)Indirect`. | Done |
+| **Render Bundles (`WGPURenderBundle`)** | Record static opaque draw packets once into reusable `RenderBundle` handles and replay them in `O(1)` CPU time per frame. | High |
+| **Async Timestamp & Occlusion Query Ring** | `QueryRing<N=3>` encapsulating `QuerySet` + `MapReadAsync` for non-blocking per-pass GPU timings and hardware occlusion queries. | High |
+| **Subgroup Capability Negotiation** | Expose `DeviceCapabilities::supportsSubgroups` across `VulkanBackend` and `WebGpuBackend` for wave-accelerated light/tile culling. | Medium |
 
 ---
 
-## 3. Modul `bgl_gpu` (`src/gpu/` & `src/gpu/shaders/`)
+## 3. `bgl_gpu` Module (`src/gpu/` & `src/gpu/shaders/`)
 
 ### 3.1 4-Cascade Shadow Maps (Texel-Snapped CSM)
-- **Problem:** Einzelne Shadow-Map flimmert bei Kamerabewegung und ist im Nahbereich pixelig.
-- **Lösung:** `Depth32Float` `2DArray` (4 Layer), Practical Split (`lambda = 0.75`), Light-Space Texel-Snapping, 10% Cascade-Blend und 16-Tap Rotated Poisson PCF via `textureSampleCompareLevel`.
+- **Motivation:** Single directional shadow maps lose near-field texel density across large scenes.
+- **Design:** `Depth32Float` `2DArray` (4 cascades), practical logarithmic-uniform split (`lambda = 0.75`), light-space texel snapping, 10% cascade blend band, and 16-tap rotated Poisson PCF via `textureSampleCompareLevel`.
 
-### 3.2 Temporal Anti-Aliasing (TAA) + Motion Vector Buffer
-- **Problem:** Specular-Aliasing und Subpixel-Flimmern bei Bewegung.
-- **Lösung:** Halton(2,3) Subpixel-Jitter, `RG16Float` unjittered Motion Vectors (`prevClip - currClip`), `taa.wgsl` mit 3x3 Velocity-Dilation, Catmull-Rom History-Sampling, YCoCg Variance-Clipping und Tonemap-Luma-Weighting.
+### 3.2 Temporal Anti-Aliasing (TAA) & Motion Vectors
+- **Motivation:** Eliminate subpixel specular aliasing and geometric shimmering under camera/animation motion.
+- **Design:** Halton(2,3) projection jitter, `RG16Float` unjittered motion vectors (`prevClip - currClip`), 3x3 velocity dilation, Catmull-Rom history sampling, and YCoCg variance clipping.
 
-### 3.3 256-Bin Luminanz-Histogramm Auto-Exposure
-- **Problem:** Bisheriges 8x8-Pixel-Grid (64 Pixel) flackert bei kleinen Lichtern.
-- **Lösung:** `auto_exposure.wgsl` (`16x16` Workgroup-Shared `localHist[256]`) -> `auto_exposure_avg.wgsl` (`256x1x1` Perzentil-Mittelung + zeitliche Glättung `1 - exp(-dt * speed)`).
+### 3.3 256-Bin Luminance Histogram Auto-Exposure
+- **Design:** Two-dispatch compute histogram (`16x16` workgroup-shared `localHist[256]` -> `256x1x1` percentile average with exponential temporal adaptation `1 - exp(-dt * speed)`).
 
-### 3.4 Roughness-Aware Hi-Z SSR & Physikalisch korrektes GTAO
-- **Lösung:** Opaque Depth-Prepass -> `hiz_downsample.wgsl` + `GTAO` -> Opaque PBR (`CompareOp::Equal`, GTAO moduliert nur `diffuseIBL` & `specularIBL` in `pbr.wgsl`) -> `ssr.wgsl` (Hi-Z Raymarch + Binary Refinement + energieerhaltendes `mix`).
+### 3.4 Roughness-Aware Hi-Z SSR & Ambient-Only GTAO
+- **Design:** Hierarchical depth pyramid (`hiz_downsample.wgsl`), half-resolution screen-space GTAO modulating ambient IBL diffuse/specular terms, and Hi-Z raymarched screen-space reflections with binary refinement.
 
-### 3.5 GPU-Driven Rendering (`DrawIndexedIndirect` + Clustered Forward+)
-- **Lösung:** `GpuCuller` schreibt `DrawIndexedIndirectArgs` (`baseVertex: i32`) in `Storage | Indirect`-Buffer; `cluster_build.wgsl` + `cluster_cull.wgsl` (`16x9x24` Froxel-Grid) für 256+ dynamische Lichter.
-
-### 3.6 GPU Compute Skinning & Morphing
-- **Lösung:** `skin_morph.wgsl` berechnet deformierte Vertices + `cofactor3x3(M)`-Normalen einmal pro Frame in `deformedVertices` (`Vertex | Storage | CopySrc`), gemeinsam genutzt von Depth, CSM, PBR und Raytracing-BVH.
+### 3.5 GPU-Driven Indirect Culling & Compute Skinning
+- **Design:** `GpuCuller` clears atomic draw counters in-band via `CommandEncoder::ClearBuffer` and emits `DrawIndexedIndirectArgs` into `Storage | Indirect` buffers; compute skinning/morphing (`skin_morph.wgsl`) writes deformed vertices once per frame for reuse across Shadow, Opaque, and RT passes.
 
 ---
 
-## 4. Modul `bgl_scene` (`src/scene/`)
+## 4. `bgl_scene` Module (`src/scene/`)
 
-1. **Reine CPU-Entkopplung (`GpuScene`):** Auslagerung aller GPU-Handles (`BufferHandle`, `TextureHandle`) aus `scene::MeshPrimitive` in `bgl::gpu::GpuScene`, sodass `bgl_scene` komplett ohne RHI/GPU kompiliert und getestet werden kann.
-2. **Async Texture- & Mesh-Streaming:** Hintergrund-Transcoding von KTX2/BasisU-Mipmaps via `ThreadPool` + progressive Upload-Queue.
-3. **Animation-Blending & IK-Hooks:** Cross-Fade-Blending zwischen `AnimationClip`s und optionale Two-Bone-IK-Solver-Hooks vor dem Compute-Skinning.
-
----
-
-## 5. Modul `bgl_ui` (`src/ui/`)
-
-1. **Dirty-Rect- & Batch-Caching:** Nur geänderte UI-Subtrees bauen ihre SDF-Quad-Buffer neu.
-2. **Fluent-Builder-API (`UiWidget&`):** Verkettbare Setter (`panel.AddButton(...).SetTooltip(...).SetTag(...)`) für kompakten Studio-UI-Code.
-3. **Neue Studio-Widgets:** Kurven-/Gradient-Editor (Color-Grading), Dockable Split-Panes und DPI-aware Font-Atlas-Regeneration.
+1. **Unified Iterative Traversal (`SceneTraversal.hpp` — Implemented):** Cycle-safe, depth-bounded iterative `TraverseNodeSubtree`, `TraverseSceneNodes`, `TraverseSceneNodesMutable`, and `TraverseSceneTransforms` eliminating recursive lambdas and `const_cast` across `src/gpu/`.
+2. **Pure CPU Scene Decoupling (`GpuScene`):** Move GPU resource handles out of `scene::MeshPrimitive` into an index-addressed `gpu::GpuScene` cache so `bgl_scene` compiles and tests without RHI dependencies.
+3. **Async KTX2 Streaming & Animation Blending:** Background BasisU mip transcoding on `ThreadPool` and cross-fade `AnimationClip` blending with optional Two-Bone IK hooks.
 
 ---
 
-## 6. Modul `bgl_engine` (`src/engine/`) & `bgl_audio` (`src/audio/`)
+## 5. `bgl_ui` Module (`src/ui/`)
 
-1. **`IWindowSurface`-Abstraktion:** Entkopplung von `SDL_Window*` (`SdlWindowSurface` vs `HeadlessWindowSurface`) für schnelle, display-freie Integrationstests.
-2. **`GpuServices` Dependency Injection:** Ablösung globaler Singletons (`ShaderManager::Instance()`, `MemoryTracker::Instance()`, `ThreadPool::Instance()`) für parallele Multi-Viewport-Instanzen.
-3. **Spatial Audio Occlusion:** Kopplung von `RayPicker`-/Quadtree-Sichtlinienprüfungen an `SoundEngine`-Lowpass-Filter und Gain-Dämpfung.
+1. **Subtree Batch Caching:** Rebuild SDF quad batches only for dirty UI subtrees.
+2. **Fluent Widget Chaining:** Chainable configuration methods on `UiWidget` handles for concise studio panel layout.
+3. **Curve/Gradient Editors & DPI Scaling:** Interactive color-grading curve widget, dockable split panes, and dynamic DPI font-atlas regeneration.
 
 ---
 
-## 7. Browser WebGPU (`web/js/`) & WASM (`src/wasm/`)
+## 6. `bgl_engine` (`src/engine/`) & `bgl_audio` (`src/audio/`)
 
-1. **Modulare ES-Architektur + `checkJs` Type-Gate:** Zerlegung von `web/js/renderer.js` in `textures.js`, `mipgen.js`, `resources.js`, `draw.js` + JSDoc-Typprüfung via `tsc --noEmit`.
-2. **WASM/Native-Konvergenz (`emdawnwebgpu`):** Einheitlicher C++23-WebGPU-Pfad über `CMakeLists.txt` (`if(EMSCRIPTEN)`) und `apps/viewer/WebExports.cpp` statt isoliertem `wasm_bridge.cpp`-Stub.
+1. **`IWindowSurface` Abstraction:** Decouple `SDL_Window*` (`SdlWindowSurface` vs. `HeadlessWindowSurface`) for fast display-free integration tests.
+2. **`GpuServices` Dependency Injection:** Replace global singletons (`ShaderManager`, `MemoryTracker`, `ThreadPool`) with injected service contexts supporting multi-viewport instances.
+3. **Spatial Audio Occlusion:** Couple `RayPicker` / `Quadtree` line-of-sight queries to `SoundEngine` low-pass filtering and distance attenuation.
+
+---
+
+## 7. Browser WebGPU (`web/js/`) & WebAssembly (`src/wasm/`)
+
+1. **Implemented Browser WebGPU Hardening:** Renormalized normal-map GPU mip generation (`fs_mip_normal`), zero-allocation per-frame back-to-front `BLEND` sorting, dedicated `line-list` 3D AABB wireframe overlay (`vs_bbox` / `fs_bbox`), sRGB swapchain double-gamma protection, `_loadGeneration`-guarded async texture cache cleanup, and `tsconfig.json` (`checkJs`) configuration.
+2. **`emdawnwebgpu` C++23 Convergence ([ADR 0003](ADR/0003-wasm-emdawnwebgpu-unification.md)):** Compile `bgl_rhi` + `bgl_gpu` + `EngineCore` directly to WebAssembly via Emscripten `emdawnwebgpu` so desktop and browser share one C++23 rendering core.
 
 ---
 
 ## 8. Testing & CI (`tests/`, `.github/workflows/`)
 
-1. **`RenderTestHarness` (`tests/helpers/RenderTestHarness.hpp`):** Kompakte Offscreen-WebGPU-Fixture (< 15 Zeilen pro Test) mit `Validation = ON` und `ReadbackTextureRGBA8`.
-2. **Echte GPU-Regression & Parity:** `GoldenImageTest`, `WgslCompilationTest` (100% Shader-Coverage), `IndirectDraw`-Readback-Tests und 200-Frame-ASan-Churn-Tests.
-3. **CI-Hardening:** `mesa-vulkan-drivers` (Lavapipe), `BGL_RHI_BACKEND=webgpu ctest`, `compile_shaders_spirv.mjs` und Playwright E2E mit Pixel-Assertions.
+1. **Hermetic GPU Fixtures (`RenderTestHarness.hpp` & `GpuReadbackTestHelper.hpp` — Implemented):** Headless WebGPU and Vulkan offscreen render harness with validation enabled and `ReadbackTextureRGBA8` MAE/PSNR verification.
+2. **Implemented GPU Parity & Shader Coverage:** `GoldenImageTest` (real WebGPU vs. Vulkan triangle parity + multi-flush dynamic-offset `AabbRenderer` isolation with zero skips), `WgslCompilationTest` (100% WGSL + SPIR-V validation), and `WebGpuIndirectDrawAndClearBuffer`.
+3. **CI Matrix Expansion:** Headless Vulkan (Lavapipe) + WebGPU (`wgpu-native`) CTest runs, `compile_shaders_spirv.mjs` `spirv-val` gate, and browser E2E smoke verification.

@@ -8,6 +8,7 @@
 #include "gpu/PipelineHelpers.hpp"
 #include "scene/Quadtree.hpp"
 #include "scene/Scene.hpp"
+#include "scene/SceneTraversal.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -16,7 +17,6 @@
 #include <limits>
 #include <ranges>
 #include <span>
-#include <unordered_set>
 
 namespace bgl::gpu {
 using namespace detail;
@@ -207,45 +207,34 @@ void PipelineManager::UpdateSceneLightingUniforms(scene::Scene& scene, const glm
     uint32_t lightCount{0};
     bool hasExplicitDirectional{false};
 
-    std::unordered_set<const scene::SceneNode*> visitedLights{};
-    auto collectNodeLights = [&](auto& self, const scene::SceneNode& node, const glm::mat4& parentTransform,
-                                 size_t depth) -> void {
-        if (depth > 256u || !visitedLights.insert(&node).second) {
-            return;
-        }
-        const glm::mat4 worldMat{parentTransform * node.localTransform};
-        if (node.lightIndex >= 0 && static_cast<size_t>(node.lightIndex) < scene.lights.size() && lightCount < 16u) {
-            const auto& srcLight = scene.lights[static_cast<size_t>(node.lightIndex)];
-            auto& dstLight = sl.lights[lightCount];
-
-            const glm::vec3 worldPos{worldMat[3]};
-            // In glTF KHR_lights_punctual, directional and spot lights shine along the node's local -Z axis
-            const glm::vec3 rawDir{glm::vec3{worldMat * glm::vec4{0.0f, 0.0f, -1.0f, 0.0f}}};
-            const glm::vec3 lightToTargetDir{glm::length(rawDir) > 1e-5f ? glm::normalize(rawDir)
-                                                                         : glm::vec3{0.0f, -1.0f, 0.0f}};
-
-            if (srcLight.type == scene::LightType::Directional) {
-                dstLight.posOrDir = glm::vec4{-lightToTargetDir, 0.0f};
-                hasExplicitDirectional = true;
-            } else {
-                dstLight.posOrDir = glm::vec4{worldPos, (srcLight.type == scene::LightType::Point) ? 1.0f : 2.0f};
+    scene::TraverseSceneTransforms(
+        scene.rootNodes,
+        [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) -> bool {
+            if (lightCount >= 16u) {
+                return false;
             }
-            PackSpotLightCone(srcLight, lightToTargetDir, dstLight, sl.spotAngles[lightCount]);
-            ++lightCount;
-        }
+            if (node.lightIndex >= 0 && static_cast<size_t>(node.lightIndex) < scene.lights.size()) {
+                const auto& srcLight = scene.lights[static_cast<size_t>(node.lightIndex)];
+                auto& dstLight = sl.lights[lightCount];
 
-        for (const auto& child : node.children) {
-            if (child) {
-                self(self, *child, worldMat, depth + 1u);
+                const glm::vec3 worldPos{worldMat[3]};
+                // In glTF KHR_lights_punctual, directional and spot lights shine along the node's local -Z axis
+                const glm::vec3 rawDir{glm::vec3{worldMat * glm::vec4{0.0f, 0.0f, -1.0f, 0.0f}}};
+                const glm::vec3 lightToTargetDir{glm::length(rawDir) > 1e-5f ? glm::normalize(rawDir)
+                                                                             : glm::vec3{0.0f, -1.0f, 0.0f}};
+
+                if (srcLight.type == scene::LightType::Directional) {
+                    dstLight.posOrDir = glm::vec4{-lightToTargetDir, 0.0f};
+                    hasExplicitDirectional = true;
+                } else {
+                    dstLight.posOrDir = glm::vec4{worldPos, (srcLight.type == scene::LightType::Point) ? 1.0f : 2.0f};
+                }
+                PackSpotLightCone(srcLight, lightToTargetDir, dstLight, sl.spotAngles[lightCount]);
+                ++lightCount;
             }
-        }
-    };
-
-    for (const auto& rootNode : scene.rootNodes) {
-        if (rootNode) {
-            collectNodeLights(collectNodeLights, *rootNode, glm::mat4{1.0f}, 0u);
-        }
-    }
+            return lightCount < 16u;
+        },
+        257u);
 
     // Fallback for unattached scene.lights if none are referenced by nodes
     if (lightCount == 0 && !scene.lights.empty()) {
@@ -388,13 +377,14 @@ void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scen
 
 void PipelineManager::RenderRayTracingPostOpaque(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
                                                  const glm::mat4& viewProj, const glm::vec3& cameraPos,
-                                                 const glm::vec3& lightDir, uint32_t viewportW, uint32_t viewportH) {
+                                                 const glm::vec3& lightDir, uint32_t viewportW, uint32_t viewportH,
+                                                 const scene::Scene* scene) {
     if (!desktopRtSupported_ || !rtPass_.IsInitialized() || !rtScene_.IsReady()) {
         return;
     }
     const glm::vec3 rotSun = ComputeRotatedSunDir(lightDir, envRotation_);
     rtPass_.ExecutePostOpaque(encoder, rtScene_, hdrResolveView, viewProj, cameraPos, rotSun, solarElevation_,
-                              envRotation_, viewportW, viewportH);
+                              envRotation_, viewportW, viewportH, scene);
 }
 
 void PipelineManager::RenderPathTracePass(rhi::CommandEncoder& encoder, scene::Scene& scene,
@@ -475,56 +465,45 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& vi
             });
         }
     } else {
-        std::unordered_set<const scene::SceneNode*> visitedNodes;
-        constexpr uint32_t kMaxTraversalDepth{256u};
-        auto collectNode = [&](auto& self, const std::shared_ptr<scene::SceneNode>& node, const glm::mat4& parentMat,
-                               uint32_t depth) -> void {
-            if (!node || depth >= kMaxTraversalDepth || !visitedNodes.insert(node.get()).second) {
-                return;
-            }
-            const glm::mat4 worldMat{parentMat * node->localTransform};
-            if (node->worldAABB.IsValid() && !frustum.IntersectsAABB(node->worldAABB)) {
-                return;
-            }
-            auto prims = node->GetPrimitives();
-            for (size_t pIdx = 0; pIdx < prims.size(); ++pIdx) {
-                const auto& prim = prims[pIdx];
-                const core::AABB worldBox =
-                    !node->instanceTransforms.empty() ? node->worldAABB : prim.boundingBox.Transformed(worldMat);
-                const float dist = worldBox.IsValid() ? glm::length(worldBox.Center() - cameraPos) : 0.0f;
-                const float radius = worldBox.IsValid() ? std::max(0.001f, glm::length(worldBox.Extents())) : 1.0f;
-                const float metric = (dist / radius) * lodBias_;
-                uint32_t lodLvl = 0u;
-                float lodTrans = 0.0f;
-                if (lodEnabled_) {
-                    const auto eval = scene::Quadtree::EvaluateLodForMetric(metric);
-                    lodLvl = std::min(static_cast<uint32_t>(eval.level), 3u);
-                    lodTrans = eval.transition;
+        scene::TraverseSceneTransforms(
+            scene.rootNodes, [&](const scene::SceneNode& node, const glm::mat4& worldMat, uint32_t) -> bool {
+                if (node.worldAABB.IsValid() && !frustum.IntersectsAABB(node.worldAABB)) {
+                    return false;
                 }
-                const bool hasMat =
-                    (prim.materialIndex >= 0 && prim.materialIndex < static_cast<int>(scene.materials.size()));
-                const bool isTransparent =
-                    hasMat && IsMaterialTransparentOrTransmissive(scene.materials[prim.materialIndex]);
-                const bool isDoubleSided = hasMat && scene.materials[prim.materialIndex].doubleSided;
-                renderItemsScratch_.push_back(RenderItem{
-                    .node = node.get(),
-                    .primitiveIndex = pIdx,
-                    .worldTransform = worldMat,
-                    .distance = dist,
-                    .materialIndex = prim.materialIndex,
-                    .isTransparent = isTransparent,
-                    .isDoubleSided = isDoubleSided,
-                    .lodLevel = lodLvl,
-                    .lodTransition = lodTrans,
-                });
-            }
-            for (const auto& child : node->children) {
-                self(self, child, worldMat, depth + 1u);
-            }
-        };
-        for (const auto& root : scene.rootNodes) {
-            collectNode(collectNode, root, glm::mat4{1.0f}, 0u);
-        }
+                auto prims = node.GetPrimitives();
+                for (size_t pIdx = 0; pIdx < prims.size(); ++pIdx) {
+                    const auto& prim = prims[pIdx];
+                    const core::AABB worldBox =
+                        !node.instanceTransforms.empty() ? node.worldAABB : prim.boundingBox.Transformed(worldMat);
+                    const float dist = worldBox.IsValid() ? glm::length(worldBox.Center() - cameraPos) : 0.0f;
+                    const float radius = worldBox.IsValid() ? std::max(0.001f, glm::length(worldBox.Extents())) : 1.0f;
+                    const float metric = (dist / radius) * lodBias_;
+                    uint32_t lodLvl = 0u;
+                    float lodTrans = 0.0f;
+                    if (lodEnabled_) {
+                        const auto eval = scene::Quadtree::EvaluateLodForMetric(metric);
+                        lodLvl = std::min(static_cast<uint32_t>(eval.level), 3u);
+                        lodTrans = eval.transition;
+                    }
+                    const bool hasMat =
+                        (prim.materialIndex >= 0 && prim.materialIndex < static_cast<int>(scene.materials.size()));
+                    const bool isTransparent =
+                        hasMat && IsMaterialTransparentOrTransmissive(scene.materials[prim.materialIndex]);
+                    const bool isDoubleSided = hasMat && scene.materials[prim.materialIndex].doubleSided;
+                    renderItemsScratch_.push_back(RenderItem{
+                        .node = &node,
+                        .primitiveIndex = pIdx,
+                        .worldTransform = worldMat,
+                        .distance = dist,
+                        .materialIndex = prim.materialIndex,
+                        .isTransparent = isTransparent,
+                        .isDoubleSided = isDoubleSided,
+                        .lodLevel = lodLvl,
+                        .lodTransition = lodTrans,
+                    });
+                }
+                return true;
+            });
         lastVisiblePrimitiveCount_ = renderItemsScratch_.size();
     }
 
@@ -638,7 +617,7 @@ void PipelineManager::EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene
         if (item.primitiveIndex >= prims.size()) {
             continue;
         }
-        scene::MeshPrimitive& prim = prims[item.primitiveIndex];
+        const scene::MeshPrimitive& prim = prims[item.primitiveIndex];
         if (!prim.gpuVertexBuffer || !prim.gpuBindGroup) {
             continue;
         }
@@ -697,7 +676,7 @@ void PipelineManager::EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene
     uint32_t boundInstCount{0};
 
     for (const auto& dc : drawCallsScratch_) {
-        scene::MeshPrimitive& prim = *dc.prim;
+        const scene::MeshPrimitive& prim = *dc.prim;
         if (dc.pipeline && dc.pipeline != currentBoundPipeline) {
             pass.SetPipeline(dc.pipeline);
             currentBoundPipeline = dc.pipeline;

@@ -167,7 +167,7 @@ public:
     void ExecutePostOpaque(rhi::CommandEncoder& encoder, const RayTracingScene& rtScene,
                            rhi::TextureViewHandle hdrResolveView, const glm::mat4& viewProj, const glm::vec3& cameraPos,
                            const glm::vec3& sunDir, float solarElev, float envRotation, uint32_t viewportW,
-                           uint32_t viewportH);
+                           uint32_t viewportH, const scene::Scene* scene = nullptr);
 
     /**
      * @brief Records progressive compute path tracing and presents the accumulated HDR image onto `hdrResolveView`.
@@ -224,7 +224,7 @@ private:
     };
 
     struct GbufDraw {
-        scene::MeshPrimitive* prim{nullptr};
+        const scene::MeshPrimitive* prim{nullptr};
         rhi::BindGroupHandle skinBg{};
         rhi::RenderPipelineHandle pipe{};
         uint32_t dynOffset{0};

@@ -105,8 +105,8 @@ Each primitive binds a 7-resource bind group:
 6. `Binding 5`: `emissiveTexture` (emissive surfaces with HDR contribution).
 7. `Binding 6`: `occlusionTexture` (red = ambient occlusion cavity map).
 
-**Hardware Mipmap Generation (`generateMipmaps`):**
-Every texture generates a full mip chain ($\lfloor\log_2(\max(W, H))\rfloor + 1$ levels down to $1\times 1$) on the GPU via a dedicated full-screen triangle render pass (`vs_mip` / `fs_mip`), eliminating distant shimmering and enabling 16× anisotropic filtering. All fragment shader texture fetches use `textureSampleGrad` with precomputed uniform screen-space UV derivatives (`duv1 = dpdx(uv)`, `duv2 = dpdy(uv)`).
+**Hardware Mipmap Generation (`generateMipmaps` / `flushPendingMipmaps`):**
+Every texture generates a full mip chain ($\lfloor\log_2(\max(W, H))\rfloor + 1$ levels down to $1\times 1$) on the GPU in a single batched command submission (`vs_mip` / `fs_mip` for color and material maps; `vs_mip` / `fs_mip_normal` with tangent-space vector renormalization $\text{normalize}(\text{rgb} \cdot 2 - 1)$ for normal maps), eliminating distant shimmering and preserving specular normal length under 16× anisotropic filtering. All fragment shader texture fetches use `textureSampleGrad` with precomputed uniform screen-space UV derivatives (`duv1 = dpdx(uv)`, `duv2 = dpdy(uv)`).
 
 ### 3. Tangent-Space Normal Perturbation & Parallax Occlusion Mapping (POM)
 Tangent-space normal mapping and steep parallax relief:
@@ -144,8 +144,9 @@ Tangent-space normal mapping and steep parallax relief:
 
 ### 5. HDR Tonemapping & sRGB Display Encoding
 - **Khronos PBR Neutral Tonemapper**: Uses the official Khronos Group recommendation for glTF 2.0 PBR rendering, eliminating clipped highlights and preserving high-dynamic-range color saturation.
-- **sRGB Transfer Curve**: Output colors are mapped to standard sRGB space ($\gamma = 2.2$).
-- **AlphaMode**: Supports `OPAQUE` (0), `MASK` (1) with `alphaCutoff` discarding, and `BLEND` (2).
+- **sRGB Transfer Curve & Surface Guard**: Output colors are mapped to standard sRGB space ($\gamma = 2.2$) on `unorm` swapchains and automatically bypass manual gamma encoding when the negotiated canvas format ends with `-srgb`.
+- **AlphaMode & Dynamic Back-to-Front Sorting**: Supports `OPAQUE` (0), `MASK` (1) with `alphaCutoff` discarding, and `BLEND` (2) with zero-allocation per-frame back-to-front camera-distance sorting.
+- **3D Wireframe AABB Diagnostic Overlay (`[B]`)**: Dedicated `line-list` pipeline (`vs_bbox` / `fs_bbox`) rendering warm-gold scene bounds and cyan per-primitive world AABBs transformed via Arvo's method without mutating solid mesh shading.
 
 ---
 
@@ -192,8 +193,8 @@ To ensure long-running stability when switching between the `19` built-in preset
   this.textureCache.clear();
   this.primitives = [];
   ```
-- **Texture Cache Deduplication**:
-  glTF textures sharing source images are uploaded to the GPU only once and cached in `this.textureCache`, drastically reducing VRAM consumption and upload times.
+- **Texture Cache Deduplication & Generation Guards**:
+  glTF textures sharing source images are uploaded to the GPU only once and cached in `this.textureCache`, while async bitmap decode/error callbacks check `this._loadGeneration` so stale loads never evict newer scene entries. `clearResources()` also safely calls `context.unconfigure()` on teardown.
 
 ---
 
@@ -284,7 +285,7 @@ Simulates standard W3C WebGPU device, command encoder, and WGSL pipelines:
 ```bash
 node tests/test_webgpu_path.js
 ```
-- Tests: Ingestion of `ToyCar.glb` and `Sponza.glb`, Cook-Torrance GGX functions, 7-slot PBR bind groups, 4-byte index buffer alignment, 512-byte UBO layout, zero-allocation render loop, and GPU buffer destruction.
+- Tests: Ingestion of `ToyCar.glb`, `Sponza.glb`, `RobotExpressive.glb`, and `Soldier.glb`, Cook-Torrance GGX functions, 7-slot PBR bind groups, normal-map mip renormalization (`mipmapNormalPipeline`), camera-dependent per-frame back-to-front `BLEND` draw ordering, `line-list` 3D AABB wireframe overlay (`bboxPipeline`), 4-byte index buffer alignment, 512-byte UBO layout, zero-allocation render loop, `bgl_engine.wasm` ABI checks, and GPU buffer/context teardown.
 
 ### 3. Multi-Browser End-to-End Test (`tests/test_browsers_e2e.py`)
 Controls real instances of **Google Chrome** (via Chrome DevTools Protocol) and **Mozilla Firefox** (via Marionette/geckodriver) over a local HTTP server:

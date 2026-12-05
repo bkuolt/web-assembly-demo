@@ -33,10 +33,18 @@ Enforced automatically by [`scripts/check_layering.py`](../scripts/check_layerin
 | Public SDK | `include/bgl/*.hpp` | Backend-free API: `App`, `Engine`, `Entity`, `Gui`, `Input`, `RenderSettings`, `Sprite`, `Types` (`BackendType`) |
 | Core & Math | `src/core/` | `Camera`, `CrashHandler`, `Gamepad`, `MemoryPool`, `MemoryTracker`, `NetworkFetcher`, `Sprite`, `ThreadPool` |
 | C++23 RHI | `src/rhi/`, `src/rhi/vulkan/`, `src/rhi/webgpu/` | `Device`, `CommandEncoder`, generational `Handle<Tag>` / `Unique<H>`, `SlotPool`, descriptors, and runtime-selectable native Vulkan 1.3 (`vulkan.hpp` + VMA) & WebGPU (`wgpu-native`) backends |
-| GPU Renderer | `src/gpu/` | `Context`, `Pipeline*`, `RayTracingScene*` (`Bvh`), `RayTracingPass*` (`Pipelines`, `Targets`), `PostProcessPass*`, `ShadowPass`, `Skybox`, `SpriteRenderer`, `ShaderManager` (WGSL + SPIR-V `#embed`) |
-| Scene & glTF | `src/scene/` | `FastGltfLoader*`, `Scene.*` & `SceneMeshOps.cpp` (tangents/LOD/morphs), `Animation`, `Quadtree`, `RayPicker`, `TextureDecoder*` |
+| GPU Renderer | `src/gpu/` | `Context`, `Pipeline*`, `RayTracingScene*` (`Bvh`), `RayTracingPass*` (`Pipelines`, `Targets`), `PostProcessPass*`, `ShadowPass`, `Skybox`, `SpriteRenderer`, `AabbRenderer`, `GpuCuller`, `ShaderManager` (WGSL + SPIR-V `#embed`), `Owned*` RHI handles |
+| Scene & glTF | `src/scene/` | `FastGltfLoader*`, `Scene.*` & `SceneMeshOps.cpp` (tangents/LOD/morphs), `SceneTraversal.hpp` (cycle-safe iterative DFS), `Animation`, `Quadtree`, `RayPicker`, `TextureDecoder*` |
 | UI & Fonts | `src/ui/`, `src/ui/font/` | `UiFontLibrary` (`libfontconfig`), `UiFontAtlas` (SDF + icons + auto-grow), `UiTextShaper` (LRU + rich text), `UiContext` / `UiWidget` (retained tree, 2-pass layout, focus/input, overlays, RHI GPU) |
 | `EngineCore` | `src/engine/EngineCore*` | Reusable runtime: SDL2 window, RHI context, scene loading, picking, sun/sky, full HDR + desktop RT render sequence |
 | `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, retained UI lifecycle |
 | `Application` | `apps/viewer/Application*`, `CommandLine.*` | Reference viewer app inheriting from `EngineCore`: table-driven hotkeys/CLI (`--backend vulkan\|webgpu\|auto`), studio UI, debug HUD, async model preset loader, turntable |
 | Web Runtime | `web/app.js`, `web/js/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `renderer.js`, Web Worker, and `bgl_engine.wasm` bridge |
+
+## Reference Specifications & Architecture Decision Records
+
+- **WGSL & SPIR-V Binding Contracts:** [`docs/WGSL_SHADER_CONTRACTS.md`](WGSL_SHADER_CONTRACTS.md)
+- **AAA Feature & Modularity Roadmap:** [`docs/AAA_FEATURE_ROADMAP_REPORT.md`](AAA_FEATURE_ROADMAP_REPORT.md)
+- **ADR 0001 — Generational 64-Bit RHI Handles & RAII Ownership:** [`docs/ADR/0001-rhi-generational-handles.md`](ADR/0001-rhi-generational-handles.md)
+- **ADR 0002 — Linear HDR Working Space & sRGB Surface Parity:** [`docs/ADR/0002-color-space-and-depth-conventions.md`](ADR/0002-color-space-and-depth-conventions.md)
+- **ADR 0003 — WASM & Native WebGPU Unification via `emdawnwebgpu`:** [`docs/ADR/0003-wasm-emdawnwebgpu-unification.md`](ADR/0003-wasm-emdawnwebgpu-unification.md)

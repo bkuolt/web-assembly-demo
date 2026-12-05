@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### WebGPU & Vulkan RHI Hardening, Unified Scene Traversal, Browser WebGPU Fixes & Parity Verification
+- **C++23 RHI & WebGPU Backend (`src/rhi/`):**
+  - Hardened `WebGpuBackend::WriteBuffer` against 4-byte partial-tail corruption, added automatic 256-byte row-pitch staging in `WriteTexture`, retained `wgpuBufferAddRef` across `MapReadAsync` callbacks, gated synchronous error-scope pops on `enableValidation_`, negotiated `DepthClipControl`, honored `DeviceConfig` VSync/sRGB preferences, and wired `ClearBuffer`, `DrawIndirect`, `DrawIndexedIndirect`, stencil/blend state, debug groups, and pipeline override constants across WebGPU and Vulkan.
+- **GPU Pipeline, WGSL/SPIR-V Parity & Unified Traversal (`src/gpu/`, `src/scene/`):**
+  - Consolidated all scene-graph walks onto `SceneTraversal.hpp` (`TraverseNodeSubtree`, `TraverseSceneNodes`, `TraverseSceneNodesMutable`, `TraverseSceneTransforms`) with zero `const_cast` in `src/gpu/`.
+  - Batched `EncodeGpuMipChain` into a single `CommandEncoder` submission, upgraded `AabbRenderer` to a 16-slot 256-byte dynamic-offset uniform ring, enforced monotonic sRGB/normal classification for shared textures, switched `GpuCuller` atomic counter resets to in-band `ClearBuffer`, wired punctual scene lights into post-opaque RT reflections, fixed `NaN`-safe strict-weak-ordering draw sorting, and synchronized all 32 precompiled `.spv` shaders (`mipgen.wgsl` 3x3 polyphase NPOT filter, `tonemap.wgsl` sRGB dither parity).
+- **Browser WebGPU Client (`web/js/`, `web/app.js`):**
+  - Added normal-map mip renormalization (`fs_mip_normal` / `mipmapNormalPipeline`), zero-allocation per-frame back-to-front `BLEND` transparent sorting, a dedicated `line-list` 3D AABB wireframe overlay (`vs_bbox` / `fs_bbox`, `showBBox`), sRGB canvas double-gamma protection, `_initPromise` deduplication, `context.unconfigure()` teardown, and `_loadGeneration` async texture-cache guards.
+- **Verification & English Documentation (`tests/`, `docs/`, `README.md`):**
+  - Added `RenderTestHarness.hpp`, `GpuReadbackTestHelper.hpp`, real offscreen WebGPU vs. Vulkan `GoldenImageTest` parity & multi-flush `AabbRenderer` isolation tests, `WgslCompilationTest`, `SceneTraversalSafetyTest`, and Step 14 browser WebGPU pipeline tests (**373 C++ GoogleTests across 52 suites + 80 Web unit tests**), and standardized all architecture/shader/roadmap docs in English.
+
 ---
 
 ## [1.4.0] - 2026-12-05

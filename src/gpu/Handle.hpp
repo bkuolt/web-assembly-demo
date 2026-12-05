@@ -63,7 +63,8 @@ private:
     T value_{};
 };
 
-/// @name Explicit owning RAII handle aliases (preferred over legacy `BufferHandle` etc. to avoid confusion with `rhi::*Handle`).
+/// @name Explicit owning RAII handle aliases (preferred over legacy `BufferHandle` etc. to avoid confusion with
+/// `rhi::*Handle`).
 /// @{
 using OwnedBuffer = rhi::UniqueBuffer;
 using OwnedTexture = rhi::UniqueTexture;

@@ -93,8 +93,9 @@ void WebGpuBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                     } else if ((cmdItem.dst.layout.offset % 4ull) != 0ull ||
                                ((cmdItem.copySize.height > 1u || cmdItem.copySize.depthOrArrayLayers > 1u) &&
                                 (cmdItem.dst.layout.bytesPerRow % 256u) != 0u)) {
-                        BGL_LOG_ERROR("WebGpuBackend::CopyTextureToBuffer invalid alignment (offset={}, bytesPerRow={})",
-                                      cmdItem.dst.layout.offset, cmdItem.dst.layout.bytesPerRow);
+                        BGL_LOG_ERROR(
+                            "WebGpuBackend::CopyTextureToBuffer invalid alignment (offset={}, bytesPerRow={})",
+                            cmdItem.dst.layout.offset, cmdItem.dst.layout.bytesPerRow);
                     } else {
                         WGPUTexelCopyTextureInfo si{WGPU_TEXEL_COPY_TEXTURE_INFO_INIT};
                         si.texture = s->texture.Get();
@@ -277,9 +278,9 @@ void WebGpuBackend::ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPa
                     if (!pipelineValid) {
                         return;
                     }
-                    if (const auto* buf{buffers_.Get(item.indirectBuffer)};
-                        buf && buf->buffer && (item.indirectOffset % 4ull) == 0ull &&
-                        item.indirectOffset + 16ull <= buf->size) {
+                    if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer &&
+                                                                            (item.indirectOffset % 4ull) == 0ull &&
+                                                                            item.indirectOffset + 16ull <= buf->size) {
                         wgpuRenderPassEncoderDrawIndirect(pass, buf->buffer.Get(), item.indirectOffset);
                     }
                 },
@@ -287,9 +288,9 @@ void WebGpuBackend::ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPa
                     if (!pipelineValid) {
                         return;
                     }
-                    if (const auto* buf{buffers_.Get(item.indirectBuffer)};
-                        buf && buf->buffer && (item.indirectOffset % 4ull) == 0ull &&
-                        item.indirectOffset + 20ull <= buf->size) {
+                    if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer &&
+                                                                            (item.indirectOffset % 4ull) == 0ull &&
+                                                                            item.indirectOffset + 20ull <= buf->size) {
                         wgpuRenderPassEncoderDrawIndexedIndirect(pass, buf->buffer.Get(), item.indirectOffset);
                     }
                 },
@@ -315,32 +316,32 @@ void WebGpuBackend::ReplayComputePass(WGPUCommandEncoder enc, const cmd::Compute
     }
 
     for (const auto& c : rec.commands) {
-        std::visit(cmd::Overloaded{
-                       [&](const cmd::SetComputePipeline& item) {
-                           if (const auto* cp{computePipelines_.Get(item.pipeline)}; cp && *cp) {
-                               wgpuComputePassEncoderSetPipeline(pass, cp->Get());
-                           }
-                       },
-                       [&](const cmd::SetBindGroup& item) {
-                           if (const auto* bg{bindGroups_.Get(item.group)}; bg && *bg) {
-                               wgpuComputePassEncoderSetBindGroup(
-                                   pass, item.index, bg->Get(), item.dynamicOffsetCount,
-                                   item.dynamicOffsetCount > 0 ? item.dynamicOffsets.data() : nullptr);
-                           }
-                       },
-                       [&](const cmd::Dispatch& item) {
-                           wgpuComputePassEncoderDispatchWorkgroups(pass, item.x, item.y, item.z);
-                       },
-                       [&](const cmd::DispatchIndirect& item) {
-                           if (const auto* buf{buffers_.Get(item.indirectBuffer)};
-                               buf && buf->buffer && (item.indirectOffset % 4ull) == 0ull &&
-                               item.indirectOffset + 12ull <= buf->size) {
-                               wgpuComputePassEncoderDispatchWorkgroupsIndirect(pass, buf->buffer.Get(),
-                                                                                item.indirectOffset);
-                           }
-                       },
-                   },
-                   c);
+        std::visit(
+            cmd::Overloaded{
+                [&](const cmd::SetComputePipeline& item) {
+                    if (const auto* cp{computePipelines_.Get(item.pipeline)}; cp && *cp) {
+                        wgpuComputePassEncoderSetPipeline(pass, cp->Get());
+                    }
+                },
+                [&](const cmd::SetBindGroup& item) {
+                    if (const auto* bg{bindGroups_.Get(item.group)}; bg && *bg) {
+                        wgpuComputePassEncoderSetBindGroup(pass, item.index, bg->Get(), item.dynamicOffsetCount,
+                                                           item.dynamicOffsetCount > 0 ? item.dynamicOffsets.data()
+                                                                                       : nullptr);
+                    }
+                },
+                [&](const cmd::Dispatch& item) {
+                    wgpuComputePassEncoderDispatchWorkgroups(pass, item.x, item.y, item.z);
+                },
+                [&](const cmd::DispatchIndirect& item) {
+                    if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer &&
+                                                                            (item.indirectOffset % 4ull) == 0ull &&
+                                                                            item.indirectOffset + 12ull <= buf->size) {
+                        wgpuComputePassEncoderDispatchWorkgroupsIndirect(pass, buf->buffer.Get(), item.indirectOffset);
+                    }
+                },
+            },
+            c);
     }
 
     wgpuComputePassEncoderEnd(pass);
