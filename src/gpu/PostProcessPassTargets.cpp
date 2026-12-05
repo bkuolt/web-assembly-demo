@@ -269,7 +269,7 @@ void PostProcessPass::CycleColorGradingPreset() noexcept {
     colorGradingPreset_ = static_cast<ColorGradingPreset>(next);
 }
 
-const char* PostProcessPass::GetColorGradingPresetName(ColorGradingPreset preset) noexcept {
+std::string_view PostProcessPass::GetColorGradingPresetName(ColorGradingPreset preset) noexcept {
     switch (preset) {
     case ColorGradingPreset::Neutral:
         return "Neutral";

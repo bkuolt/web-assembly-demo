@@ -96,7 +96,7 @@ public:
     void SetColorGradingPreset(ColorGradingPreset preset) noexcept { colorGradingPreset_ = preset; }
     [[nodiscard]] ColorGradingPreset GetColorGradingPreset() const noexcept { return colorGradingPreset_; }
     void CycleColorGradingPreset() noexcept;
-    [[nodiscard]] static const char* GetColorGradingPresetName(ColorGradingPreset preset) noexcept;
+    [[nodiscard]] static std::string_view GetColorGradingPresetName(ColorGradingPreset preset) noexcept;
 
     void SetLensFlareEnabled(bool enable) noexcept { enableLensFlare_ = enable; }
     [[nodiscard]] bool IsLensFlareEnabled() const noexcept { return enableLensFlare_; }

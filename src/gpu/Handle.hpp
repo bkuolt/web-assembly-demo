@@ -63,17 +63,32 @@ private:
     T value_{};
 };
 
-using BufferHandle = rhi::UniqueBuffer;
-using TextureHandle = rhi::UniqueTexture;
-using TextureViewHandle = rhi::UniqueTextureView;
-using SamplerHandle = rhi::UniqueSampler;
-using BindGroupHandle = rhi::UniqueBindGroup;
-using BindGroupLayoutHandle = rhi::UniqueBindGroupLayout;
-using PipelineLayoutHandle = rhi::UniquePipelineLayout;
-using RenderPipelineHandle = rhi::UniqueRenderPipeline;
-using ComputePipelineHandle = rhi::UniqueComputePipeline;
-using ShaderModuleHandle = rhi::UniqueShader;
-using QuerySetHandle = rhi::UniqueQuerySet;
+/// @name Explicit owning RAII handle aliases (preferred over legacy `BufferHandle` etc. to avoid confusion with `rhi::*Handle`).
+/// @{
+using OwnedBuffer = rhi::UniqueBuffer;
+using OwnedTexture = rhi::UniqueTexture;
+using OwnedTextureView = rhi::UniqueTextureView;
+using OwnedSampler = rhi::UniqueSampler;
+using OwnedBindGroup = rhi::UniqueBindGroup;
+using OwnedBindGroupLayout = rhi::UniqueBindGroupLayout;
+using OwnedPipelineLayout = rhi::UniquePipelineLayout;
+using OwnedRenderPipeline = rhi::UniqueRenderPipeline;
+using OwnedComputePipeline = rhi::UniqueComputePipeline;
+using OwnedShader = rhi::UniqueShader;
+using OwnedQuerySet = rhi::UniqueQuerySet;
+/// @}
+
+using BufferHandle = OwnedBuffer;
+using TextureHandle = OwnedTexture;
+using TextureViewHandle = OwnedTextureView;
+using SamplerHandle = OwnedSampler;
+using BindGroupHandle = OwnedBindGroup;
+using BindGroupLayoutHandle = OwnedBindGroupLayout;
+using PipelineLayoutHandle = OwnedPipelineLayout;
+using RenderPipelineHandle = OwnedRenderPipeline;
+using ComputePipelineHandle = OwnedComputePipeline;
+using ShaderModuleHandle = OwnedShader;
+using QuerySetHandle = OwnedQuerySet;
 
 } // namespace bgl::gpu
 
