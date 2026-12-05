@@ -1,13 +1,14 @@
 /**
- * @file FontAtlas.hpp
+ * @file UiFontAtlas.hpp
  * @brief Dynamic GPU Font Atlas powered by FreeType 2 and HarfBuzz text shaping.
  */
-#ifndef BGL_TEXT_FONTATLAS_HPP
-#define BGL_TEXT_FONTATLAS_HPP
+#ifndef BGL_UI_FONT_UIFONTATLAS_HPP
+#define BGL_UI_FONT_UIFONTATLAS_HPP
 
 #include "core/Types.hpp"
 #include "rhi/Handles.hpp"
-#include "text/FontLibrary.hpp"
+#include "ui/font/UiFontLibrary.hpp"
+#include <array>
 #include <glm/glm.hpp>
 #include <memory>
 #include <span>
@@ -25,7 +26,36 @@ namespace bgl::rhi {
 class Device;
 } // namespace bgl::rhi
 
-namespace bgl::text {
+namespace bgl::ui::font {
+
+/**
+ * @enum UiIcon
+ * @brief Built-in procedural SDF icons packed into every `FontAtlas`.
+ */
+enum class UiIcon : uint8_t {
+    None = 0,
+    Check,
+    ChevronRight,
+    ChevronDown,
+    Info,
+    Warning,
+    Error,
+    Confirm,
+    Search,
+    Close,
+    Folder,
+    Cube,
+    Count,
+};
+
+/**
+ * @struct IconUvRect
+ * @brief Normalized atlas UV bounds for a built-in SDF icon.
+ */
+struct IconUvRect {
+    glm::vec2 uvMin{0.0f}; ///< Top-left UV coordinates in atlas (0..1).
+    glm::vec2 uvMax{0.0f}; ///< Bottom-right UV coordinates in atlas (0..1).
+};
 
 /**
  * @struct GlyphInfo
@@ -122,14 +152,28 @@ public:
     [[nodiscard]] rhi::SamplerHandle GetGPUSampler() const noexcept { return gpuSampler_.Get(); }
     [[nodiscard]] glm::vec2 GetWhitePixelUV() const noexcept { return whitePixelUV_; }
     [[nodiscard]] uint32_t GetAtlasDimension() const noexcept { return atlasDim_; }
+    /** @brief Returns the atlas epoch incremented whenever `GrowAtlas()` rescales UV coordinates. */
+    [[nodiscard]] uint64_t GetAtlasEpoch() const noexcept { return atlasEpoch_; }
+    /** @brief Returns the normalized UV rectangle for a built-in SDF icon. */
+    [[nodiscard]] IconUvRect GetIconUV(UiIcon icon) const noexcept;
+    /** @brief Returns the inclusive start Y row of the pending dirty subregion. */
+    [[nodiscard]] uint32_t GetDirtyMinY() const noexcept { return dirtyMinY_; }
+    /** @brief Returns the exclusive end Y row of the pending dirty subregion. */
+    [[nodiscard]] uint32_t GetDirtyMaxY() const noexcept { return dirtyMaxY_; }
+    /** @brief Returns whether CPU atlas pixels have pending GPU uploads. */
+    [[nodiscard]] bool IsDirty() const noexcept { return isDirty_; }
 
     /** @brief Releases GPU texture/sampler resources as well as FreeType and HarfBuzz handles. */
     void Shutdown() noexcept { Cleanup(); }
 
 private:
     static constexpr size_t kMaxFallbackFaces{4};
+    static constexpr uint32_t kMaxAtlasDim{4096};
 
     void Cleanup() noexcept;
+    void MarkDirtyRows(uint32_t yStart, uint32_t yEnd) noexcept;
+    [[nodiscard]] bool GrowAtlas() noexcept;
+    void PackBuiltInIcons();
     void RasterizeAndPack(FT_Face face, uint32_t faceGlyphIndex, uint32_t cacheKey, GlyphInfo& info);
 
     FT_Library ftLibrary_{nullptr};
@@ -151,12 +195,16 @@ private:
     uint32_t atlasDim_{1024};
     std::vector<uint8_t> cpuAtlas_{};
     bool isDirty_{false};
+    uint32_t dirtyMinY_{0};
+    uint32_t dirtyMaxY_{0};
+    uint64_t atlasEpoch_{1};
 
     // Shelf / Skyline packing state
     uint32_t packX_{0};
     uint32_t packY_{0};
     uint32_t rowHeight_{0};
     glm::vec2 whitePixelUV_{0.0f};
+    std::array<IconUvRect, static_cast<size_t>(UiIcon::Count)> iconUvs_{};
 
     std::unordered_map<uint32_t, GlyphInfo> glyphCache_{};
 
@@ -167,6 +215,6 @@ private:
     uint64_t gpuGeneration_{0};
 };
 
-} // namespace bgl::text
+} // namespace bgl::ui::font
 
-#endif // BGL_TEXT_FONTATLAS_HPP
+#endif // BGL_UI_FONT_UIFONTATLAS_HPP

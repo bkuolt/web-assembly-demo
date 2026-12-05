@@ -4,6 +4,7 @@
  */
 #include "ui/UiContext.hpp"
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdio>
 
@@ -39,6 +40,29 @@ void ShiftRect(UiRect& r, float dx, float dy) noexcept {
     r.y += dy;
 }
 
+[[nodiscard]] uint64_t HashTextFnv1a(std::string_view text) noexcept {
+    uint64_t h{14695981039346656037ull};
+    for (unsigned char c : text) {
+        h ^= static_cast<uint64_t>(c);
+        h *= 1099511628211ull;
+    }
+    return h;
+}
+
+[[nodiscard]] uint32_t PackStyleFlags(const TextStyle& s) noexcept {
+    uint32_t flags{static_cast<uint32_t>(std::to_underlying(s.align)) & 0x3u};
+    if (s.wordWrap) {
+        flags |= (1u << 2u);
+    }
+    if (s.richText) {
+        flags |= (1u << 3u);
+    }
+    flags ^= (s.maxLines & 0xFFu) << 4u;
+    flags ^= (std::bit_cast<uint32_t>(s.letterSpacing) & 0xFFu) << 12u;
+    flags ^= (std::bit_cast<uint32_t>(s.lineHeightScale) & 0xFFFu) << 20u;
+    return flags;
+}
+
 } // namespace
 
 float UiContext::MeasureTextWidth(std::string_view text, uint32_t fontSlot, float scale) {
@@ -49,7 +73,7 @@ float UiContext::MeasureTextWidth(std::string_view text, uint32_t fontSlot, floa
     if (!slot.ready || !slot.atlas) {
         return static_cast<float>(text.size()) * 9.0f * scale;
     }
-    return text::TextShaper::Measure(*slot.atlas, text, EffectiveTextScale(fontSlot, scale)).x;
+    return font::TextShaper::Measure(*slot.atlas, text, EffectiveTextScale(fontSlot, scale)).x;
 }
 
 std::string UiContext::EllipsizeText(std::string_view text, float maxWidth, uint32_t fontSlot, float scale) {
@@ -80,9 +104,20 @@ std::string UiContext::EllipsizeText(std::string_view text, float maxWidth, uint
 }
 
 void UiContext::EnsureShapedText(CachedText& cache, std::string_view text, uint32_t fontSlot, float maxWidth,
-                                 float scale) {
-    const bool sameInputs{cache.valid && cache.source == text && cache.fontSlot == fontSlot &&
-                          std::abs(cache.maxWidth - maxWidth) < 0.1f && std::abs(cache.scale - scale) < 1e-4f};
+                                 float scale, const TextStyle& style) {
+    auto& slot{FontSlotAt(fontSlot)};
+    if (slot.ready && slot.atlas && slot.atlas->GetAtlasEpoch() != slot.knownAtlasEpoch) {
+        slot.knownAtlasEpoch = slot.atlas->GetAtlasEpoch();
+        ++atlasEpoch_;
+        MarkAllTextDirty();
+    }
+
+    const bool sameInputs{
+        cache.valid && cache.atlasEpoch == atlasEpoch_ && cache.source == text && cache.fontSlot == fontSlot &&
+        std::abs(cache.maxWidth - maxWidth) < 0.1f && std::abs(cache.scale - scale) < 1e-4f &&
+        cache.align == style.align && cache.wordWrap == style.wordWrap && cache.maxLines == style.maxLines &&
+        std::abs(cache.lineHeightScale - style.lineHeightScale) < 1e-4f &&
+        std::abs(cache.letterSpacing - style.letterSpacing) < 1e-4f && cache.richText == style.richText};
     if (sameInputs) {
         return;
     }
@@ -91,6 +126,13 @@ void UiContext::EnsureShapedText(CachedText& cache, std::string_view text, uint3
     cache.fontSlot = fontSlot;
     cache.maxWidth = maxWidth;
     cache.scale = scale;
+    cache.align = style.align;
+    cache.wordWrap = style.wordWrap;
+    cache.maxLines = style.maxLines;
+    cache.lineHeightScale = style.lineHeightScale;
+    cache.letterSpacing = style.letterSpacing;
+    cache.richText = style.richText;
+    cache.atlasEpoch = atlasEpoch_;
     cache.quads.clear();
 
     if (text.empty()) {
@@ -100,14 +142,81 @@ void UiContext::EnsureShapedText(CachedText& cache, std::string_view text, uint3
         return;
     }
 
-    cache.ellipsized = (maxWidth > 0.0f) ? EllipsizeText(text, maxWidth, fontSlot, scale) : std::string{text};
+    const ShaperCacheKey key{
+        .atlasEpoch = atlasEpoch_,
+        .fontSlot = fontSlot,
+        .textHash = HashTextFnv1a(text),
+        .maxWidthBits = std::bit_cast<uint32_t>(maxWidth),
+        .scaleBits = std::bit_cast<uint32_t>(scale),
+        .styleFlags = PackStyleFlags(style),
+    };
+    for (auto& entry : shaperCache_) {
+        if (entry.key == key && entry.source == text) {
+            ++shaperCacheHits_;
+            entry.lastUsedTick = ++shaperUseTick_;
+            cache.measuredSize = entry.layout.bounds;
+            cache.quads = entry.layout.quads;
+            cache.valid = true;
+            return;
+        }
+    }
 
-    auto& slot{FontSlotAt(fontSlot)};
+    ++shaperCacheMisses_;
+    const bool useStyled{style.wordWrap || style.maxLines > 0 || style.align != TextAlign::Left ||
+                         std::abs(style.lineHeightScale - 1.0f) > 1e-4f || std::abs(style.letterSpacing) > 1e-4f ||
+                         style.richText};
+    cache.ellipsized =
+        (!style.wordWrap && maxWidth > 0.0f) ? EllipsizeText(text, maxWidth, fontSlot, scale) : std::string{text};
+
+    font::TextLayout shapedLayout{};
     if (slot.ready && slot.atlas) {
-        const text::TextLayout layout{text::TextShaper::Shape(*slot.atlas, cache.ellipsized, 0.0f, 0.0f,
-                                                              glm::vec4{1.0f}, EffectiveTextScale(fontSlot, scale))};
-        cache.measuredSize = layout.bounds;
-        cache.quads = layout.quads;
+        const float effScale{EffectiveTextScale(fontSlot, scale)};
+        if (useStyled) {
+            font::FontAtlas* boldAtlas{
+                (slot.boldSlot > 0 && slot.boldSlot < fontSlots_.size() && fontSlots_[slot.boldSlot].ready)
+                    ? fontSlots_[slot.boldSlot].atlas.get()
+                    : nullptr};
+            font::FontAtlas* italicAtlas{
+                (slot.italicSlot > 0 && slot.italicSlot < fontSlots_.size() && fontSlots_[slot.italicSlot].ready)
+                    ? fontSlots_[slot.italicSlot].atlas.get()
+                    : nullptr};
+            shapedLayout =
+                font::TextShaper::ShapeStyled(*slot.atlas, cache.ellipsized, 0.0f, 0.0f, glm::vec4{1.0f}, effScale,
+                                              font::TextShapeOptions{
+                                                  .align = style.align,
+                                                  .wordWrap = style.wordWrap,
+                                                  .maxWidth = maxWidth,
+                                                  .maxLines = style.maxLines,
+                                                  .lineHeightScale = style.lineHeightScale,
+                                                  .letterSpacing = style.letterSpacing,
+                                                  .richText = style.richText,
+                                              },
+                                              boldAtlas, italicAtlas);
+        } else {
+            shapedLayout =
+                font::TextShaper::Shape(*slot.atlas, cache.ellipsized, 0.0f, 0.0f, glm::vec4{1.0f}, effScale);
+        }
+        cache.measuredSize = shapedLayout.bounds;
+        cache.quads = shapedLayout.quads;
+
+        if (shaperCache_.size() >= kMaxShaperCacheEntries) {
+            auto lruIt{std::ranges::min_element(shaperCache_, {}, &ShaperCacheEntry::lastUsedTick)};
+            if (lruIt != shaperCache_.end()) {
+                *lruIt = ShaperCacheEntry{
+                    .key = key,
+                    .source = std::string{text},
+                    .layout = std::move(shapedLayout),
+                    .lastUsedTick = ++shaperUseTick_,
+                };
+            }
+        } else {
+            shaperCache_.push_back(ShaperCacheEntry{
+                .key = key,
+                .source = std::string{text},
+                .layout = std::move(shapedLayout),
+                .lastUsedTick = ++shaperUseTick_,
+            });
+        }
     } else {
         cache.measuredSize = {static_cast<float>(cache.ellipsized.size()) * 9.0f * scale, 14.0f * scale};
     }
@@ -175,8 +284,14 @@ void UiContext::ShiftSubtree(UiId subId, float dx, float dy) noexcept {
     ShiftRect(n->rect, dx, dy);
     if (auto* w = std::get_if<WindowData>(&n->payload)) {
         ShiftRect(w->headerRect, dx, dy);
+    } else if (auto* d = std::get_if<DialogData>(&n->payload)) {
+        ShiftRect(d->headerRect, dx, dy);
+        ShiftRect(d->closeBtnRect, dx, dy);
     } else if (auto* p = std::get_if<PanelData>(&n->payload)) {
         ShiftRect(p->headerRect, dx, dy);
+        ShiftRect(p->resizeHandleRect, dx, dy);
+    } else if (auto* g = std::get_if<GroupData>(&n->payload)) {
+        ShiftRect(g->headerRect, dx, dy);
     } else if (auto* s = std::get_if<SectionData>(&n->payload)) {
         ShiftRect(s->headerRect, dx, dy);
     } else if (auto* sl = std::get_if<SliderData>(&n->payload)) {
@@ -193,6 +308,20 @@ void UiContext::ShiftSubtree(UiId subId, float dx, float dy) noexcept {
         for (auto& ir : og->itemRects) {
             ShiftRect(ir, dx, dy);
         }
+    } else if (auto* tb = std::get_if<TabBarData>(&n->payload)) {
+        for (auto& tr : tb->tabRects) {
+            ShiftRect(tr, dx, dy);
+        }
+    } else if (auto* ti = std::get_if<TextInputData>(&n->payload)) {
+        ShiftRect(ti->inputRect, dx, dy);
+        ShiftRect(ti->clearRect, dx, dy);
+    } else if (auto* v3 = std::get_if<Vec3EditData>(&n->payload)) {
+        for (auto& r : v3->axisRects) {
+            ShiftRect(r, dx, dy);
+        }
+    } else if (auto* tn = std::get_if<TreeNodeData>(&n->payload)) {
+        ShiftRect(tn->headerRect, dx, dy);
+        ShiftRect(tn->chevronRect, dx, dy);
     } else if (auto* sc = std::get_if<ScrollData>(&n->payload)) {
         ShiftRect(sc->trackRect, dx, dy);
         ShiftRect(sc->thumbRect, dx, dy);
@@ -261,6 +390,40 @@ void UiContext::LayoutTopLevel(UiNode& node) {
         return;
     }
 
+    if (node.kind == UiNodeKind::Dialog) {
+        auto& d{std::get<DialogData>(node.payload)};
+        const float dlgW{std::min(d.width, std::max(180.0f, static_cast<float>(viewportWidth_) - 24.0f))};
+        const UiRect initialAnchor{
+            ComputeAnchorRect(Anchor::Center, 0.0f, 0.0f, dlgW, style_.headerHeight + style_.padding)};
+        const float ax{initialAnchor.x + d.dragOffset.x};
+        const float ay{initialAnchor.y + d.dragOffset.y};
+        const float innerW{std::max(40.0f, dlgW - 2.0f * style_.padding)};
+        EnsureShapedText(d.titleCache, SplitDisplayLabel(d.title), rootFont,
+                         std::max(24.0f, dlgW - (d.closeable ? 44.0f : 28.0f)), style_.textScale);
+
+        const float contentStartY{ay + style_.headerHeight + style_.padding};
+        const float usedH{LayoutVerticalChildren(node.id, ax + style_.padding, contentStartY, innerW,
+                                                 style_.itemSpacing, rootFont, node.effectiveEnabled)};
+        const float netUsedH{(usedH > 0.0f) ? (usedH - style_.itemSpacing) : 0.0f};
+        float totalH{
+            std::max(style_.headerHeight + style_.padding, style_.headerHeight + style_.padding * 2.0f + netUsedH)};
+        if (d.maxHeight > 0.0f) {
+            totalH = std::min(totalH, std::max(style_.headerHeight + 24.0f, d.maxHeight));
+        }
+        node.rect = UiRect{ax, ay, dlgW, totalH};
+        d.headerRect = UiRect{ax, ay, dlgW, style_.headerHeight};
+        d.closeBtnRect = d.closeable ? UiRect{ax + dlgW - 24.0f, ay + 4.0f, 20.0f, 20.0f} : UiRect{};
+
+        const UiRect finalAnchor{ComputeAnchorRect(Anchor::Center, 0.0f, 0.0f, dlgW, totalH)};
+        const float clampMaxX{std::max(0.0f, static_cast<float>(viewportWidth_) - dlgW)};
+        const float clampMaxY{std::max(0.0f, static_cast<float>(viewportHeight_) - totalH)};
+        const float finalX{std::clamp(finalAnchor.x + d.dragOffset.x, 0.0f, clampMaxX)};
+        const float finalY{std::clamp(finalAnchor.y + d.dragOffset.y, 0.0f, clampMaxY)};
+        ShiftSubtree(node.id, finalX - ax, finalY - ay);
+        node.dirty = UiDirtyFlags::None;
+        return;
+    }
+
     if (node.kind == UiNodeKind::Panel) {
         auto& p{std::get<PanelData>(node.payload)};
         const UiRect initialAnchor{
@@ -289,6 +452,8 @@ void UiContext::LayoutTopLevel(UiNode& node) {
                 {p.height, style_.headerHeight, (endY - py) + p.padding - (usedH > 0.0f ? style_.itemSpacing : 0.0f)});
         }
         node.rect = UiRect{px, py, p.width, finalH};
+        p.resizeHandleRect =
+            (p.resizable && p.open) ? UiRect{px + p.width - 14.0f, py + finalH - 14.0f, 14.0f, 14.0f} : UiRect{};
         if (p.anchor != Anchor::Custom) {
             const UiRect finalAnchor{ComputeAnchorRect(p.anchor, p.x, p.y, p.width, finalH)};
             ShiftSubtree(node.id, finalAnchor.x - px, finalAnchor.y - py);
@@ -374,8 +539,9 @@ float UiContext::LayoutContainerChildren(UiNode& container, float innerX, float 
         const UiId nextId{child ? child->nextSibling : UiId{}};
         if (child && child->visible) {
             if (colIdx > 0u) {
-                const bool wrapByCount{(c.columns > 0u) && (colIdx % cols == 0u)};
-                const bool wrapByWidth{(c.columns == 0u) && (curX + slotW > innerX + innerW + 0.5f)};
+                const bool autoWrap{(c.columns == 0u) || c.wrap};
+                const bool wrapByCount{!autoWrap && (c.columns > 0u) && (colIdx % cols == 0u)};
+                const bool wrapByWidth{autoWrap && (curX + slotW > innerX + innerW + 0.5f)};
                 if (wrapByCount || wrapByWidth) {
                     curX = innerX;
                     rowY += rowMaxH + c.spacing;
@@ -433,6 +599,8 @@ float UiContext::MeasureAndPlaceChild(UiId id, float x, float y, float availWidt
                 {p.height, style_.headerHeight, (endY - y) + p.padding - (usedH > 0.0f ? style_.itemSpacing : 0.0f)});
         }
         node->rect = UiRect{x, y, w, finalH};
+        p.resizeHandleRect =
+            (p.resizable && p.open) ? UiRect{x + w - 14.0f, y + finalH - 14.0f, 14.0f, 14.0f} : UiRect{};
         node->dirty = UiDirtyFlags::None;
         return finalH;
     }
@@ -468,16 +636,26 @@ float UiContext::MeasureAndPlaceChild(UiId id, float x, float y, float availWidt
         auto& g{std::get<GroupData>(node->payload)};
         constexpr float kPad{8.0f};
         const std::string_view displayLbl{SplitDisplayLabel(g.label)};
-        const float topPad{displayLbl.empty() ? kPad : 24.0f};
-        if (!displayLbl.empty()) {
-            EnsureShapedText(g.labelCache, displayLbl, effFont, std::max(24.0f, availWidth - 2.0f * kPad),
-                             style_.textScale * 0.9f);
+        const bool hasHeader{!displayLbl.empty() || g.collapsible};
+        const float topPad{hasHeader ? 24.0f : kPad};
+        if (hasHeader) {
+            g.headerRect = UiRect{x, y, availWidth, 22.0f};
+            if (!displayLbl.empty()) {
+                const float lblOffset{g.collapsible ? 20.0f : 0.0f};
+                EnsureShapedText(g.labelCache, displayLbl, effFont,
+                                 std::max(24.0f, availWidth - 2.0f * kPad - lblOffset), style_.textScale * 0.9f);
+            }
+        } else {
+            g.headerRect = UiRect{};
         }
-        const float innerW{std::max(24.0f, availWidth - 2.0f * kPad)};
-        const float usedH{
-            LayoutVerticalChildren(id, x + kPad, y + topPad, innerW, style_.itemSpacing, effFont, effEnabled)};
-        const float contentH{(usedH > 0.0f) ? (usedH - style_.itemSpacing) : 0.0f};
-        const float finalH{std::max(26.0f, topPad + contentH + kPad)};
+        float finalH{24.0f};
+        if (g.open) {
+            const float innerW{std::max(24.0f, availWidth - 2.0f * kPad)};
+            const float usedH{
+                LayoutVerticalChildren(id, x + kPad, y + topPad, innerW, style_.itemSpacing, effFont, effEnabled)};
+            const float contentH{(usedH > 0.0f) ? (usedH - style_.itemSpacing) : 0.0f};
+            finalH = std::max(26.0f, topPad + contentH + kPad);
+        }
         node->rect = UiRect{x, y, availWidth, finalH};
         node->dirty = UiDirtyFlags::None;
         return finalH;
@@ -523,11 +701,13 @@ float UiContext::MeasureAndPlaceChild(UiId id, float x, float y, float availWidt
     }
     case UiNodeKind::Label: {
         auto& l{std::get<LabelData>(node->payload)};
-        constexpr float kH{18.0f};
-        EnsureShapedText(l.textCache, SplitDisplayLabel(l.text), effFont, availWidth, style_.textScale);
-        node->rect = UiRect{x, y, availWidth, kH};
+        EnsureShapedText(l.textCache, SplitDisplayLabel(l.text), effFont, availWidth, style_.textScale, l.style);
+        const float h{(l.style.wordWrap || l.text.find('\n') != std::string::npos)
+                          ? std::max(18.0f, l.textCache.measuredSize.y + 4.0f)
+                          : 18.0f};
+        node->rect = UiRect{x, y, availWidth, h};
         node->dirty = UiDirtyFlags::None;
-        return kH;
+        return h;
     }
     case UiNodeKind::Separator: {
         const float h{7.0f};
@@ -655,20 +835,152 @@ float UiContext::MeasureAndPlaceChild(UiId id, float x, float y, float availWidt
     case UiNodeKind::Progress: {
         auto& pr{std::get<ProgressData>(node->payload)};
         float curY{y};
-        if (!pr.statusText.empty()) {
+        if (!pr.label.empty()) {
+            EnsureShapedText(pr.labelCache, pr.label, effFont, availWidth, style_.textScale * 0.90f);
+            curY += 16.0f;
+        }
+        if (!pr.statusText.empty() && pr.textMode != ProgressTextMode::Custom) {
             EnsureShapedText(pr.statusCache, pr.statusText, effFont, availWidth, style_.textScale * 0.88f);
             curY += 16.0f;
         }
         const float barH{std::max(14.0f, pr.height)};
         pr.trackRect = UiRect{x, curY, availWidth, barH};
-        if (std::isfinite(pr.fraction) && pr.fraction >= 0.0f) {
-            char pctBuf[16]{};
-            const int pct{static_cast<int>(std::lround(std::clamp(pr.fraction, 0.0f, 1.0f) * 100.0f))};
-            std::snprintf(pctBuf, sizeof(pctBuf), "%d%%", pct);
+        if (pr.textMode == ProgressTextMode::Custom && !pr.statusText.empty()) {
+            pr.formattedPct = pr.statusText;
+            EnsureShapedText(pr.pctCache, pr.formattedPct, effFont, availWidth - 8.0f, style_.textScale * 0.82f);
+        } else if (pr.textMode != ProgressTextMode::None && std::isfinite(pr.fraction) && pr.fraction >= 0.0f) {
+            char pctBuf[24]{};
+            const float clamped{std::clamp(pr.fraction, 0.0f, 1.0f)};
+            if (pr.textMode == ProgressTextMode::Ratio) {
+                std::snprintf(pctBuf, sizeof(pctBuf), "%.2f", static_cast<double>(clamped));
+            } else {
+                const int pct{static_cast<int>(std::lround(clamped * 100.0f))};
+                std::snprintf(pctBuf, sizeof(pctBuf), "%d%%", pct);
+            }
             pr.formattedPct.assign(pctBuf);
             EnsureShapedText(pr.pctCache, pr.formattedPct, effFont, -1.0f, style_.textScale * 0.82f);
         }
         const float totalH{(curY - y) + barH};
+        node->rect = UiRect{x, y, availWidth, totalH};
+        node->dirty = UiDirtyFlags::None;
+        return totalH;
+    }
+    case UiNodeKind::TabBar: {
+        auto& tb{std::get<TabBarData>(node->payload)};
+        std::vector<UiId> pages;
+        UiId ch{node->firstChild};
+        while (ch.IsValid()) {
+            const UiNode* c{GetNode(ch)};
+            if (c && c->kind == UiNodeKind::TabPage && c->visible) {
+                pages.push_back(ch);
+            }
+            ch = c ? c->nextSibling : UiId{};
+        }
+        if (pages.empty()) {
+            tb.tabRects.clear();
+            tb.tabHoverMix.clear();
+            node->rect = UiRect{x, y, availWidth, 26.0f};
+            node->dirty = UiDirtyFlags::None;
+            return 26.0f;
+        }
+        tb.activeTab = std::min(tb.activeTab, pages.size() - 1u);
+        constexpr float kTabH{26.0f};
+        constexpr float kGap{4.0f};
+        const float tabW{std::max(32.0f, (availWidth - kGap * static_cast<float>(pages.size() - 1u)) /
+                                             static_cast<float>(pages.size()))};
+        tb.tabRects.resize(pages.size());
+        if (tb.tabHoverMix.size() != pages.size()) {
+            tb.tabHoverMix.assign(pages.size(), 0.0f);
+        }
+        for (size_t i{0}; i < pages.size(); ++i) {
+            tb.tabRects[i] = UiRect{x + static_cast<float>(i) * (tabW + kGap), y, tabW, kTabH};
+            if (UiNode * pNode{GetNode(pages[i])}) {
+                auto& tp{std::get<TabPageData>(pNode->payload)};
+                EnsureShapedText(tp.labelCache, SplitDisplayLabel(tp.label), effFont, std::max(12.0f, tabW - 8.0f),
+                                 style_.textScale * 0.92f);
+            }
+        }
+        const float contentY{y + kTabH + style_.itemSpacing};
+        const float pageH{MeasureAndPlaceChild(pages[tb.activeTab], x, contentY, availWidth, effFont, effEnabled)};
+        const float totalH{kTabH + style_.itemSpacing + pageH};
+        node->rect = UiRect{x, y, availWidth, totalH};
+        node->dirty = UiDirtyFlags::None;
+        return totalH;
+    }
+    case UiNodeKind::TabPage: {
+        const float usedH{LayoutVerticalChildren(id, x, y, availWidth, style_.itemSpacing, effFont, effEnabled)};
+        const float netH{(usedH > 0.0f) ? (usedH - style_.itemSpacing) : 0.0f};
+        node->rect = UiRect{x, y, availWidth, netH};
+        node->dirty = UiDirtyFlags::None;
+        return netH;
+    }
+    case UiNodeKind::TextInput: {
+        auto& ti{std::get<TextInputData>(node->payload)};
+        float curY{y};
+        if (!ti.label.empty()) {
+            EnsureShapedText(ti.labelCache, SplitDisplayLabel(ti.label), effFont, availWidth, style_.textScale * 0.90f);
+            curY += 16.0f;
+        }
+        ti.inputRect = UiRect{x, curY, availWidth, style_.rowHeight};
+        const bool showClear{ti.searchBox || !ti.text.empty()};
+        ti.clearRect = showClear ? UiRect{x + availWidth - 22.0f, curY + 3.0f, 18.0f, 18.0f} : UiRect{};
+        const float leftPad{ti.searchBox ? 24.0f : 8.0f};
+        const float rightPad{showClear ? 24.0f : 8.0f};
+        const float maxTextW{std::max(16.0f, availWidth - leftPad - rightPad)};
+        if (ti.text.empty() && !ti.placeholder.empty()) {
+            EnsureShapedText(ti.placeholderCache, ti.placeholder, effFont, maxTextW, style_.textScale);
+        } else {
+            EnsureShapedText(ti.textCache, ti.text, effFont, maxTextW, style_.textScale);
+        }
+        const float totalH{(curY - y) + style_.rowHeight};
+        node->rect = UiRect{x, y, availWidth, totalH};
+        node->dirty = UiDirtyFlags::None;
+        return totalH;
+    }
+    case UiNodeKind::Vec3Edit: {
+        auto& v3{std::get<Vec3EditData>(node->payload)};
+        float curY{y};
+        if (!v3.label.empty()) {
+            EnsureShapedText(v3.labelCache, SplitDisplayLabel(v3.label), effFont, availWidth, style_.textScale * 0.90f);
+            curY += 16.0f;
+        }
+        const float colW{std::max(24.0f, (availWidth - 8.0f) / 3.0f)};
+        const float vals[3]{v3.value.x, v3.value.y, v3.value.z};
+        for (int i{0}; i < 3; ++i) {
+            v3.axisRects[static_cast<size_t>(i)] =
+                UiRect{x + static_cast<float>(i) * (colW + 4.0f), curY, colW, style_.rowHeight};
+            char buf[32]{};
+            std::snprintf(buf, sizeof(buf), "%.2f", static_cast<double>(vals[i]));
+            EnsureShapedText(v3.axisCaches[static_cast<size_t>(i)], buf, effFont, std::max(12.0f, colW - 18.0f),
+                             style_.textScale * 0.85f);
+        }
+        const float totalH{(curY - y) + style_.rowHeight};
+        node->rect = UiRect{x, y, availWidth, totalH};
+        node->dirty = UiDirtyFlags::None;
+        return totalH;
+    }
+    case UiNodeKind::TreeNode: {
+        auto& tn{std::get<TreeNodeData>(node->payload)};
+        tn.headerRect = UiRect{x, y, availWidth, style_.rowHeight};
+        tn.chevronRect = UiRect{x + 2.0f, y + (style_.rowHeight - 16.0f) * 0.5f, 16.0f, 16.0f};
+        EnsureShapedText(tn.labelCache, SplitDisplayLabel(tn.label), effFont, std::max(16.0f, availWidth - 24.0f),
+                         style_.textScale);
+        float curY{y + style_.rowHeight};
+        if (tn.expanded) {
+            constexpr float kIndent{14.0f};
+            const float childAvail{std::max(32.0f, availWidth - kIndent)};
+            UiId ch{node->firstChild};
+            while (ch.IsValid()) {
+                const UiNode* cNode{GetNode(ch)};
+                const UiId nx{cNode ? cNode->nextSibling : UiId{}};
+                if (cNode && cNode->visible) {
+                    curY += style_.itemSpacing;
+                    curY += MeasureAndPlaceChild(ch, x + kIndent, curY, childAvail, effFont, effEnabled);
+                }
+                ch = nx;
+            }
+        }
+        const float totalH{curY - y};
         node->rect = UiRect{x, y, availWidth, totalH};
         node->dirty = UiDirtyFlags::None;
         return totalH;

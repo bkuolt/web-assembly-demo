@@ -4,7 +4,6 @@
  */
 #include "bgl/Gui.hpp"
 #include "engine/GuiInternal.hpp"
-#include "text/FontLibrary.hpp"
 #include "ui/UiContext.hpp"
 #include <array>
 #include <utility>
@@ -86,8 +85,103 @@ namespace {
         .frosted = d.frosted,
         .showShadow = d.showShadow,
         .hoverable = d.hoverable,
+        .resizable = d.resizable,
+        .accentBar = d.accentBar,
         .visible = d.visible,
     };
+}
+
+[[nodiscard]] ui::TextAlign ToInternalAlign(TextAlign align) noexcept {
+    switch (align) {
+    case TextAlign::Left:
+        return ui::TextAlign::Left;
+    case TextAlign::Center:
+        return ui::TextAlign::Center;
+    case TextAlign::Right:
+        return ui::TextAlign::Right;
+    }
+    return ui::TextAlign::Left;
+}
+
+[[nodiscard]] ui::Align ToInternalCrossAlign(Align align) noexcept {
+    switch (align) {
+    case Align::Start:
+        return ui::Align::Start;
+    case Align::Center:
+        return ui::Align::Center;
+    case Align::End:
+        return ui::Align::End;
+    case Align::Stretch:
+        return ui::Align::Stretch;
+    }
+    return ui::Align::Start;
+}
+
+[[nodiscard]] ui::ToggleStyle ToInternalToggleStyle(ToggleStyle s) noexcept {
+    switch (s) {
+    case ToggleStyle::PillSwitch:
+        return ui::ToggleStyle::PillSwitch;
+    case ToggleStyle::CheckBox:
+        return ui::ToggleStyle::CheckBox;
+    case ToggleStyle::CardToggle:
+        return ui::ToggleStyle::CardToggle;
+    case ToggleStyle::ButtonToggle:
+        return ui::ToggleStyle::ButtonToggle;
+    }
+    return ui::ToggleStyle::PillSwitch;
+}
+
+[[nodiscard]] ui::UiIcon ToInternalIcon(Icon icon) noexcept {
+    switch (icon) {
+    case Icon::None:
+        return ui::UiIcon::None;
+    case Icon::Check:
+        return ui::UiIcon::Check;
+    case Icon::ChevronRight:
+        return ui::UiIcon::ChevronRight;
+    case Icon::ChevronDown:
+        return ui::UiIcon::ChevronDown;
+    case Icon::Info:
+        return ui::UiIcon::Info;
+    case Icon::Warning:
+        return ui::UiIcon::Warning;
+    case Icon::Error:
+        return ui::UiIcon::Error;
+    case Icon::Confirm:
+        return ui::UiIcon::Confirm;
+    case Icon::Search:
+        return ui::UiIcon::Search;
+    case Icon::Close:
+        return ui::UiIcon::Close;
+    case Icon::Folder:
+        return ui::UiIcon::Folder;
+    case Icon::Cube:
+        return ui::UiIcon::Cube;
+    }
+    return ui::UiIcon::None;
+}
+
+[[nodiscard]] ui::WidgetStyle ToInternalWidgetStyle(const WidgetStyle& s) noexcept {
+    ui::WidgetStyle out{};
+    out.backgroundColor = s.backgroundColor;
+    out.hoverColor = s.hoverColor;
+    out.activeColor = s.activeColor;
+    out.borderColor = s.borderColor;
+    out.textColor = s.textColor;
+    out.accentColor = s.accentColor;
+    out.borderWidth = s.borderWidth;
+    out.cornerRadius = s.cornerRadius;
+    out.padding = s.padding;
+    out.fontSizeScale = s.fontSizeScale;
+    out.opacity = s.opacity;
+    if (s.textAlign.has_value()) {
+        out.textAlign = ToInternalAlign(*s.textAlign);
+    }
+    out.frosted = s.frosted;
+    out.hoverEffects = s.hoverEffects;
+    out.minWidth = s.minWidth;
+    out.minHeight = s.minHeight;
+    return out;
 }
 
 } // namespace
@@ -191,6 +285,139 @@ bool Widget::IsHovered() const noexcept {
     return w ? w.IsHovered() : false;
 }
 
+void Widget::SetStyle(const WidgetStyle& patch) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetStyle(ToInternalWidgetStyle(patch));
+    }
+}
+
+void Widget::ResetStyle() {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.ResetStyle();
+    }
+}
+
+void Widget::SetRange(float min, float max, float step) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetRange(min, max, step);
+    }
+}
+
+void Widget::SetFormat(std::string_view format) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetFormat(format);
+    }
+}
+
+void Widget::SetOnClick(std::function<void()> onClick) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetOnClick(std::move(onClick));
+    }
+}
+
+void Widget::SetScrollRatio(float ratio) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetScrollRatio(ratio);
+    }
+}
+
+void Widget::ScrollToTop() {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.ScrollToTop();
+    }
+}
+
+void Widget::ScrollToBottom() {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.ScrollToBottom();
+    }
+}
+
+void Widget::SetColumns(uint32_t columns) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetColumns(columns);
+    }
+}
+
+void Widget::SetSpacing(float spacing) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetSpacing(spacing);
+    }
+}
+
+void Widget::SetOpen(bool open) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetOpen(open);
+    }
+}
+
+void Widget::SetCollapsible(bool collapsible) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetCollapsible(collapsible);
+    }
+}
+
+void Widget::SetTag(std::string_view tag) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetTag(tag);
+    }
+}
+
+Widget Widget::FindByTag(std::string_view tag) const {
+    const auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? detail::GuiAccess::MakeFromParent(*this, w.FindByTag(tag)) : Widget{};
+}
+
+void Widget::Focus() {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.Focus();
+    }
+}
+
+bool Widget::IsFocused() const noexcept {
+    const auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? w.IsFocused() : false;
+}
+
+void Widget::SetSyncCallback(std::function<void()> callback) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetSyncCallback(std::move(callback));
+    }
+}
+
+void Widget::SetVec3(const glm::vec3& value) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetVec3(value);
+    }
+}
+
+glm::vec3 Widget::GetVec3() const noexcept {
+    const auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? w.GetVec3() : glm::vec3{0.0f};
+}
+
+void Widget::SetSelected(bool selected) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetSelected(selected);
+    }
+}
+
+bool Widget::IsSelected() const noexcept {
+    const auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? w.IsSelected() : false;
+}
+
+void Widget::SetExpanded(bool expanded) {
+    if (auto w{detail::GuiAccess::Resolve(*this)}) {
+        w.SetExpanded(expanded);
+    }
+}
+
+bool Widget::IsExpanded() const noexcept {
+    const auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? w.IsExpanded() : false;
+}
+
 void Widget::SetBool(bool value) {
     if (auto w{detail::GuiAccess::Resolve(*this)}) {
         w.SetBool(value);
@@ -282,6 +509,8 @@ Widget Widget::AddContainer(const ContainerDesc& desc) {
                                                         .spacing = desc.spacing,
                                                         .padding = desc.padding,
                                                         .itemWidth = desc.itemWidth,
+                                                        .align = ToInternalCrossAlign(desc.align),
+                                                        .wrap = desc.wrap,
                                                         .showBackground = desc.showBackground,
                                                         .showBorder = desc.showBorder,
                                                         .hoverable = desc.hoverable,
@@ -294,6 +523,18 @@ Widget Widget::AddGroup(std::string_view label, bool border) {
     return w ? detail::GuiAccess::MakeFromParent(*this, w.AddGroup(label, border)) : Widget{};
 }
 
+Widget Widget::AddGroup(const GroupDesc& desc) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? detail::GuiAccess::MakeFromParent(*this, w.AddGroup(ui::GroupDesc{
+                                                            .label = desc.label,
+                                                            .border = desc.border,
+                                                            .collapsible = desc.collapsible,
+                                                            .open = desc.open,
+                                                            .visible = desc.visible,
+                                                        }))
+             : Widget{};
+}
+
 Widget Widget::AddScrollArea(float maxHeight) {
     auto w{detail::GuiAccess::Resolve(*this)};
     return w ? detail::GuiAccess::MakeFromParent(*this, w.AddScrollArea(maxHeight)) : Widget{};
@@ -302,6 +543,35 @@ Widget Widget::AddScrollArea(float maxHeight) {
 Widget Widget::AddLabel(std::string_view text, const glm::vec4& color) {
     auto w{detail::GuiAccess::Resolve(*this)};
     return w ? detail::GuiAccess::MakeFromParent(*this, w.AddLabel(text, color)) : Widget{};
+}
+
+Widget Widget::AddLabel(const LabelDesc& desc) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    if (!w) {
+        return {};
+    }
+    ui::TextStyle style{};
+    switch (desc.style.align) {
+    case TextAlign::Left:
+        style.align = ui::TextAlign::Left;
+        break;
+    case TextAlign::Center:
+        style.align = ui::TextAlign::Center;
+        break;
+    case TextAlign::Right:
+        style.align = ui::TextAlign::Right;
+        break;
+    }
+    style.wordWrap = desc.style.wordWrap;
+    style.maxLines = desc.style.maxLines;
+    style.lineHeightScale = desc.style.lineHeightScale;
+    style.letterSpacing = desc.style.letterSpacing;
+    style.richText = desc.style.richText;
+    style.outlineColor = desc.style.outlineColor;
+    style.outlineWidth = desc.style.outlineWidth;
+    return detail::GuiAccess::MakeFromParent(
+        *this,
+        w.AddLabel(ui::LabelDesc{.text = desc.text, .color = desc.color, .style = style, .visible = desc.visible}));
 }
 
 Widget Widget::AddSeparator() {
@@ -359,6 +629,10 @@ Widget Widget::AddToggle(const ToggleDesc& desc) {
                                                         .bind = desc.bind,
                                                         .onChange = desc.onChange,
                                                         .tooltip = desc.tooltip,
+                                                        .style = ToInternalToggleStyle(desc.style),
+                                                        .icon = ToInternalIcon(desc.icon),
+                                                        .onColor = desc.onColor,
+                                                        .offColor = desc.offColor,
                                                         .enabled = desc.enabled,
                                                         .visible = desc.visible,
                                                     }));
@@ -395,6 +669,8 @@ Widget Widget::AddOptionGroup(const OptionGroupDesc& desc) {
                                                         .selectedIndex = desc.selectedIndex,
                                                         .bind = desc.bind,
                                                         .horizontal = desc.horizontal,
+                                                        .allowDeselect = desc.allowDeselect,
+                                                        .multiSelect = desc.multiSelect,
                                                         .onChange = desc.onChange,
                                                         .tooltip = desc.tooltip,
                                                         .enabled = desc.enabled,
@@ -413,6 +689,7 @@ Widget Widget::AddSlider(const SliderDesc& desc) {
                                                         .max = desc.max,
                                                         .step = desc.step,
                                                         .value = desc.value,
+                                                        .defaultValue = desc.defaultValue,
                                                         .bind = desc.bind,
                                                         .format = desc.format,
                                                         .onChange = desc.onChange,
@@ -463,8 +740,13 @@ Widget Widget::AddProgress(const ProgressDesc& desc) {
     return detail::GuiAccess::MakeFromParent(*this, w.AddProgress(ui::ProgressDesc{
                                                         .fraction = desc.fraction,
                                                         .statusText = desc.statusText,
+                                                        .label = desc.label,
+                                                        .textMode = static_cast<ui::ProgressTextMode>(desc.textMode),
                                                         .height = desc.height,
+                                                        .showStripes = desc.showStripes,
+                                                        .smoothAnimation = desc.smoothAnimation,
                                                         .fillColor = desc.fillColor,
+                                                        .style = ToInternalWidgetStyle(desc.style),
                                                         .visible = desc.visible,
                                                     }));
 }
@@ -481,6 +763,84 @@ Widget Widget::AddSparkline(const SparklineDesc& desc) {
                                                         .maxValue = desc.maxValue,
                                                         .height = desc.height,
                                                         .lineColor = desc.lineColor,
+                                                        .visible = desc.visible,
+                                                    }));
+}
+
+Widget Widget::AddTabs(const TabsDesc& desc) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    if (!w) {
+        return {};
+    }
+    return detail::GuiAccess::MakeFromParent(*this, w.AddTabs(ui::TabsDesc{
+                                                        .activeTab = desc.activeTab,
+                                                        .bind = desc.bind,
+                                                        .onChange = desc.onChange,
+                                                        .visible = desc.visible,
+                                                    }));
+}
+
+Widget Widget::AddTab(std::string_view label) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? detail::GuiAccess::MakeFromParent(*this, w.AddTab(label)) : Widget{};
+}
+
+Widget Widget::AddTextInput(const TextInputDesc& desc) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    if (!w) {
+        return {};
+    }
+    return detail::GuiAccess::MakeFromParent(*this, w.AddTextInput(ui::TextInputDesc{
+                                                        .label = desc.label,
+                                                        .placeholder = desc.placeholder,
+                                                        .value = desc.value,
+                                                        .bind = desc.bind,
+                                                        .onChange = desc.onChange,
+                                                        .onSubmit = desc.onSubmit,
+                                                        .searchBox = desc.searchBox,
+                                                        .maxLength = desc.maxLength,
+                                                        .enabled = desc.enabled,
+                                                        .visible = desc.visible,
+                                                    }));
+}
+
+Widget Widget::AddSearchBox(std::string_view placeholder, std::string& bind,
+                            std::function<void(std::string_view)> onChange) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    return w ? detail::GuiAccess::MakeFromParent(*this, w.AddSearchBox(placeholder, bind, std::move(onChange)))
+             : Widget{};
+}
+
+Widget Widget::AddVec3Edit(const Vec3EditDesc& desc) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    if (!w) {
+        return {};
+    }
+    return detail::GuiAccess::MakeFromParent(*this, w.AddVec3Edit(ui::Vec3EditDesc{
+                                                        .label = desc.label,
+                                                        .value = desc.value,
+                                                        .step = desc.step,
+                                                        .bind = desc.bind,
+                                                        .onChange = desc.onChange,
+                                                        .tooltip = desc.tooltip,
+                                                        .enabled = desc.enabled,
+                                                        .visible = desc.visible,
+                                                    }));
+}
+
+Widget Widget::AddTreeNode(const TreeNodeDesc& desc) {
+    auto w{detail::GuiAccess::Resolve(*this)};
+    if (!w) {
+        return {};
+    }
+    return detail::GuiAccess::MakeFromParent(*this, w.AddTreeNode(ui::TreeNodeDesc{
+                                                        .label = desc.label,
+                                                        .expanded = desc.expanded,
+                                                        .selected = desc.selected,
+                                                        .onToggle = desc.onToggle,
+                                                        .onSelect = desc.onSelect,
+                                                        .tooltip = desc.tooltip,
+                                                        .enabled = desc.enabled,
                                                         .visible = desc.visible,
                                                     }));
 }
@@ -559,6 +919,16 @@ bool AreHoverEffectsEnabled() {
     return ui ? ui->AreHoverEffectsEnabled() : true;
 }
 
+bool WantsMouse() {
+    const auto* ui{engine::ActiveUiContext()};
+    return ui ? ui->WantsMouse() : false;
+}
+
+bool WantsKeyboard() {
+    const auto* ui{engine::ActiveUiContext()};
+    return ui ? ui->WantsKeyboard() : false;
+}
+
 void SetAccentColor(const glm::vec3& rgb) {
     if (auto* ui{engine::ActiveUiContext()}) {
         ui->SetAccentColor(rgb);
@@ -588,6 +958,26 @@ void ShowConfirm(std::string_view title, std::string_view message, std::function
                        });
 }
 
+void ShowMessageBox(const MessageBoxDesc& desc) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->ShowMessageBox(ui::MessageBoxDesc{
+            .id = desc.id,
+            .title = desc.title,
+            .message = desc.message,
+            .details = desc.details,
+            .type = ToInternalType(desc.type),
+            .buttons = desc.buttons,
+            .defaultButtonIndex = desc.defaultButtonIndex,
+            .cancelButtonIndex = desc.cancelButtonIndex,
+            .dontAskAgainLabel = desc.dontAskAgainLabel,
+            .dontAskAgainBind = desc.dontAskAgainBind,
+            .onResult = desc.onResult,
+            .dimBackground = desc.dimBackground,
+            .maxWidth = desc.maxWidth,
+        });
+    }
+}
+
 void ShowMessageBox(std::string_view id, std::string_view title, std::string_view message, MessageType type,
                     std::span<const std::string_view> buttons, std::function<void(int)> onResult, bool dimBackground) {
     if (auto* ui{engine::ActiveUiContext()}) {
@@ -601,20 +991,119 @@ void CloseMessageBox(std::string_view id) {
     }
 }
 
+Widget CreateDialog(const DialogDesc& desc) {
+    auto* ui{engine::ActiveUiContext()};
+    if (!ui) {
+        return {};
+    }
+    return detail::GuiAccess::Make(engine::g_registeredGuiAnchor, ui->CreateDialog(ui::DialogDesc{
+                                                                      .title = desc.title,
+                                                                      .modal = desc.modal,
+                                                                      .closeable = desc.closeable,
+                                                                      .draggable = desc.draggable,
+                                                                      .width = desc.width,
+                                                                      .maxHeight = desc.maxHeight,
+                                                                      .onClose = desc.onClose,
+                                                                      .style = ToInternalWidgetStyle(desc.style),
+                                                                  }));
+}
+
+void CloseDialog(Widget& dialog) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        auto w{detail::GuiAccess::Resolve(dialog)};
+        ui->CloseDialog(w);
+    }
+    dialog = Widget{};
+}
+
+void ShowPrompt(std::string_view title, std::string_view message, std::string_view placeholder,
+                std::string_view initialText, std::function<void(std::string_view)> onSubmit) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->ShowPrompt(title, message, placeholder, initialText, std::move(onSubmit));
+    }
+}
+
+void ShowToast(const ToastDesc& desc) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->ShowToast(ui::ToastDesc{
+            .message = desc.message,
+            .type = ToInternalType(desc.type),
+            .durationSec = desc.durationSec,
+            .dismissible = desc.dismissible,
+        });
+    }
+}
+
+void ShowToast(std::string_view message, MessageType type, float durationSec) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->ShowToast(message, ToInternalType(type), durationSec);
+    }
+}
+
+void ShowContextMenu(float x, float y, std::span<const MenuItemDesc> items) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        std::vector<ui::MenuItemDesc> internal;
+        internal.reserve(items.size());
+        for (const auto& it : items) {
+            internal.push_back(ui::MenuItemDesc{
+                .label = it.label,
+                .onClick = it.onClick,
+                .separator = it.separator,
+                .enabled = it.enabled,
+            });
+        }
+        ui->ShowContextMenu(x, y, internal);
+    }
+}
+
+void CloseContextMenu() {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->CloseContextMenu();
+    }
+}
+
+void ShowLoadingScreen(const LoadingScreenDesc& desc) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->ShowLoadingScreen(ui::LoadingScreenDesc{
+            .mode = static_cast<ui::LoadingMode>(desc.mode),
+            .title = desc.title,
+            .stageText = desc.stageText,
+            .detailText = desc.detailText,
+            .fraction = desc.fraction,
+            .showEta = desc.showEta,
+            .cancelable = desc.cancelable,
+            .onCancel = desc.onCancel,
+            .autoFadeOnComplete = desc.autoFadeOnComplete,
+        });
+    }
+}
+
 void ShowLoadingScreen(std::string_view title, float fraction, std::string_view statusText, bool isError) {
     if (auto* ui{engine::ActiveUiContext()}) {
         ui->ShowLoadingScreen(title, fraction, statusText, isError);
     }
 }
 
-void HideLoadingScreen() {
+void UpdateLoadingProgress(float fraction, std::string_view stageText, std::string_view detailText) {
     if (auto* ui{engine::ActiveUiContext()}) {
-        ui->HideLoadingScreen();
+        ui->UpdateLoadingProgress(fraction, stageText, detailText);
+    }
+}
+
+void FailLoadingScreen(std::string_view errorTitle, std::string_view errorDetail, std::function<void()> onRetry) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->FailLoadingScreen(errorTitle, errorDetail, std::move(onRetry));
+    }
+}
+
+void HideLoadingScreen(bool immediate) {
+    if (auto* ui{engine::ActiveUiContext()}) {
+        ui->HideLoadingScreen(immediate);
     }
 }
 
 std::vector<FontInfo> DiscoverFonts() {
-    const auto found{text::FontLibrary::Discover()};
+    const auto found{ui::UiContext::DiscoverFonts()};
     std::vector<FontInfo> result;
     result.reserve(found.size());
     for (const auto& f : found) {
@@ -634,6 +1123,11 @@ std::vector<FontInfo> DiscoverFonts() {
 bool LoadFont(std::string_view slotName, std::string_view nameOrPath, float pixelSize) {
     auto* ui{engine::ActiveUiContext()};
     return ui ? static_cast<bool>(ui->LoadFont(slotName, nameOrPath, pixelSize)) : false;
+}
+
+bool LoadFontFamily(std::string_view slotName, std::string_view familyOrPath, float pixelSize) {
+    auto* ui{engine::ActiveUiContext()};
+    return ui ? static_cast<bool>(ui->LoadFontFamily(slotName, familyOrPath, pixelSize)) : false;
 }
 
 bool SetDefaultFont(std::string_view nameOrPath, float pixelSize) {

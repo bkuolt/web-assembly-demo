@@ -396,40 +396,36 @@ add_library(bgl::core ALIAS bgl_core)
 add_library(bgl::gpu ALIAS bgl_gpu)
 
 # ==============================================================================
-# 5. libbgl_text (FreeType 2 & HarfBuzz)
-# ==============================================================================
-add_library(bgl_text ${BGL_LIB_TYPE}
-    src/text/EmbeddedFont.cpp
-    src/text/FontAtlas.cpp
-    src/text/FontLibrary.cpp
-    src/text/TextShaper.cpp
-    src/text/TextRenderer.cpp
-)
-target_link_libraries(bgl_text PUBLIC
-    bgl_core
-    bgl_rhi
-    Freetype::Freetype
-    harfbuzz::harfbuzz
-)
-add_library(bgl::text ALIAS bgl_text)
-
-# ==============================================================================
-# 6. libbgl_ui (Debug Overlay & In-Engine HUD)
+# 5. libbgl_ui (Retained UI, Font Engine, FreeType 2, HarfBuzz & Overlays)
 # ==============================================================================
 add_library(bgl_ui ${BGL_LIB_TYPE}
-    src/ui/DebugOverlay.cpp
     src/ui/UiBuilder.cpp
     src/ui/UiGpu.cpp
     src/ui/UiInput.cpp
     src/ui/UiLayout.cpp
     src/ui/UiOverlays.cpp
     src/ui/UiTree.cpp
+    src/ui/font/UiEmbeddedFont.cpp
+    src/ui/font/UiFontAtlas.cpp
+    src/ui/font/UiFontLibrary.cpp
+    src/ui/font/UiTextShaper.cpp
 )
 target_link_libraries(bgl_ui PUBLIC
     bgl_core
     bgl_rhi
-    bgl_text
+    Freetype::Freetype
+    harfbuzz::harfbuzz
 )
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN AND NOT ANDROID)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(FONTCONFIG QUIET IMPORTED_TARGET fontconfig)
+        if(TARGET PkgConfig::FONTCONFIG)
+            target_link_libraries(bgl_ui PRIVATE PkgConfig::FONTCONFIG)
+            target_compile_definitions(bgl_ui PRIVATE BGL_HAS_FONTCONFIG=1)
+        endif()
+    endif()
+endif()
 add_library(bgl::ui ALIAS bgl_ui)
 
 # ==============================================================================
@@ -453,7 +449,6 @@ target_include_directories(bgl_engine PUBLIC
 target_link_libraries(bgl_engine PUBLIC
     bgl_gpu
     bgl_scene
-    bgl_text
     bgl_ui
 )
 add_library(bgl::engine ALIAS bgl_engine)
@@ -475,7 +470,6 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(bgl_viewer_lib PUBLIC
         bgl_engine
         bgl_scene
-        bgl_text
         bgl_ui
     )
 
@@ -624,7 +618,6 @@ include(GNUInstallDirs)
 set(_BGL_INSTALL_TARGETS
     bgl_engine
     bgl_ui
-    bgl_text
     bgl_scene
     bgl_audio
     bgl_gpu

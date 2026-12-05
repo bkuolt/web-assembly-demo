@@ -97,12 +97,18 @@ void FeedSdlEvent(const SDL_Event& event) noexcept {
 void FeedUiSdlEvent(const SDL_Event& event, ui::UiInputState& uiInput) noexcept {
     if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
         uiInput.mouseDown = false;
+        uiInput.shiftHeld = false;
     } else if (event.type == SDL_MOUSEBUTTONDOWN) {
         uiInput.mouseX = static_cast<float>(event.button.x);
         uiInput.mouseY = static_cast<float>(event.button.y);
         if (event.button.button == SDL_BUTTON_LEFT) {
             uiInput.mouseDown = true;
             uiInput.mousePressed = true;
+            if (event.button.clicks >= 2) {
+                uiInput.leftDoubleClick = true;
+            }
+        } else if (event.button.button == SDL_BUTTON_RIGHT) {
+            uiInput.rightMousePressed = true;
         }
     } else if (event.type == SDL_MOUSEBUTTONUP) {
         uiInput.mouseX = static_cast<float>(event.button.x);
@@ -110,6 +116,8 @@ void FeedUiSdlEvent(const SDL_Event& event, ui::UiInputState& uiInput) noexcept 
         if (event.button.button == SDL_BUTTON_LEFT) {
             uiInput.mouseDown = false;
             uiInput.mouseReleased = true;
+        } else if (event.button.button == SDL_BUTTON_RIGHT) {
+            uiInput.rightMouseReleased = true;
         }
     } else if (event.type == SDL_MOUSEMOTION) {
         uiInput.mouseX = static_cast<float>(event.motion.x);
@@ -117,8 +125,71 @@ void FeedUiSdlEvent(const SDL_Event& event, ui::UiInputState& uiInput) noexcept 
     } else if (event.type == SDL_MOUSEWHEEL) {
         const float sign{(event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -1.0f : 1.0f};
         uiInput.wheelDelta += static_cast<float>(event.wheel.y) * sign;
-    } else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
-        uiInput.escapePressed = true;
+    } else if (event.type == SDL_TEXTINPUT) {
+        uiInput.textInputUtf8 += event.text.text;
+    } else if (event.type == SDL_KEYDOWN) {
+        uiInput.shiftHeld = (event.key.keysym.mod & KMOD_SHIFT) != 0;
+        const bool ctrlHeld{(event.key.keysym.mod & KMOD_CTRL) != 0};
+        switch (event.key.keysym.sym) {
+        case SDLK_ESCAPE:
+            uiInput.escapePressed = true;
+            break;
+        case SDLK_TAB:
+            uiInput.tabPressed = true;
+            break;
+        case SDLK_SPACE:
+            uiInput.spacePressed = true;
+            break;
+        case SDLK_RETURN:
+        case SDLK_KP_ENTER:
+            uiInput.enterPressed = true;
+            break;
+        case SDLK_BACKSPACE:
+            uiInput.backspacePressed = true;
+            break;
+        case SDLK_DELETE:
+            uiInput.deletePressed = true;
+            break;
+        case SDLK_LEFT:
+            uiInput.leftPressed = true;
+            break;
+        case SDLK_RIGHT:
+            uiInput.rightPressed = true;
+            break;
+        case SDLK_HOME:
+            uiInput.homePressed = true;
+            break;
+        case SDLK_END:
+            uiInput.endPressed = true;
+            break;
+        case SDLK_c:
+            if (ctrlHeld) {
+                uiInput.copyPressed = true;
+            }
+            break;
+        case SDLK_x:
+            if (ctrlHeld) {
+                uiInput.cutPressed = true;
+            }
+            break;
+        case SDLK_a:
+            if (ctrlHeld) {
+                uiInput.selectAllPressed = true;
+            }
+            break;
+        case SDLK_v:
+            if (ctrlHeld) {
+                if (char* clip{SDL_GetClipboardText()}) {
+                    uiInput.pasteTextUtf8 = clip;
+                    SDL_free(clip);
+                }
+            }
+            break;
+        default:
+            break;
+        }
+    } else if (event.type == SDL_KEYUP) {
+        uiInput.shiftHeld = (event.key.keysym.mod & KMOD_SHIFT) != 0;
     }
 }
 

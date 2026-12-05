@@ -36,7 +36,8 @@ BGL_RUN(MyApp)
 | Persistent UI slider & tooltip | `auto win = bgl::gui::CreateWindow("Panel"); win.AddSlider({.label = "EV", .min = 0.2f, .max = 4.0f, .bind = &GetEngine().Settings().exposure, .tooltip = "Exposure"});` |
 | Containers, panels & groups | `auto p = bgl::gui::CreatePanel({.title = "Card"}); auto row = p.AddContainer({.horizontal = true, .columns = 2}); auto g = p.AddGroup("Opts"); g.AddToggle("Enable", flag);` |
 | Visibility & disabled state | `auto btn = win.AddButton({.label = "Apply", .enabled = ready}); btn.SetEnabled(true); btn.SetVisible(true);` |
-| Toggle hover & modals | `bgl::gui::SetHoverEffects(true); bgl::gui::ShowMessage("Title", "Hello!"); bgl::gui::ShowLoadingScreen("Loading", 0.5f, "Assets...");` |
+| Toggle hover & modals | `bgl::gui::SetHoverEffects(true); bgl::gui::ShowMessage("Title", "Hello!"); bgl::gui::ShowToast("Saved!"); bgl::gui::ShowLoadingScreen("Loading", 0.5f, "Assets...");` |
+| Tabs, search & styling | `auto tabs = win.AddTabs(); auto t = tabs.AddTab("Scene"); t.AddSearchBox("Filter...", query); btn.SetStyle({.cornerRadius = 8.0f});` |
 | Load & assign UI fonts | `bgl::gui::SetDefaultFont("sans"); bgl::gui::LoadFont("code", "mono", 20.0f); lbl.SetFont("code");` |
 | Animated 2D sprite | `bgl::AnimatedSprite s; s.texture = *GetEngine().LoadSpriteTexture("sheet.png"); s.AddClip(bgl::SpriteClip::FromGrid("walk", 4, 2)); s.Play("walk"); s.Update(dt); GetEngine().DrawSprite(s);` |
 | Camera-facing 3D billboard | `bgl::Billboard b; b.texture = bgl::SpriteTexture::CreateRadialGlow(); b.mode = bgl::BillboardMode::CylindricalY; b.blend = bgl::SpriteBlend::Additive; GetEngine().DrawBillboard(b);` |

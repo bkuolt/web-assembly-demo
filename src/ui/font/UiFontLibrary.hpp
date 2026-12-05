@@ -1,19 +1,28 @@
 /**
- * @file FontLibrary.hpp
+ * @file UiFontLibrary.hpp
  * @brief Cross-platform font discovery, metadata indexing, and smart query resolution via FreeType 2.
  */
-#ifndef BGL_TEXT_FONTLIBRARY_HPP
-#define BGL_TEXT_FONTLIBRARY_HPP
+#ifndef BGL_UI_FONT_UIFONTLIBRARY_HPP
+#define BGL_UI_FONT_UIFONTLIBRARY_HPP
 
 #include "core/Types.hpp"
 #include <cstdint>
 #include <filesystem>
+#include <mutex>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace bgl::text {
+typedef struct FT_LibraryRec_* FT_Library;
+
+namespace bgl::ui::font {
+
+/** @brief Returns the process-wide shared FreeType 2 library handle (initialized once, destroyed at exit). */
+[[nodiscard]] FT_Library SharedFreeTypeLibrary() noexcept;
+
+/** @brief Returns the mutex guarding `FT_New_Face` / `FT_Done_Face` on `SharedFreeTypeLibrary()`. */
+[[nodiscard]] std::mutex& SharedFreeTypeMutex() noexcept;
 
 /**
  * @enum FontWeight
@@ -112,11 +121,24 @@ public:
     [[nodiscard]] static FontDescriptor GetEmbeddedDefaultDescriptor();
 
     /**
+     * @brief Resolves an ordered fallback chain of font descriptors for a family, weight, and style.
+     * @param family Desired primary font family name or generic alias (`"sans"`, `"mono"`, `"serif"`).
+     * @param weight Preferred font weight filter.
+     * @param style Preferred font slant filter.
+     * @param maxFallbacks Maximum number of fallback descriptors to return.
+     * @return Ordered list of matching fallback font descriptors (deduplicated).
+     */
+    [[nodiscard]] static std::vector<FontDescriptor> FindFallbackChain(std::string_view family,
+                                                                       FontWeight weight = FontWeight::Any,
+                                                                       FontStyle style = FontStyle::Any,
+                                                                       size_t maxFallbacks = 4);
+
+    /**
      * @brief Clears the cached directory scan results.
      */
     static void ClearCache();
 };
 
-} // namespace bgl::text
+} // namespace bgl::ui::font
 
-#endif // BGL_TEXT_FONTLIBRARY_HPP
+#endif // BGL_UI_FONT_UIFONTLIBRARY_HPP

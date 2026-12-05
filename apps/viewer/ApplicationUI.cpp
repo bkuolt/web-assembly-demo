@@ -40,6 +40,35 @@ void Application::BuildSettingsUI() {
     loadingBanner_ = settingsUi_.CreateLoadingBanner({.visible = false});
     selectionBadge_ = settingsUi_.CreateBadge({.accentColor = glm::vec4{1.0f, 0.72f, 0.12f, 0.95f}, .visible = false});
 
+    hudPanel_ = settingsUi_.CreatePanel(ui::PanelDesc{
+        .title = "Telemetry HUD [F3]",
+        .x = 14.0f,
+        .y = 14.0f,
+        .width = 275.0f,
+        .anchor = ui::Anchor::TopLeft,
+        .accentBar = true,
+        .visible = showHudOverlay_,
+    });
+    const ui::TextStyle hudOutlineStyle{
+        .outlineColor = glm::vec4{0.0f, 0.0f, 0.0f, 0.88f},
+        .outlineWidth = 1.5f,
+    };
+    hudFpsLabel_ = hudPanel_.AddLabel(ui::LabelDesc{
+        .text = "FPS: 0.0 (0.00 ms)",
+        .color = glm::vec4{0.46f, 0.96f, 0.72f, 1.0f},
+        .style = hudOutlineStyle,
+    });
+    hudSceneLabel_ = hudPanel_.AddLabel(ui::LabelDesc{
+        .text = "Scene: None",
+        .color = glm::vec4{0.94f, 0.96f, 1.0f, 1.0f},
+        .style = hudOutlineStyle,
+    });
+    hudGpuLabel_ = hudPanel_.AddLabel(ui::LabelDesc{
+        .text = "RAM: 0 MB | VRAM: 0 MB",
+        .color = glm::vec4{0.76f, 0.88f, 1.0f, 1.0f},
+        .style = hudOutlineStyle,
+    });
+
     studioWindow_ = settingsUi_.CreateWindow(ui::WindowDesc{
         .title = "bgl Engine Studio",
         .x = -1.0f,
@@ -84,14 +113,63 @@ void Application::BuildSettingsUI() {
             },
     });
     loadingProgress_ = studioWindow_.AddProgress(ui::ProgressDesc{.height = 18.0f, .visible = false});
+    {
+        auto modelActions = studioWindow_.AddContainer(
+            ui::ContainerDesc{.horizontal = true, .columns = 2, .spacing = 6.0f, .padding = 0.0f});
+        modelActions.AddButton(ui::ButtonDesc{
+            .label = "Open URL...",
+            .onClick =
+                [this] {
+                    settingsUi_.ShowPrompt("Open glTF / GLB URI",
+                                           "Enter a local file path or HTTPS URL:", "https://.../model.glb", "",
+                                           [this](std::string_view uri) {
+                                               if (!uri.empty()) {
+                                                   LoadSceneFromUriAsync(uri);
+                                               }
+                                           });
+                },
+            .tooltip = "Load a glTF/GLB model from a local path or URL",
+        });
+        modelActions.AddButton(ui::ButtonDesc{
+            .label = "Reset Settings",
+            .onClick =
+                [this] {
+                    settingsUi_.ShowMessageBox(ui::MessageBoxDesc{
+                        .title = "Reset Studio Settings",
+                        .message = "Reset exposure, weather, turntable, and accent color to defaults?",
+                        .type = ui::MessageBoxType::Warning,
+                        .buttons = {"Reset", "Cancel"},
+                        .defaultButtonIndex = 0,
+                        .cancelButtonIndex = 1,
+                        .onResult =
+                            [this](int btn) {
+                                if (btn == 0) {
+                                    pipelineManager_.GetPostProcessPass().SetExposure(1.0f);
+                                    pipelineManager_.SetWeatherMode(gpu::WeatherMode::None);
+                                    SetTimeOfDay(12.0f);
+                                    turntableActive_ = false;
+                                    uiAccentColor_ = {0.24f, 0.62f, 0.96f};
+                                    settingsUi_.SetAccentColor(uiAccentColor_);
+                                    settingsUi_.ShowToast("Studio settings reset", ui::MessageBoxType::Info, 2.0f);
+                                }
+                            },
+                    });
+                },
+            .tooltip = "Reset rendering and UI settings to defaults",
+        });
+    }
     studioWindow_.AddSeparator();
 
-    // Scrollable Sections
+    // Scrollable Tabbed Studio Sections
     sectionsScroll_ = studioWindow_.AddScrollArea(480.0f);
+    studioTabs_ = sectionsScroll_.AddTabs(ui::TabsDesc{
+        .activeTab = activeStudioTab_,
+        .bind = &activeStudioTab_,
+    });
 
     // 1. Camera & Scene
     {
-        auto sec = sectionsScroll_.AddSection("Camera & Scene", true);
+        auto sec = studioTabs_.AddTab("Camera");
         shadingDropdown_ = sec.AddDropdown(ui::DropdownDesc{
             .label = "Shading View",
             .options = {"Lit PBR", "LOD Heatmap", "Normals", "Metal/Rough/AO", "UV Checker", "Clay + Wireframe",
@@ -123,12 +201,14 @@ void Application::BuildSettingsUI() {
             .color = settingsUi_.Style().textMuted,
             .visible = false,
         });
+        sceneSearchBox_ = sec.AddSearchBox("Filter scene nodes...", sceneSearchQuery_,
+                                           [this](std::string_view) { RebuildSceneHierarchyUI(); });
         sceneNodesScroll_ = sec.AddScrollArea(ui::ScrollAreaDesc{.maxHeight = 104.0f, .visible = false});
     }
 
     // 2. Desktop Ray Tracing
     {
-        auto sec = sectionsScroll_.AddSection("Desktop Ray Tracing", true);
+        auto sec = studioTabs_.AddTab("RT");
         const bool rtSupported{pipelineManager_.IsDesktopRayTracingSupported()};
         rtUnavailableLabel_ = sec.AddLabel(ui::LabelDesc{
             .text = "Unavailable on this GPU adapter",
@@ -216,7 +296,7 @@ void Application::BuildSettingsUI() {
 
     // 3. Post-Processing & Lens
     {
-        auto sec = sectionsScroll_.AddSection("Post-Processing & Lens", false);
+        auto sec = studioTabs_.AddTab("Post");
         auto& pp{pipelineManager_.GetPostProcessPass()};
 
         toneMapperOpts_ = sec.AddOptionGroup(ui::OptionGroupDesc{
@@ -244,6 +324,7 @@ void Application::BuildSettingsUI() {
             .min = 0.2f,
             .max = 4.0f,
             .value = pp.GetExposure(),
+            .defaultValue = 1.0f,
             .onChange = [this](float v) { pipelineManager_.GetPostProcessPass().SetExposure(v); },
         });
         autoExpToggle_ = sec.AddToggle(ui::ToggleDesc{
@@ -327,7 +408,7 @@ void Application::BuildSettingsUI() {
 
     // 4. Atmosphere & Weather
     {
-        auto sec = sectionsScroll_.AddSection("Atmosphere & Weather", false);
+        auto sec = studioTabs_.AddTab("Atmos");
         const bool hasCustom{pipelineManager_.GetEnvironmentPreset() == gpu::EnvironmentPreset::CustomHdr};
         syncedEnvHadCustom_ = hasCustom;
         std::vector<std::string> envOpts{"Mediterranean Courtyard", "Sunset Studio", "Overcast Atelier", "Night Neon"};
@@ -354,6 +435,7 @@ void Application::BuildSettingsUI() {
             .min = 0.0f,
             .max = 24.0f,
             .value = timeOfDay_,
+            .defaultValue = 12.0f,
             .format = "{:.1f}h",
             .onChange = [this](float v) { SetTimeOfDay(v); },
         });
@@ -375,7 +457,7 @@ void Application::BuildSettingsUI() {
 
     // 5. Engine & UI Theme
     {
-        auto sec = sectionsScroll_.AddSection("Engine & UI Theme", false);
+        auto sec = studioTabs_.AddTab("Theme");
         ktxDropdown_ = sec.AddDropdown(ui::DropdownDesc{
             .label = "KTX2 Compression",
             .options = {"Auto (Hardware)", "BC7 (Desktop)", "ASTC 4x4 (Mobile)", "ETC2 RGBA", "RGBA32 (Uncompressed)"},
@@ -422,21 +504,42 @@ void Application::BuildSettingsUI() {
             .onChange = [this](bool v) { settingsUi_.SetHoverEffects(v); },
             .tooltip = "Toggle animated hover highlights across all UI widgets",
         });
+        std::vector<std::string> fontOptions{"Embedded (Mono)", "System Sans", "System Mono", "System Serif"};
+        discoveredFontFamilies_.clear();
+        for (const auto& desc : ui::UiContext::DiscoverFonts()) {
+            if (!desc.family.empty() &&
+                std::ranges::find(discoveredFontFamilies_, desc.family) == discoveredFontFamilies_.end()) {
+                discoveredFontFamilies_.push_back(desc.family);
+                fontOptions.push_back(desc.family);
+                if (discoveredFontFamilies_.size() >= 12u) {
+                    break;
+                }
+            }
+        }
         uiFontDropdown_ = sec.AddDropdown(ui::DropdownDesc{
             .label = "UI Font",
-            .options = {"Embedded (Mono)", "System Sans", "System Mono", "System Serif"},
+            .options = std::move(fontOptions),
             .selectedIndex = selectedUiFontIdx_,
             .onChange =
                 [this](size_t candidateIdx) {
                     static constexpr std::array<const char*, 4> kFontQueries{"embedded", "sans", "mono", "serif"};
-                    if (candidateIdx < kFontQueries.size() &&
-                        settingsUi_.SetDefaultFont(kFontQueries[candidateIdx], 24.0f)) {
+                    bool ok{false};
+                    if (candidateIdx < kFontQueries.size()) {
+                        ok = settingsUi_.SetDefaultFont(kFontQueries[candidateIdx], 24.0f);
+                    } else {
+                        const size_t famIdx{candidateIdx - kFontQueries.size()};
+                        if (famIdx < discoveredFontFamilies_.size()) {
+                            ok = settingsUi_.LoadFontFamily("default", discoveredFontFamilies_[famIdx], 24.0f)
+                                     .has_value();
+                        }
+                    }
+                    if (ok) {
                         selectedUiFontIdx_ = candidateIdx;
                     } else {
                         uiFontDropdown_.SetSelectedIndex(selectedUiFontIdx_);
                     }
                 },
-            .tooltip = "Discover and apply installed OS fonts via FontLibrary",
+            .tooltip = "Discover and apply installed OS fonts via FontLibrary/libfontconfig",
         });
         accentColorPicker_ = sec.AddColorPicker(ui::ColorPickerDesc{
             .label = "UI Accent Color",
@@ -473,9 +576,19 @@ void Application::RebuildSceneHierarchyUI() {
 
     if (!activeScene_ || activeScene_->allNodes.empty()) {
         sceneNodesLabel_.SetVisible(false);
+        sceneSearchBox_.SetVisible(false);
         sceneNodesScroll_.SetVisible(false);
         return;
     }
+
+    auto toLowerAscii = [](std::string_view sv) {
+        std::string out{sv};
+        for (char& ch : out) {
+            ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        }
+        return out;
+    };
+    const std::string lowerQuery{toLowerAscii(sceneSearchQuery_)};
 
     size_t shownCount{0};
     for (size_t ni{0}; ni < activeScene_->allNodes.size() && shownCount < 48u; ++ni) {
@@ -483,17 +596,27 @@ void Application::RebuildSceneHierarchyUI() {
         if (!node || node->GetPrimitives().empty()) {
             continue;
         }
-        ++shownCount;
         std::string baseName{node->name.empty() ? "MeshNode" : node->name};
+        if (!lowerQuery.empty() && toLowerAscii(baseName).find(lowerQuery) == std::string::npos) {
+            continue;
+        }
+        ++shownCount;
         const bool isSel{selectedNodeIndex_ == static_cast<int>(ni)};
-        const std::string btnText{std::format("{}{} [{}]", isSel ? "* " : "", baseName, ni)};
-        auto btn{sceneNodesScroll_.AddButton(btnText, [this, idx = static_cast<int>(ni)] { SelectNodeByIndex(idx); })};
+        const std::string nodeLabel{std::format("{} [{}]", baseName, ni)};
+        auto tn{sceneNodesScroll_.AddTreeNode(ui::TreeNodeDesc{
+            .label = nodeLabel,
+            .expanded = false,
+            .selected = isSel,
+            .onSelect = [this, idx = static_cast<int>(ni)] { SelectNodeByIndex(idx); },
+        })};
+        tn.AddLabel(std::format("{} prim(s)", node->GetPrimitives().size()), settingsUi_.Style().textMuted);
         sceneNodeButtons_.push_back(
-            SceneNodeButtonEntry{.nodeIndex = ni, .baseName = std::move(baseName), .button = btn});
+            SceneNodeButtonEntry{.nodeIndex = ni, .baseName = std::move(baseName), .button = tn});
     }
 
     const bool anyNodes{!sceneNodeButtons_.empty()};
-    sceneNodesLabel_.SetVisible(anyNodes);
+    sceneNodesLabel_.SetVisible(true);
+    sceneSearchBox_.SetVisible(true);
     sceneNodesScroll_.SetVisible(anyNodes);
 }
 
@@ -547,6 +670,26 @@ void Application::SyncSettingsUI() {
         loadingBanner_.SetVisible(false);
     }
 
+    telemetryUiTimer_ += lastDeltaTime_;
+    const bool updateTelemetryLabels{telemetryUiTimer_ >= 0.12f};
+    if (updateTelemetryLabels) {
+        telemetryUiTimer_ = 0.0f;
+    }
+
+    hudPanel_.SetVisible(showHudOverlay_);
+    if (showHudOverlay_ && updateTelemetryLabels) {
+        const float safeDt{std::max(cachedOverlayStats_.deltaTime, 1e-4f)};
+        const float fps{1.0f / safeDt};
+        const float ms{safeDt * 1000.0f};
+        hudFpsLabel_.SetText(std::format("FPS: {:.1f} ({:.2f} ms) | {}", fps, ms, cachedOverlayStats_.backendName));
+        hudSceneLabel_.SetText(
+            std::format("{} | {} tris", cachedOverlayStats_.sceneName.empty() ? "None" : cachedOverlayStats_.sceneName,
+                        cachedOverlayStats_.renderedTriangles));
+        const double ramMb{static_cast<double>(cachedOverlayStats_.residentRamBytes) / (1024.0 * 1024.0)};
+        const double vramMb{static_cast<double>(cachedOverlayStats_.vramBytes) / (1024.0 * 1024.0)};
+        hudGpuLabel_.SetText(std::format("RAM: {:.1f} MB | VRAM: {:.1f} MB", ramMb, vramMb));
+    }
+
     studioWindow_.SetVisible(showSettingsUi_);
     UpdateSelectionFloatingBadge(vpW, vpH);
 
@@ -554,9 +697,11 @@ void Application::SyncSettingsUI() {
         settingsUi_.SetAccentColor(uiAccentColor_);
 
         // Telemetry
-        const double totalMb{static_cast<double>(lastVramBytes_) / (1024.0 * 1024.0)};
-        const double texMb{static_cast<double>(lastTextureVramBytes_) / (1024.0 * 1024.0)};
-        telemetryVramLabel_.SetText(std::format("VRAM: {:.1f} MB (Tex: {:.1f} MB)", totalMb, texMb));
+        if (updateTelemetryLabels) {
+            const double totalMb{static_cast<double>(lastVramBytes_) / (1024.0 * 1024.0)};
+            const double texMb{static_cast<double>(lastTextureVramBytes_) / (1024.0 * 1024.0)};
+            telemetryVramLabel_.SetText(std::format("VRAM: {:.1f} MB (Tex: {:.1f} MB)", totalMb, texMb));
+        }
         if (fpsHistoryCount_ >= 2u) {
             fpsSparkline_.SetColor(glm::vec4{uiAccentColor_, 1.0f});
             fpsSparkline_.SetValues(std::span<const float>{fpsHistory_.data(), fpsHistoryCount_});
@@ -595,7 +740,7 @@ void Application::SyncSettingsUI() {
                 if (static_cast<int>(entry.nodeIndex) == syncedSelectedNodeIndex_ ||
                     static_cast<int>(entry.nodeIndex) == selectedNodeIndex_) {
                     const bool isSel{static_cast<int>(entry.nodeIndex) == selectedNodeIndex_};
-                    entry.button.SetText(std::format("{}{} [{}]", isSel ? "* " : "", entry.baseName, entry.nodeIndex));
+                    entry.button.SetSelected(isSel);
                 }
             }
             syncedSelectedNodeIndex_ = selectedNodeIndex_;

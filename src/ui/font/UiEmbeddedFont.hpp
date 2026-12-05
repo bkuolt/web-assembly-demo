@@ -1,14 +1,14 @@
 /**
- * @file EmbeddedFont.hpp
+ * @file UiEmbeddedFont.hpp
  * @brief Built-in TrueType font data for zero-dependency standalone text rendering.
  */
-#ifndef BGL_TEXT_EMBEDDEDFONT_HPP
-#define BGL_TEXT_EMBEDDEDFONT_HPP
+#ifndef BGL_UI_FONT_UIEMBEDDEDFONT_HPP
+#define BGL_UI_FONT_UIEMBEDDEDFONT_HPP
 
 #include <cstdint>
 #include <span>
 
-namespace bgl::text {
+namespace bgl::ui::font {
 
 /**
  * @brief Retrieves the embedded TrueType font binary data (Liberation Mono Regular).
@@ -16,6 +16,6 @@ namespace bgl::text {
  */
 [[nodiscard]] std::span<const uint8_t> GetEmbeddedFontData() noexcept;
 
-} // namespace bgl::text
+} // namespace bgl::ui::font
 
-#endif // BGL_TEXT_EMBEDDEDFONT_HPP
+#endif // BGL_UI_FONT_UIEMBEDDEDFONT_HPP

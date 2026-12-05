@@ -5,8 +5,8 @@
 #include "core/Log.hpp"
 #include "core/MemoryTracker.hpp"
 #include "rhi/Device.hpp"
-#include "text/EmbeddedFont.hpp"
 #include "ui/UiContext.hpp"
+#include "ui/font/UiEmbeddedFont.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -72,7 +72,7 @@ void UiContext::EnsureDefaultFontSlot() {
     if (fontSlots_.empty()) {
         FontSlot slot{};
         slot.name = "default";
-        slot.atlas = std::make_unique<text::FontAtlas>();
+        slot.atlas = std::make_unique<font::FontAtlas>();
         slot.basePixelSize = 24.0f;
         fontSlots_.push_back(std::move(slot));
     }
@@ -113,23 +113,30 @@ uint32_t UiContext::FindFontSlot(std::string_view slotName) const noexcept {
     return 0u;
 }
 
-std::vector<text::FontDescriptor> UiContext::GetAvailableFonts() const {
-    return text::FontLibrary::Discover();
+std::vector<font::FontDescriptor> UiContext::DiscoverFonts() {
+    return font::FontLibrary::Discover();
 }
 
-core::Result<void> UiContext::ApplyLoadedFontSlot(std::string_view slotName, std::unique_ptr<text::FontAtlas> newAtlas,
+std::vector<font::FontDescriptor> UiContext::GetAvailableFonts() const {
+    return font::FontLibrary::Discover();
+}
+
+core::Result<void> UiContext::ApplyLoadedFontSlot(std::string_view slotName, std::unique_ptr<font::FontAtlas> newAtlas,
                                                   uint32_t clampedPx) {
     EnsureDefaultFontSlot();
+    const uint64_t newEpoch{newAtlas ? newAtlas->GetAtlasEpoch() : 0u};
     for (auto& slot : fontSlots_) {
         if (slot.name == slotName) {
             slot.atlas = std::move(newAtlas);
             slot.basePixelSize = static_cast<float>(clampedPx);
             slot.bindGroup.Reset();
             slot.boundGeneration = 0;
+            slot.knownAtlasEpoch = newEpoch;
             slot.ready = true;
             if (gpuInitialized_) {
                 SyncFontBindGroup(slot);
             }
+            ++atlasEpoch_;
             MarkAllTextDirty();
             return {};
         }
@@ -139,22 +146,24 @@ core::Result<void> UiContext::ApplyLoadedFontSlot(std::string_view slotName, std
     slot.name = std::string{slotName};
     slot.atlas = std::move(newAtlas);
     slot.basePixelSize = static_cast<float>(clampedPx);
+    slot.knownAtlasEpoch = newEpoch;
     slot.ready = true;
     fontSlots_.push_back(std::move(slot));
     if (gpuInitialized_) {
         SyncFontBindGroup(fontSlots_.back());
     }
+    ++atlasEpoch_;
     MarkAllTextDirty();
     return {};
 }
 
-core::Result<void> UiContext::LoadFont(std::string_view slotName, const text::FontQuery& query, float pixelSize,
+core::Result<void> UiContext::LoadFont(std::string_view slotName, const font::FontQuery& query, float pixelSize,
                                        bool allowEmbeddedFallback) {
     if (slotName.empty()) {
         return std::unexpected("Font slot name cannot be empty");
     }
     const uint32_t clampedPx{static_cast<uint32_t>(std::clamp(pixelSize, 8.0f, 96.0f))};
-    auto newAtlas{std::make_unique<text::FontAtlas>()};
+    auto newAtlas{std::make_unique<font::FontAtlas>()};
     if (auto res{newAtlas->InitializeWithQuery(query, clampedPx, 1024, true, allowEmbeddedFallback)}; !res) {
         return res;
     }
@@ -162,7 +171,34 @@ core::Result<void> UiContext::LoadFont(std::string_view slotName, const text::Fo
 }
 
 core::Result<void> UiContext::LoadFont(std::string_view slotName, std::string_view nameOrPath, float pixelSize) {
-    return LoadFont(slotName, text::FontQuery{.nameOrPath = nameOrPath}, pixelSize, false);
+    return LoadFont(slotName, font::FontQuery{.nameOrPath = nameOrPath}, pixelSize, false);
+}
+
+core::Result<void> UiContext::LoadFontFamily(std::string_view slotName, std::string_view familyOrPath,
+                                             float pixelSize) {
+    if (auto res{LoadFont(slotName, font::FontQuery{.nameOrPath = familyOrPath}, pixelSize, false)}; !res) {
+        return res;
+    }
+    const std::string boldName{std::string{slotName} + ":bold"};
+    const std::string italicName{std::string{slotName} + ":italic"};
+    uint32_t boldIdx{0};
+    uint32_t italicIdx{0};
+    if (LoadFont(boldName, font::FontQuery{.nameOrPath = familyOrPath, .weight = font::FontWeight::Bold}, pixelSize,
+                 false)
+            .has_value()) {
+        boldIdx = FindFontSlot(boldName);
+    }
+    if (LoadFont(italicName, font::FontQuery{.nameOrPath = familyOrPath, .style = font::FontStyle::Italic}, pixelSize,
+                 false)
+            .has_value()) {
+        italicIdx = FindFontSlot(italicName);
+    }
+    const uint32_t baseIdx{FindFontSlot(slotName)};
+    if (baseIdx < fontSlots_.size()) {
+        fontSlots_[baseIdx].boldSlot = boldIdx;
+        fontSlots_[baseIdx].italicSlot = italicIdx;
+    }
+    return {};
 }
 
 core::Result<void> UiContext::LoadFontFromMemory(std::string_view slotName, std::span<const uint8_t> fontData,
@@ -171,7 +207,7 @@ core::Result<void> UiContext::LoadFontFromMemory(std::string_view slotName, std:
         return std::unexpected("Font slot name cannot be empty");
     }
     const uint32_t clampedPx{static_cast<uint32_t>(std::clamp(pixelSize, 8.0f, 96.0f))};
-    auto newAtlas{std::make_unique<text::FontAtlas>()};
+    auto newAtlas{std::make_unique<font::FontAtlas>()};
     if (auto res{newAtlas->InitializeFromMemory(fontData, clampedPx, 1024, true)}; !res) {
         return res;
     }
@@ -180,9 +216,9 @@ core::Result<void> UiContext::LoadFontFromMemory(std::string_view slotName, std:
 
 bool UiContext::SetDefaultFont(std::string_view nameOrPath, float pixelSize) {
     if (nameOrPath.empty() || nameOrPath == "embedded" || nameOrPath == "Embedded Liberation Mono") {
-        return LoadFontFromMemory("default", text::GetEmbeddedFontData(), pixelSize).has_value();
+        return LoadFontFromMemory("default", font::GetEmbeddedFontData(), pixelSize).has_value();
     }
-    return LoadFont("default", text::FontQuery{.nameOrPath = nameOrPath}, pixelSize, false).has_value();
+    return LoadFont("default", font::FontQuery{.nameOrPath = nameOrPath}, pixelSize, false).has_value();
 }
 
 void UiContext::SetHoverEffects(bool enabled) noexcept {
@@ -265,7 +301,7 @@ core::Result<void> UiContext::Initialize(rhi::Device* device, rhi::Format surfac
 
     EnsureDefaultFontSlot();
     if (!fontSlots_[0].ready) {
-        if (auto fontRes{LoadFont("default", text::FontQuery{.nameOrPath = "mono"}, 24.0f, true)}; !fontRes) {
+        if (auto fontRes{LoadFont("default", font::FontQuery{.nameOrPath = "mono"}, 24.0f, true)}; !fontRes) {
             Shutdown();
             return fontRes;
         }

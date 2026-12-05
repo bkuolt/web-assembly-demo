@@ -24,13 +24,8 @@
  */
 
 /**
- * @defgroup bgl_text Unicode Text Shaping & Atlas (`libbgl_text`)
- * @brief HarfBuzz Unicode shaping, FreeType 2 glyph rasterization, embedded Liberation Mono fallback, and batched 2D GPU text rendering.
- */
-
-/**
- * @defgroup bgl_ui SDF Custom UI Studio & HUD (`libbgl_ui`)
- * @brief Retained-mode 2D analytical SDF UI tree (`UiContext`, `UiWidget`) with frosted glassmorphic backdrop sampling and telemetry overlay.
+ * @defgroup bgl_ui SDF Custom UI Studio, Font Engine & HUD (`libbgl_ui`)
+ * @brief Retained-mode 2D analytical SDF UI tree (`UiContext`, `UiWidget`), FreeType2/HarfBuzz/fontconfig font engine (`UiFontLibrary`, `UiFontAtlas`, `UiTextShaper`), frosted glassmorphic backdrop sampling, dialogs, and telemetry HUD.
  */
 
 /**
@@ -83,15 +78,9 @@
  */
 
 /**
- * @namespace bgl::text
- * @ingroup bgl_text
- * @brief FreeType 2 rasterizer, Dynamic RGBA8 font atlas, HarfBuzz shaper, embedded fallback font, and 2D text renderer.
- */
-
-/**
  * @namespace bgl::ui
  * @ingroup bgl_ui
- * @brief Retained-mode SDF studio widgets (`UiContext`, `UiWidget`), scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD.
+ * @brief Retained-mode SDF studio widgets (`UiContext`, `UiWidget`), FreeType2/HarfBuzz font & atlas subsystem (`bgl::ui::font`), tabs, dialogs, toasts, and telemetry HUD.
  */
 
 /**

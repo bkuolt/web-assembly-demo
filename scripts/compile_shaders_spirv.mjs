@@ -221,13 +221,6 @@ async function main() {
         outPath: path.join(repoRoot, "src/ui/shaders/ui.spv"),
     });
 
-    jobs.push({
-        label: "text/text.wgsl",
-        entryRelPath: "text.wgsl",
-        shaderRoot: path.join(repoRoot, "src/text/shaders"),
-        outPath: path.join(repoRoot, "src/text/shaders/text.spv"),
-    });
-
     const hasSpirvVal = fs.existsSync("/usr/bin/spirv-val");
     let compiledCount = 0;
 

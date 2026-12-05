@@ -81,6 +81,15 @@ public:
         auto win = bgl::gui::CreateWindow("Sprites & Billboards");
         win.AddToggle("2D Animated Sprites", showSprites_, "Draws HUD sprite & rotating ring");
         win.AddToggle("3D HDR Billboards", showBillboards_, "Cylindrical flame & spherical glow orbs");
+        win.AddSlider({
+            .label = "Orbit Speed",
+            .min = 0.0f,
+            .max = 4.0f,
+            .value = orbitSpeed_,
+            .defaultValue = 1.5f,
+            .bind = &orbitSpeed_,
+            .tooltip = "Double-click to reset orb speed",
+        });
         win.AddOptionGroup({
             .label = "Billboard Mode",
             .options = {"Spherical", "CylindricalY", "ScreenAligned"},
@@ -107,7 +116,7 @@ public:
         if (showBillboards_) {
             GetEngine().DrawBillboard(flameBillboard_);
             for (int i = 0; i < 4; ++i) {
-                const float angle = timeSec_ * 1.5f + static_cast<float>(i) * 1.5708f;
+                const float angle = timeSec_ * orbitSpeed_ + static_cast<float>(i) * 1.5708f;
                 orbBillboard_.position = {std::cos(angle) * 1.6f, 0.65f + 0.25f * std::sin(timeSec_ * 3.0f + angle),
                                           std::sin(angle) * 1.6f};
                 GetEngine().DrawBillboard(orbBillboard_);
@@ -121,6 +130,7 @@ private:
     bgl::AnimatedBillboard flameBillboard_{};
     bgl::Billboard orbBillboard_{};
     float timeSec_{0.0f};
+    float orbitSpeed_{1.5f};
     bool showSprites_{true};
     bool showBillboards_{true};
     size_t selectedMode_{0};

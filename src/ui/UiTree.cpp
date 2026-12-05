@@ -45,15 +45,31 @@ std::string_view UiContext::SplitDisplayLabel(std::string_view label) noexcept {
 void UiContext::ClearActiveRefsFor(UiId id) noexcept {
     if (hoveredId_ == id) {
         hoveredId_ = {};
+        hoverDurationSec_ = 0.0f;
+    }
+    if (tooltipCandidateId_ == id) {
+        tooltipCandidateId_ = {};
+        hoverDurationSec_ = 0.0f;
+    }
+    if (focusedWidgetId_ == id) {
+        focusedWidgetId_ = {};
+        focusRingVisible_ = false;
     }
     if (activeDragWindowId_ == id) {
         activeDragWindowId_ = {};
+    }
+    if (activeResizePanelId_ == id) {
+        activeResizePanelId_ = {};
     }
     if (activeButtonId_ == id) {
         activeButtonId_ = {};
     }
     if (activeSliderId_ == id) {
         activeSliderId_ = {};
+    }
+    if (activeVec3Id_ == id) {
+        activeVec3Id_ = {};
+        activeVec3Axis_ = -1;
     }
     if (activeScrollbarId_ == id) {
         activeScrollbarId_ = {};
@@ -243,15 +259,23 @@ void UiContext::Clear() noexcept {
     activeNodeCount_ = 0;
 
     hoveredId_ = {};
+    tooltipCandidateId_ = {};
+    hoverDurationSec_ = 0.0f;
+    focusedWidgetId_ = {};
+    focusRingVisible_ = false;
     activeDragWindowId_ = {};
+    activeResizePanelId_ = {};
     activeButtonId_ = {};
     activeSliderId_ = {};
+    activeVec3Id_ = {};
+    activeVec3Axis_ = -1;
     activeScrollbarId_ = {};
     activeDropdownScrollId_ = {};
     activeColorSvId_ = {};
     activeColorHueId_ = {};
     openDropdownId_ = {};
     openColorId_ = {};
+    CloseContextMenu();
 
     layoutDirty_ = true;
     geometryDirty_ = true;
@@ -266,6 +290,93 @@ void UiContext::BringToFront(UiId rootId) {
         std::rotate(it, std::next(it), topLevelRoots_.end());
         geometryDirty_ = true;
     }
+}
+
+bool UiContext::ValidateInvariants() const noexcept {
+    size_t aliveCount{0};
+    for (size_t i{0}; i < nodes_.size(); ++i) {
+        const NodeSlot& slot{nodes_[i]};
+        if (!slot.alive) {
+            continue;
+        }
+        ++aliveCount;
+        const UiNode& n{slot.node};
+        if (!n.id.IsValid() || n.id.index != i || n.id.generation != slot.generation) {
+            return false;
+        }
+        if (n.parent.IsValid()) {
+            const UiNode* parent{GetNode(n.parent)};
+            if (!parent) {
+                return false;
+            }
+            bool foundInParent{false};
+            UiId cur{parent->firstChild};
+            for (size_t steps{0}; cur.IsValid(); ++steps) {
+                if (steps > activeNodeCount_) {
+                    return false;
+                }
+                if (cur == n.id) {
+                    foundInParent = true;
+                    break;
+                }
+                const UiNode* sib{GetNode(cur)};
+                if (!sib) {
+                    return false;
+                }
+                cur = sib->nextSibling;
+            }
+            if (!foundInParent) {
+                return false;
+            }
+        }
+        if (n.prevSibling.IsValid()) {
+            const UiNode* prev{GetNode(n.prevSibling)};
+            if (!prev || prev->nextSibling != n.id || prev->parent != n.parent) {
+                return false;
+            }
+        }
+        if (n.nextSibling.IsValid()) {
+            const UiNode* next{GetNode(n.nextSibling)};
+            if (!next || next->prevSibling != n.id || next->parent != n.parent) {
+                return false;
+            }
+        }
+        if (n.firstChild.IsValid()) {
+            UiId prevChild{};
+            UiId cur{n.firstChild};
+            for (size_t steps{0}; cur.IsValid(); ++steps) {
+                if (steps > activeNodeCount_) {
+                    return false;
+                }
+                const UiNode* child{GetNode(cur)};
+                if (!child || child->parent != n.id || child->prevSibling != prevChild) {
+                    return false;
+                }
+                prevChild = cur;
+                cur = child->nextSibling;
+            }
+            if (prevChild != n.lastChild) {
+                return false;
+            }
+        } else if (n.lastChild.IsValid()) {
+            return false;
+        }
+    }
+    if (aliveCount != activeNodeCount_) {
+        return false;
+    }
+    for (size_t i{0}; i < topLevelRoots_.size(); ++i) {
+        const UiNode* root{GetNode(topLevelRoots_[i])};
+        if (!root || root->parent.IsValid()) {
+            return false;
+        }
+        for (size_t j{0}; j < i; ++j) {
+            if (topLevelRoots_[j] == topLevelRoots_[i]) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 void UiContext::MarkDirty(UiId id, UiDirtyFlags flags) noexcept {
@@ -299,6 +410,8 @@ void UiContext::MarkAllTextDirty() noexcept {
         slot.node.dirty |= UiDirtyFlags::All;
         auto& p{slot.node.payload};
         if (auto* d = std::get_if<WindowData>(&p)) {
+            d->titleCache.Invalidate();
+        } else if (auto* d = std::get_if<DialogData>(&p)) {
             d->titleCache.Invalidate();
         } else if (auto* d = std::get_if<PanelData>(&p)) {
             d->titleCache.Invalidate();
@@ -394,6 +507,8 @@ UiWidget UiContext::CreatePanel(const PanelDesc& desc) {
     data.frosted = desc.frosted;
     data.showShadow = desc.showShadow;
     data.hoverable = desc.hoverable;
+    data.resizable = desc.resizable;
+    data.accentBar = desc.accentBar;
     data.standalone = true;
     data.padding = desc.padding;
     data.cornerRadius = desc.cornerRadius;
@@ -434,6 +549,41 @@ UiWidget UiContext::CreateLoadingBanner(const LoadingBannerDesc& desc) {
         node->visible = desc.visible;
     }
     return Wrap(id);
+}
+
+UiWidget UiContext::CreateDialog(const DialogDesc& desc) {
+    DialogData data{};
+    data.title = desc.title;
+    data.modal = desc.modal;
+    data.closeable = desc.closeable;
+    data.draggable = desc.draggable;
+    data.width = std::max(180.0f, desc.width);
+    data.maxHeight = std::max(0.0f, desc.maxHeight);
+    data.onClose = desc.onClose;
+
+    const UiId id{AllocateNode(UiNodeKind::Dialog, std::move(data), {})};
+    if (UiNode * node{GetNode(id)}) {
+        if (MergeWidgetStyle(node->styleOverride, desc.style)) {
+            node->hasStyleOverride = true;
+        }
+    }
+    return Wrap(id);
+}
+
+void UiContext::CloseDialog(UiWidget& dialog) {
+    if (!dialog.IsValid()) {
+        return;
+    }
+    std::function<void()> onCloseCb{};
+    if (UiNode * n{GetNode(dialog.Id())}) {
+        if (auto* dlg = std::get_if<DialogData>(&n->payload)) {
+            onCloseCb = std::move(dlg->onClose);
+        }
+    }
+    dialog.Remove();
+    if (onCloseCb) {
+        onCloseCb();
+    }
 }
 
 // --- UiWidget Handle Implementation ---
@@ -547,6 +697,18 @@ void UiWidget::SetText(std::string_view text) {
                    [&](LabelData& d) {
                        if (d.text != text) {
                            d.text.assign(text);
+                           d.textCache.Invalidate();
+                           changed = true;
+                       }
+                   },
+                   [&](TextInputData& d) {
+                       if (d.text != text) {
+                           d.text.assign(text.substr(0, d.maxLength));
+                           d.cursorPos = d.text.size();
+                           d.selectAll = false;
+                           if (d.bind) {
+                               *d.bind = d.text;
+                           }
                            d.textCache.Invalidate();
                            changed = true;
                        }
@@ -842,6 +1004,327 @@ UiRect UiWidget::Rect() const noexcept {
     return IsValid() ? ctx_->GetNodeRect(id_) : UiRect{};
 }
 
+void UiWidget::SetStyle(const WidgetStyle& patch) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (MergeWidgetStyle(node->styleOverride, patch)) {
+        node->hasStyleOverride = true;
+        ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+    }
+}
+
+void UiWidget::ResetStyle() {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node || !node->hasStyleOverride) {
+        return;
+    }
+    node->styleOverride = WidgetStyle{};
+    node->hasStyleOverride = false;
+    ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+}
+
+void UiWidget::SetRange(float min, float max, float step) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* sl = std::get_if<SliderData>(&node->payload)) {
+        sl->minVal = min;
+        sl->maxVal = (max > min) ? max : (min + 1e-4f);
+        sl->step = std::max(0.0f, step);
+        ctx_->ApplySliderValue(id_, *sl, sl->value);
+    }
+}
+
+void UiWidget::SetFormat(std::string_view format) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* sl = std::get_if<SliderData>(&node->payload)) {
+        const std::string nextFmt{format.empty() ? std::string{"{:.2f}"} : std::string{format}};
+        if (sl->format != nextFmt) {
+            sl->format = nextFmt;
+            sl->formattedValue.clear();
+            sl->valueCache.Invalidate();
+            ctx_->MarkDirty(id_, UiDirtyFlags::Text | UiDirtyFlags::Geometry);
+        }
+    }
+}
+
+void UiWidget::SetOnClick(std::function<void()> onClick) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* btn = std::get_if<ButtonData>(&node->payload)) {
+        btn->onClick = std::move(onClick);
+    }
+}
+
+void UiWidget::SetScrollRatio(float ratio) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* sc = std::get_if<ScrollData>(&node->payload)) {
+        const float maxScroll{std::max(0.0f, sc->contentHeight - node->rect.h)};
+        const float nextOff{std::clamp(ratio, 0.0f, 1.0f) * maxScroll};
+        if (std::abs(nextOff - sc->scrollOffset) > 0.1f) {
+            sc->scrollOffset = nextOff;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+        }
+    }
+}
+
+void UiWidget::ScrollToTop() {
+    SetScrollRatio(0.0f);
+}
+
+void UiWidget::ScrollToBottom() {
+    SetScrollRatio(1.0f);
+}
+
+void UiWidget::SetColumns(uint32_t columns) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* c = std::get_if<ContainerData>(&node->payload)) {
+        if (c->columns != columns) {
+            c->columns = columns;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+        }
+    }
+}
+
+void UiWidget::SetSpacing(float spacing) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* c = std::get_if<ContainerData>(&node->payload)) {
+        const float clamped{std::max(0.0f, spacing)};
+        if (std::abs(c->spacing - clamped) > 0.01f) {
+            c->spacing = clamped;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+        }
+    }
+}
+
+void UiWidget::SetOpen(bool open) {
+    SetBool(open);
+}
+
+void UiWidget::SetCollapsible(bool collapsible) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* p = std::get_if<PanelData>(&node->payload)) {
+        if (p->collapsible != collapsible) {
+            p->collapsible = collapsible;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+        }
+    } else if (auto* g = std::get_if<GroupData>(&node->payload)) {
+        if (g->collapsible != collapsible) {
+            g->collapsible = collapsible;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+        }
+    }
+}
+
+void UiWidget::SetTag(std::string_view tag) {
+    if (!IsValid()) {
+        return;
+    }
+    if (UiNode * node{ctx_->GetNode(id_)}) {
+        node->tag.assign(tag);
+    }
+}
+
+UiWidget UiWidget::FindByTag(std::string_view tag) const {
+    if (!IsValid() || tag.empty()) {
+        return {};
+    }
+    const UiNode* root{ctx_->GetNode(id_)};
+    if (!root) {
+        return {};
+    }
+    if (root->tag == tag) {
+        return ctx_->Wrap(id_);
+    }
+    UiId child{root->firstChild};
+    while (child.IsValid()) {
+        if (UiWidget found{ctx_->Wrap(child).FindByTag(tag)}) {
+            return found;
+        }
+        const UiNode* cNode{ctx_->GetNode(child)};
+        child = cNode ? cNode->nextSibling : UiId{};
+    }
+    return {};
+}
+
+void UiWidget::Focus() {
+    if (!IsValid()) {
+        return;
+    }
+    const UiNode* node{ctx_->GetNode(id_)};
+    if (!node || !node->visible || !node->effectiveEnabled) {
+        return;
+    }
+    if (ctx_->focusedWidgetId_ != id_ || !ctx_->focusRingVisible_) {
+        ctx_->focusedWidgetId_ = id_;
+        ctx_->focusRingVisible_ = true;
+        ctx_->geometryDirty_ = true;
+    }
+}
+
+bool UiWidget::IsFocused() const noexcept {
+    return IsValid() && ctx_->focusedWidgetId_ == id_;
+}
+
+void UiWidget::SetSyncCallback(std::function<void()> callback) {
+    if (!IsValid()) {
+        return;
+    }
+    if (UiNode * node{ctx_->GetNode(id_)}) {
+        node->syncCallback = std::move(callback);
+    }
+}
+
+void UiWidget::SetVec3(const glm::vec3& value) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node || node->kind != UiNodeKind::Vec3Edit) {
+        return;
+    }
+    auto& d{std::get<Vec3EditData>(node->payload)};
+    if (d.value != value) {
+        d.value = value;
+        if (d.bind) {
+            *d.bind = value;
+        }
+        for (auto& c : d.axisCaches) {
+            c.Invalidate();
+        }
+        ctx_->MarkDirty(id_, UiDirtyFlags::Geometry);
+    }
+}
+
+glm::vec3 UiWidget::GetVec3() const noexcept {
+    if (!IsValid()) {
+        return glm::vec3{0.0f};
+    }
+    const UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return glm::vec3{0.0f};
+    }
+    if (const auto* d{std::get_if<Vec3EditData>(&node->payload)}) {
+        return d->value;
+    }
+    return glm::vec3{0.0f};
+}
+
+void UiWidget::SetSelected(bool selected) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* t{std::get_if<TreeNodeData>(&node->payload)}) {
+        if (t->selected != selected) {
+            t->selected = selected;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Geometry);
+        }
+    } else if (auto* o{std::get_if<OptionData>(&node->payload)}) {
+        if (o->selected != selected) {
+            o->selected = selected;
+            ctx_->MarkDirty(id_, UiDirtyFlags::Geometry);
+        }
+    }
+}
+
+bool UiWidget::IsSelected() const noexcept {
+    if (!IsValid()) {
+        return false;
+    }
+    const UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return false;
+    }
+    if (const auto* t{std::get_if<TreeNodeData>(&node->payload)}) {
+        return t->selected;
+    }
+    if (const auto* o{std::get_if<OptionData>(&node->payload)}) {
+        return o->selected;
+    }
+    return false;
+}
+
+void UiWidget::SetExpanded(bool expanded) {
+    if (!IsValid()) {
+        return;
+    }
+    UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return;
+    }
+    if (auto* t{std::get_if<TreeNodeData>(&node->payload)}) {
+        if (t->expanded != expanded) {
+            t->expanded = expanded;
+            ctx_->MarkDirty(id_, UiDirtyFlags::All);
+        }
+    }
+}
+
+bool UiWidget::IsExpanded() const noexcept {
+    if (!IsValid()) {
+        return false;
+    }
+    const UiNode* node{ctx_->GetNode(id_)};
+    if (!node) {
+        return false;
+    }
+    if (const auto* t{std::get_if<TreeNodeData>(&node->payload)}) {
+        return t->expanded;
+    }
+    return false;
+}
+
 void UiWidget::SetBool(bool value) {
     if (!IsValid()) {
         return;
@@ -882,6 +1365,12 @@ void UiWidget::SetBool(bool value) {
                        }
                    },
                    [&](PanelData& d) {
+                       if (d.open != value) {
+                           d.open = value;
+                           ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+                       }
+                   },
+                   [&](GroupData& d) {
                        if (d.open != value) {
                            d.open = value;
                            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
@@ -993,6 +1482,14 @@ void UiWidget::SetSelectedIndex(size_t index) {
             }
             ctx_->MarkDirty(id_, UiDirtyFlags::Geometry);
         }
+    } else if (auto* tb = std::get_if<TabBarData>(&node->payload)) {
+        if (tb->activeTab != index) {
+            tb->activeTab = index;
+            if (tb->bind) {
+                *tb->bind = index;
+            }
+            ctx_->MarkDirty(id_, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
+        }
     }
 }
 
@@ -1009,6 +1506,9 @@ size_t UiWidget::GetSelectedIndex() const noexcept {
     }
     if (const auto* og = std::get_if<OptionGroupData>(&node->payload)) {
         return og->selectedIndex;
+    }
+    if (const auto* tb = std::get_if<TabBarData>(&node->payload)) {
+        return tb->activeTab;
     }
     return 0u;
 }
@@ -1124,6 +1624,9 @@ void UiWidget::SetProgress(float fraction, std::string_view statusText) {
         }
         const bool layoutChanged{p->statusText.empty() != statusText.empty()};
         p->fraction = fraction;
+        if (!p->smoothAnimation && fraction >= 0.0f) {
+            p->visualFraction = std::clamp(fraction, 0.0f, 1.0f);
+        }
         if (statusChanged) {
             p->statusText.assign(statusText);
             p->statusCache.Invalidate();
@@ -1178,6 +1681,8 @@ UiWidget UiWidget::AddPanel(const PanelDesc& desc) {
     data.frosted = desc.frosted;
     data.showShadow = desc.showShadow;
     data.hoverable = desc.hoverable;
+    data.resizable = desc.resizable;
+    data.accentBar = desc.accentBar;
     data.standalone = false;
     data.padding = desc.padding;
     data.cornerRadius = desc.cornerRadius;
@@ -1220,6 +1725,8 @@ UiWidget UiWidget::AddContainer(const ContainerDesc& desc) {
     data.width = desc.width;
     data.height = desc.height;
     data.itemWidth = desc.itemWidth;
+    data.align = desc.align;
+    data.wrap = desc.wrap;
     data.showBackground = desc.showBackground;
     data.showBorder = desc.showBorder;
     data.hoverable = desc.hoverable;
@@ -1244,6 +1751,8 @@ UiWidget UiWidget::AddGroup(const GroupDesc& desc) {
     GroupData data{};
     data.label = desc.label;
     data.border = desc.border;
+    data.collapsible = desc.collapsible;
+    data.open = desc.open;
     const UiId child{ctx_->AllocateNode(UiNodeKind::Group, std::move(data), id_)};
     if (UiNode * n{ctx_->GetNode(child)}) {
         n->visible = desc.visible;
@@ -1279,6 +1788,7 @@ UiWidget UiWidget::AddLabel(const LabelDesc& desc) {
     LabelData data{};
     data.text = desc.text;
     data.color = desc.color;
+    data.style = desc.style;
     const UiId child{ctx_->AllocateNode(UiNodeKind::Label, std::move(data), id_)};
     if (UiNode * n{ctx_->GetNode(child)}) {
         n->visible = desc.visible;
@@ -1347,6 +1857,10 @@ UiWidget UiWidget::AddToggle(const ToggleDesc& desc) {
     data.value = desc.bind ? *desc.bind : desc.value;
     data.anim = data.value ? 1.0f : 0.0f;
     data.onChange = desc.onChange;
+    data.style = desc.style;
+    data.icon = desc.icon;
+    data.onColor = desc.onColor;
+    data.offColor = desc.offColor;
     const UiId child{ctx_->AllocateNode(UiNodeKind::Toggle, std::move(data), id_)};
     if (UiNode * n{ctx_->GetNode(child)}) {
         n->tooltip = desc.tooltip;
@@ -1392,9 +1906,17 @@ UiWidget UiWidget::AddOptionGroup(const OptionGroupDesc& desc) {
         data.selectedIndex = 0u;
     }
     data.horizontal = desc.horizontal;
+    data.allowDeselect = desc.allowDeselect;
+    data.multiSelect = desc.multiSelect;
     data.onChange = desc.onChange;
     data.itemRects.resize(data.options.size());
     data.itemHoverMix.assign(data.options.size(), 0.0f);
+    if (data.multiSelect) {
+        data.multiSelected.assign(data.options.size(), false);
+        if (data.selectedIndex < data.multiSelected.size()) {
+            data.multiSelected[data.selectedIndex] = true;
+        }
+    }
     const UiId child{ctx_->AllocateNode(UiNodeKind::OptionGroup, std::move(data), id_)};
     if (UiNode * n{ctx_->GetNode(child)}) {
         n->tooltip = desc.tooltip;
@@ -1424,6 +1946,7 @@ UiWidget UiWidget::AddSlider(const SliderDesc& desc) {
                              data.maxVal);
     }
     data.value = initial;
+    data.defaultValue = desc.defaultValue;
     data.format = desc.format.empty() ? std::string{"{:.2f}"} : desc.format;
     data.onChange = desc.onChange;
     const UiId child{ctx_->AllocateNode(UiNodeKind::Slider, std::move(data), id_)};
@@ -1486,13 +2009,21 @@ UiWidget UiWidget::AddProgress(const ProgressDesc& desc) {
         return {};
     }
     ProgressData data{};
+    data.label = desc.label;
     data.fraction = desc.fraction;
+    data.visualFraction = (desc.fraction >= 0.0f) ? std::clamp(desc.fraction, 0.0f, 1.0f) : 0.0f;
     data.statusText = desc.statusText;
+    data.textMode = desc.textMode;
     data.height = std::max(14.0f, desc.height);
+    data.showStripes = desc.showStripes;
+    data.smoothAnimation = desc.smoothAnimation;
     data.fillColor = desc.fillColor;
     const UiId child{ctx_->AllocateNode(UiNodeKind::Progress, std::move(data), id_)};
     if (UiNode * n{ctx_->GetNode(child)}) {
         n->visible = desc.visible;
+        if (MergeWidgetStyle(n->styleOverride, desc.style)) {
+            n->hasStyleOverride = true;
+        }
     }
     return ctx_->Wrap(child);
 }
@@ -1513,6 +2044,199 @@ UiWidget UiWidget::AddSparkline(const SparklineDesc& desc) {
         n->visible = desc.visible;
     }
     return ctx_->Wrap(child);
+}
+
+UiWidget UiWidget::AddTabs(const TabsDesc& desc) {
+    if (!IsValid()) {
+        return {};
+    }
+    TabBarData data{};
+    data.activeTab = desc.bind ? *desc.bind : desc.activeTab;
+    data.bind = desc.bind;
+    data.onChange = desc.onChange;
+    const UiId child{ctx_->AllocateNode(UiNodeKind::TabBar, std::move(data), id_)};
+    if (UiNode * n{ctx_->GetNode(child)}) {
+        n->visible = desc.visible;
+    }
+    return ctx_->Wrap(child);
+}
+
+UiWidget UiWidget::AddTab(std::string_view label) {
+    if (!IsValid()) {
+        return {};
+    }
+    TabPageData data{};
+    data.label = std::string{label};
+    const UiId child{ctx_->AllocateNode(UiNodeKind::TabPage, std::move(data), id_)};
+    return ctx_->Wrap(child);
+}
+
+UiWidget UiWidget::AddTextInput(const TextInputDesc& desc) {
+    if (!IsValid()) {
+        return {};
+    }
+    TextInputData data{};
+    data.label = desc.label;
+    data.placeholder = desc.placeholder;
+    data.bind = desc.bind;
+    data.maxLength = std::max<size_t>(1u, desc.maxLength);
+    data.text = (desc.bind ? *desc.bind : desc.value).substr(0, data.maxLength);
+    data.cursorPos = data.text.size();
+    data.onChange = desc.onChange;
+    data.onSubmit = desc.onSubmit;
+    data.searchBox = desc.searchBox;
+    const UiId child{ctx_->AllocateNode(UiNodeKind::TextInput, std::move(data), id_)};
+    if (UiNode * n{ctx_->GetNode(child)}) {
+        n->enabled = desc.enabled;
+        n->visible = desc.visible;
+    }
+    return ctx_->Wrap(child);
+}
+
+UiWidget UiWidget::AddSearchBox(std::string_view placeholder, std::string& bind,
+                                std::function<void(std::string_view)> onChange) {
+    return AddTextInput(TextInputDesc{
+        .placeholder = std::string{placeholder},
+        .value = bind,
+        .bind = &bind,
+        .onChange = std::move(onChange),
+        .searchBox = true,
+    });
+}
+
+UiWidget UiWidget::AddVec3Edit(const Vec3EditDesc& desc) {
+    if (!IsValid()) {
+        return {};
+    }
+    Vec3EditData d{};
+    d.label = desc.label;
+    d.value = desc.bind ? *desc.bind : desc.value;
+    d.step = std::max(0.0001f, desc.step);
+    d.bind = desc.bind;
+    d.onChange = desc.onChange;
+
+    const UiId child{ctx_->AllocateNode(UiNodeKind::Vec3Edit, std::move(d), id_)};
+    if (UiNode * n{ctx_->GetNode(child)}) {
+        n->tooltip = desc.tooltip;
+        n->enabled = desc.enabled;
+        n->visible = desc.visible;
+    }
+    return ctx_->Wrap(child);
+}
+
+UiWidget UiWidget::AddTreeNode(const TreeNodeDesc& desc) {
+    if (!IsValid()) {
+        return {};
+    }
+    TreeNodeData d{};
+    d.label = desc.label;
+    d.expanded = desc.expanded;
+    d.selected = desc.selected;
+    d.onToggle = desc.onToggle;
+    d.onSelect = desc.onSelect;
+
+    const UiId child{ctx_->AllocateNode(UiNodeKind::TreeNode, std::move(d), id_)};
+    if (UiNode * n{ctx_->GetNode(child)}) {
+        n->tooltip = desc.tooltip;
+        n->enabled = desc.enabled;
+        n->visible = desc.visible;
+    }
+    return ctx_->Wrap(child);
+}
+
+void UiContext::ShowContextMenu(float x, float y, std::span<const MenuItemDesc> items) {
+    if (items.empty()) {
+        CloseContextMenu();
+        return;
+    }
+    contextMenu_.open = true;
+    contextMenu_.x = x;
+    contextMenu_.y = y;
+    contextMenu_.items.assign(items.begin(), items.end());
+    contextMenu_.itemCaches.resize(items.size());
+    for (auto& c : contextMenu_.itemCaches) {
+        c.Invalidate();
+    }
+    contextMenu_.itemRects.assign(items.size(), UiRect{});
+    contextMenu_.hoveredIndex = -1;
+    openDropdownId_ = {};
+    openColorId_ = {};
+    geometryDirty_ = true;
+}
+
+void UiContext::CloseContextMenu() noexcept {
+    if (contextMenu_.open) {
+        contextMenu_.open = false;
+        contextMenu_.items.clear();
+        contextMenu_.itemCaches.clear();
+        contextMenu_.itemRects.clear();
+        contextMenu_.hoveredIndex = -1;
+        geometryDirty_ = true;
+    }
+}
+
+void UiContext::SetClipboardCallbacks(std::function<std::string()> getClipboard,
+                                      std::function<void(std::string_view)> setClipboard) {
+    getClipboard_ = std::move(getClipboard);
+    setClipboard_ = std::move(setClipboard);
+}
+
+size_t UiContext::PrevUtf8Offset(std::string_view text, size_t pos) noexcept {
+    if (pos == 0 || text.empty()) {
+        return 0;
+    }
+    size_t cur{std::min(pos, text.size())};
+    --cur;
+    while (cur > 0 && (static_cast<unsigned char>(text[cur]) & 0xC0u) == 0x80u) {
+        --cur;
+    }
+    return cur;
+}
+
+size_t UiContext::NextUtf8Offset(std::string_view text, size_t pos) noexcept {
+    if (pos >= text.size()) {
+        return text.size();
+    }
+    size_t cur{pos + 1};
+    while (cur < text.size() && (static_cast<unsigned char>(text[cur]) & 0xC0u) == 0x80u) {
+        ++cur;
+    }
+    return cur;
+}
+
+void UiContext::ShowPrompt(std::string_view title, std::string_view message, std::string_view placeholder,
+                           std::string_view initialText, std::function<void(std::string_view)> onSubmit) {
+    auto dlg{CreateDialog(DialogDesc{
+        .title = std::string{title},
+        .modal = true,
+        .closeable = true,
+        .draggable = true,
+        .width = 400.0f,
+    })};
+    if (!message.empty()) {
+        dlg.AddLabel(message);
+    }
+    auto valuePtr{std::make_shared<std::string>(initialText)};
+    auto dlgHolder{std::make_shared<UiWidget>(dlg)};
+    auto submitFn = [this, valuePtr, dlgHolder, cb = std::move(onSubmit)](std::string_view) mutable {
+        auto cbCopy{std::move(cb)};
+        std::string valCopy{std::move(*valuePtr)};
+        CloseDialog(*dlgHolder);
+        if (cbCopy) {
+            cbCopy(valCopy);
+        }
+    };
+    auto input{dlg.AddTextInput(TextInputDesc{
+        .placeholder = std::string{placeholder},
+        .value = *valuePtr,
+        .bind = nullptr,
+        .onChange = [valuePtr](std::string_view s) { *valuePtr = std::string{s}; },
+        .onSubmit = submitFn,
+    })};
+    auto row{dlg.AddContainer({.horizontal = true, .columns = 2, .spacing = 8.0f})};
+    row.AddButton("Cancel", [this, dlgHolder]() mutable { CloseDialog(*dlgHolder); });
+    row.AddButton("OK", [submitFn, valuePtr]() mutable { submitFn(*valuePtr); });
+    input.Focus();
 }
 
 } // namespace bgl::ui

@@ -1,10 +1,10 @@
 /**
- * @file EmbeddedFont.cpp
+ * @file UiEmbeddedFont.cpp
  * @brief Embedded Liberation Mono Regular TrueType Font binary data.
  */
-#include "text/EmbeddedFont.hpp"
+#include "ui/font/UiEmbeddedFont.hpp"
 
-namespace bgl::text {
+namespace bgl::ui::font {
 
 alignas(16) static const uint8_t kLiberationMonoData[] = {
     0x00, 0x01, 0x00, 0x00, 0x00, 0x12, 0x01, 0x00, 0x00, 0x04, 0x00, 0x20, 0x46, 0x46, 0x54, 0x4d, 0x8a, 0xb6, 0x21,
@@ -16836,4 +16836,4 @@ std::span<const uint8_t> GetEmbeddedFontData() noexcept {
     return {kLiberationMonoData, sizeof(kLiberationMonoData)};
 }
 
-} // namespace bgl::text
+} // namespace bgl::ui::font

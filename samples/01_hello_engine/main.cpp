@@ -20,10 +20,12 @@ public:
             .tooltip = "Adjust HDR camera exposure",
         });
         sec.AddToggle("Auto Orbit", autoOrbit_, "Continuously orbit the active camera");
-        sec.AddButton("About bgl GUI", [] {
+        auto aboutBtn = sec.AddButton("About bgl GUI", [] {
+            bgl::gui::ShowToast("bgl Engine GUI: frosted-glass SDF widgets & OS fonts");
             bgl::gui::ShowMessage("bgl Engine GUI",
                                   "Persistent frosted-glass SDF widgets with hover highlights and OS font discovery.");
         });
+        aboutBtn.SetStyle({.cornerRadius = 8.0f});
     }
 
     void OnUpdate(float deltaTime) override {

@@ -130,10 +130,7 @@ bool Engine::Impl::PollEvents() {
 
 #if defined(BGL_PLATFORM_NATIVE)
     engine::BeginInputFrame();
-    guiInput_.mousePressed = false;
-    guiInput_.mouseReleased = false;
-    guiInput_.wheelDelta = 0.0f;
-    guiInput_.escapePressed = false;
+    guiInput_.BeginFrame();
 
     std::string pendingDropUri{};
 
@@ -175,6 +172,14 @@ bool Engine::Impl::PollEvents() {
                 if (auto loadRes{LoadSceneFromUri(pendingDropUri)}; !loadRes) {
                     BGL_LOG_ERROR("Failed to load dropped asset/URL '{}': {}", core::SanitizeForLog(pendingDropUri),
                                   core::SanitizeForLog(loadRes.error()));
+                    gui_.ShowMessageBox(ui::MessageBoxDesc{
+                        .title = "Drop Load Failed",
+                        .message = std::format("Failed to load '{}'",
+                                               core::NetworkFetcher::ExtractDisplayName(pendingDropUri)),
+                        .details = loadRes.error(),
+                        .type = ui::MessageBoxType::Error,
+                        .buttons = {"OK"},
+                    });
                 }
             }
         }
@@ -200,10 +205,65 @@ void Engine::Impl::Update(float deltaTime) {
     const uint32_t vpH{std::max<uint32_t>(1u, gpuContext_.GetHeight())};
     gui_.Update(safeDt, vpW, vpH, guiInput_);
     guiWantsMouse_ = gui_.WantsMouse();
-    guiInput_.mousePressed = false;
-    guiInput_.mouseReleased = false;
-    guiInput_.wheelDelta = 0.0f;
-    guiInput_.escapePressed = false;
+#if defined(BGL_PLATFORM_NATIVE)
+    static bool sClipboardWired{false};
+    if (!sClipboardWired) {
+        sClipboardWired = true;
+        gui_.SetClipboardCallbacks(
+            []() -> std::string {
+                std::string out{};
+                if (char* clip{SDL_GetClipboardText()}) {
+                    out = clip;
+                    SDL_free(clip);
+                }
+                return out;
+            },
+            [](std::string_view text) {
+                const std::string copy{text};
+                SDL_SetClipboardText(copy.c_str());
+            });
+    }
+    const bool wantTextInput{gui_.HasFocusedTextInput()};
+    if (wantTextInput != SDL_IsTextInputActive()) {
+        if (wantTextInput) {
+            SDL_StartTextInput();
+        } else {
+            SDL_StopTextInput();
+        }
+    }
+    static ui::UiCursor sLastCursor{ui::UiCursor::Arrow};
+    static SDL_Cursor* sCursors[4]{nullptr, nullptr, nullptr, nullptr};
+    const ui::UiCursor desired{gui_.DesiredCursor()};
+    if (desired != sLastCursor) {
+        sLastCursor = desired;
+        const size_t idx{static_cast<size_t>(desired)};
+        if (idx < 4u) {
+            if (!sCursors[idx]) {
+                SDL_SystemCursor sys{SDL_SYSTEM_CURSOR_ARROW};
+                switch (desired) {
+                case ui::UiCursor::Hand:
+                    sys = SDL_SYSTEM_CURSOR_HAND;
+                    break;
+                case ui::UiCursor::IBeam:
+                    sys = SDL_SYSTEM_CURSOR_IBEAM;
+                    break;
+                case ui::UiCursor::ResizeNWSE:
+                    sys = SDL_SYSTEM_CURSOR_SIZENWSE;
+                    break;
+                case ui::UiCursor::Arrow:
+                default:
+                    sys = SDL_SYSTEM_CURSOR_ARROW;
+                    break;
+                }
+                sCursors[idx] = SDL_CreateSystemCursor(sys);
+            }
+            if (sCursors[idx]) {
+                SDL_SetCursor(sCursors[idx]);
+            }
+        }
+    }
+#endif
+    guiInput_.BeginFrame();
 
     if (config_.defaultCameraControls) {
         const float dist{camera_.GetDistance()};
@@ -219,18 +279,20 @@ void Engine::Impl::Update(float deltaTime) {
             }
         }
 
-        const float moveSpeed{std::max(dist * 1.5f, 1.0f) * safeDt};
-        if (Input::IsKeyDown(Key::W) || Input::IsKeyDown(Key::Up)) {
-            camera_.MoveForward(moveSpeed);
-        }
-        if (Input::IsKeyDown(Key::S) || Input::IsKeyDown(Key::Down)) {
-            camera_.MoveForward(-moveSpeed);
-        }
-        if (Input::IsKeyDown(Key::A) || Input::IsKeyDown(Key::Left)) {
-            camera_.MoveRight(-moveSpeed);
-        }
-        if (Input::IsKeyDown(Key::D) || Input::IsKeyDown(Key::Right)) {
-            camera_.MoveRight(moveSpeed);
+        if (!gui_.WantsKeyboard()) {
+            const float moveSpeed{std::max(dist * 1.5f, 1.0f) * safeDt};
+            if (Input::IsKeyDown(Key::W) || Input::IsKeyDown(Key::Up)) {
+                camera_.MoveForward(moveSpeed);
+            }
+            if (Input::IsKeyDown(Key::S) || Input::IsKeyDown(Key::Down)) {
+                camera_.MoveForward(-moveSpeed);
+            }
+            if (Input::IsKeyDown(Key::A) || Input::IsKeyDown(Key::Left)) {
+                camera_.MoveRight(-moveSpeed);
+            }
+            if (Input::IsKeyDown(Key::D) || Input::IsKeyDown(Key::Right)) {
+                camera_.MoveRight(moveSpeed);
+            }
         }
     }
 

@@ -14,6 +14,7 @@ TEST(GuiPublicApi, CallsWithoutEngineAreSafeNoOps) {
 
     bgl::gui::SetHoverEffects(true);
     EXPECT_TRUE(bgl::gui::AreHoverEffectsEnabled());
+    EXPECT_FALSE(bgl::gui::WantsMouse());
     bgl::gui::SetAccentColor({0.2f, 0.7f, 0.9f});
 
     bgl::gui::Widget invalidWin = bgl::gui::CreateWindow("NoEngine");
@@ -187,4 +188,21 @@ TEST(EnginePublicApi, CreateEntityFindAndSceneReloadInvalidatesOldHandles) {
 
     engine.Quit();
     EXPECT_FALSE(engine.IsRunning());
+}
+
+TEST(EnginePublicApi, GuiWantsMouseStartsFalseOnEngineUpdate) {
+    bgl::EngineConfig cfg{};
+    cfg.width = 320;
+    cfg.height = 240;
+    cfg.title = "bgl_wants_mouse_test";
+    cfg.headless = true;
+    auto engineRes{bgl::Engine::Create(cfg)};
+    if (!engineRes) {
+        GTEST_SKIP() << "Skipping live GPU Engine test: " << engineRes.error();
+    }
+
+    auto& engine{**engineRes};
+    engine.Update(0.016f);
+    EXPECT_FALSE(bgl::gui::WantsMouse());
+    engine.Quit();
 }

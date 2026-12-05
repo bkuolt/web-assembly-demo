@@ -15,11 +15,10 @@ RULES = {
     "src/audio":   {"core", "audio"},
     "src/scene":   {"core", "rhi", "scene"},
     "src/gpu":     {"core", "rhi", "gpu", "scene"},
-    "src/text":    {"core", "rhi", "text"},
-    "src/ui":      {"core", "rhi", "text", "ui"},
-    "src/engine":  {"core", "rhi", "gpu", "scene", "audio", "text", "ui", "engine", "bgl"},
+    "src/ui":      {"core", "rhi", "ui"},
+    "src/engine":  {"core", "rhi", "gpu", "scene", "audio", "ui", "engine", "bgl"},
     "src/wasm":    {"wasm"},
-    "apps/viewer": {"core", "rhi", "gpu", "scene", "audio", "text", "ui", "engine", "bgl", "viewer"},
+    "apps/viewer": {"core", "rhi", "gpu", "scene", "audio", "ui", "engine", "bgl", "viewer"},
     "include/bgl": {"core", "bgl"},
     "samples":     {"bgl"},
 }
@@ -28,7 +27,7 @@ FORBIDDEN_IN_PUBLIC = re.compile(
     re.IGNORECASE,
 )
 FORBIDDEN_OUTSIDE_RHI = re.compile(r'webgpu|wgpu\.h|vulkan|vk_mem_alloc', re.IGNORECASE)
-INTERNAL_PREFIXES = {"core", "rhi", "audio", "scene", "gpu", "text", "ui", "engine", "wasm", "viewer", "bgl"}
+INTERNAL_PREFIXES = {"core", "rhi", "audio", "scene", "gpu", "ui", "engine", "wasm", "viewer", "bgl"}
 
 
 def _resolve_include_prefix(path: Path, inc: str) -> str | None:

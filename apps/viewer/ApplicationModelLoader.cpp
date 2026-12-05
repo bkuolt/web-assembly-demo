@@ -157,6 +157,28 @@ std::string Application::ResolveModelPresetUri(const ModelPresetEntry& preset) {
     return preset.remoteUrl ? std::string{preset.remoteUrl} : std::string{};
 }
 
+void Application::NotifyError(std::string_view title, std::string_view message, std::string_view details,
+                              std::function<void()> retryFn) {
+    ui::MessageBoxDesc desc{};
+    desc.title = std::string{title};
+    desc.message = std::string{message};
+    desc.details = std::string{details};
+    desc.type = ui::MessageBoxType::Error;
+    if (retryFn) {
+        desc.buttons = {"Retry", "Cancel"};
+        desc.defaultButtonIndex = 0;
+        desc.cancelButtonIndex = 1;
+        desc.onResult = [retry = std::move(retryFn)](int idx) {
+            if (idx == 0) {
+                retry();
+            }
+        };
+    } else {
+        desc.buttons = {"OK"};
+    }
+    settingsUi_.ShowMessageBox(desc);
+}
+
 void Application::SetLoadingSucceededState() {
     loadingTitle_ = std::format("Loaded {}", core::SanitizeForLog(currentModelName_));
     loadingStatus_ = std::format("Ready: {} primitives, {} tex", totalPrimitives_,
@@ -165,6 +187,8 @@ void Application::SetLoadingSucceededState() {
     loadingVisualProgress_ = 1.0f;
     loadingHasError_ = false;
     loadingBannerTimer_ = 1.5f;
+    settingsUi_.UpdateLoadingProgress(1.0f, "Stage 4/4: Complete", loadingStatus_);
+    settingsUi_.HideLoadingScreen(false);
 }
 
 void Application::SetLoadingFailedState(std::string_view titleName, std::string_view errorMsg, bool revertSelection) {
@@ -177,6 +201,7 @@ void Application::SetLoadingFailedState(std::string_view titleName, std::string_
     if (revertSelection) {
         selectedModelOption_ = lastCommittedModelOption_;
     }
+    settingsUi_.FailLoadingScreen(loadingTitle_, loadingStatus_);
 }
 
 void Application::RetireActiveLoadAsync() noexcept {
@@ -209,6 +234,7 @@ void Application::OnFileDrop(std::string_view filename, std::span<const uint8_t>
     } else {
         BGL_LOG_ERROR("Failed to load dropped glTF buffer '{}': {}", core::SanitizeForLog(displayName), res.error());
         SetLoadingFailedState(displayName, res.error(), false);
+        NotifyError("Drop Load Failed", std::format("Failed to load '{}'", displayName), res.error());
     }
 }
 
@@ -216,6 +242,7 @@ void Application::LoadSceneFromUriAsync(std::string_view uri, std::string_view d
     const std::string sanitizedUri{core::NetworkFetcher::SanitizeUri(uri)};
     if (sanitizedUri.empty()) {
         SetLoadingFailedState("Empty URI", "Cannot load empty asset URI", false);
+        NotifyError("Invalid URI", "Cannot load empty asset URI");
         return;
     }
 
@@ -237,6 +264,16 @@ void Application::LoadSceneFromUriAsync(std::string_view uri, std::string_view d
     loadingVisualProgress_ = 0.02f;
     loadingBannerTimer_ = 0.0f;
     loadingHasError_ = false;
+
+    settingsUi_.ShowLoadingScreen(ui::LoadingScreenDesc{
+        .mode = ui::LoadingMode::FloatingBanner,
+        .title = loadingTitle_,
+        .stageText = "Stage 1/4: Fetching asset",
+        .detailText = loadingStatus_,
+        .cancelable = true,
+        .onCancel = [this]() { RetireActiveLoadAsync(); },
+        .autoFadeOnComplete = true,
+    });
 
     auto task = std::make_unique<AsyncLoadTask>();
     task->state = state;
@@ -297,6 +334,16 @@ void Application::PollAsyncSceneLoad(float deltaTime) {
     loadingStatus_ = activeLoad_->state->GetStatus();
     loadingVisualProgress_ += (loadingTargetProgress_ - loadingVisualProgress_) * std::min(1.0f, deltaTime * 14.0f);
 
+    std::string_view stageText{"Stage 1/4: Fetching asset"};
+    if (loadingVisualProgress_ >= 0.85f) {
+        stageText = "Stage 4/4: Uploading GPU resources";
+    } else if (loadingVisualProgress_ >= 0.55f) {
+        stageText = "Stage 3/4: Decoding textures";
+    } else if (loadingVisualProgress_ >= 0.25f) {
+        stageText = "Stage 2/4: Parsing glTF";
+    }
+    settingsUi_.UpdateLoadingProgress(loadingVisualProgress_, stageText, loadingStatus_);
+
     if (!activeLoad_->state->finished.load(std::memory_order_acquire)) {
         return;
     }
@@ -322,7 +369,11 @@ void Application::PollAsyncSceneLoad(float deltaTime) {
         const std::string errMsg = res ? std::string{"Loaded glTF scene is empty"} : res.error();
         BGL_LOG_ERROR("Failed to load glTF model '{}': {}", core::SanitizeForLog(state.sourceUri),
                       core::SanitizeForLog(errMsg));
+        const std::string retryUri{state.sourceUri};
+        const std::string retryLabel{state.displayLabel};
         SetLoadingFailedState(core::NetworkFetcher::ExtractDisplayName(state.sourceUri), errMsg, true);
+        NotifyError("Model Load Failed", std::format("Failed to load '{}'", retryLabel), errMsg,
+                    [this, retryUri, retryLabel]() { LoadSceneFromUriAsync(retryUri, retryLabel); });
     }
 }
 

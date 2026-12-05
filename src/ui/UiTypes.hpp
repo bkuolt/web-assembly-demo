@@ -5,18 +5,36 @@
 #ifndef BGL_UI_UITYPES_HPP
 #define BGL_UI_UITYPES_HPP
 
-#include "text/TextShaper.hpp"
+#include "ui/font/UiTextShaper.hpp"
 #include <algorithm>
 #include <compare>
 #include <cstdint>
 #include <functional>
 #include <glm/glm.hpp>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
 #include <vector>
 
 namespace bgl::ui {
+
+using font::TextAlign;
+
+/**
+ * @struct TextStyle
+ * @brief Typography, wrapping, alignment, rich-text, and outline options for retained labels.
+ */
+struct TextStyle {
+    TextAlign align{TextAlign::Left};
+    bool wordWrap{false};
+    uint32_t maxLines{0};
+    float lineHeightScale{1.0f};
+    float letterSpacing{0.0f};
+    bool richText{false};
+    glm::vec4 outlineColor{0.0f};
+    float outlineWidth{0.0f};
+};
 
 /**
  * @struct UiId
@@ -74,6 +92,82 @@ struct UiRect {
     }
 };
 
+enum class UiCursor : uint8_t {
+    Arrow = 0,
+    Hand = 1,
+    IBeam = 2,
+    ResizeNWSE = 3,
+};
+
+enum class Align : uint8_t {
+    Start = 0,
+    Center = 1,
+    End = 2,
+    Stretch = 3,
+};
+
+enum class ToggleStyle : uint8_t {
+    PillSwitch = 0,
+    CheckBox = 1,
+    CardToggle = 2,
+    ButtonToggle = 3,
+};
+
+using font::UiIcon;
+
+/**
+ * @struct WidgetStyle
+ * @brief Per-widget sparse style patch; only set `std::optional` fields override theme defaults.
+ */
+struct WidgetStyle {
+    std::optional<glm::vec4> backgroundColor{};
+    std::optional<glm::vec4> hoverColor{};
+    std::optional<glm::vec4> activeColor{};
+    std::optional<glm::vec4> borderColor{};
+    std::optional<glm::vec4> textColor{};
+    std::optional<glm::vec4> accentColor{};
+    std::optional<float> borderWidth{};
+    std::optional<float> cornerRadius{};
+    std::optional<float> padding{};
+    std::optional<float> fontSizeScale{};
+    std::optional<float> opacity{};
+    std::optional<TextAlign> textAlign{};
+    std::optional<bool> frosted{};
+    std::optional<bool> hoverEffects{};
+    std::optional<float> minWidth{};
+    std::optional<float> minHeight{};
+};
+
+/**
+ * @brief Merges set fields of `patch` into `dst`; returns true if any field changed.
+ */
+[[nodiscard]] inline bool MergeWidgetStyle(WidgetStyle& dst, const WidgetStyle& patch) noexcept {
+    bool changed{false};
+    auto apply = [&]<typename T>(std::optional<T>& target, const std::optional<T>& src) {
+        if (src.has_value() && target != src) {
+            target = src;
+            changed = true;
+        }
+    };
+    apply(dst.backgroundColor, patch.backgroundColor);
+    apply(dst.hoverColor, patch.hoverColor);
+    apply(dst.activeColor, patch.activeColor);
+    apply(dst.borderColor, patch.borderColor);
+    apply(dst.textColor, patch.textColor);
+    apply(dst.accentColor, patch.accentColor);
+    apply(dst.borderWidth, patch.borderWidth);
+    apply(dst.cornerRadius, patch.cornerRadius);
+    apply(dst.padding, patch.padding);
+    apply(dst.fontSizeScale, patch.fontSizeScale);
+    apply(dst.opacity, patch.opacity);
+    apply(dst.textAlign, patch.textAlign);
+    apply(dst.frosted, patch.frosted);
+    apply(dst.hoverEffects, patch.hoverEffects);
+    apply(dst.minWidth, patch.minWidth);
+    apply(dst.minHeight, patch.minHeight);
+    return changed;
+}
+
 /**
  * @struct UiInputState
  * @brief Per-frame pointer and navigation input passed to `UiContext::Update()`.
@@ -84,8 +178,51 @@ struct UiInputState {
     bool mouseDown{false};
     bool mousePressed{false};
     bool mouseReleased{false};
+    bool leftDoubleClick{false};
+    bool rightMousePressed{false};
+    bool rightMouseReleased{false};
     float wheelDelta{0.0f};
     bool escapePressed{false};
+    bool tabPressed{false};
+    bool shiftHeld{false};
+    bool spacePressed{false};
+    bool enterPressed{false};
+    bool backspacePressed{false};
+    bool deletePressed{false};
+    bool leftPressed{false};
+    bool rightPressed{false};
+    bool homePressed{false};
+    bool endPressed{false};
+    bool copyPressed{false};
+    bool cutPressed{false};
+    bool selectAllPressed{false};
+    std::string textInputUtf8{};
+    std::string pasteTextUtf8{};
+
+    /** @brief Resets all transient per-frame edge flags and text buffers at the start of a frame. */
+    void BeginFrame() noexcept {
+        mousePressed = false;
+        mouseReleased = false;
+        leftDoubleClick = false;
+        rightMousePressed = false;
+        rightMouseReleased = false;
+        wheelDelta = 0.0f;
+        escapePressed = false;
+        tabPressed = false;
+        spacePressed = false;
+        enterPressed = false;
+        backspacePressed = false;
+        deletePressed = false;
+        leftPressed = false;
+        rightPressed = false;
+        homePressed = false;
+        endPressed = false;
+        copyPressed = false;
+        cutPressed = false;
+        selectAllPressed = false;
+        textInputUtf8.clear();
+        pasteTextUtf8.clear();
+    }
 };
 
 /**
@@ -148,6 +285,9 @@ struct UiStyle {
     bool enableHoverEffects{true};
     float hoverTransitionSpeed{14.0f};
     float hoverGlowStrength{1.0f};
+    float hoverBorderGlow{0.35f};
+    float hoverLiftPx{0.0f};
+    float tooltipDelaySec{0.35f};
 };
 
 /**
@@ -207,6 +347,8 @@ struct PanelDesc {
     bool frosted{true};
     bool showShadow{true};
     bool hoverable{true};
+    bool resizable{false};
+    bool accentBar{false};
     float padding{10.0f};
     float cornerRadius{-1.0f};
     glm::vec4 backgroundColor{0.0f};
@@ -228,6 +370,8 @@ struct ContainerDesc {
     float width{0.0f};
     float height{0.0f};
     float itemWidth{0.0f};
+    Align align{Align::Start};
+    bool wrap{false};
     bool showBackground{false};
     bool showBorder{false};
     bool hoverable{false};
@@ -240,6 +384,8 @@ struct ContainerDesc {
 struct GroupDesc {
     std::string label{};
     bool border{true};
+    bool collapsible{false};
+    bool open{true};
     bool visible{true};
 };
 
@@ -251,6 +397,7 @@ struct ScrollAreaDesc {
 struct LabelDesc {
     std::string text{};
     glm::vec4 color{0.93f, 0.95f, 0.98f, 1.0f};
+    TextStyle style{};
     bool visible{true};
 };
 
@@ -279,6 +426,10 @@ struct ToggleDesc {
     bool* bind{nullptr};
     std::function<void(bool)> onChange{};
     std::string tooltip{};
+    ToggleStyle style{ToggleStyle::PillSwitch};
+    UiIcon icon{UiIcon::None};
+    glm::vec4 onColor{0.0f};
+    glm::vec4 offColor{0.0f};
     bool enabled{true};
     bool visible{true};
 };
@@ -298,6 +449,8 @@ struct OptionGroupDesc {
     size_t selectedIndex{0};
     size_t* bind{nullptr};
     bool horizontal{false};
+    bool allowDeselect{false};
+    bool multiSelect{false};
     std::function<void(size_t)> onChange{};
     std::string tooltip{};
     bool enabled{true};
@@ -310,6 +463,7 @@ struct SliderDesc {
     float max{1.0f};
     float step{0.0f};
     float value{0.0f};
+    std::optional<float> defaultValue{};
     float* bind{nullptr};
     std::string format{"{:.2f}"};
     std::function<void(float)> onChange{};
@@ -339,11 +493,94 @@ struct ColorPickerDesc {
     bool visible{true};
 };
 
+enum class ProgressTextMode : uint8_t {
+    None = 0,
+    Percent = 1,
+    Ratio = 2,
+    Custom = 3,
+};
+
+enum class LoadingMode : uint8_t {
+    FullscreenModal = 0,
+    FloatingBanner = 1,
+};
+
 struct ProgressDesc {
     float fraction{0.0f};
     std::string statusText{};
+    std::string label{};
+    ProgressTextMode textMode{ProgressTextMode::Percent};
     float height{18.0f};
+    bool showStripes{false};
+    bool smoothAnimation{true};
     glm::vec4 fillColor{0.0f};
+    WidgetStyle style{};
+    bool visible{true};
+};
+
+struct MessageBoxDesc {
+    std::string id{};
+    std::string title{};
+    std::string message{};
+    std::string details{};
+    MessageBoxType type{MessageBoxType::Info};
+    std::vector<std::string> buttons{};
+    int defaultButtonIndex{0};
+    int cancelButtonIndex{-1};
+    std::string dontAskAgainLabel{};
+    bool* dontAskAgainBind{nullptr};
+    std::function<void(int)> onResult{};
+    bool dimBackground{true};
+    float maxWidth{480.0f};
+};
+
+struct DialogDesc {
+    std::string title{};
+    bool modal{true};
+    bool closeable{true};
+    bool draggable{true};
+    float width{420.0f};
+    float maxHeight{0.0f};
+    std::function<void()> onClose{};
+    WidgetStyle style{};
+};
+
+struct ToastDesc {
+    std::string message{};
+    MessageBoxType type{MessageBoxType::Info};
+    float durationSec{3.0f};
+    bool dismissible{true};
+};
+
+struct LoadingScreenDesc {
+    LoadingMode mode{LoadingMode::FullscreenModal};
+    std::string title{};
+    std::string stageText{};
+    std::string detailText{};
+    float fraction{-1.0f};
+    bool showEta{false};
+    bool cancelable{false};
+    std::function<void()> onCancel{};
+    bool autoFadeOnComplete{false};
+};
+
+struct TabsDesc {
+    size_t activeTab{0};
+    size_t* bind{nullptr};
+    std::function<void(size_t)> onChange{};
+    bool visible{true};
+};
+
+struct TextInputDesc {
+    std::string label{};
+    std::string placeholder{};
+    std::string value{};
+    std::string* bind{nullptr};
+    std::function<void(std::string_view)> onChange{};
+    std::function<void(std::string_view)> onSubmit{};
+    bool searchBox{false};
+    size_t maxLength{256};
+    bool enabled{true};
     bool visible{true};
 };
 
@@ -374,6 +611,35 @@ struct LoadingBannerDesc {
     bool visible{true};
 };
 
+struct Vec3EditDesc {
+    std::string label{};
+    glm::vec3 value{0.0f};
+    float step{0.05f};
+    glm::vec3* bind{nullptr};
+    std::function<void(const glm::vec3&)> onChange{};
+    std::string tooltip{};
+    bool enabled{true};
+    bool visible{true};
+};
+
+struct TreeNodeDesc {
+    std::string label{};
+    bool expanded{false};
+    bool selected{false};
+    std::function<void(bool)> onToggle{};
+    std::function<void()> onSelect{};
+    std::string tooltip{};
+    bool enabled{true};
+    bool visible{true};
+};
+
+struct MenuItemDesc {
+    std::string label{};
+    std::function<void()> onClick{};
+    bool separator{false};
+    bool enabled{true};
+};
+
 // --- Internal Retained Node Model ---
 
 /**
@@ -401,6 +667,12 @@ enum class UiNodeKind : uint8_t {
     Sparkline,
     Badge,
     LoadingBanner,
+    Dialog,
+    TabBar,
+    TabPage,
+    TextInput,
+    Vec3Edit,
+    TreeNode,
 };
 
 /**
@@ -413,8 +685,15 @@ struct CachedText {
     uint32_t fontSlot{0};
     float maxWidth{-1.0f};
     float scale{0.0f};
+    TextAlign align{TextAlign::Left};
+    bool wordWrap{false};
+    uint32_t maxLines{0};
+    float lineHeightScale{1.0f};
+    float letterSpacing{0.0f};
+    bool richText{false};
+    uint64_t atlasEpoch{0};
     glm::vec2 measuredSize{0.0f};
-    std::vector<text::TextQuad> quads{};
+    std::vector<font::TextQuad> quads{};
     bool valid{false};
 
     void Invalidate() noexcept { valid = false; }
@@ -447,11 +726,14 @@ struct PanelData {
     bool showShadow{true};
     bool hoverable{true};
     bool standalone{false};
+    bool resizable{false};
+    bool accentBar{false};
     float padding{10.0f};
     float cornerRadius{-1.0f};
     glm::vec4 backgroundColor{0.0f};
     glm::vec4 borderColor{0.0f};
     UiRect headerRect{};
+    UiRect resizeHandleRect{};
 };
 
 struct SectionData {
@@ -469,6 +751,8 @@ struct ContainerData {
     float width{0.0f};
     float height{0.0f};
     float itemWidth{0.0f};
+    Align align{Align::Start};
+    bool wrap{false};
     bool showBackground{false};
     bool showBorder{false};
     bool hoverable{false};
@@ -481,6 +765,9 @@ struct GroupData {
     std::string label{};
     CachedText labelCache{};
     bool border{true};
+    bool collapsible{false};
+    bool open{true};
+    UiRect headerRect{};
 };
 
 struct ScrollData {
@@ -498,6 +785,7 @@ struct LabelData {
     std::string text{};
     CachedText textCache{};
     glm::vec4 color{0.93f, 0.95f, 0.98f, 1.0f};
+    TextStyle style{};
 };
 
 struct SeparatorData {
@@ -516,6 +804,10 @@ struct CheckboxData {
     bool value{false};
     bool* bind{nullptr};
     std::function<void(bool)> onChange{};
+    ToggleStyle style{ToggleStyle::PillSwitch};
+    UiIcon icon{UiIcon::None};
+    glm::vec4 onColor{0.0f};
+    glm::vec4 offColor{0.0f};
 };
 
 struct ToggleData {
@@ -527,6 +819,10 @@ struct ToggleData {
     float anim{0.0f};
     bool* bind{nullptr};
     std::function<void(bool)> onChange{};
+    ToggleStyle style{ToggleStyle::PillSwitch};
+    UiIcon icon{UiIcon::None};
+    glm::vec4 onColor{0.0f};
+    glm::vec4 offColor{0.0f};
 };
 
 struct OptionData {
@@ -543,10 +839,13 @@ struct OptionGroupData {
     std::vector<CachedText> optionCaches{};
     size_t selectedIndex{0};
     bool horizontal{false};
+    bool allowDeselect{false};
+    bool multiSelect{false};
     size_t* bind{nullptr};
     std::function<void(size_t)> onChange{};
     std::vector<UiRect> itemRects{};
     std::vector<float> itemHoverMix{};
+    std::vector<bool> multiSelected{};
     int hoveredOption{-1};
 };
 
@@ -559,6 +858,7 @@ struct SliderData {
     float maxVal{1.0f};
     float step{0.0f};
     float value{0.0f};
+    std::optional<float> defaultValue{};
     std::string format{"{:.2f}"};
     float* bind{nullptr};
     std::function<void(float)> onChange{};
@@ -591,12 +891,18 @@ struct ColorPickerData {
 };
 
 struct ProgressData {
+    std::string label{};
+    CachedText labelCache{};
     float fraction{0.0f};
+    float visualFraction{0.0f};
     std::string statusText{};
     CachedText statusCache{};
     CachedText pctCache{};
     std::string formattedPct{};
+    ProgressTextMode textMode{ProgressTextMode::Percent};
     float height{18.0f};
+    bool showStripes{false};
+    bool smoothAnimation{true};
     glm::vec4 fillColor{0.0f};
     UiRect trackRect{};
 };
@@ -633,10 +939,94 @@ struct LoadingBannerData {
     float alpha{1.0f};
 };
 
+struct DialogData {
+    std::string title{};
+    CachedText titleCache{};
+    bool modal{true};
+    bool closeable{true};
+    bool draggable{true};
+    float width{420.0f};
+    float maxHeight{0.0f};
+    glm::vec2 dragOffset{0.0f};
+    std::function<void()> onClose{};
+    UiRect headerRect{};
+    UiRect closeBtnRect{};
+    bool closeBtnHovered{false};
+    float closeBtnHoverMix{0.0f};
+};
+
+struct TabBarData {
+    size_t activeTab{0};
+    size_t* bind{nullptr};
+    std::function<void(size_t)> onChange{};
+    std::vector<UiRect> tabRects{};
+    std::vector<float> tabHoverMix{};
+    int hoveredTab{-1};
+};
+
+struct TabPageData {
+    std::string label{};
+    CachedText labelCache{};
+};
+
+struct TextInputData {
+    std::string label{};
+    CachedText labelCache{};
+    std::string placeholder{};
+    CachedText placeholderCache{};
+    std::string text{};
+    CachedText textCache{};
+    std::string* bind{nullptr};
+    std::function<void(std::string_view)> onChange{};
+    std::function<void(std::string_view)> onSubmit{};
+    bool searchBox{false};
+    size_t maxLength{256};
+    size_t cursorPos{0};
+    bool selectAll{false};
+    UiRect inputRect{};
+    UiRect clearRect{};
+    bool clearHovered{false};
+};
+
+struct Vec3EditData {
+    std::string label{};
+    CachedText labelCache{};
+    glm::vec3 value{0.0f};
+    float step{0.05f};
+    glm::vec3* bind{nullptr};
+    std::function<void(const glm::vec3&)> onChange{};
+    std::array<UiRect, 3> axisRects{};
+    std::array<CachedText, 3> axisCaches{};
+    int hoveredAxis{-1};
+};
+
+struct TreeNodeData {
+    std::string label{};
+    CachedText labelCache{};
+    bool expanded{false};
+    bool selected{false};
+    std::function<void(bool)> onToggle{};
+    std::function<void()> onSelect{};
+    UiRect headerRect{};
+    UiRect chevronRect{};
+};
+
+struct ContextMenuState {
+    bool open{false};
+    float x{0.0f};
+    float y{0.0f};
+    std::vector<MenuItemDesc> items{};
+    std::vector<CachedText> itemCaches{};
+    std::vector<UiRect> itemRects{};
+    UiRect popupRect{};
+    int hoveredIndex{-1};
+};
+
 using NodePayload =
     std::variant<WindowData, PanelData, SectionData, ContainerData, GroupData, ScrollData, LabelData, SeparatorData,
                  ButtonData, CheckboxData, ToggleData, OptionData, OptionGroupData, SliderData, DropdownData,
-                 ColorPickerData, ProgressData, SparklineData, BadgeData, LoadingBannerData>;
+                 ColorPickerData, ProgressData, SparklineData, BadgeData, LoadingBannerData, DialogData, TabBarData,
+                 TabPageData, TextInputData, Vec3EditData, TreeNodeData>;
 
 /**
  * @struct UiNode
@@ -660,6 +1050,10 @@ struct UiNode {
     uint32_t fontSlot{0};
     uint32_t effectiveFontSlot{0};
     std::string tooltip{};
+    std::string tag{};
+    WidgetStyle styleOverride{};
+    bool hasStyleOverride{false};
+    std::function<void()> syncCallback{};
     float hoverMix{0.0f};
     bool hovered{false};
     UiDirtyFlags dirty{UiDirtyFlags::All};

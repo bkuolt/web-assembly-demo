@@ -1,21 +1,99 @@
 /**
- * @file FontLibrary.cpp
+ * @file UiFontLibrary.cpp
  * @brief Cross-platform font discovery, metadata indexing, and smart query resolution via FreeType 2.
  */
-#include "text/FontLibrary.hpp"
+#include "ui/font/UiFontLibrary.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#if defined(BGL_HAS_FONTCONFIG)
+#include <fontconfig/fontconfig.h>
+#endif
 #include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <memory>
 #include <mutex>
 #include <unordered_set>
 
-namespace bgl::text {
+namespace bgl::ui::font {
 
 namespace {
+
+struct SharedFreeTypeHolder {
+    FT_Library lib{nullptr};
+    std::mutex mutex{};
+
+    SharedFreeTypeHolder() { FT_Init_FreeType(&lib); }
+    ~SharedFreeTypeHolder() {
+        if (lib) {
+            FT_Done_FreeType(lib);
+            lib = nullptr;
+        }
+    }
+    SharedFreeTypeHolder(const SharedFreeTypeHolder&) = delete;
+    SharedFreeTypeHolder& operator=(const SharedFreeTypeHolder&) = delete;
+};
+
+SharedFreeTypeHolder& GetSharedFtHolder() {
+    static SharedFreeTypeHolder holder{};
+    return holder;
+}
+
+#if defined(BGL_HAS_FONTCONFIG)
+struct FcConfigDeleter {
+    void operator()(FcConfig* c) const noexcept {
+        if (c) {
+            FcConfigDestroy(c);
+        }
+    }
+};
+struct FcPatternDeleter {
+    void operator()(FcPattern* p) const noexcept {
+        if (p) {
+            FcPatternDestroy(p);
+        }
+    }
+};
+struct FcFontSetDeleter {
+    void operator()(FcFontSet* s) const noexcept {
+        if (s) {
+            FcFontSetDestroy(s);
+        }
+    }
+};
+
+using UniqueFcConfig = std::unique_ptr<FcConfig, FcConfigDeleter>;
+using UniqueFcPattern = std::unique_ptr<FcPattern, FcPatternDeleter>;
+using UniqueFcFontSet = std::unique_ptr<FcFontSet, FcFontSetDeleter>;
+
+[[nodiscard]] int ToFcWeight(FontWeight weight) noexcept {
+    switch (weight) {
+    case FontWeight::Light:
+        return FC_WEIGHT_LIGHT;
+    case FontWeight::Medium:
+        return FC_WEIGHT_MEDIUM;
+    case FontWeight::Bold:
+        return FC_WEIGHT_BOLD;
+    case FontWeight::Any:
+    case FontWeight::Regular:
+        return FC_WEIGHT_REGULAR;
+    }
+    return FC_WEIGHT_REGULAR;
+}
+
+[[nodiscard]] int ToFcSlant(FontStyle style) noexcept {
+    switch (style) {
+    case FontStyle::Italic:
+        return FC_SLANT_ITALIC;
+    case FontStyle::Any:
+    case FontStyle::Normal:
+        return FC_SLANT_ROMAN;
+    }
+    return FC_SLANT_ROMAN;
+}
+#endif
 
 constexpr size_t kMaxScannedFontFiles = 4096u;
 constexpr FT_Long kMaxCollectionFaces = 16;
@@ -62,6 +140,10 @@ void AppendEnvDir(std::vector<std::filesystem::path>& out, const char* envName, 
 
 void InspectPathWithLibrary(FT_Library ftLib, const std::filesystem::path& path, std::vector<FontDescriptor>& out,
                             FT_Long maxFaces = kMaxCollectionFaces) {
+    if (!ftLib) {
+        return;
+    }
+    std::scoped_lock lock{SharedFreeTypeMutex()};
     const std::string pathStr = path.string();
     FT_Face face0{nullptr};
     if (FT_New_Face(ftLib, pathStr.c_str(), 0, &face0) != 0 || !face0) {
@@ -98,8 +180,8 @@ void InspectPathWithLibrary(FT_Library ftLib, const std::filesystem::path& path,
 }
 
 void ScanDirectories(std::span<const std::filesystem::path> dirs, std::vector<FontDescriptor>& out) {
-    FT_Library ftLib{nullptr};
-    if (FT_Init_FreeType(&ftLib) != 0 || !ftLib) {
+    FT_Library ftLib{SharedFreeTypeLibrary()};
+    if (!ftLib) {
         return;
     }
 
@@ -138,8 +220,6 @@ void ScanDirectories(std::span<const std::filesystem::path> dirs, std::vector<Fo
             InspectPathWithLibrary(ftLib, it->path(), out);
         }
     }
-
-    FT_Done_FreeType(ftLib);
 }
 
 void SortAndDeduplicate(std::vector<FontDescriptor>& list) {
@@ -322,14 +402,13 @@ core::Result<std::vector<FontDescriptor>> FontLibrary::InspectFile(const std::fi
         return std::unexpected("Font file does not exist: " + filePath.string());
     }
 
-    FT_Library ftLib{nullptr};
-    if (FT_Init_FreeType(&ftLib) != 0 || !ftLib) {
+    FT_Library ftLib{SharedFreeTypeLibrary()};
+    if (!ftLib) {
         return std::unexpected("Failed to initialize FreeType 2 library");
     }
 
     std::vector<FontDescriptor> out;
     InspectPathWithLibrary(ftLib, filePath, out);
-    FT_Done_FreeType(ftLib);
 
     if (out.empty()) {
         return std::unexpected("Unrecognized or unreadable font file: " + filePath.string());
@@ -437,4 +516,122 @@ void FontLibrary::ClearCache() {
     cache.populated = false;
 }
 
-} // namespace bgl::text
+FT_Library SharedFreeTypeLibrary() noexcept {
+    return GetSharedFtHolder().lib;
+}
+
+std::mutex& SharedFreeTypeMutex() noexcept {
+    return GetSharedFtHolder().mutex;
+}
+
+std::vector<FontDescriptor> FontLibrary::FindFallbackChain(std::string_view family, FontWeight weight, FontStyle style,
+                                                           size_t maxFallbacks) {
+    std::vector<FontDescriptor> chain;
+    if (maxFallbacks == 0) {
+        return chain;
+    }
+
+    std::unordered_set<std::string> seenKeys;
+    auto pushUnique = [&](FontDescriptor desc) {
+        std::string key{desc.path};
+        key.push_back('#');
+        key += std::to_string(desc.faceIndex);
+        if (seenKeys.insert(std::move(key)).second) {
+            chain.push_back(std::move(desc));
+        }
+    };
+
+#if defined(BGL_HAS_FONTCONFIG)
+    if (UniqueFcConfig cfg{FcInitLoadConfigAndFonts()}) {
+        if (UniqueFcPattern pat{FcPatternCreate()}) {
+            const std::string familyStr{family.empty() ? "sans-serif" : family};
+            FcPatternAddString(pat.get(), FC_FAMILY, reinterpret_cast<const FcChar8*>(familyStr.c_str()));
+            if (weight != FontWeight::Any) {
+                FcPatternAddInteger(pat.get(), FC_WEIGHT, ToFcWeight(weight));
+            }
+            if (style != FontStyle::Any) {
+                FcPatternAddInteger(pat.get(), FC_SLANT, ToFcSlant(style));
+            }
+            FcConfigSubstitute(cfg.get(), pat.get(), FcMatchPattern);
+            FcDefaultSubstitute(pat.get());
+
+            FcResult fcRes{FcResultMatch};
+            if (UniqueFcFontSet fs{FcFontSort(cfg.get(), pat.get(), FcTrue, nullptr, &fcRes)}) {
+                for (int i{0}; i < fs->nfont && chain.size() < maxFallbacks; ++i) {
+                    FcPattern* fontPat{fs->fonts[i]};
+                    FcChar8* fileStr{nullptr};
+                    if (!fontPat || FcPatternGetString(fontPat, FC_FILE, 0, &fileStr) != FcResultMatch || !fileStr) {
+                        continue;
+                    }
+                    const std::filesystem::path filePath{reinterpret_cast<const char*>(fileStr)};
+                    std::error_code ec;
+                    if (!std::filesystem::is_regular_file(filePath, ec) || !HasSupportedExtension(filePath)) {
+                        continue;
+                    }
+                    int faceIdx{0};
+                    FcPatternGetInteger(fontPat, FC_INDEX, 0, &faceIdx);
+
+                    FcChar8* famStr{nullptr};
+                    FcChar8* styStr{nullptr};
+                    int fcWeight{FC_WEIGHT_REGULAR};
+                    int fcSlant{FC_SLANT_ROMAN};
+                    int fcSpacing{FC_PROPORTIONAL};
+                    FcPatternGetString(fontPat, FC_FAMILY, 0, &famStr);
+                    FcPatternGetString(fontPat, FC_STYLE, 0, &styStr);
+                    FcPatternGetInteger(fontPat, FC_WEIGHT, 0, &fcWeight);
+                    FcPatternGetInteger(fontPat, FC_SLANT, 0, &fcSlant);
+                    FcPatternGetInteger(fontPat, FC_SPACING, 0, &fcSpacing);
+
+                    pushUnique(FontDescriptor{
+                        .family =
+                            famStr ? std::string{reinterpret_cast<const char*>(famStr)} : filePath.stem().string(),
+                        .style = styStr ? std::string{reinterpret_cast<const char*>(styStr)} : "Regular",
+                        .path = filePath.string(),
+                        .faceIndex = static_cast<long>(std::max(0, faceIdx)),
+                        .isMonospace = (fcSpacing == FC_MONO || fcSpacing == FC_CHARCELL),
+                        .isBold = (fcWeight >= FC_WEIGHT_BOLD),
+                        .isItalic = (fcSlant != FC_SLANT_ROMAN),
+                        .isEmbedded = false,
+                    });
+                }
+            }
+        }
+    }
+#endif
+
+    if (chain.size() < maxFallbacks) {
+        const std::vector<FontDescriptor> catalog{Discover()};
+        if (auto primary{Find(FontQuery{.nameOrPath = family, .weight = weight, .style = style})}) {
+            if (!primary->isEmbedded) {
+                pushUnique(*primary);
+            }
+        }
+        for (const auto& entry : catalog) {
+            if (chain.size() >= maxFallbacks) {
+                break;
+            }
+            if (entry.isEmbedded) {
+                continue;
+            }
+            const bool weightMatch{(weight == FontWeight::Any) || (weight == FontWeight::Bold && entry.isBold) ||
+                                   (weight == FontWeight::Regular && !entry.isBold)};
+            const bool styleMatch{(style == FontStyle::Any) || (style == FontStyle::Italic && entry.isItalic) ||
+                                  (style == FontStyle::Normal && !entry.isItalic)};
+            if (weightMatch && styleMatch) {
+                pushUnique(entry);
+            }
+        }
+        for (const auto& entry : catalog) {
+            if (chain.size() >= maxFallbacks) {
+                break;
+            }
+            if (!entry.isEmbedded) {
+                pushUnique(entry);
+            }
+        }
+    }
+
+    return chain;
+}
+
+} // namespace bgl::ui::font
