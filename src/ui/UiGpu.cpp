@@ -1,14 +1,15 @@
 /**
- * @file ImmediateUIGpu.cpp
- * @brief RHI shader/pipeline/buffer setup, multi-font bind-group management,
- *        and batched submission for ImmediateUI.
+ * @file UiGpu.cpp
+ * @brief RHI shader/pipeline/buffer setup, multi-font management, theme helpers, and dirty-aware GPU upload.
  */
 #include "core/Log.hpp"
 #include "core/MemoryTracker.hpp"
 #include "rhi/Device.hpp"
-#include "ui/ImmediateUI.hpp"
+#include "text/EmbeddedFont.hpp"
+#include "ui/UiContext.hpp"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -40,110 +41,7 @@ alignas(4) static constexpr unsigned char kEmbeddedUiSpvBytes[] = {
 #pragma GCC diagnostic pop
 #endif
 static constexpr std::string_view kUiShaderWGSL{kEmbeddedUiWgslBytes, sizeof(kEmbeddedUiWgslBytes)};
-#define BGL_UI_SHADER_EMBEDDED 1
 #endif
-#endif
-
-#ifndef BGL_UI_SHADER_EMBEDDED
-static constexpr std::string_view kUiShaderWGSL = R"(
-struct UiUniforms {
-    proj : mat4x4<f32>,
-    sdfParams : vec4<f32>,
-};
-@group(0) @binding(0) var<uniform> ubo : UiUniforms;
-@group(0) @binding(1) var atlasSampler : sampler;
-@group(0) @binding(2) var atlasTexture : texture_2d<f32>;
-@group(0) @binding(3) var backdropSampler : sampler;
-@group(0) @binding(4) var backdropTexture : texture_2d<f32>;
-struct VertexInput {
-    @location(0) pos : vec2<f32>,
-    @location(1) uv : vec2<f32>,
-    @location(2) color : vec4<f32>,
-    @location(3) isSdf : f32,
-    @location(4) sdfRect : vec4<f32>,
-    @location(5) auxColor : vec4<f32>,
-};
-struct VertexOutput {
-    @builtin(position) clipPos : vec4<f32>,
-    @location(0) uv : vec2<f32>,
-    @location(1) color : vec4<f32>,
-    @location(2) isSdf : f32,
-    @location(3) sdfRect : vec4<f32>,
-    @location(4) auxColor : vec4<f32>,
-    @location(5) screenUv : vec2<f32>,
-};
-fn sdRoundedBox(p : vec2<f32>, halfSize : vec2<f32>, radius : f32) -> f32 {
-    let safeHalf = max(halfSize, vec2<f32>(1.0));
-    let r = clamp(radius, 0.0, min(safeHalf.x, safeHalf.y));
-    let q = abs(p) - safeHalf + vec2<f32>(r);
-    return length(max(q, vec2<f32>(0.0))) + min(max(q.x, q.y), 0.0) - r;
-}
-fn hsv2rgb(c : vec3<f32>) -> vec3<f32> {
-    let k = vec4<f32>(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-    let p = abs(fract(c.xxx + k.xyz) * 6.0 - k.www);
-    return c.z * mix(k.xxx, clamp(p - k.xxx, vec3<f32>(0.0), vec3<f32>(1.0)), c.y);
-}
-@vertex
-fn vs_main(in : VertexInput) -> VertexOutput {
-    var out : VertexOutput;
-    let clip = ubo.proj * vec4<f32>(in.pos, 0.0, 1.0);
-    out.clipPos = clip;
-    out.uv = in.uv;
-    out.color = in.color;
-    out.isSdf = in.isSdf;
-    out.sdfRect = in.sdfRect;
-    out.auxColor = in.auxColor;
-    out.screenUv = vec2<f32>(clip.x * 0.5 + 0.5, 0.5 - clip.y * 0.5);
-    return out;
-}
-@fragment
-fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
-    let dist = textureSample(atlasTexture, atlasSampler, in.uv).a;
-    let fwDist = max(fwidth(dist), 0.002) * max(ubo.sdfParams.x, 1.0);
-    let boxDist = sdRoundedBox(in.uv, in.sdfRect.xy, in.sdfRect.z);
-    let aaBox = max(fwidth(boxDist), 0.75);
-    let backdropSample = textureSampleLevel(
-        backdropTexture, backdropSampler, clamp(in.screenUv, vec2<f32>(0.0), vec2<f32>(1.0)), 0.0);
-    let mode = i32(floor(in.isSdf + 0.5));
-    if (mode == 1) {
-        let sdfAlpha = smoothstep(ubo.sdfParams.y - fwDist, ubo.sdfParams.y + fwDist, dist);
-        return vec4<f32>(in.color.rgb, in.color.a * sdfAlpha);
-    }
-    if (mode == 2 || mode == 4) {
-        let outerAlpha = 1.0 - smoothstep(-aaBox, aaBox, boxDist);
-        let borderW = max(in.sdfRect.w, 0.0);
-        let hasBorder = step(0.01, borderW);
-        let borderFactor = smoothstep(-aaBox, aaBox, boxDist + borderW) * hasBorder;
-        var fillRgb = in.color.rgb;
-        var fillAlpha = in.color.a;
-        if (mode == 4 && ubo.sdfParams.z > 0.5) {
-            let blurHdr = max(backdropSample.rgb, vec3<f32>(0.0));
-            let blurLdr = blurHdr / (vec3<f32>(1.0) + blurHdr);
-            let tintedGlass = blurLdr * 0.42 + in.color.rgb * in.color.a;
-            let topSheen = exp(-max(in.uv.y + in.sdfRect.y, 0.0) * 0.12) * 0.06;
-            fillRgb = clamp(tintedGlass + vec3<f32>(topSheen), vec3<f32>(0.0), vec3<f32>(1.0));
-            fillAlpha = max(in.color.a, 0.88);
-        }
-        return vec4<f32>(mix(fillRgb, in.auxColor.rgb, borderFactor),
-                         mix(fillAlpha, in.auxColor.a, borderFactor) * outerAlpha);
-    }
-    if (mode == 3) {
-        let blur = max(in.sdfRect.w, 1.0);
-        let falloff = exp(-max(boxDist, 0.0) * 3.2 / blur) * (1.0 - smoothstep(0.0, blur, boxDist));
-        return vec4<f32>(in.color.rgb, in.color.a * falloff);
-    }
-    if (mode == 5) {
-        let isHueBar = in.sdfRect.y >= 0.5;
-        let hsvCol = select(
-            hsv2rgb(vec3<f32>(fract(in.sdfRect.x), clamp(in.uv.x, 0.0, 1.0), clamp(1.0 - in.uv.y, 0.0, 1.0))),
-            hsv2rgb(vec3<f32>(clamp(in.uv.y, 0.0, 1.0), 1.0, 1.0)),
-            isHueBar);
-        return vec4<f32>(hsvCol, in.color.a);
-    }
-    let hasGrad = step(0.001, in.auxColor.a);
-    return mix(in.color, mix(in.color, in.auxColor, clamp(in.uv.y, 0.0, 1.0)), hasGrad);
-}
-)";
 #endif
 
 [[nodiscard]] std::span<const uint32_t> GetEmbeddedUiSpirv() noexcept {
@@ -162,11 +60,194 @@ struct alignas(16) UiUniformData {
 
 } // namespace
 
-std::string_view ImmediateUI::GetEmbeddedShaderSource() noexcept {
+std::string_view UiContext::GetEmbeddedShaderSource() noexcept {
+#if defined(__has_embed) && __has_embed("shaders/ui.wgsl")
     return kUiShaderWGSL;
+#else
+    return {};
+#endif
 }
 
-core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount) {
+void UiContext::EnsureDefaultFontSlot() {
+    if (fontSlots_.empty()) {
+        FontSlot slot{};
+        slot.name = "default";
+        slot.atlas = std::make_unique<text::FontAtlas>();
+        slot.basePixelSize = 24.0f;
+        fontSlots_.push_back(std::move(slot));
+    }
+}
+
+UiContext::FontSlot& UiContext::FontSlotAt(uint32_t idx) noexcept {
+    EnsureDefaultFontSlot();
+    const uint32_t resolved{(idx < fontSlots_.size() && fontSlots_[idx].ready) ? idx : 0u};
+    return fontSlots_[resolved];
+}
+
+const UiContext::FontSlot& UiContext::FontSlotAt(uint32_t idx) const noexcept {
+    const uint32_t resolved{(idx < fontSlots_.size() && fontSlots_[idx].ready) ? idx : 0u};
+    return fontSlots_[resolved];
+}
+
+bool UiContext::IsSdfFontReady() const noexcept {
+    return !fontSlots_.empty() && fontSlots_[0].ready;
+}
+
+float UiContext::EffectiveTextScale(uint32_t fontSlot, float relativeScale) const noexcept {
+    if (fontSlots_.empty()) {
+        return relativeScale;
+    }
+    const auto& slot{FontSlotAt(fontSlot)};
+    const float atlasSize{(slot.atlas && slot.atlas->GetPixelSize() > 0)
+                              ? static_cast<float>(slot.atlas->GetPixelSize())
+                              : slot.basePixelSize};
+    return relativeScale * (24.0f / std::max(8.0f, atlasSize));
+}
+
+uint32_t UiContext::FindFontSlot(std::string_view slotName) const noexcept {
+    for (uint32_t i{0}; i < fontSlots_.size(); ++i) {
+        if (fontSlots_[i].name == slotName && fontSlots_[i].ready) {
+            return i;
+        }
+    }
+    return 0u;
+}
+
+std::vector<text::FontDescriptor> UiContext::GetAvailableFonts() const {
+    return text::FontLibrary::Discover();
+}
+
+core::Result<void> UiContext::ApplyLoadedFontSlot(std::string_view slotName, std::unique_ptr<text::FontAtlas> newAtlas,
+                                                  uint32_t clampedPx) {
+    EnsureDefaultFontSlot();
+    for (auto& slot : fontSlots_) {
+        if (slot.name == slotName) {
+            slot.atlas = std::move(newAtlas);
+            slot.basePixelSize = static_cast<float>(clampedPx);
+            slot.bindGroup.Reset();
+            slot.boundGeneration = 0;
+            slot.ready = true;
+            if (gpuInitialized_) {
+                SyncFontBindGroup(slot);
+            }
+            MarkAllTextDirty();
+            return {};
+        }
+    }
+
+    FontSlot slot{};
+    slot.name = std::string{slotName};
+    slot.atlas = std::move(newAtlas);
+    slot.basePixelSize = static_cast<float>(clampedPx);
+    slot.ready = true;
+    fontSlots_.push_back(std::move(slot));
+    if (gpuInitialized_) {
+        SyncFontBindGroup(fontSlots_.back());
+    }
+    MarkAllTextDirty();
+    return {};
+}
+
+core::Result<void> UiContext::LoadFont(std::string_view slotName, const text::FontQuery& query, float pixelSize,
+                                       bool allowEmbeddedFallback) {
+    if (slotName.empty()) {
+        return std::unexpected("Font slot name cannot be empty");
+    }
+    const uint32_t clampedPx{static_cast<uint32_t>(std::clamp(pixelSize, 8.0f, 96.0f))};
+    auto newAtlas{std::make_unique<text::FontAtlas>()};
+    if (auto res{newAtlas->InitializeWithQuery(query, clampedPx, 1024, true, allowEmbeddedFallback)}; !res) {
+        return res;
+    }
+    return ApplyLoadedFontSlot(slotName, std::move(newAtlas), clampedPx);
+}
+
+core::Result<void> UiContext::LoadFont(std::string_view slotName, std::string_view nameOrPath, float pixelSize) {
+    return LoadFont(slotName, text::FontQuery{.nameOrPath = nameOrPath}, pixelSize, false);
+}
+
+core::Result<void> UiContext::LoadFontFromMemory(std::string_view slotName, std::span<const uint8_t> fontData,
+                                                 float pixelSize) {
+    if (slotName.empty()) {
+        return std::unexpected("Font slot name cannot be empty");
+    }
+    const uint32_t clampedPx{static_cast<uint32_t>(std::clamp(pixelSize, 8.0f, 96.0f))};
+    auto newAtlas{std::make_unique<text::FontAtlas>()};
+    if (auto res{newAtlas->InitializeFromMemory(fontData, clampedPx, 1024, true)}; !res) {
+        return res;
+    }
+    return ApplyLoadedFontSlot(slotName, std::move(newAtlas), clampedPx);
+}
+
+bool UiContext::SetDefaultFont(std::string_view nameOrPath, float pixelSize) {
+    if (nameOrPath.empty() || nameOrPath == "embedded" || nameOrPath == "Embedded Liberation Mono") {
+        return LoadFontFromMemory("default", text::GetEmbeddedFontData(), pixelSize).has_value();
+    }
+    return LoadFont("default", text::FontQuery{.nameOrPath = nameOrPath}, pixelSize, false).has_value();
+}
+
+void UiContext::SetHoverEffects(bool enabled) noexcept {
+    if (style_.enableHoverEffects != enabled) {
+        style_.enableHoverEffects = enabled;
+        geometryDirty_ = true;
+    }
+}
+
+void UiContext::SetAccentColor(const glm::vec3& rgb) noexcept {
+    style_.accent = glm::vec4{rgb, 1.0f};
+    style_.hoverHighlight = glm::vec4{rgb, 0.14f};
+    style_.sparklineFill = glm::vec4{rgb, 0.24f};
+    geometryDirty_ = true;
+}
+
+glm::vec3 UiContext::RgbToHsv(const glm::vec3& rgb) noexcept {
+    const float r{std::clamp(rgb.r, 0.0f, 1.0f)};
+    const float g{std::clamp(rgb.g, 0.0f, 1.0f)};
+    const float b{std::clamp(rgb.b, 0.0f, 1.0f)};
+    const float maxC{std::max({r, g, b})};
+    const float minC{std::min({r, g, b})};
+    const float d{maxC - minC};
+
+    float h{0.0f};
+    if (d > 1e-5f) {
+        if (maxC == r) {
+            h = (g - b) / d + (g < b ? 6.0f : 0.0f);
+        } else if (maxC == g) {
+            h = (b - r) / d + 2.0f;
+        } else {
+            h = (r - g) / d + 4.0f;
+        }
+        h /= 6.0f;
+    }
+    const float s{(maxC > 1e-5f) ? (d / maxC) : 0.0f};
+    return {h, s, maxC};
+}
+
+glm::vec3 UiContext::HsvToRgb(const glm::vec3& hsv) noexcept {
+    const float h{hsv.x - std::floor(hsv.x)};
+    const float s{std::clamp(hsv.y, 0.0f, 1.0f)};
+    const float v{std::clamp(hsv.z, 0.0f, 1.0f)};
+    const float i{std::floor(h * 6.0f)};
+    const float f{h * 6.0f - i};
+    const float p{v * (1.0f - s)};
+    const float q{v * (1.0f - f * s)};
+    const float t{v * (1.0f - (1.0f - f) * s)};
+    switch (static_cast<int>(i) % 6) {
+    case 0:
+        return {v, t, p};
+    case 1:
+        return {q, v, p};
+    case 2:
+        return {p, v, t};
+    case 3:
+        return {p, q, v};
+    case 4:
+        return {t, p, v};
+    default:
+        return {v, p, q};
+    }
+}
+
+core::Result<void> UiContext::Initialize(rhi::Device* device, rhi::Format surfaceFormat, uint32_t sampleCount) {
     Shutdown();
     device_ = device;
     surfaceFormat_ = surfaceFormat;
@@ -174,7 +255,12 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
 
     if (!device_ || !device_->IsValid()) {
         device_ = nullptr;
-        return std::unexpected("Cannot initialize ImmediateUI without valid rhi::Device");
+        return std::unexpected("Cannot initialize UiContext without valid rhi::Device");
+    }
+
+    const std::string_view shaderSrc{GetEmbeddedShaderSource()};
+    if (shaderSrc.empty()) {
+        return std::unexpected("Embedded UI WGSL shader source is unavailable");
     }
 
     EnsureDefaultFontSlot();
@@ -185,21 +271,21 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
         }
     }
 
-    auto shaderRes = device_->CreateShader({
-        .label = "ImmediateUI_Embedded_SDF_WGSL",
-        .wgsl = kUiShaderWGSL,
+    auto shaderRes{device_->CreateShader({
+        .label = "RetainedUI_Embedded_SDF_WGSL",
+        .wgsl = shaderSrc,
         .spirv = GetEmbeddedUiSpirv(),
-    });
+    })};
     if (!shaderRes) {
         Shutdown();
         return std::unexpected(shaderRes.error());
     }
 
-    auto ubRes = device_->CreateBuffer({
-        .label = "ImmediateUIUniformBuffer",
+    auto ubRes{device_->CreateBuffer({
+        .label = "RetainedUIUniformBuffer",
         .size = sizeof(UiUniformData),
         .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
-    });
+    })};
     if (!ubRes) {
         Shutdown();
         return std::unexpected(ubRes.error());
@@ -216,10 +302,10 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
         rhi::BindGroupLayoutEntry::Texture(4, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
                                            rhi::TextureViewDimension::View2D),
     };
-    auto bglRes = device_->CreateBindGroupLayout({
-        .label = "ImmediateUI_BGL",
+    auto bglRes{device_->CreateBindGroupLayout({
+        .label = "RetainedUI_BGL",
         .entries = bglEntries,
-    });
+    })};
     if (!bglRes) {
         Shutdown();
         return std::unexpected(bglRes.error());
@@ -227,10 +313,10 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
     bindGroupLayout_ = std::move(*bglRes);
 
     const std::array<rhi::BindGroupLayoutHandle, 1> layouts{bindGroupLayout_.Get()};
-    auto plRes = device_->CreatePipelineLayout({
-        .label = "ImmediateUI_PL",
+    auto plRes{device_->CreatePipelineLayout({
+        .label = "RetainedUI_PL",
         .bindGroupLayouts = layouts,
-    });
+    })};
     if (!plRes) {
         Shutdown();
         return std::unexpected(plRes.error());
@@ -251,8 +337,8 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
         {.format = surfaceFormat_, .blend = rhi::BlendState::AlphaBlend(), .writeMask = rhi::ColorWriteMask::All},
     }};
 
-    auto rpRes = device_->CreateRenderPipeline({
-        .label = "ImmediateUI_RenderPipeline",
+    auto rpRes{device_->CreateRenderPipeline({
+        .label = "RetainedUI_RenderPipeline",
         .layout = plRes->Get(),
         .vertexShader = shaderRes->Get(),
         .vertexEntry = "vs_main",
@@ -263,15 +349,15 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
         .topology = rhi::Topology::TriangleList,
         .cullMode = rhi::CullMode::None,
         .sampleCount = sampleCount_,
-    });
+    })};
     if (!rpRes) {
         Shutdown();
         return std::unexpected(rpRes.error());
     }
     pipeline_ = std::move(*rpRes);
 
-    auto sampRes = device_->CreateSampler({
-        .label = "ImmediateUI_BackdropSampler",
+    auto sampRes{device_->CreateSampler({
+        .label = "RetainedUI_BackdropSampler",
         .addressModeU = rhi::AddressMode::ClampToEdge,
         .addressModeV = rhi::AddressMode::ClampToEdge,
         .addressModeW = rhi::AddressMode::ClampToEdge,
@@ -279,16 +365,16 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
         .minFilter = rhi::FilterMode::Linear,
         .mipmapFilter = rhi::FilterMode::Linear,
         .maxAnisotropy = 1,
-    });
-    auto fbTexRes = device_->CreateTexture({
-        .label = "ImmediateUI_FallbackBackdrop",
+    })};
+    auto fbTexRes{device_->CreateTexture({
+        .label = "RetainedUI_FallbackBackdrop",
         .size = {1, 1, 1},
         .mipLevelCount = 1,
         .sampleCount = 1,
         .dimension = rhi::TextureDimension::Tex2D,
         .format = rhi::Format::RGBA8Unorm,
         .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst,
-    });
+    })};
     if (sampRes && fbTexRes) {
         backdropSampler_ = std::move(*sampRes);
         fallbackBackdropTexture_ = std::move(*fbTexRes);
@@ -303,25 +389,26 @@ core::Result<void> ImmediateUI::Initialize(rhi::Device* device, rhi::Format surf
 
     if (!backdropSampler_ || !fallbackBackdropView_) {
         Shutdown();
-        return std::unexpected("Failed to create ImmediateUI backdrop fallback resources");
+        return std::unexpected("Failed to create UiContext backdrop fallback resources");
     }
 
     RebuildAllFontBindGroups();
     if (fontSlots_.empty() || !fontSlots_[0].bindGroup) {
         Shutdown();
-        return std::unexpected("Failed to create ImmediateUI bind group");
+        return std::unexpected("Failed to create UiContext bind group");
     }
 
     gpuInitialized_ = true;
-    BGL_LOG_INFO("ImmediateUI initialized (Font='{}', Atlas={}x{}, #embed WGSL shader={:.1f} KB)",
+    gpuDirty_ = true;
+    BGL_LOG_INFO("UiContext initialized (Font='{}', Atlas={}x{}, #embed WGSL shader={:.1f} KB)",
                  fontSlots_[0].atlas ? fontSlots_[0].atlas->GetFamilyName() : std::string_view{"None"},
                  fontSlots_[0].atlas ? fontSlots_[0].atlas->GetAtlasDimension() : 0u,
                  fontSlots_[0].atlas ? fontSlots_[0].atlas->GetAtlasDimension() : 0u,
-                 static_cast<double>(kUiShaderWGSL.size()) / 1024.0);
+                 static_cast<double>(shaderSrc.size()) / 1024.0);
     return {};
 }
 
-void ImmediateUI::SyncFontBindGroup(FontSlot& slot) {
+void UiContext::SyncFontBindGroup(FontSlot& slot) {
     if (!device_ || !device_->IsValid() || !bindGroupLayout_ || !uniformBuffer_ || !backdropSampler_ ||
         !fallbackBackdropView_ || !slot.ready || !slot.atlas) {
         return;
@@ -346,25 +433,25 @@ void ImmediateUI::SyncFontBindGroup(FontSlot& slot) {
         rhi::BindGroupEntry::TextureView(4, activeBackdrop),
     };
 
-    if (auto bgRes = device_->CreateBindGroup({
-            .label = "ImmediateUI_FontBindGroup",
+    if (auto bgRes{device_->CreateBindGroup({
+            .label = "RetainedUI_FontBindGroup",
             .layout = bindGroupLayout_.Get(),
             .entries = bgEntries,
-        });
+        })};
         bgRes) {
         slot.bindGroup = std::move(*bgRes);
         slot.boundGeneration = gen;
     }
 }
 
-void ImmediateUI::RebuildAllFontBindGroups() {
+void UiContext::RebuildAllFontBindGroups() {
     for (auto& slot : fontSlots_) {
         slot.boundGeneration = 0;
         SyncFontBindGroup(slot);
     }
 }
 
-void ImmediateUI::SetBackdropTextureView(rhi::TextureViewHandle view) noexcept {
+void UiContext::SetBackdropTextureView(rhi::TextureViewHandle view) noexcept {
     if (view == currentBackdropView_) {
         return;
     }
@@ -374,7 +461,7 @@ void ImmediateUI::SetBackdropTextureView(rhi::TextureViewHandle view) noexcept {
     }
 }
 
-void ImmediateUI::ReleaseDynamicBuffers() noexcept {
+void UiContext::ReleaseDynamicBuffers() noexcept {
     if (vertexBufferBytes_ > 0) {
         core::MemoryTracker::Instance().TrackBufferFree(vertexBufferBytes_);
         vertexBufferBytes_ = 0;
@@ -389,10 +476,7 @@ void ImmediateUI::ReleaseDynamicBuffers() noexcept {
     indexCapacity_ = 0;
 }
 
-void ImmediateUI::Shutdown() noexcept {
-    if (UI::GetContext() == this) {
-        UI::SetContext(nullptr);
-    }
+void UiContext::Shutdown() noexcept {
     ReleaseDynamicBuffers();
     for (auto& slot : fontSlots_) {
         slot.bindGroup.Reset();
@@ -416,7 +500,7 @@ void ImmediateUI::Shutdown() noexcept {
     device_ = nullptr;
 }
 
-void ImmediateUI::Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth, uint32_t framebufferHeight) {
+void UiContext::Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth, uint32_t framebufferHeight) {
     if (!gpuInitialized_ || !device_ || !device_->IsValid() || !pass || vertices_.empty() || indices_.empty() ||
         drawCmds_.empty()) {
         return;
@@ -428,7 +512,9 @@ void ImmediateUI::Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth
         }
     }
 
+    const bool resized{vertices_.size() > vertexCapacity_ || indices_.size() > indexCapacity_};
     EnsureGpuBuffers(vertices_.size(), indices_.size());
+
     const size_t vBytes{vertices_.size() * sizeof(UiVertex)};
     const size_t iBytes{indices_.size() * sizeof(uint32_t)};
     const size_t alignedIBytes{(iBytes + 3u) & ~size_t{3u}};
@@ -443,10 +529,14 @@ void ImmediateUI::Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth
         glm::ortho(0.0f, static_cast<float>(viewportWidth_), static_cast<float>(viewportHeight_), 0.0f, -1.0f, 1.0f);
     ubo.sdfParams = glm::vec4{1.25f, 0.5f, currentBackdropView_ ? 1.0f : 0.0f, timeSec_};
     device_->WriteBufferValue(uniformBuffer_.Get(), ubo, 0);
-    device_->WriteBufferBytes(vertexBuffer_.Get(), 0,
-                              std::as_bytes(std::span<const UiVertex>{vertices_.data(), vertices_.size()}));
-    device_->WriteBufferBytes(indexBuffer_.Get(), 0,
-                              std::as_bytes(std::span<const uint32_t>{indices_.data(), indices_.size()}));
+
+    if (gpuDirty_ || resized) {
+        device_->WriteBufferBytes(vertexBuffer_.Get(), 0,
+                                  std::as_bytes(std::span<const UiVertex>{vertices_.data(), vertices_.size()}));
+        device_->WriteBufferBytes(indexBuffer_.Get(), 0,
+                                  std::as_bytes(std::span<const uint32_t>{indices_.data(), indices_.size()}));
+        gpuDirty_ = false;
+    }
 
     const uint32_t fbW{(framebufferWidth > 0) ? framebufferWidth : viewportWidth_};
     const uint32_t fbH{(framebufferHeight > 0) ? framebufferHeight : viewportHeight_};
@@ -457,15 +547,15 @@ void ImmediateUI::Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth
     pass.SetVertexBuffer(0, vertexBuffer_.Get(), 0, vBytes);
     pass.SetIndexBuffer(indexBuffer_.Get(), rhi::IndexFormat::Uint32, 0, alignedIBytes);
 
-    const bool hasAnyScissor = drawCmds_.size() > 1 || (drawCmds_.size() == 1 && drawCmds_.front().hasScissor);
+    const bool hasAnyScissor{drawCmds_.size() > 1u || (drawCmds_.size() == 1u && drawCmds_.front().hasScissor)};
     rhi::BindGroupHandle boundBg{};
 
     for (const auto& cmd : drawCmds_) {
-        if (cmd.indexCount == 0) {
+        if (cmd.indexCount == 0u) {
             continue;
         }
-        const uint32_t slotIdx =
-            (cmd.fontSlot < fontSlots_.size() && fontSlots_[cmd.fontSlot].bindGroup) ? cmd.fontSlot : 0u;
+        const uint32_t slotIdx{(cmd.fontSlot < fontSlots_.size() && fontSlots_[cmd.fontSlot].bindGroup) ? cmd.fontSlot
+                                                                                                        : 0u};
         const rhi::BindGroupHandle desiredBg{fontSlots_[slotIdx].bindGroup.Get()};
         if (desiredBg != boundBg) {
             pass.SetBindGroup(0, desiredBg);
@@ -474,38 +564,38 @@ void ImmediateUI::Render(rhi::RenderPassEncoder& pass, uint32_t framebufferWidth
 
         if (hasAnyScissor) {
             if (cmd.hasScissor) {
-                const uint32_t sx =
-                    static_cast<uint32_t>(std::clamp(cmd.scissorRect.x * scaleX, 0.0f, static_cast<float>(fbW)));
-                const uint32_t sy =
-                    static_cast<uint32_t>(std::clamp(cmd.scissorRect.y * scaleY, 0.0f, static_cast<float>(fbH)));
-                const uint32_t ex = static_cast<uint32_t>(
-                    std::clamp((cmd.scissorRect.x + cmd.scissorRect.w) * scaleX, 0.0f, static_cast<float>(fbW)));
-                const uint32_t ey = static_cast<uint32_t>(
-                    std::clamp((cmd.scissorRect.y + cmd.scissorRect.h) * scaleY, 0.0f, static_cast<float>(fbH)));
+                const uint32_t sx{
+                    static_cast<uint32_t>(std::clamp(cmd.scissorRect.x * scaleX, 0.0f, static_cast<float>(fbW)))};
+                const uint32_t sy{
+                    static_cast<uint32_t>(std::clamp(cmd.scissorRect.y * scaleY, 0.0f, static_cast<float>(fbH)))};
+                const uint32_t ex{static_cast<uint32_t>(
+                    std::clamp((cmd.scissorRect.x + cmd.scissorRect.w) * scaleX, 0.0f, static_cast<float>(fbW)))};
+                const uint32_t ey{static_cast<uint32_t>(
+                    std::clamp((cmd.scissorRect.y + cmd.scissorRect.h) * scaleY, 0.0f, static_cast<float>(fbH)))};
                 if (ex <= sx || ey <= sy) {
                     continue;
                 }
                 pass.SetScissorRect(sx, sy, ex - sx, ey - sy);
             } else {
-                pass.SetScissorRect(0, 0, fbW, fbH);
+                pass.SetScissorRect(0u, 0u, fbW, fbH);
             }
         }
-        pass.DrawIndexed(cmd.indexCount, 1, cmd.firstIndex, 0, 0);
+        pass.DrawIndexed(cmd.indexCount, 1u, cmd.firstIndex, 0, 0);
     }
 }
 
-void ImmediateUI::EnsureGpuBuffers(size_t vertexCount, size_t indexCount) {
+void UiContext::EnsureGpuBuffers(size_t vertexCount, size_t indexCount) {
     if (!device_ || !device_->IsValid()) {
         return;
     }
     if (vertexCount > vertexCapacity_) {
-        const size_t nextCapacity{std::max(vertexCount * 2, size_t{2048})};
+        const size_t nextCapacity{std::max(vertexCount * 2u, size_t{2048})};
         const uint64_t newBytes{nextCapacity * sizeof(UiVertex)};
-        if (auto vbRes = device_->CreateBuffer({
-                .label = "ImmediateUIVertexBuffer",
+        if (auto vbRes{device_->CreateBuffer({
+                .label = "RetainedUIVertexBuffer",
                 .size = newBytes,
                 .usage = rhi::BufferUsage::Vertex | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
-            });
+            })};
             vbRes) {
             if (vertexBufferBytes_ > 0) {
                 core::MemoryTracker::Instance().TrackBufferFree(vertexBufferBytes_);
@@ -514,16 +604,17 @@ void ImmediateUI::EnsureGpuBuffers(size_t vertexCount, size_t indexCount) {
             vertexCapacity_ = nextCapacity;
             vertexBufferBytes_ = static_cast<size_t>(newBytes);
             core::MemoryTracker::Instance().TrackBufferAlloc(vertexBufferBytes_);
+            gpuDirty_ = true;
         }
     }
     if (indexCount > indexCapacity_) {
-        const size_t nextCapacity{std::max(indexCount * 2, size_t{4096})};
+        const size_t nextCapacity{std::max(indexCount * 2u, size_t{4096})};
         const uint64_t newBytes{((nextCapacity * sizeof(uint32_t)) + 3u) & ~size_t{3u}};
-        if (auto ibRes = device_->CreateBuffer({
-                .label = "ImmediateUIIndexBuffer",
+        if (auto ibRes{device_->CreateBuffer({
+                .label = "RetainedUIIndexBuffer",
                 .size = newBytes,
                 .usage = rhi::BufferUsage::Index | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
-            });
+            })};
             ibRes) {
             if (indexBufferBytes_ > 0) {
                 core::MemoryTracker::Instance().TrackBufferFree(indexBufferBytes_);
@@ -532,6 +623,7 @@ void ImmediateUI::EnsureGpuBuffers(size_t vertexCount, size_t indexCount) {
             indexCapacity_ = nextCapacity;
             indexBufferBytes_ = static_cast<size_t>(newBytes);
             core::MemoryTracker::Instance().TrackBufferAlloc(indexBufferBytes_);
+            gpuDirty_ = true;
         }
     }
 }

@@ -7,6 +7,7 @@
 #include "core/MemoryTracker.hpp"
 #include "core/NetworkFetcher.hpp"
 #include "core/Version.hpp"
+#include "engine/InputBackend.hpp"
 #include "gpu/ShaderManager.hpp"
 #include <algorithm>
 #include <array>
@@ -67,7 +68,7 @@ core::Result<void> Application::Initialize(const ApplicationConfig& config) {
     debugOverlay_.SetVisible(config.enableDebugOverlay);
 
     if (auto res = settingsUi_.Initialize(gpuContext_.GetDevicePtr(), gpuContext_.GetPreferredFormat(), 1); !res) {
-        BGL_LOG_WARN("Could not initialize ImmediateUI: {}", res.error());
+        BGL_LOG_WARN("Could not initialize UiContext: {}", res.error());
     }
     switch (scene::TextureDecoder::GetDefaultKtxTarget()) {
     case scene::KtxTranscodeTarget::Bc7:
@@ -84,6 +85,7 @@ core::Result<void> Application::Initialize(const ApplicationConfig& config) {
         selectedKtxOption_ = 4;
         break;
     }
+    BuildSettingsUI();
 
     // Resolve model asset path from config or auto-detect Sponza.glb (primary) / ToyCar.glb (fallback)
     std::string assetPathToLoad{config.assetPath};
@@ -129,6 +131,7 @@ void Application::Update(float deltaTime) {
     uiInput_.mousePressed = false;
     uiInput_.mouseReleased = false;
     uiInput_.wheelDelta = 0.0f;
+    uiInput_.escapePressed = false;
     bool pendingPick{false};
     float pickX{0.0f};
     float pickY{0.0f};
@@ -143,6 +146,7 @@ void Application::Update(float deltaTime) {
     if (nativeWindow_) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
+            engine::FeedUiSdlEvent(event, uiInput_);
             if (event.type == SDL_QUIT) {
                 running_ = false;
                 return;
@@ -151,8 +155,6 @@ void Application::Update(float deltaTime) {
                     gpuContext_.Resize(static_cast<uint32_t>(event.window.data1),
                                        static_cast<uint32_t>(event.window.data2));
                     pipelineManager_.GetPostProcessPass().InvalidateBindGroup();
-                } else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
-                    uiInput_.mouseDown = false;
                 }
             } else if (event.type == SDL_KEYDOWN) {
                 HandleKeyDown(event.key.keysym.sym, event.key.keysym.mod);
@@ -160,28 +162,13 @@ void Application::Update(float deltaTime) {
                     return;
                 }
             } else if (event.type == SDL_MOUSEBUTTONDOWN) {
-                uiInput_.mouseX = static_cast<float>(event.button.x);
-                uiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    uiInput_.mouseDown = true;
-                    uiInput_.mousePressed = true;
-                }
                 if (event.button.button == SDL_BUTTON_MIDDLE ||
                     (event.button.button == SDL_BUTTON_LEFT && event.button.clicks == 2)) {
                     pendingPick = true;
                     pickX = static_cast<float>(event.button.x);
                     pickY = static_cast<float>(event.button.y);
                 }
-            } else if (event.type == SDL_MOUSEBUTTONUP) {
-                uiInput_.mouseX = static_cast<float>(event.button.x);
-                uiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    uiInput_.mouseDown = false;
-                    uiInput_.mouseReleased = true;
-                }
             } else if (event.type == SDL_MOUSEMOTION) {
-                uiInput_.mouseX = static_cast<float>(event.motion.x);
-                uiInput_.mouseY = static_cast<float>(event.motion.y);
                 if (event.motion.state & SDL_BUTTON_LMASK) {
                     orbitDx += static_cast<float>(event.motion.xrel);
                     orbitDy += static_cast<float>(event.motion.yrel);
@@ -327,10 +314,10 @@ void Application::Update(float deltaTime) {
     lastVramBytes_ = vramBytes;
     lastTextureVramBytes_ = textureVramBytes;
 
-    // Immediate Mode Settings UI & Mouse/Wheel Event Consumption (blocks 3D camera/picking when interacting with UI)
-    uiInput_.wheelDelta = wheelDelta;
-    UpdateSettingsUI();
+    // Retained Settings UI & Mouse/Wheel Event Consumption (blocks 3D camera/picking when interacting with UI)
+    SyncSettingsUI();
     uiInput_.wheelDelta = 0.0f;
+    uiInput_.escapePressed = false;
     if (!settingsUi_.WantsMouse()) {
         if (pendingPick) {
             PickNodeAt(pickX, pickY, static_cast<float>(gpuContext_.GetWidth()),
@@ -379,6 +366,7 @@ void Application::Update(float deltaTime) {
 
 void Application::OnSceneActivated(std::string_view sourceUri) {
     SyncModelSelectionFromUri(sourceUri);
+    RebuildSceneHierarchyUI();
 }
 
 void Application::OnPrepareOverlay() {
@@ -387,7 +375,7 @@ void Application::OnPrepareOverlay() {
 
 void Application::OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) {
     debugOverlay_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
-    if (showSettingsUi_) {
+    if (showSettingsUi_ || IsLoadingScene() || loadingBannerTimer_ > 0.0f || settingsUi_.HasOpenModal()) {
         settingsUi_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
     }
 }

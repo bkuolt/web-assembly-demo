@@ -38,11 +38,12 @@ Result<std::unique_ptr<Engine>> Engine::Create(const EngineConfig& config) {
 
     auto& ctx{engine->impl_->GetContext()};
     if (auto guiRes{engine->impl_->gui_.Initialize(ctx.GetDevicePtr(), ctx.GetPreferredFormat(), 1)}; !guiRes) {
-        BGL_LOG_WARN("Could not initialize ImmediateUI: {}", guiRes.error());
+        BGL_LOG_WARN("Could not initialize UiContext: {}", guiRes.error());
     }
 
     engine->impl_->ApplySettings();
-    engine::g_registeredEngineGui = &engine->impl_->gui_;
+    engine->impl_->guiAnchor_ = std::make_shared<gui::detail::GuiAnchor>(gui::detail::GuiAnchor{&engine->impl_->gui_});
+    engine::g_registeredGuiAnchor = engine->impl_->guiAnchor_;
     return engine;
 }
 
@@ -112,14 +113,6 @@ void Engine::SetResizeCallback(std::function<void(uint32_t width, uint32_t heigh
 
 void Engine::SetFileDropCallback(std::function<void(std::string_view path)> callback) {
     impl_->dropCb_ = std::move(callback);
-}
-
-void Engine::BeginGui() {
-    impl_->BeginGui();
-}
-
-void Engine::EndGui() {
-    impl_->EndGui();
 }
 
 Result<std::shared_ptr<SpriteTexture>> Engine::LoadSpriteTexture(std::string_view pathOrUrl, bool nearestFilter) {

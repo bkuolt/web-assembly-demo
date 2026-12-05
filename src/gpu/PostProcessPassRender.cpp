@@ -184,7 +184,7 @@ void PostProcessPass::PrepareBloomAndBackdropPasses(rhi::CommandEncoder& encoder
         return;
     }
 
-    // Always run at least 3 downsamples so Mip 2 gives ImmediateUI its blurred frosted glass backdrop
+    // Always run at least 3 downsamples so Mip 2 gives UiContext its blurred frosted glass backdrop
     const uint32_t downMips{enableBloom_ ? bloomMipCount_ : std::min(bloomMipCount_, 3u)};
     const bool runUpsample{enableBloom_ && bloomMipCount_ > 1};
     if (!bloomDownPipeline_ || (runUpsample && !bloomUpPipeline_)) {

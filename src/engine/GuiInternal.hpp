@@ -1,24 +1,28 @@
 /**
  * @file GuiInternal.hpp
- * @brief Internal thread-local active ImmediateUI context for bgl::gui.
+ * @brief Internal thread-local active retained UI anchor for `bgl::gui`.
  */
 #ifndef BGL_ENGINE_GUIINTERNAL_HPP
 #define BGL_ENGINE_GUIINTERNAL_HPP
 
-#include <cstdint>
+#include <memory>
 
 namespace bgl::ui {
-class ImmediateUI;
+class UiContext;
 } // namespace bgl::ui
+
+namespace bgl::gui::detail {
+struct GuiAnchor {
+    ui::UiContext* ui{nullptr};
+};
+} // namespace bgl::gui::detail
 
 namespace bgl::engine {
 
-inline thread_local ui::ImmediateUI* g_currentGui{nullptr};
-inline thread_local ui::ImmediateUI* g_registeredEngineGui{nullptr};
-inline thread_local uint32_t g_currentViewportWidth{1280};
+inline thread_local std::shared_ptr<gui::detail::GuiAnchor> g_registeredGuiAnchor{};
 
-[[nodiscard]] inline ui::ImmediateUI* ActiveOrRegisteredGui() noexcept {
-    return g_currentGui ? g_currentGui : g_registeredEngineGui;
+[[nodiscard]] inline ui::UiContext* ActiveUiContext() noexcept {
+    return g_registeredGuiAnchor ? g_registeredGuiAnchor->ui : nullptr;
 }
 
 } // namespace bgl::engine

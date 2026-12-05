@@ -77,6 +77,18 @@ public:
         orbBillboard_.blend = bgl::SpriteBlend::Additive;
         orbBillboard_.mode = bgl::BillboardMode::Spherical;
         orbBillboard_.color = {0.5f, 1.8f, 2.8f, 0.95f};
+
+        auto win = bgl::gui::CreateWindow("Sprites & Billboards");
+        win.AddToggle("2D Animated Sprites", showSprites_, "Draws HUD sprite & rotating ring");
+        win.AddToggle("3D HDR Billboards", showBillboards_, "Cylindrical flame & spherical glow orbs");
+        win.AddOptionGroup({
+            .label = "Billboard Mode",
+            .options = {"Spherical", "CylindricalY", "ScreenAligned"},
+            .selectedIndex = selectedMode_,
+            .bind = &selectedMode_,
+            .horizontal = true,
+            .onChange = [this](size_t idx) { orbBillboard_.mode = static_cast<bgl::BillboardMode>(idx); },
+        });
     }
 
     void OnUpdate(float deltaTime) override {
@@ -101,17 +113,6 @@ public:
                 GetEngine().DrawBillboard(orbBillboard_);
             }
         }
-    }
-
-    void OnGui() override {
-        bgl::gui::Begin("Sprites & Billboards");
-        bgl::gui::Toggle("2D Animated Sprites", showSprites_, "Draws HUD sprite & rotating ring");
-        bgl::gui::Toggle("3D HDR Billboards", showBillboards_, "Cylindrical flame & spherical glow orbs");
-        constexpr std::array<const char*, 3> kModes{"Spherical", "CylindricalY", "ScreenAligned"};
-        if (bgl::gui::OptionGroup("Billboard Mode", kModes, selectedMode_, true)) {
-            orbBillboard_.mode = static_cast<bgl::BillboardMode>(selectedMode_);
-        }
-        bgl::gui::End();
     }
 
 private:

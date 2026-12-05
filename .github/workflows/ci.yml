@@ -194,7 +194,8 @@ jobs:
           src/core/NetworkFetcher.cpp src/scene/FastGltfParser.cpp \
           src/scene/FastGltfSceneBuilder.cpp src/scene/TextureDecoder.cpp \
           src/gpu/Context.cpp src/gpu/PipelineScene.cpp \
-          src/gpu/RayTracingPass.cpp src/gpu/ShadowPass.cpp
+          src/gpu/RayTracingPass.cpp src/gpu/ShadowPass.cpp \
+          src/rhi/Device.cpp src/rhi/vulkan/VulkanBackend.cpp src/rhi/webgpu/WebGpuBackend.cpp
 
     - name: Build Libraries and Viewer Executable
       run: |

@@ -1,7 +1,6 @@
 /**
  * @file Gui.hpp
- * @brief Lightweight immediate-mode GUI helpers callable inside `App::OnGui()`, plus font discovery,
- *        optional hover feedback, tooltips, frosted-glass modals, and loading screens.
+ * @brief Persistent retained-mode SDF GUI SDK (`bgl::gui::Widget`), font discovery, modals, and loading screens.
  */
 #ifndef BGL_PUBLIC_GUI_HPP
 #define BGL_PUBLIC_GUI_HPP
@@ -9,12 +8,18 @@
 #include "bgl/Types.hpp"
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace bgl::gui {
+
+namespace detail {
+struct GuiAnchor;
+struct GuiAccess;
+} // namespace detail
 
 /**
  * @enum MessageType
@@ -25,6 +30,19 @@ enum class MessageType : uint8_t {
     Warning = 1, ///< Warning dialog with amber accent.
     Error = 2,   ///< Critical error dialog with red accent.
     Confirm = 3, ///< Confirmation dialog prompting user action.
+};
+
+/**
+ * @enum Anchor
+ * @brief Viewport docking anchor for top-level windows and standalone panels.
+ */
+enum class Anchor : uint8_t {
+    Custom = 0,      ///< Explicit screen coordinates (`x < 0` auto-docks top-right).
+    TopLeft = 1,     ///< Docked near the top-left viewport corner.
+    TopRight = 2,    ///< Docked near the top-right viewport corner.
+    BottomLeft = 3,  ///< Docked near the bottom-left viewport corner.
+    BottomRight = 4, ///< Docked near the bottom-right viewport corner.
+    Center = 5,      ///< Centered inside the viewport.
 };
 
 /**
@@ -41,410 +59,378 @@ struct FontInfo {
     bool isEmbedded{false};  ///< True for the built-in zero-dependency Liberation Mono fallback.
 };
 
-// --- Windows & Containers ---
+/**
+ * @struct WindowDesc
+ * @brief Configuration for creating a top-level draggable frosted-glass window.
+ */
+struct WindowDesc {
+    std::string title{};           ///< Window title bar caption.
+    float x{-1.0f};                ///< Horizontal position in pixels (`< 0` auto-docks top-right).
+    float y{16.0f};                ///< Vertical position in pixels.
+    float width{310.0f};           ///< Window width in logical pixels.
+    Anchor anchor{Anchor::Custom}; ///< Viewport docking mode.
+    bool draggable{true};          ///< Enables dragging via the window title bar.
+    bool visible{true};            ///< Initial visibility state.
+};
 
 /**
- * @brief Opens a translucent SDF window docked near the top-right corner.
- * @param title Window header caption.
+ * @struct PanelDesc
+ * @brief Configuration for a standalone or nested frosted-glass panel card.
  */
-void Begin(std::string_view title);
+struct PanelDesc {
+    std::string title{};           ///< Optional header caption.
+    float x{0.0f};                 ///< Top-left X coordinate (used for standalone `CreatePanel()`).
+    float y{0.0f};                 ///< Top-left Y coordinate (used for standalone `CreatePanel()`).
+    float width{280.0f};           ///< Panel width in pixels (standalone).
+    float height{0.0f};            ///< Minimum panel height (`0` auto-fits content).
+    Anchor anchor{Anchor::Custom}; ///< Viewport docking mode (standalone).
+    bool collapsible{false};       ///< Enables click-to-collapse header toggle.
+    bool open{true};               ///< Initial expanded state when collapsible.
+    bool frosted{true};            ///< Enables HDR backdrop glassmorphism blur.
+    bool showShadow{true};         ///< Draws soft drop shadow behind panel.
+    bool hoverable{true};          ///< Enables subtle rim highlight on hover.
+    bool visible{true};            ///< Initial visibility state.
+};
 
 /**
- * @brief Opens a translucent SDF window at explicit screen coordinates and width.
- * @param title Window header caption.
- * @param x Horizontal position in logical pixels from the top-left viewport corner.
- * @param y Vertical position in logical pixels from the top-left viewport corner.
- * @param width Window width in logical pixels.
+ * @struct ContainerDesc
+ * @brief Configuration for a vertical stack or multi-column horizontal grid container.
  */
-void Begin(std::string_view title, float x, float y, float width);
+struct ContainerDesc {
+    bool horizontal{false};     ///< Arranges children side-by-side when true.
+    uint32_t columns{2};        ///< Column count for horizontal wrapping (`0` = auto-wrap).
+    float spacing{6.0f};        ///< Inter-widget spacing in logical pixels.
+    float padding{6.0f};        ///< Inner container padding in logical pixels.
+    float itemWidth{0.0f};      ///< Explicit child column width (`0` = auto-divide).
+    bool showBackground{false}; ///< Draws subtle card background behind children.
+    bool showBorder{false};     ///< Draws subtle card border around container.
+    bool hoverable{false};      ///< Enables border glow when container is hovered.
+    bool visible{true};         ///< Initial visibility state.
+};
 
 /**
- * @brief Closes the current window started with `Begin()`. Must match every `Begin()`.
+ * @struct ButtonDesc
+ * @brief Configuration for a clickable button widget.
  */
-void End();
+struct ButtonDesc {
+    std::string label{};             ///< Button caption.
+    std::function<void()> onClick{}; ///< Callback invoked on click.
+    std::string tooltip{};           ///< Optional hover tooltip text.
+    bool enabled{true};              ///< Initial enabled state.
+    bool visible{true};              ///< Initial visibility state.
+};
 
 /**
- * @brief Inserts a subtle horizontal separator rule inside the current window.
+ * @struct CheckboxDesc
+ * @brief Configuration for a boolean checkbox widget.
  */
-void Separator();
+struct CheckboxDesc {
+    std::string label{};                  ///< Caption next to the checkbox.
+    bool value{false};                    ///< Initial boolean value (ignored when `bind != nullptr`).
+    bool* bind{nullptr};                  ///< Optional external boolean synced bidirectionally.
+    std::function<void(bool)> onChange{}; ///< Callback invoked when toggled by the user.
+    std::string tooltip{};                ///< Optional hover tooltip text.
+    bool enabled{true};                   ///< Initial enabled state.
+    bool visible{true};                   ///< Initial visibility state.
+};
 
 /**
- * @brief Renders a collapsible section header with persisted open/closed state.
- * @param label Header title.
- * @param defaultOpen Initial expanded state when first rendered.
- * @return `true` while the section body is expanded.
+ * @struct ToggleDesc
+ * @brief Configuration for an animated pill-switch toggle card.
  */
-bool Section(std::string_view label, bool defaultOpen = true);
+struct ToggleDesc {
+    std::string label{};                  ///< Primary switch title.
+    std::string description{};            ///< Optional muted subtitle underneath the title.
+    bool value{false};                    ///< Initial boolean value (ignored when `bind != nullptr`).
+    bool* bind{nullptr};                  ///< Optional external boolean synced bidirectionally.
+    std::function<void(bool)> onChange{}; ///< Callback invoked when toggled by the user.
+    std::string tooltip{};                ///< Optional hover tooltip text.
+    bool enabled{true};                   ///< Initial enabled state.
+    bool visible{true};                   ///< Initial visibility state.
+};
 
 /**
- * @brief Begins a scrollable clipped vertical region inside the active window.
- * @param id Unique identifier string for persisted scroll offset.
- * @param maxHeight Maximum region height in logical pixels before scrolling activates.
+ * @struct OptionDesc
+ * @brief Configuration for a single clickable radio option row.
  */
-void BeginScroll(std::string_view id, float maxHeight);
+struct OptionDesc {
+    std::string label{};              ///< Option caption.
+    bool selected{false};             ///< Highlights radio dot as active when true.
+    std::function<void()> onSelect{}; ///< Callback invoked on click.
+    std::string tooltip{};            ///< Optional hover tooltip text.
+    bool enabled{true};               ///< Initial enabled state.
+    bool visible{true};               ///< Initial visibility state.
+};
 
 /**
- * @brief Closes the active scroll region started with `BeginScroll()`.
+ * @struct OptionGroupDesc
+ * @brief Configuration for a vertical radio list or horizontal segmented bar.
  */
-void EndScroll();
+struct OptionGroupDesc {
+    std::string label{};                    ///< Group header caption.
+    std::vector<std::string> options{};     ///< Option labels.
+    size_t selectedIndex{0};                ///< Initial zero-based selection index.
+    size_t* bind{nullptr};                  ///< Optional external index synced bidirectionally.
+    bool horizontal{false};                 ///< Horizontal segmented bar when true; vertical radio rows when false.
+    std::function<void(size_t)> onChange{}; ///< Callback invoked when selection changes.
+    std::string tooltip{};                  ///< Optional hover tooltip text.
+    bool enabled{true};                     ///< Initial enabled state.
+    bool visible{true};                     ///< Initial visibility state.
+};
 
 /**
- * @brief Opens an in-flow frosted-glass panel card inside the active window. Pair with `EndPanel()`.
- * @param title Panel header caption (empty for headerless card).
- * @param collapsible Enables click-to-collapse header toggle when true.
- * @param defaultOpen Initial expanded state when collapsible.
- * @return `true` while panel content is expanded.
+ * @struct SliderDesc
+ * @brief Configuration for a continuous or stepped horizontal float slider.
  */
-bool BeginPanel(std::string_view title, bool collapsible = false, bool defaultOpen = true);
+struct SliderDesc {
+    std::string label{};                   ///< Descriptive caption.
+    float min{0.0f};                       ///< Minimum slider value.
+    float max{1.0f};                       ///< Maximum slider value.
+    float step{0.0f};                      ///< Optional snap increment (`<= 0` for continuous).
+    float value{0.0f};                     ///< Initial value (ignored when `bind != nullptr`).
+    float* bind{nullptr};                  ///< Optional external scalar synced bidirectionally.
+    std::string format{"{:.2f}"};          ///< Format string for the value readout (e.g., `"{:.2f}"`).
+    std::function<void(float)> onChange{}; ///< Callback invoked while dragging.
+    std::string tooltip{};                 ///< Optional hover tooltip text.
+    bool enabled{true};                    ///< Initial enabled state.
+    bool visible{true};                    ///< Initial visibility state.
+};
 
 /**
- * @brief Opens a standalone frosted-glass panel card at explicit screen coordinates. Pair with `EndPanel()`.
- * @param id Unique identifier string for panel state.
- * @param x Top-left viewport X position in pixels.
- * @param y Top-left viewport Y position in pixels.
- * @param width Panel width in pixels.
- * @param height Minimum panel height in pixels (`0` auto-fits content).
- * @param title Optional panel header caption.
- * @return `true` while panel content is expanded.
+ * @struct DropdownDesc
+ * @brief Configuration for a scrollable dropdown selector widget.
  */
-bool BeginPanel(std::string_view id, float x, float y, float width, float height = 0.0f, std::string_view title = {});
+struct DropdownDesc {
+    std::string label{};                    ///< Selector caption shown above the box.
+    std::vector<std::string> options{};     ///< Owned option label strings.
+    size_t selectedIndex{0};                ///< Initial zero-based selection index.
+    size_t* bind{nullptr};                  ///< Optional external index synced bidirectionally.
+    std::function<void(size_t)> onChange{}; ///< Callback invoked when an option is selected.
+    std::string tooltip{};                  ///< Optional hover tooltip text.
+    bool enabled{true};                     ///< Initial enabled state.
+    bool visible{true};                     ///< Initial visibility state.
+};
 
 /**
- * @brief Closes the active panel opened with `BeginPanel()`.
+ * @struct ColorPickerDesc
+ * @brief Configuration for an RGB swatch opening an interactive HSV popup picker.
  */
-void EndPanel();
+struct ColorPickerDesc {
+    std::string label{};                              ///< Swatch caption.
+    glm::vec3 color{1.0f};                            ///< Initial RGB color in `[0, 1]`.
+    glm::vec3* bind{nullptr};                         ///< Optional external RGB color synced bidirectionally.
+    std::function<void(const glm::vec3&)> onChange{}; ///< Callback invoked when color changes.
+    std::string tooltip{};                            ///< Optional hover tooltip text.
+    bool enabled{true};                               ///< Initial enabled state.
+    bool visible{true};                               ///< Initial visibility state.
+};
 
 /**
- * @brief Opens a nestable vertical or multi-column horizontal container. Pair with `EndContainer()`.
- * @param id Unique container identifier string.
- * @param horizontal Arranges child widgets side-by-side when true; stacks vertically when false.
- * @param columns Column count for horizontal grid wrapping (`0` = automatic wrapping).
- * @param spacing Inter-widget spacing in logical pixels.
- * @param showBackground Draws a subtle container card behind child widgets when true.
+ * @struct ProgressDesc
+ * @brief Configuration for a determinate or indeterminate progress bar.
  */
-void BeginContainer(std::string_view id, bool horizontal = false, uint32_t columns = 2, float spacing = 6.0f,
-                    bool showBackground = false);
+struct ProgressDesc {
+    float fraction{0.0f};      ///< Normalized progress `[0, 1]`, or `< 0` for indeterminate shimmer.
+    std::string statusText{};  ///< Optional caption above the track.
+    float height{18.0f};       ///< Track height in logical pixels.
+    glm::vec4 fillColor{0.0f}; ///< Fill tint override (`alpha <= 0` uses active theme accent).
+    bool visible{true};        ///< Initial visibility state.
+};
 
 /**
- * @brief Closes the active container opened with `BeginContainer()`.
+ * @struct SparklineDesc
+ * @brief Configuration for a real-time sparkline mini-chart with hover crosshair.
  */
-void EndContainer();
+struct SparklineDesc {
+    std::string label{};                            ///< Chart title.
+    std::vector<float> values{};                    ///< Historical sample series.
+    float minValue{0.0f};                           ///< Explicit lower y-axis bound (`min == max` auto-scales).
+    float maxValue{0.0f};                           ///< Explicit upper y-axis bound.
+    float height{40.0f};                            ///< Chart height in pixels.
+    glm::vec4 lineColor{0.24f, 0.78f, 0.96f, 1.0f}; ///< Polyline RGBA tint.
+    bool visible{true};                             ///< Initial visibility state.
+};
 
 /**
- * @brief Opens a compact framed visual section card with an optional title. Pair with `EndGroup()`.
- * @param label Optional section heading rendered inside the card border.
- * @param border Draws a hover-reactive rounded border around the group when true.
+ * @struct BadgeDesc
+ * @brief Configuration for a floating pill badge at arbitrary viewport coordinates.
  */
-void BeginGroup(std::string_view label = {}, bool border = true);
+struct BadgeDesc {
+    float x{0.0f};                                    ///< Viewport X position in logical pixels.
+    float y{0.0f};                                    ///< Viewport Y position in logical pixels.
+    std::string text{};                               ///< Caption rendered inside the badge.
+    glm::vec4 accentColor{0.24f, 0.62f, 0.96f, 1.0f}; ///< Border and pill marker color.
+    bool visible{true};                               ///< Initial visibility state.
+};
 
 /**
- * @brief Closes the active visual group started with `BeginGroup()`.
+ * @struct LoadingBannerDesc
+ * @brief Configuration for a centered floating frosted-glass loading banner.
  */
-void EndGroup();
-
-// --- Core Widgets ---
+struct LoadingBannerDesc {
+    std::string title{};      ///< Banner headline text.
+    float fraction{-1.0f};    ///< Normalized progress `[0, 1]`, or `< 0` for indeterminate shimmer.
+    std::string detailText{}; ///< Subtitle/detail line.
+    bool isError{false};      ///< Applies error accent color when true.
+    float alpha{1.0f};        ///< Opacity multiplier `[0, 1]`.
+    bool visible{true};       ///< Initial visibility state.
+};
 
 /**
- * @brief Renders a plain text label inside the current window.
- * @param text Label text rendered using the active UI font.
+ * @class Widget
+ * @brief Lightweight copyable generational handle referencing a persistent retained UI widget.
+ * @note Safe to store, copy, or mutate across frames; becomes invalid (`IsValid() == false`) after `Remove()` or
+ *       `Engine` shutdown.
  */
-void Label(std::string_view text);
+class Widget {
+public:
+    Widget() = default;
 
-/**
- * @brief Renders a tinted text label inside the current window.
- * @param text Label text rendered using the active UI font.
- * @param color RGBA text color multiplier in `[0, 1]`.
- */
-void Label(std::string_view text, const glm::vec4& color);
+    /** @brief Returns true if the referenced widget and owning Engine are still alive. */
+    [[nodiscard]] bool IsValid() const noexcept;
+    /** @brief Explicit boolean conversion equivalent to `IsValid()`. */
+    [[nodiscard]] explicit operator bool() const noexcept { return IsValid(); }
+    /** @brief Equality comparison across handle identity and owning context. */
+    [[nodiscard]] bool operator==(const Widget& other) const noexcept;
 
-/**
- * @brief Renders an interactive clickable button.
- * @param label Button caption centered inside the rounded button rectangle.
- * @return `true` on the frame the user clicks the button.
- */
-bool Button(std::string_view label);
+    /** @brief Removes this widget and all of its descendants from the UI tree. */
+    void Remove();
+    /** @brief Removes all child widgets while keeping this container alive. */
+    void ClearChildren();
 
-/**
- * @brief Renders a boolean toggle checkbox.
- * @param label Caption next to the checkbox.
- * @param value Mutable boolean toggled in-place on click.
- * @return `true` on the frame the value changed.
- */
-bool Checkbox(std::string_view label, bool& value);
+    /** @brief Shows or hides the widget and triggers layout update if visibility changed. */
+    void SetVisible(bool visible);
+    /** @brief Returns whether the widget is currently marked visible. */
+    [[nodiscard]] bool IsVisible() const noexcept;
+    /** @brief Enables or disables user interaction and dims visuals when disabled. */
+    void SetEnabled(bool enabled);
+    /** @brief Returns whether the widget is enabled. */
+    [[nodiscard]] bool IsEnabled() const noexcept;
+    /** @brief Updates the primary label/title text (no-op if unchanged). */
+    void SetText(std::string_view text);
+    /** @brief Updates the subtitle description on Toggle or LoadingBanner widgets. */
+    void SetDescription(std::string_view description);
+    /** @brief Updates the tint color on Label, Progress, Sparkline, or Badge widgets. */
+    void SetColor(const glm::vec4& color);
+    /** @brief Updates explicit viewport position on Window, standalone Panel, or Badge widgets. */
+    void SetPosition(float x, float y);
+    /** @brief Updates explicit dimensions on Window, Panel, Container, or ScrollArea widgets. */
+    void SetSize(float width, float height = 0.0f);
+    /** @brief Sets or clears the hover tooltip message for this widget. */
+    void SetTooltip(std::string_view text);
+    /** @brief Assigns a previously loaded font slot name (or `"default"`) to this widget subtree. */
+    void SetFont(std::string_view slotName);
+    /** @brief Enables or disables hover highlight animations on this widget. */
+    void SetHoverEnabled(bool enabled);
+    /** @brief Returns true if this widget is currently hovered by the cursor. */
+    [[nodiscard]] bool IsHovered() const noexcept;
 
-/**
- * @brief Renders an animated sliding pill-switch toggle card with optional subtitle description.
- * @param label Primary switch title.
- * @param value Mutable boolean toggled in-place on click.
- * @param description Optional muted description line underneath the title.
- * @return `true` on the frame `value` was toggled.
- */
-bool Toggle(std::string_view label, bool& value, std::string_view description = {});
+    /** @brief Updates the boolean state on Checkbox, Toggle, Option, Section, or Panel widgets. */
+    void SetBool(bool value);
+    /** @brief Returns the boolean state on Checkbox, Toggle, Option, Section, or Panel widgets. */
+    [[nodiscard]] bool GetBool() const noexcept;
+    /** @brief Updates the scalar value on Slider or Progress widgets. */
+    void SetFloat(float value);
+    /** @brief Returns the scalar value on Slider or Progress widgets. */
+    [[nodiscard]] float GetFloat() const noexcept;
+    /** @brief Updates the selected option index on Dropdown or OptionGroup widgets. */
+    void SetSelectedIndex(size_t index);
+    /** @brief Returns the selected option index on Dropdown or OptionGroup widgets. */
+    [[nodiscard]] size_t GetSelectedIndex() const noexcept;
+    /** @brief Updates the RGB color on ColorPicker widgets. */
+    void SetColor3(const glm::vec3& rgb);
+    /** @brief Returns the RGB color on ColorPicker widgets. */
+    [[nodiscard]] glm::vec3 GetColor3() const noexcept;
+    /** @brief Replaces the option list on Dropdown or OptionGroup widgets. */
+    void SetOptions(std::span<const std::string_view> options);
+    /** @brief Replaces the option list from null-terminated C-strings. */
+    void SetOptions(std::span<const char* const> options);
+    /** @brief Updates the sample series on Sparkline widgets. */
+    void SetValues(std::span<const float> values);
+    /** @brief Updates fraction and status text on Progress or LoadingBanner widgets. */
+    void SetProgress(float fraction, std::string_view statusText = {});
 
-/**
- * @brief Renders a single clickable radio option row.
- * @param label Option caption.
- * @param selected Highlights the radio dot as active when true.
- * @return `true` on the frame the user clicks the option.
- */
-bool Option(std::string_view label, bool selected);
+    // Child widget builders
+    Widget AddPanel(const PanelDesc& desc);
+    Widget AddSection(std::string_view label, bool defaultOpen = true);
+    Widget AddContainer(const ContainerDesc& desc = {});
+    Widget AddGroup(std::string_view label = {}, bool border = true);
+    Widget AddScrollArea(float maxHeight);
+    Widget AddLabel(std::string_view text, const glm::vec4& color = glm::vec4{0.93f, 0.95f, 0.98f, 1.0f});
+    Widget AddSeparator();
+    Widget AddButton(const ButtonDesc& desc);
+    Widget AddButton(std::string_view label, std::function<void()> onClick = {});
+    Widget AddCheckbox(const CheckboxDesc& desc);
+    Widget AddCheckbox(std::string_view label, bool& bind);
+    Widget AddToggle(const ToggleDesc& desc);
+    Widget AddToggle(std::string_view label, bool& bind, std::string_view description = {});
+    Widget AddOption(const OptionDesc& desc);
+    Widget AddOptionGroup(const OptionGroupDesc& desc);
+    Widget AddSlider(const SliderDesc& desc);
+    Widget AddDropdown(const DropdownDesc& desc);
+    Widget AddColorPicker(const ColorPickerDesc& desc);
+    Widget AddProgress(const ProgressDesc& desc = {});
+    Widget AddSparkline(const SparklineDesc& desc);
 
-/**
- * @brief Renders a vertical radio list or horizontal segmented option bar.
- * @param label Group header caption.
- * @param options Option labels.
- * @param selectedIndex Mutable zero-based selection index updated on click.
- * @param horizontal Uses a horizontal segmented bar when true; vertical radio rows when false.
- * @return `true` on frames where `selectedIndex` changed.
- */
-bool OptionGroup(std::string_view label, std::span<const std::string_view> options, size_t& selectedIndex,
-                 bool horizontal = false);
+private:
+    friend struct detail::GuiAccess;
+    Widget(std::weak_ptr<detail::GuiAnchor> anchor, uint64_t id) noexcept : anchor_{std::move(anchor)}, id_{id} {}
 
-/**
- * @brief Renders an option group from null-terminated C-string labels.
- * @param label Group header caption.
- * @param options Array of option C-strings.
- * @param selectedIndex Mutable zero-based selection index updated on click.
- * @param horizontal Uses a horizontal segmented bar when true; vertical radio rows when false.
- * @return `true` on frames where `selectedIndex` changed.
- */
-bool OptionGroup(std::string_view label, std::span<const char* const> options, size_t& selectedIndex,
-                 bool horizontal = false);
+    std::weak_ptr<detail::GuiAnchor> anchor_{};
+    uint64_t id_{0};
+};
 
-/**
- * @brief Renders a continuous horizontal float slider.
- * @param label Descriptive caption displayed beside the numeric readout.
- * @param value Mutable scalar updated while dragging.
- * @param minValue Minimum slider value.
- * @param maxValue Maximum slider value.
- * @param valueFormat `std::format` format string applied to the value readout (e.g., `"{:.2f}"`).
- * @return `true` on frames where the value changed.
- */
-bool Slider(std::string_view label, float& value, float minValue, float maxValue,
-            std::string_view valueFormat = "{:.2f}");
+// --- Top-Level Factories & Theme ---
 
-/**
- * @brief Renders an interactive dropdown selector with scrollable overlay popup.
- * @param label Selector label shown above the dropdown box.
- * @param options Array of option C-strings.
- * @param selectedIndex Mutable zero-based index updated when an option is picked.
- * @return `true` on the frame `selectedIndex` changed.
- */
-bool Dropdown(std::string_view label, std::span<const char* const> options, size_t& selectedIndex);
+/** @brief Creates a persistent top-level glassmorphic window. */
+Widget CreateWindow(const WindowDesc& desc);
+/** @brief Convenience overload creating a window from title, optional coordinates, and width. */
+Widget CreateWindow(std::string_view title, float x = -1.0f, float y = 16.0f, float width = 310.0f);
+/** @brief Creates a persistent standalone frosted-glass panel card. */
+Widget CreatePanel(const PanelDesc& desc);
+/** @brief Creates a persistent floating pill badge at arbitrary viewport coordinates. */
+Widget CreateBadge(const BadgeDesc& desc);
+/** @brief Creates a persistent centered floating frosted-glass loading banner. */
+Widget CreateLoadingBanner(const LoadingBannerDesc& desc = {});
+/** @brief Removes all persistent widgets created in the active Engine UI context. */
+void Clear();
 
-/**
- * @brief Renders an RGB color swatch opening an interactive frosted-glass HSV picker popup.
- * @param label Swatch label.
- * @param color Mutable RGB color vector in `[0, 1]`.
- * @return `true` while/when the color changes.
- */
-bool ColorPicker(std::string_view label, glm::vec3& color);
-
-/**
- * @brief Renders a rounded progress bar (`fraction < 0` activates smooth indeterminate animation).
- * @param fraction Normalized progress in `[0, 1]`, or negative for indeterminate shimmer.
- * @param statusText Optional right-aligned caption text.
- * @param height Track height in pixels.
- * @param fillColor Optional fill tint override (`alpha <= 0` uses active theme accent).
- */
-void Progress(float fraction, std::string_view statusText = {}, float height = 18.0f,
-              const glm::vec4& fillColor = glm::vec4{0.0f});
-
-/**
- * @brief Renders a real-time sparkline mini-chart with interactive hover crosshair.
- * @param label Chart title shown beside the latest sample readout.
- * @param values Historical sample series.
- * @param minValue Explicit lower y-axis bound (`0 == maxValue` enables auto-scaling).
- * @param maxValue Explicit upper y-axis bound.
- * @param height Chart height in pixels.
- * @param lineColor Polyline RGBA tint.
- */
-void Sparkline(std::string_view label, std::span<const float> values, float minValue = 0.0f, float maxValue = 0.0f,
-               float height = 40.0f, const glm::vec4& lineColor = glm::vec4{0.24f, 0.78f, 0.96f, 1.0f});
-
-/**
- * @brief Draws a compact rounded pill badge at arbitrary viewport coordinates.
- * @param x Viewport X position in logical pixels.
- * @param y Viewport Y position in logical pixels.
- * @param text Short caption rendered inside the badge.
- * @param accentColor Border and subtle tint RGBA color.
- */
-void Badge(float x, float y, std::string_view text,
-           const glm::vec4& accentColor = glm::vec4{0.24f, 0.62f, 0.96f, 1.0f});
-
-// --- Hover Effects, Tooltips & Theme ---
-
-/**
- * @brief Globally enables or disables smooth hover highlights across all UI elements.
- * @param enabled `true` to enable animated hover feedback; `false` to disable.
- */
+/** @brief Globally enables or disables smooth hover highlights across all UI elements. */
 void SetHoverEffects(bool enabled);
-
-/**
- * @brief Returns whether global UI hover effects are currently enabled.
- * @return `true` when hover animations/highlights are active on widgets.
- */
+/** @brief Returns whether global UI hover effects are currently enabled. */
 [[nodiscard]] bool AreHoverEffectsEnabled();
-
-/**
- * @brief Temporarily overrides hover highlights for subsequent widgets until `PopHover()`.
- * @param enabled Local hover override for nested widgets.
- */
-void PushHover(bool enabled);
-
-/**
- * @brief Restores the previous hover highlight setting pushed by `PushHover()`.
- */
-void PopHover();
-
-/**
- * @brief Pushes a scoped string or integer ID onto the widget ID stack to avoid label collisions.
- * @param id Scoped identifier mixed into subsequent widget hashes until `PopId()`.
- */
-void PushId(std::string_view id);
-
-/**
- * @brief Pushes a scoped integer ID onto the widget ID stack.
- * @param intId Scoped integer identifier mixed into subsequent widget hashes until `PopId()`.
- */
-void PushId(int intId);
-
-/**
- * @brief Pops the most recent scoped ID pushed by `PushId()`.
- */
-void PopId();
-
-/**
- * @brief Disables interaction and visually dims subsequent widgets until `EndDisabled()`.
- * @param disabled True to disable widgets in this block; false leaves parent disabled state unchanged.
- */
-void BeginDisabled(bool disabled = true);
-
-/**
- * @brief Ends the active `BeginDisabled()` scope.
- */
-void EndDisabled();
-
-/**
- * @brief Returns `true` if the most recently emitted widget is currently hovered by the mouse cursor.
- * @return Hover state of the preceding element.
- */
-[[nodiscard]] bool IsHovered();
-
-/**
- * @brief Displays a sleek floating frosted-glass tooltip near the cursor when the previous widget is hovered.
- * @param text Tooltip message string.
- */
-void Tooltip(std::string_view text);
-
-/**
- * @brief Updates the active theme accent RGB color applied to sliders, checkboxes, progress bars, and highlights.
- * @param rgb Normalized accent color in `[0, 1]`.
- */
+/** @brief Updates the active theme accent RGB color applied to sliders, checkboxes, progress bars, and highlights. */
 void SetAccentColor(const glm::vec3& rgb);
 
-// --- Frosted-Glass Modals & Loading Screens ---
+// --- Modals & Fullscreen Loading Screens ---
 
-/**
- * @brief Renders an immediate frosted-glass modal message box with action buttons.
- * @param id Unique identifier string for modal layout stability.
- * @param title Header title text.
- * @param message Wrapped body text.
- * @param buttons Button labels (defaults to `{"OK"}` when empty).
- * @param type Severity accent category.
- * @param dimBackground Dims the scene behind the modal card when true.
- * @return Zero-based clicked button index, or `-1` while awaiting interaction.
- */
-int MessageBox(std::string_view id, std::string_view title, std::string_view message,
-               std::span<const std::string_view> buttons = {}, MessageType type = MessageType::Info,
-               bool dimBackground = true);
-
-/**
- * @brief Displays a queued informational/warning/error dialog dismissed automatically on OK.
- * @param title Dialog header title.
- * @param message Wrapped dialog body text.
- * @param type Visual severity style.
- */
+/** @brief Displays a queued informational/warning/error dialog dismissed automatically on OK. */
 void ShowMessage(std::string_view title, std::string_view message, MessageType type = MessageType::Info);
-
-/**
- * @brief Displays a queued OK/Cancel confirmation modal invoking `onConfirm(true)` on confirmation.
- * @param title Confirmation dialog header.
- * @param message Wrapped prompt text.
- * @param onConfirm Callback receiving `true` for OK or `false` for Cancel.
- */
+/** @brief Displays a queued OK/Cancel confirmation modal invoking `onConfirm(true)` on confirmation. */
 void ShowConfirm(std::string_view title, std::string_view message, std::function<void(bool)> onConfirm);
-
-/**
- * @brief Programmatically dismisses a queued modal message box (`id` empty closes the top modal).
- * @param id Identifier used when opening the modal, or empty string to close the active top dialog.
- */
+/** @brief Displays a custom queued modal dialog with arbitrary button labels and callback index. */
+void ShowMessageBox(std::string_view id, std::string_view title, std::string_view message,
+                    MessageType type = MessageType::Info, std::span<const std::string_view> buttons = {},
+                    std::function<void(int)> onResult = {}, bool dimBackground = true);
+/** @brief Programmatically dismisses a queued modal message box (`id` empty closes the active top modal). */
 void CloseMessageBox(std::string_view id = {});
 
-/**
- * @brief Renders an immediate fullscreen frosted-glass loading screen overlay matching the engine UI style.
- * @param title Loading headline text.
- * @param fraction Normalized progress `[0, 1]`, or `< 0` for indeterminate shimmer animation.
- * @param statusText Optional subtitle or asset path status line.
- * @param isError Applies error accent color when true.
- * @param cancellable Shows a clickable Cancel button when true.
- * @return `true` on the frame the user clicks Cancel.
- */
-bool LoadingScreen(std::string_view title, float fraction = -1.0f, std::string_view statusText = {},
-                   bool isError = false, bool cancellable = false);
-
-/**
- * @brief Activates or updates a persistent fullscreen loading screen drawn automatically every frame until hidden.
- * @param title Loading headline text.
- * @param fraction Normalized progress `[0, 1]`, or `< 0` for indeterminate animation.
- * @param statusText Optional detail text below the progress bar.
- * @param isError Applies error tinting when true.
- */
+/** @brief Activates or updates a persistent fullscreen loading screen drawn automatically until hidden. */
 void ShowLoadingScreen(std::string_view title, float fraction = -1.0f, std::string_view statusText = {},
                        bool isError = false);
-
-/**
- * @brief Hides the persistent fullscreen loading screen activated via `ShowLoadingScreen()`.
- */
+/** @brief Hides the persistent fullscreen loading screen activated via `ShowLoadingScreen()`. */
 void HideLoadingScreen();
 
 // --- Cross-Platform Font Discovery & Multi-Font Loading ---
 
-/**
- * @brief Discovers installed system and project asset TrueType/OpenType fonts across Windows, Linux, macOS, and WASM.
- * @return Sorted metadata list covering discovered font faces plus the built-in embedded fallback.
+/** @brief Discovers installed system and project asset TrueType/OpenType fonts across Windows, Linux, macOS, and WASM.
  */
 [[nodiscard]] std::vector<FontInfo> DiscoverFonts();
-
-/**
- * @brief Loads or replaces a named UI font slot by file path, family name, or generic role (`"sans"`, `"mono"`,
- * `"serif"`).
- * @param slotName Logical slot key used later with `PushFont()`.
- * @param nameOrPath Font file path, family name (e.g., `"DejaVu Sans"`), or role alias (`"sans"`, `"mono"`, `"serif"`).
- * @param pixelSize Rasterization height in pixels for the SDF atlas.
- * @return `true` when loaded successfully.
- */
+/** @brief Loads or replaces a named UI font slot by file path, family name, or generic role (`"sans"`, `"mono"`,
+ * `"serif"`). */
 bool LoadFont(std::string_view slotName, std::string_view nameOrPath, float pixelSize = 24.0f);
-
-/**
- * @brief Replaces the default UI font used by windows and widgets outside explicit `PushFont()` scopes.
- * @param nameOrPath Font file path, family name, or generic role (`"sans"`, `"mono"`, `"serif"`).
- * @param pixelSize Rasterization height in pixels for the SDF atlas.
- * @return `true` if a matching font was found and activated.
- */
+/** @brief Replaces the default UI font used by windows and widgets without an explicit `SetFont()`. */
 bool SetDefaultFont(std::string_view nameOrPath, float pixelSize = 24.0f);
-
-/**
- * @brief Activates a previously loaded named font slot for subsequent text/widgets until `PopFont()`.
- * @param slotName Slot name previously passed to `LoadFont()` (or `"default"`).
- * @return `true` if the named font slot exists and was pushed.
- */
-bool PushFont(std::string_view slotName);
-
-/**
- * @brief Restores the previous UI font active prior to `PushFont()`.
- */
-void PopFont();
 
 } // namespace bgl::gui
 

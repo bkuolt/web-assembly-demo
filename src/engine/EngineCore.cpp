@@ -297,7 +297,7 @@ void EngineCore::Render() {
 
     OnPrepareOverlay();
 
-    // 7. Open Swapchain pass (1x), finish FXAA / Tonemap, and draw HUD + ImmediateUI crisp on top
+    // 7. Open Swapchain pass (1x), finish FXAA / Tonemap, and draw HUD + retained UI crisp on top
     rhi::RenderPassEncoder swapchainPass{gpuContext_.BeginSwapchainPass()};
     if (!swapchainPass) {
         gpuContext_.AbortFrame();

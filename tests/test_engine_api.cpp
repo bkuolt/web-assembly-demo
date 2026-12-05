@@ -9,67 +9,44 @@
 static_assert(std::is_same_v<bgl::Camera, bgl::core::Camera>);
 static_assert(std::is_same_v<bgl::CameraMode, bgl::core::CameraMode>);
 
-TEST(GuiPublicApi, CallsOutsideFrameAreSafeNoOps) {
+TEST(GuiPublicApi, CallsWithoutEngineAreSafeNoOps) {
     bool checked{true};
-    float value{1.0f};
-    size_t dropdownIdx{0};
-    glm::vec3 pickerColor{0.3f, 0.6f, 0.9f};
-    constexpr std::array<const char*, 2> kOpts{"One", "Two"};
-    constexpr std::array<float, 3> kSamples{1.0f, 2.0f, 3.0f};
-    constexpr std::array<std::string_view, 2> kBtns{"Cancel", "OK"};
 
     bgl::gui::SetHoverEffects(true);
     EXPECT_TRUE(bgl::gui::AreHoverEffectsEnabled());
     bgl::gui::SetAccentColor({0.2f, 0.7f, 0.9f});
 
-    bgl::gui::Begin("NoContext");
-    bgl::gui::Begin("NoContextPos", 10.0f, 10.0f, 250.0f);
-    EXPECT_FALSE(bgl::gui::BeginPanel("Panel"));
-    EXPECT_FALSE(bgl::gui::BeginPanel("Standalone", 10.0f, 10.0f, 240.0f, 100.0f, "PanelTitle"));
-    bgl::gui::BeginContainer("Row", true, 2, 6.0f, true);
-    bgl::gui::BeginGroup("Group", true);
-    EXPECT_FALSE(bgl::gui::Section("Section"));
-    bgl::gui::BeginScroll("Scroll", 100.0f);
-    bgl::gui::Label("Hello");
-    bgl::gui::Label("Tinted", glm::vec4{1.0f, 0.5f, 0.25f, 1.0f});
-    bgl::gui::Separator();
-    bgl::gui::PushHover(false);
-    EXPECT_FALSE(bgl::gui::Button("Click"));
-    EXPECT_FALSE(bgl::gui::IsHovered());
-    bgl::gui::Tooltip("Tip");
-    bgl::gui::PopHover();
-    EXPECT_FALSE(bgl::gui::Checkbox("Toggle", checked));
-    EXPECT_FALSE(bgl::gui::Toggle("PillToggle", checked, "Desc"));
-    EXPECT_FALSE(bgl::gui::Option("OptionA", checked));
-    constexpr std::array<std::string_view, 2> kSvOpts{"A", "B"};
-    EXPECT_FALSE(bgl::gui::OptionGroup("OptSv", kSvOpts, dropdownIdx, false));
-    EXPECT_FALSE(bgl::gui::OptionGroup("OptC", kOpts, dropdownIdx, true));
-    EXPECT_FALSE(bgl::gui::Slider("Slider", value, 0.0f, 2.0f));
-    EXPECT_FALSE(bgl::gui::Dropdown("Drop", kOpts, dropdownIdx));
-    EXPECT_FALSE(bgl::gui::ColorPicker("Accent", pickerColor));
-    bgl::gui::Progress(0.5f, "Half");
-    bgl::gui::Sparkline("Metrics", kSamples);
-    bgl::gui::Badge(12.0f, 12.0f, "Tag");
-    bgl::gui::EndScroll();
-    bgl::gui::EndGroup();
-    bgl::gui::EndContainer();
-    bgl::gui::EndPanel();
-    bgl::gui::End();
+    bgl::gui::Widget invalidWin = bgl::gui::CreateWindow("NoEngine");
+    EXPECT_FALSE(invalidWin.IsValid());
+    EXPECT_FALSE(static_cast<bool>(invalidWin));
+    invalidWin.SetVisible(true);
+    invalidWin.SetEnabled(false);
+    invalidWin.SetText("Ignored");
+    invalidWin.SetTooltip("Ignored");
+    invalidWin.SetFloat(1.5f);
+    invalidWin.SetBool(false);
+    invalidWin.SetSelectedIndex(2);
+    invalidWin.SetColor3({1.0f, 0.5f, 0.25f});
+    EXPECT_FALSE(invalidWin.AddButton("Click").IsValid());
+    EXPECT_FALSE(invalidWin.AddCheckbox("Toggle", checked).IsValid());
+    EXPECT_FALSE(invalidWin.AddSlider({.label = "Slider", .min = 0.0f, .max = 2.0f}).IsValid());
+    invalidWin.ClearChildren();
+    invalidWin.Remove();
 
-    EXPECT_EQ(bgl::gui::MessageBox("id", "Title", "Body", kBtns, bgl::gui::MessageType::Info), -1);
+    EXPECT_FALSE(bgl::gui::CreatePanel({.title = "Panel"}).IsValid());
+    EXPECT_FALSE(bgl::gui::CreateBadge({.x = 12.0f, .y = 12.0f, .text = "Tag"}).IsValid());
+    EXPECT_FALSE(bgl::gui::CreateLoadingBanner({.title = "Loading"}).IsValid());
+    bgl::gui::Clear();
+
     bgl::gui::ShowMessage("Title", "Message");
     bgl::gui::ShowConfirm("Confirm", "Sure?", {});
     bgl::gui::CloseMessageBox("id");
-    EXPECT_FALSE(bgl::gui::LoadingScreen("Loading", -1.0f, "Working...", false, true));
     bgl::gui::ShowLoadingScreen("Loading");
     bgl::gui::HideLoadingScreen();
     EXPECT_FALSE(bgl::gui::LoadFont("mono", "embedded"));
     EXPECT_FALSE(bgl::gui::SetDefaultFont("embedded"));
-    EXPECT_FALSE(bgl::gui::PushFont("mono"));
-    bgl::gui::PopFont();
 
     EXPECT_TRUE(checked);
-    EXPECT_FLOAT_EQ(value, 1.0f);
 }
 
 TEST(GuiPublicApi, DiscoverFontsReturnsAtLeastOneValidDescriptor) {
@@ -136,52 +113,47 @@ TEST(EnginePublicApi, CreateEntityFindAndSceneReloadInvalidatesOldHandles) {
     EXPECT_FLOAT_EQ(constEngine.Settings().exposure, 1.5f);
     EXPECT_EQ(constEngine.GetCamera().GetMode(), bgl::CameraMode::Orbit);
 
-    engine.Update(0.016f);
     EXPECT_TRUE(bgl::gui::SetDefaultFont("embedded", 24.0f));
     EXPECT_TRUE(bgl::gui::LoadFont("mono_file", "assets/fonts/LiberationMono-Regular.ttf", 20.0f));
     bgl::gui::SetHoverEffects(true);
     EXPECT_TRUE(bgl::gui::AreHoverEffectsEnabled());
     bgl::gui::SetAccentColor({0.24f, 0.62f, 0.96f});
-    bgl::gui::ShowMessage("EngineNotice", "Public modal queued before BeginGui", bgl::gui::MessageType::Info);
+    bgl::gui::ShowMessage("EngineNotice", "Public modal queued", bgl::gui::MessageType::Info);
     bgl::gui::CloseMessageBox("EngineNotice");
 
-    engine.BeginGui();
     bool toggleVal{true};
     size_t optionIdx{0};
-    constexpr std::array<std::string_view, 2> kModeOpts{"Orbit", "Fly"};
-    bgl::gui::Begin("Test");
-    if (bgl::gui::BeginPanel("PanelCard", true, true)) {
-        bgl::gui::BeginContainer("RowContainer", true, 2, 6.0f, false);
-        bgl::gui::Button("A");
-        bgl::gui::Button("B");
-        bgl::gui::EndContainer();
-        bgl::gui::BeginGroup("Display", true);
-        bgl::gui::PushId(1);
-        bgl::gui::Toggle("EnableFX", toggleVal, "Public toggle switch");
-        bgl::gui::PopId();
-        bgl::gui::BeginDisabled(true);
-        bgl::gui::Button("LockedAction");
-        bgl::gui::EndDisabled();
-        bgl::gui::OptionGroup("NavMode", kModeOpts, optionIdx, true);
-        bgl::gui::EndGroup();
-    }
-    bgl::gui::EndPanel();
-    if (bgl::gui::Section("Controls", true)) {
-        bgl::gui::Label("OK");
-        bgl::gui::PushFont("mono_file");
-        bgl::gui::Progress(0.75f, "Ready");
-        bgl::gui::PopFont();
-        bgl::gui::Tooltip("Public tooltip");
-    }
-    bgl::gui::Badge(20.0f, 20.0f, "Active");
-    bgl::gui::End();
-    engine.EndGui();
+    auto win = bgl::gui::CreateWindow("Test");
+    ASSERT_TRUE(win.IsValid());
+    auto panel = win.AddPanel({.title = "PanelCard", .collapsible = true, .open = true});
+    auto row = panel.AddContainer({.horizontal = true, .columns = 2, .spacing = 6.0f});
+    row.AddButton("A");
+    row.AddButton("B");
+    auto grp = panel.AddGroup("Display", true);
+    grp.AddToggle("EnableFX", toggleVal, "Public toggle switch");
+    auto lockedBtn = grp.AddButton({.label = "LockedAction", .enabled = false});
+    EXPECT_FALSE(lockedBtn.IsEnabled());
+    grp.AddOptionGroup(
+        {.label = "NavMode", .options = {"Orbit", "Fly"}, .selectedIndex = optionIdx, .horizontal = true});
+    auto sec = win.AddSection("Controls", true);
+    sec.AddLabel("OK");
+    auto prog = sec.AddProgress({.fraction = 0.75f, .statusText = "Ready"});
+    prog.SetFont("mono_file");
+    prog.SetTooltip("Public tooltip");
+    auto badge = bgl::gui::CreateBadge({.x = 20.0f, .y = 20.0f, .text = "Active"});
+    EXPECT_TRUE(badge.IsValid());
+
+    engine.Update(0.016f);
     engine.Render();
 
     // Post-Update camera/settings mutation must sync cleanly on Render() in the same frame
     engine.GetCamera().Orbit(0.25f, 0.1f);
     engine.Settings().exposure = 1.85f;
     engine.Render();
+
+    bgl::gui::Clear();
+    EXPECT_FALSE(win.IsValid());
+    EXPECT_FALSE(badge.IsValid());
 
     // Empty and corrupt buffer loads return an explicit Result error without replacing the live scene
     const std::array<uint8_t, 0> emptyBytes{};

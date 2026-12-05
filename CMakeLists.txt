@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 project(bgl_engine VERSION 1.3.0 LANGUAGES C CXX)
+project(bgl_engine VERSION 1.4.0 LANGUAGES C CXX)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(CheckPIESupported)
@@ -417,12 +418,12 @@ add_library(bgl::text ALIAS bgl_text)
 # ==============================================================================
 add_library(bgl_ui ${BGL_LIB_TYPE}
     src/ui/DebugOverlay.cpp
-    src/ui/ImmediateUI.cpp
-    src/ui/ImmediateUIGpu.cpp
-    src/ui/ImmediateUILayout.cpp
-    src/ui/ImmediateUIModals.cpp
-    src/ui/ImmediateUIOverlays.cpp
-    src/ui/ImmediateUIWidgets.cpp
+    src/ui/UiBuilder.cpp
+    src/ui/UiGpu.cpp
+    src/ui/UiInput.cpp
+    src/ui/UiLayout.cpp
+    src/ui/UiOverlays.cpp
+    src/ui/UiTree.cpp
 )
 target_link_libraries(bgl_ui PUBLIC
     bgl_core

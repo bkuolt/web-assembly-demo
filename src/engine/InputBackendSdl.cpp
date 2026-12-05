@@ -6,6 +6,7 @@
 
 #if defined(BGL_PLATFORM_NATIVE)
 #include "engine/InputState.hpp"
+#include "ui/UiTypes.hpp"
 #include <SDL2/SDL.h>
 
 namespace bgl::engine {
@@ -90,6 +91,34 @@ void FeedSdlEvent(const SDL_Event& event) noexcept {
         state.AddWheel(static_cast<float>(event.wheel.y) * sign);
     } else if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
         state.ClearButtons();
+    }
+}
+
+void FeedUiSdlEvent(const SDL_Event& event, ui::UiInputState& uiInput) noexcept {
+    if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+        uiInput.mouseDown = false;
+    } else if (event.type == SDL_MOUSEBUTTONDOWN) {
+        uiInput.mouseX = static_cast<float>(event.button.x);
+        uiInput.mouseY = static_cast<float>(event.button.y);
+        if (event.button.button == SDL_BUTTON_LEFT) {
+            uiInput.mouseDown = true;
+            uiInput.mousePressed = true;
+        }
+    } else if (event.type == SDL_MOUSEBUTTONUP) {
+        uiInput.mouseX = static_cast<float>(event.button.x);
+        uiInput.mouseY = static_cast<float>(event.button.y);
+        if (event.button.button == SDL_BUTTON_LEFT) {
+            uiInput.mouseDown = false;
+            uiInput.mouseReleased = true;
+        }
+    } else if (event.type == SDL_MOUSEMOTION) {
+        uiInput.mouseX = static_cast<float>(event.motion.x);
+        uiInput.mouseY = static_cast<float>(event.motion.y);
+    } else if (event.type == SDL_MOUSEWHEEL) {
+        const float sign{(event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -1.0f : 1.0f};
+        uiInput.wheelDelta += static_cast<float>(event.wheel.y) * sign;
+    } else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
+        uiInput.escapePressed = true;
     }
 }
 

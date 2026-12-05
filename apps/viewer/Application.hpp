@@ -8,7 +8,7 @@
 #include "core/MemoryTracker.hpp"
 #include "engine/EngineCore.hpp"
 #include "ui/DebugOverlay.hpp"
-#include "ui/ImmediateUI.hpp"
+#include "ui/UiContext.hpp"
 #include "viewer/ApplicationConfig.hpp"
 #include <array>
 #include <cstdint>
@@ -235,7 +235,7 @@ public:
     [[nodiscard]] const std::string& GetLoadingStatus() const noexcept;
 
     [[nodiscard]] ui::DebugOverlay& GetDebugOverlay() noexcept { return debugOverlay_; }
-    [[nodiscard]] ui::ImmediateUI& GetImmediateUI() noexcept { return settingsUi_; }
+    [[nodiscard]] ui::UiContext& GetUiContext() noexcept { return settingsUi_; }
 
     void ToggleSettingsUI() noexcept { showSettingsUi_ = !showSettingsUi_; }
     [[nodiscard]] bool IsSettingsUIVisible() const noexcept { return showSettingsUi_; }
@@ -248,14 +248,10 @@ protected:
 private:
     struct AsyncLoadTask;
 
-    void UpdateSettingsUI();
-    void DrawSelectionFloatingBadge(uint32_t vpW, uint32_t vpH);
-    void DrawModelSelectorSection(bool showLoadingUi);
-    void DrawCameraSceneSection();
-    void DrawRayTracingSection();
-    void DrawPostProcessSection();
-    void DrawAtmosphereWeatherSection();
-    void DrawEngineThemeSection();
+    void BuildSettingsUI();
+    void SyncSettingsUI();
+    void RebuildSceneHierarchyUI();
+    void UpdateSelectionFloatingBadge(uint32_t vpW, uint32_t vpH);
     void PollAsyncSceneLoad(float deltaTime);
     void RetireActiveLoadAsync() noexcept;
     void CancelPendingSceneLoads() noexcept;
@@ -268,8 +264,77 @@ private:
 #endif
 
     ui::DebugOverlay debugOverlay_{};
-    ui::ImmediateUI settingsUi_{};
+    ui::UiContext settingsUi_{};
     ui::UiInputState uiInput_{};
+
+    // Retained UI widget handles
+    ui::UiWidget studioWindow_{};
+    ui::UiWidget loadingBanner_{};
+    ui::UiWidget selectionBadge_{};
+    ui::UiWidget telemetryRhiLabel_{};
+    ui::UiWidget telemetryVramLabel_{};
+    ui::UiWidget fpsSparkline_{};
+    ui::UiWidget modelDropdown_{};
+    ui::UiWidget loadingProgress_{};
+    ui::UiWidget sectionsScroll_{};
+    ui::UiWidget shadingDropdown_{};
+    ui::UiWidget turntableBtn_{};
+    ui::UiWidget wireframeToggle_{};
+    ui::UiWidget bboxCheck_{};
+    ui::UiWidget anchorsCheck_{};
+    ui::UiWidget sceneNodesLabel_{};
+    ui::UiWidget sceneNodesScroll_{};
+    ui::UiWidget rtUnavailableLabel_{};
+    ui::UiWidget rtStatsLabel_{};
+    ui::UiWidget rtEnableCheck_{};
+    ui::UiWidget rtPathCheck_{};
+    ui::UiWidget rtPathGroup_{};
+    ui::UiWidget rtPathSamplesLabel_{};
+    ui::UiWidget rtBouncesSlider_{};
+    ui::UiWidget rtHybridGroup_{};
+    ui::UiWidget rtHalfResCheck_{};
+    ui::UiWidget rtShadowsCheck_{};
+    ui::UiWidget rtSoftnessSlider_{};
+    ui::UiWidget rtAoCheck_{};
+    ui::UiWidget rtAoRadiusSlider_{};
+    ui::UiWidget rtReflCheck_{};
+    ui::UiWidget rtReflIntSlider_{};
+    ui::UiWidget toneMapperOpts_{};
+    ui::UiWidget gradingDropdown_{};
+    ui::UiWidget exposureSlider_{};
+    ui::UiWidget autoExpToggle_{};
+    ui::UiWidget fxaaToggle_{};
+    ui::UiWidget bloomToggle_{};
+    ui::UiWidget bloomIntSlider_{};
+    ui::UiWidget gtaoCheck_{};
+    ui::UiWidget gtaoIntSlider_{};
+    ui::UiWidget ssrCheck_{};
+    ui::UiWidget godRaysCheck_{};
+    ui::UiWidget dofCheck_{};
+    ui::UiWidget dofFocusDistSlider_{};
+    ui::UiWidget dofFocusRangeSlider_{};
+    ui::UiWidget vignetteSlider_{};
+    ui::UiWidget envPresetDropdown_{};
+    ui::UiWidget timeOfDaySlider_{};
+    ui::UiWidget dayNightCheck_{};
+    ui::UiWidget weatherDropdown_{};
+    ui::UiWidget weatherIntSlider_{};
+    ui::UiWidget ktxDropdown_{};
+    ui::UiWidget mipmapsCheck_{};
+    ui::UiWidget shadowsCheck_{};
+    ui::UiWidget hoverEffectsToggle_{};
+    ui::UiWidget uiFontDropdown_{};
+    ui::UiWidget accentColorPicker_{};
+    std::string syncedCustomModelLabel_{};
+    bool syncedEnvHadCustom_{false};
+    int syncedSelectedNodeIndex_{-1};
+    bool syncedTurntableActive_{false};
+    struct SceneNodeButtonEntry {
+        size_t nodeIndex{0};
+        std::string baseName{};
+        ui::UiWidget button{};
+    };
+    std::vector<SceneNodeButtonEntry> sceneNodeButtons_{};
     bool prevGamepadY_{false};
     bool prevGamepadX_{false};
     bool showSettingsUi_{true};

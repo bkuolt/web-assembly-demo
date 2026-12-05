@@ -133,6 +133,7 @@ bool Engine::Impl::PollEvents() {
     guiInput_.mousePressed = false;
     guiInput_.mouseReleased = false;
     guiInput_.wheelDelta = 0.0f;
+    guiInput_.escapePressed = false;
 
     std::string pendingDropUri{};
 
@@ -140,6 +141,7 @@ bool Engine::Impl::PollEvents() {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             engine::FeedSdlEvent(event);
+            engine::FeedUiSdlEvent(event, guiInput_);
 
             if (event.type == SDL_QUIT) {
                 RequestClose();
@@ -153,29 +155,7 @@ bool Engine::Impl::PollEvents() {
                     if (resizeCb_) {
                         resizeCb_(w, h);
                     }
-                } else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
-                    guiInput_.mouseDown = false;
                 }
-            } else if (event.type == SDL_MOUSEBUTTONDOWN) {
-                guiInput_.mouseX = static_cast<float>(event.button.x);
-                guiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    guiInput_.mouseDown = true;
-                    guiInput_.mousePressed = true;
-                }
-            } else if (event.type == SDL_MOUSEBUTTONUP) {
-                guiInput_.mouseX = static_cast<float>(event.button.x);
-                guiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    guiInput_.mouseDown = false;
-                    guiInput_.mouseReleased = true;
-                }
-            } else if (event.type == SDL_MOUSEMOTION) {
-                guiInput_.mouseX = static_cast<float>(event.motion.x);
-                guiInput_.mouseY = static_cast<float>(event.motion.y);
-            } else if (event.type == SDL_MOUSEWHEEL) {
-                const float sign = (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -1.0f : 1.0f;
-                guiInput_.wheelDelta += static_cast<float>(event.wheel.y) * sign;
             } else if (event.type == SDL_DROPFILE || event.type == SDL_DROPTEXT) {
                 char* droppedStr{event.drop.file};
                 if (droppedStr) {
@@ -215,6 +195,16 @@ void Engine::Impl::Update(float deltaTime) {
 
     const float safeDt{std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0f, 0.25f) : 0.0f};
     lastDeltaTime_ = safeDt;
+
+    const uint32_t vpW{std::max<uint32_t>(1u, gpuContext_.GetWidth())};
+    const uint32_t vpH{std::max<uint32_t>(1u, gpuContext_.GetHeight())};
+    gui_.Update(safeDt, vpW, vpH, guiInput_);
+    guiWantsMouse_ = gui_.WantsMouse();
+    guiInput_.mousePressed = false;
+    guiInput_.mouseReleased = false;
+    guiInput_.wheelDelta = 0.0f;
+    guiInput_.escapePressed = false;
+
     if (config_.defaultCameraControls) {
         const float dist{camera_.GetDistance()};
         if (!guiWantsMouse_) {
@@ -247,31 +237,6 @@ void Engine::Impl::Update(float deltaTime) {
     UpdateSimulation(safeDt);
 }
 
-void Engine::Impl::BeginGui() {
-    if (guiFrameOpen_) {
-        return;
-    }
-    const uint32_t w{std::max<uint32_t>(1u, gpuContext_.GetWidth())};
-    const uint32_t h{std::max<uint32_t>(1u, gpuContext_.GetHeight())};
-    gui_.BeginFrame(guiInput_, w, h, lastDeltaTime_);
-    guiInput_.mousePressed = false;
-    guiInput_.mouseReleased = false;
-    guiInput_.wheelDelta = 0.0f;
-    engine::g_currentGui = &gui_;
-    engine::g_currentViewportWidth = w;
-    guiFrameOpen_ = true;
-}
-
-void Engine::Impl::EndGui() {
-    if (!guiFrameOpen_) {
-        return;
-    }
-    engine::g_currentGui = nullptr;
-    gui_.EndFrame();
-    guiWantsMouse_ = gui_.WantsMouse();
-    guiFrameOpen_ = false;
-}
-
 void Engine::Impl::OnPrepareOverlay() {
     gui_.SetBackdropTextureView(pipelineManager_.GetUiBackdropView());
 }
@@ -286,12 +251,12 @@ void Engine::Impl::RenderFrame() {
 }
 
 void Engine::Impl::Shutdown() {
-    if (guiFrameOpen_) {
-        engine::g_currentGui = nullptr;
-        guiFrameOpen_ = false;
-    }
-    if (engine::g_registeredEngineGui == &gui_) {
-        engine::g_registeredEngineGui = nullptr;
+    if (guiAnchor_) {
+        guiAnchor_->ui = nullptr;
+        if (engine::g_registeredGuiAnchor == guiAnchor_) {
+            engine::g_registeredGuiAnchor.reset();
+        }
+        guiAnchor_.reset();
     }
     gui_.Shutdown();
     EngineCore::Shutdown();

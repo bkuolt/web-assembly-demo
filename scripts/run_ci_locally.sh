@@ -20,6 +20,7 @@ if command -v clang-tidy >/dev/null 2>&1; then
   clang-tidy --config-file=.clang-tidy src/wasm/wasm_bridge.cpp -- -std=c++23 -Wall -Wextra -Isrc
 fi
 if command -v node >/dev/null 2>&1; then
+  node --check scripts/compile_shaders_spirv.mjs
   node --check web/js/core.js
   node --check web/js/gltf.js
   node --check web/js/math.js
@@ -86,7 +87,8 @@ cmake -B "${BUILD_DIR}" -G Ninja \
 
 if command -v clang-tidy >/dev/null 2>&1; then
   clang-tidy -p "${BUILD_DIR}" --config-file=.clang-tidy \
-    src/core/Camera.cpp src/core/MemoryPool.cpp src/gpu/ShadowPass.cpp
+    src/core/Camera.cpp src/core/MemoryPool.cpp src/gpu/ShadowPass.cpp \
+    src/rhi/Device.cpp src/rhi/vulkan/VulkanBackend.cpp src/rhi/webgpu/WebGpuBackend.cpp
 fi
 
 # Step 5: Compilation

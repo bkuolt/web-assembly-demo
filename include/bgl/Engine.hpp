@@ -161,12 +161,6 @@ public:
      */
     void SetFileDropCallback(std::function<void(std::string_view path)> callback);
 
-    /** @brief Opens the per-frame immediate-mode GUI bracket (called automatically around `App::OnGui()`). */
-    void BeginGui();
-
-    /** @brief Closes the per-frame immediate-mode GUI bracket (called automatically around `App::OnGui()`). */
-    void EndGui();
-
     /**
      * @brief Loads a 2D texture (PNG, JPEG, WebP, or KTX2) from path/URL into a `SpriteTexture`.
      * @param pathOrUrl Filesystem path, `file://`, `data:`, or HTTP/HTTPS resource URI.

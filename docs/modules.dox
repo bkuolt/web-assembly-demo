@@ -30,7 +30,7 @@
 
 /**
  * @defgroup bgl_ui SDF Custom UI Studio & HUD (`libbgl_ui`)
- * @brief Single-batch 2D analytical SDF immediate-mode UI studio with frosted glassmorphic backdrop sampling and telemetry overlay.
+ * @brief Retained-mode 2D analytical SDF UI tree (`UiContext`, `UiWidget`) with frosted glassmorphic backdrop sampling and telemetry overlay.
  */
 
 /**
@@ -91,7 +91,7 @@
 /**
  * @namespace bgl::ui
  * @ingroup bgl_ui
- * @brief Immediate-mode SDF studio widgets, scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD.
+ * @brief Retained-mode SDF studio widgets (`UiContext`, `UiWidget`), scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD.
  */
 
 /**
@@ -109,7 +109,7 @@
 /**
  * @namespace bgl::gui
  * @ingroup bgl_engine
- * @brief Immediate-mode SDF UI helpers (`Begin`/`End`, panels/containers/groups, controls, ID/disabled scoping, hover/tooltips, modals, loading screens, and fonts).
+ * @brief Persistent retained-mode SDF UI SDK (`Widget`, `CreateWindow`/`CreatePanel`/`CreateBadge`, containers/groups, controls, tooltips, modals, loading screens, and fonts).
  */
 
 /**

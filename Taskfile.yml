@@ -58,7 +58,7 @@ tasks:
     cmds:
       - clang-tidy --config-file=.clang-tidy src/wasm/wasm_bridge.cpp -- -std=c++23 -Wall -Wextra -Isrc
       - cmake --preset clang
-      - run-clang-tidy -p {{.CLANG_BUILD_DIR}} -config-file=.clang-tidy '(src/(audio|core|engine|gpu|scene|text|ui)|apps/viewer|samples/.*)/.*\.cpp$'
+      - run-clang-tidy -p {{.CLANG_BUILD_DIR}} -config-file=.clang-tidy '(src/(audio|core|engine|gpu|rhi|scene|text|ui)|apps/viewer|samples/.*)/.*\.cpp$'
 
   package-web:
     desc: Build minimal web distribution archive into dist/bgl_web_app_minimal.zip

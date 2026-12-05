@@ -39,7 +39,7 @@
 #include "scene/RayPicker.hpp"
 #include "scene/Scene.hpp"
 #include "scene/TextureDecoder.hpp"
-#include "ui/ImmediateUI.hpp"
+#include "ui/UiContext.hpp"
 #include "viewer/Application.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -2603,10 +2603,10 @@ TEST(ShaderManagerSecurityTest, RejectsAbsoluteAndParentTraversalPaths) {
     EXPECT_FALSE(sm.Preprocess("common/../../CMakeLists.txt").has_value());
 }
 
-TEST(ImmediateUiSafetyTest, NullDeviceInitializeFailsCleanlyAndLeavesContextClear) {
-    bgl::ui::ImmediateUI ui;
+TEST(RetainedUiSafetyTest, NullDeviceInitializeFailsCleanlyAndLeavesContextClear) {
+    bgl::ui::UiContext ui;
     auto res{ui.Initialize(nullptr, rhi::Format::BGRA8Unorm, 1)};
     EXPECT_FALSE(res.has_value());
-    EXPECT_FALSE(bgl::ui::ImmediateUI::GetEmbeddedShaderSource().empty());
+    EXPECT_FALSE(bgl::ui::UiContext::GetEmbeddedShaderSource().empty());
     ui.Shutdown();
 }

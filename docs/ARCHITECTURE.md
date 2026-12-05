@@ -35,8 +35,8 @@ Enforced automatically by [`scripts/check_layering.py`](../scripts/check_layerin
 | C++23 RHI | `src/rhi/`, `src/rhi/vulkan/`, `src/rhi/webgpu/` | `Device`, `CommandEncoder`, generational `Handle<Tag>` / `Unique<H>`, `SlotPool`, descriptors, and runtime-selectable native Vulkan 1.3 (`vulkan.hpp` + VMA) & WebGPU (`wgpu-native`) backends |
 | GPU Renderer | `src/gpu/` | `Context`, `Pipeline*`, `RayTracingScene*` (`Bvh`), `RayTracingPass*` (`Pipelines`, `Targets`), `PostProcessPass*`, `ShadowPass`, `Skybox`, `SpriteRenderer`, `ShaderManager` (WGSL + SPIR-V `#embed`) |
 | Scene & glTF | `src/scene/` | `FastGltfLoader*`, `Scene.*` & `SceneMeshOps.cpp` (tangents/LOD/morphs), `Animation`, `Quadtree`, `RayPicker`, `TextureDecoder*` |
-| Text & UI | `src/text/`, `src/ui/` | `FontLibrary`, `FontAtlas`, `TextShaper`, `TextRenderer`, `ImmediateUI*` (layout, widgets, overlays, modals, RHI GPU), `DebugOverlay` |
+| Text & UI | `src/text/`, `src/ui/` | `FontLibrary`, `FontAtlas`, `TextShaper`, `TextRenderer`, `UiContext` / `UiWidget` (retained tree, 2-pass layout, input, overlays, RHI GPU), `DebugOverlay` |
 | `EngineCore` | `src/engine/EngineCore*` | Reusable runtime: SDL2 window, RHI context, scene loading, picking, sun/sky, full HDR + desktop RT render sequence |
-| `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, GUI bracket |
+| `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, retained UI lifecycle |
 | `Application` | `apps/viewer/Application*`, `CommandLine.*` | Reference viewer app inheriting from `EngineCore`: table-driven hotkeys/CLI (`--backend vulkan\|webgpu\|auto`), studio UI, debug HUD, async model preset loader, turntable |
 | Web Runtime | `web/app.js`, `web/js/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `renderer.js`, Web Worker, and `bgl_engine.wasm` bridge |
