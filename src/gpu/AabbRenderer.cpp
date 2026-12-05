@@ -9,7 +9,9 @@
 #include "gpu/ShaderManager.hpp"
 #include <algorithm>
 #include <cstring>
+#include <span>
 #include <unordered_set>
+#include <utility>
 
 namespace bgl::gpu {
 
@@ -18,8 +20,8 @@ AabbRenderer::~AabbRenderer() {
 }
 
 AabbRenderer::AabbRenderer(AabbRenderer&& other) noexcept
-    : device_{std::exchange(other.device_, nullptr)}, queue_{std::exchange(other.queue_, nullptr)},
-      colorFormat_{other.colorFormat_}, sampleCount_{other.sampleCount_}, depthFormat_{other.depthFormat_},
+    : device_{std::exchange(other.device_, nullptr)}, colorFormat_{other.colorFormat_},
+      sampleCount_{other.sampleCount_}, depthFormat_{other.depthFormat_},
       aabbPipelineLayout_{std::move(other.aabbPipelineLayout_)}, aabbPipeline_{std::move(other.aabbPipeline_)},
       aabbBindGroupLayout_{std::move(other.aabbBindGroupLayout_)},
       aabbVertexBuffer_{std::move(other.aabbVertexBuffer_)}, aabbUniformBuffer_{std::move(other.aabbUniformBuffer_)},
@@ -32,7 +34,6 @@ AabbRenderer& AabbRenderer::operator=(AabbRenderer&& other) noexcept {
     if (this != &other) {
         Shutdown();
         device_ = std::exchange(other.device_, nullptr);
-        queue_ = std::exchange(other.queue_, nullptr);
         colorFormat_ = other.colorFormat_;
         sampleCount_ = other.sampleCount_;
         depthFormat_ = other.depthFormat_;
@@ -66,184 +67,158 @@ void AabbRenderer::Shutdown() noexcept {
     aabbVertexBufferSize_ = 0;
     aabbFrameByteOffset_ = 0;
     device_ = nullptr;
-    queue_ = nullptr;
 }
 
-core::Result<void> AabbRenderer::CreateRenderPipeline(WGPUShaderModule shaderModule) {
-    if (!device_ || !shaderModule || !aabbPipelineLayout_) {
+core::Result<void> AabbRenderer::CreateRenderPipeline(rhi::ShaderHandle shaderModule) {
+    if (!device_ || !device_->IsValid() || !shaderModule || !aabbPipelineLayout_) {
         return std::unexpected("Cannot create AABB wireframe render pipeline with invalid state");
     }
 
-    // Vertex Layout (Position 3x Float32 + Color 4x Float32)
-    std::array<WGPUVertexAttribute, 2> aabbAttrs{};
-    aabbAttrs[0].format = WGPUVertexFormat_Float32x3;
-    aabbAttrs[0].offset = offsetof(AabbVertex, pos);
-    aabbAttrs[0].shaderLocation = 0;
+    const std::array<rhi::VertexAttribute, 2> aabbAttrs{{
+        {rhi::VertexFormat::Float32x3, offsetof(AabbVertex, pos), 0},
+        {rhi::VertexFormat::Float32x4, offsetof(AabbVertex, color), 1},
+    }};
 
-    aabbAttrs[1].format = WGPUVertexFormat_Float32x4;
-    aabbAttrs[1].offset = offsetof(AabbVertex, color);
-    aabbAttrs[1].shaderLocation = 1;
+    const std::array<rhi::VertexBufferLayout, 1> vbLayouts{{
+        {
+            .arrayStride = sizeof(AabbVertex),
+            .stepMode = rhi::VertexStepMode::Vertex,
+            .attributes = aabbAttrs,
+        },
+    }};
 
-    WGPUVertexBufferLayout aabbVbLayout{};
-    aabbVbLayout.arrayStride = sizeof(AabbVertex);
-    aabbVbLayout.stepMode = WGPUVertexStepMode_Vertex;
-    aabbVbLayout.attributeCount = aabbAttrs.size();
-    aabbVbLayout.attributes = aabbAttrs.data();
+    const std::array<rhi::ColorTargetState, 1> colorTargets{{
+        {
+            .format = colorFormat_,
+            .blend = rhi::BlendState::AlphaBlend(),
+            .writeMask = rhi::ColorWriteMask::All,
+        },
+    }};
 
-    // Color Target & Blending
-    WGPUBlendState aabbBlend = WGPU_BLEND_STATE_INIT;
-    aabbBlend.color.operation = WGPUBlendOperation_Add;
-    aabbBlend.color.srcFactor = WGPUBlendFactor_SrcAlpha;
-    aabbBlend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
-    aabbBlend.alpha.operation = WGPUBlendOperation_Add;
-    aabbBlend.alpha.srcFactor = WGPUBlendFactor_One;
-    aabbBlend.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
+    const rhi::DepthStencilState depthStencil{
+        .format = depthFormat_,
+        .depthWriteEnabled = false,
+        .depthCompare = rhi::CompareOp::LessEqual,
+    };
 
-    WGPUColorTargetState aabbColorTarget = WGPU_COLOR_TARGET_STATE_INIT;
-    aabbColorTarget.format = colorFormat_;
-    aabbColorTarget.blend = &aabbBlend;
-    aabbColorTarget.writeMask = WGPUColorWriteMask_All;
-
-    WGPUFragmentState aabbFragState = WGPU_FRAGMENT_STATE_INIT;
-    aabbFragState.module = shaderModule;
-    aabbFragState.entryPoint = ToWgpuStringView("fs_aabb");
-    aabbFragState.targetCount = 1;
-    aabbFragState.targets = &aabbColorTarget;
-
-    WGPUDepthStencilState aabbDepthStencil = WGPU_DEPTH_STENCIL_STATE_INIT;
-    aabbDepthStencil.format = depthFormat_;
-    aabbDepthStencil.depthWriteEnabled = WGPUOptionalBool_False; // Wireframes don't overwrite depth
-    aabbDepthStencil.depthCompare = WGPUCompareFunction_LessEqual;
-
-    WGPURenderPipelineDescriptor aabbRpDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-    aabbRpDesc.label = ToWgpuStringView("AABB_WireframeRenderPipeline");
-    aabbRpDesc.layout = aabbPipelineLayout_.Get();
-    aabbRpDesc.vertex.module = shaderModule;
-    aabbRpDesc.vertex.entryPoint = ToWgpuStringView("vs_aabb");
-    aabbRpDesc.vertex.bufferCount = 1;
-    aabbRpDesc.vertex.buffers = &aabbVbLayout;
-    aabbRpDesc.fragment = &aabbFragState;
-    aabbRpDesc.primitive.topology = WGPUPrimitiveTopology_LineList;
-    aabbRpDesc.primitive.cullMode = WGPUCullMode_None;
-    aabbRpDesc.depthStencil = &aabbDepthStencil;
-    aabbRpDesc.multisample.count = sampleCount_;
-    aabbRpDesc.multisample.mask = 0xFFFFFFFF;
-    aabbRpDesc.multisample.alphaToCoverageEnabled = WGPU_FALSE;
-
-    RenderPipelineHandle nextPipe{wgpuDeviceCreateRenderPipeline(device_, &aabbRpDesc)};
-    if (!nextPipe) {
-        return std::unexpected("Failed to create AABB wireframe render pipeline");
+    auto pipeRes = device_->CreateRenderPipeline({
+        .label = "AABB_WireframeRenderPipeline",
+        .layout = aabbPipelineLayout_.Get(),
+        .vertexShader = shaderModule,
+        .vertexEntry = "vs_aabb",
+        .vertexBuffers = vbLayouts,
+        .fragmentShader = shaderModule,
+        .fragmentEntry = "fs_aabb",
+        .colorTargets = colorTargets,
+        .depthStencil = depthStencil,
+        .topology = rhi::Topology::LineList,
+        .cullMode = rhi::CullMode::None,
+        .sampleCount = sampleCount_,
+    });
+    if (!pipeRes) {
+        return std::unexpected(pipeRes.error());
     }
-    aabbPipeline_ = std::move(nextPipe);
+    aabbPipeline_ = std::move(*pipeRes);
     return {};
 }
 
 core::Result<void> AabbRenderer::ReloadShader() {
-    if (!device_ || !aabbPipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !aabbPipelineLayout_) {
         return std::unexpected("AabbRenderer not initialized");
     }
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "aabb.wgsl", "AABB_WireframeShader", true);
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "aabb.wgsl", "AABB_WireframeShader", true)};
     if (!modRes) {
         return std::unexpected(modRes.error());
     }
     return CreateRenderPipeline(modRes->Get());
 }
 
-core::Result<void> AabbRenderer::Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat colorFormat,
-                                            uint32_t sampleCount, WGPUTextureFormat depthFormat) {
-    if (!device || !queue) {
-        return std::unexpected("Cannot initialize AabbRenderer with null WebGPU device or queue");
+core::Result<void> AabbRenderer::Initialize(rhi::Device* device, rhi::Format colorFormat, uint32_t sampleCount,
+                                            rhi::Format depthFormat) {
+    if (!device || !device->IsValid()) {
+        return std::unexpected("Cannot initialize AabbRenderer with null or invalid RHI device");
     }
     Shutdown();
     device_ = device;
-    queue_ = queue;
     colorFormat_ = colorFormat;
     sampleCount_ = sampleCount;
     depthFormat_ = depthFormat;
 
-    // 1. Load & Compile WGSL Shader Module
-    auto modRes = ShaderManager::Instance().LoadAndCompile(device_, "aabb.wgsl", "AABB_WireframeShader");
+    auto modRes{ShaderManager::Instance().LoadAndCompile(device_, "aabb.wgsl", "AABB_WireframeShader")};
     if (!modRes) {
         Shutdown();
         return std::unexpected(modRes.error());
     }
     ShaderModuleHandle shaderModule{std::move(*modRes)};
 
-    // 2. Create Bind Group Layout
-    WGPUBindGroupLayoutEntry aabbBglEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    aabbBglEntry.binding = 0;
-    aabbBglEntry.visibility = WGPUShaderStage_Vertex;
-    aabbBglEntry.buffer.type = WGPUBufferBindingType_Uniform;
-    aabbBglEntry.buffer.hasDynamicOffset = WGPU_FALSE;
-    aabbBglEntry.buffer.minBindingSize = sizeof(AabbUniforms);
-
-    WGPUBindGroupLayoutDescriptor aabbBglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    aabbBglDesc.entryCount = 1;
-    aabbBglDesc.entries = &aabbBglEntry;
-    aabbBglDesc.label = ToWgpuStringView("AABB_BindGroupLayout");
-    aabbBindGroupLayout_ = wgpuDeviceCreateBindGroupLayout(device_, &aabbBglDesc);
-    if (!aabbBindGroupLayout_) {
+    const std::array<rhi::BindGroupLayoutEntry, 1> bglEntries{{
+        rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Vertex, false, sizeof(AabbUniforms)),
+    }};
+    auto bglRes = device_->CreateBindGroupLayout({
+        .label = "AABB_BindGroupLayout",
+        .entries = bglEntries,
+    });
+    if (!bglRes) {
         Shutdown();
-        return std::unexpected("Failed to create AABB bind group layout");
+        return std::unexpected(bglRes.error());
     }
+    aabbBindGroupLayout_ = std::move(*bglRes);
 
-    // 3. Create Pipeline Layout
-    WGPUPipelineLayoutDescriptor aabbPlDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    aabbPlDesc.bindGroupLayoutCount = 1;
-    aabbPlDesc.bindGroupLayouts = aabbBindGroupLayout_.AddressOf();
-    aabbPlDesc.label = ToWgpuStringView("AABB_PipelineLayout");
-    aabbPipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &aabbPlDesc);
-    if (!aabbPipelineLayout_) {
+    const std::array<rhi::BindGroupLayoutHandle, 1> bgls{aabbBindGroupLayout_.Get()};
+    auto plRes = device_->CreatePipelineLayout({
+        .label = "AABB_PipelineLayout",
+        .bindGroupLayouts = bgls,
+    });
+    if (!plRes) {
         Shutdown();
-        return std::unexpected("Failed to create AABB pipeline layout");
+        return std::unexpected(plRes.error());
     }
+    aabbPipelineLayout_ = std::move(*plRes);
 
-    // 4. Assemble Render Pipeline
-    if (auto pipeRes = CreateRenderPipeline(shaderModule.Get()); !pipeRes) {
+    if (auto pipeRes{CreateRenderPipeline(shaderModule.Get())}; !pipeRes) {
         Shutdown();
         return std::unexpected(pipeRes.error());
     }
 
-    // 7. Allocate Dynamic Vertex Buffer and Uniform Buffer
     constexpr size_t kInitialVertexBytes{512 * 1024};
-    WGPUBufferDescriptor boxVbDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    boxVbDesc.size = kInitialVertexBytes;
-    boxVbDesc.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
-    boxVbDesc.label = ToWgpuStringView("AABB_DynamicVertexBuffer");
-    aabbVertexBuffer_ = wgpuDeviceCreateBuffer(device_, &boxVbDesc);
-    if (!aabbVertexBuffer_) {
+    auto vbRes = device_->CreateBuffer({
+        .label = "AABB_DynamicVertexBuffer",
+        .size = kInitialVertexBytes,
+        .usage = rhi::BufferUsage::Vertex | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+    });
+    if (!vbRes) {
         Shutdown();
-        return std::unexpected("Failed to allocate AABB dynamic vertex buffer");
+        return std::unexpected(vbRes.error());
     }
+    aabbVertexBuffer_ = std::move(*vbRes);
     aabbVertexBufferSize_ = kInitialVertexBytes;
     core::MemoryTracker::Instance().TrackBufferAlloc(aabbVertexBufferSize_);
 
-    WGPUBufferDescriptor aabbUbDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    aabbUbDesc.size = sizeof(AabbUniforms);
-    aabbUbDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    aabbUbDesc.label = ToWgpuStringView("AABB_Uniforms");
-    aabbUniformBuffer_ = wgpuDeviceCreateBuffer(device_, &aabbUbDesc);
-    if (!aabbUniformBuffer_) {
+    auto ubRes = device_->CreateBuffer({
+        .label = "AABB_Uniforms",
+        .size = sizeof(AabbUniforms),
+        .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+    });
+    if (!ubRes) {
         Shutdown();
-        return std::unexpected("Failed to allocate AABB uniform buffer");
+        return std::unexpected(ubRes.error());
     }
+    aabbUniformBuffer_ = std::move(*ubRes);
     core::MemoryTracker::Instance().TrackBufferAlloc(sizeof(AabbUniforms));
 
-    WGPUBindGroupEntry aabbBgEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-    aabbBgEntry.binding = 0;
-    aabbBgEntry.buffer = aabbUniformBuffer_;
-    aabbBgEntry.offset = 0;
-    aabbBgEntry.size = sizeof(AabbUniforms);
-
-    WGPUBindGroupDescriptor aabbBgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    aabbBgDesc.layout = aabbBindGroupLayout_;
-    aabbBgDesc.entryCount = 1;
-    aabbBgDesc.entries = &aabbBgEntry;
-    aabbBindGroup_ = wgpuDeviceCreateBindGroup(device_, &aabbBgDesc);
-    if (!aabbBindGroup_) {
+    const std::array<rhi::BindGroupEntry, 1> bgEntries{{
+        rhi::BindGroupEntry::Buffer(0, aabbUniformBuffer_.Get(), 0, sizeof(AabbUniforms)),
+    }};
+    auto bgRes = device_->CreateBindGroup({
+        .label = "AABB_BindGroup",
+        .layout = aabbBindGroupLayout_.Get(),
+        .entries = bgEntries,
+    });
+    if (!bgRes) {
         Shutdown();
-        return std::unexpected("Failed to create AABB bind group");
+        return std::unexpected(bgRes.error());
     }
+    aabbBindGroup_ = std::move(*bgRes);
 
     BGL_LOG_INFO("AabbRenderer initialized successfully (Dynamic VBO: {} KB, LineList topology)",
                  aabbVertexBufferSize_ / 1024);
@@ -251,8 +226,9 @@ core::Result<void> AabbRenderer::Initialize(WGPUDevice device, WGPUQueue queue, 
 }
 
 void AabbRenderer::AppendAABBLines(const core::AABB& aabb, const glm::vec4& color) {
-    if (!aabb.IsValid())
+    if (!aabb.IsValid()) {
         return;
+    }
     const glm::vec3 minB{aabb.minBound};
     const glm::vec3 maxB{aabb.maxBound};
 
@@ -269,8 +245,9 @@ void AabbRenderer::AppendAABBLines(const core::AABB& aabb, const glm::vec4& colo
     }
 }
 
-void AabbRenderer::FlushAABBLines(WGPURenderPassEncoder pass, const glm::mat4& viewProj) {
-    if (!pass || !aabbPipeline_ || !aabbUniformBuffer_ || !aabbBindGroup_ || batchedAabbVertices_.empty()) {
+void AabbRenderer::FlushAABBLines(rhi::RenderPassEncoder& pass, const glm::mat4& viewProj) {
+    if (!pass || !device_ || !device_->IsValid() || !aabbPipeline_ || !aabbUniformBuffer_ || !aabbBindGroup_ ||
+        batchedAabbVertices_.empty()) {
         batchedAabbVertices_.clear();
         return;
     }
@@ -285,37 +262,40 @@ void AabbRenderer::FlushAABBLines(WGPURenderPassEncoder pass, const glm::mat4& v
             aabbVertexBuffer_.Reset();
             aabbVertexBufferSize_ = 0;
         }
-        const size_t newSize = std::max(totalNeeded * 2, size_t{512 * 1024});
-        WGPUBufferDescriptor vbDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        vbDesc.size = newSize;
-        vbDesc.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
-        vbDesc.label = ToWgpuStringView("AABB_DynamicVertexBuffer");
-        aabbVertexBuffer_.Reset(wgpuDeviceCreateBuffer(device_, &vbDesc));
-        if (!aabbVertexBuffer_) {
+        const size_t newSize{std::max(totalNeeded * 2, size_t{512 * 1024})};
+        auto vbRes = device_->CreateBuffer({
+            .label = "AABB_DynamicVertexBuffer",
+            .size = newSize,
+            .usage = rhi::BufferUsage::Vertex | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+        });
+        if (!vbRes) {
             batchedAabbVertices_.clear();
             return;
         }
+        aabbVertexBuffer_ = std::move(*vbRes);
         aabbVertexBufferSize_ = newSize;
         core::MemoryTracker::Instance().TrackBufferAlloc(aabbVertexBufferSize_);
         writeOffset = 0;
     }
 
-    wgpuQueueWriteBuffer(queue_, aabbVertexBuffer_, writeOffset, batchedAabbVertices_.data(), requiredBytes);
+    device_->WriteBuffer(aabbVertexBuffer_.Get(),
+                         std::span<const AabbVertex>{batchedAabbVertices_.data(), batchedAabbVertices_.size()},
+                         writeOffset);
 
     AabbUniforms uniforms{};
     uniforms.viewProj = viewProj;
-    wgpuQueueWriteBuffer(queue_, aabbUniformBuffer_, 0, &uniforms, sizeof(uniforms));
+    device_->WriteBufferValue(aabbUniformBuffer_.Get(), uniforms, 0);
 
-    wgpuRenderPassEncoderSetPipeline(pass, aabbPipeline_);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, aabbBindGroup_, 0, nullptr);
-    wgpuRenderPassEncoderSetVertexBuffer(pass, 0, aabbVertexBuffer_, writeOffset, requiredBytes);
-    wgpuRenderPassEncoderDraw(pass, static_cast<uint32_t>(batchedAabbVertices_.size()), 1, 0, 0);
+    pass.SetPipeline(aabbPipeline_.Get());
+    pass.SetBindGroup(0, aabbBindGroup_.Get());
+    pass.SetVertexBuffer(0, aabbVertexBuffer_.Get(), writeOffset, requiredBytes);
+    pass.Draw(static_cast<uint32_t>(batchedAabbVertices_.size()), 1, 0, 0);
 
     aabbFrameByteOffset_ = (writeOffset + requiredBytes + 255u) & ~size_t{255u};
     batchedAabbVertices_.clear();
 }
 
-void AabbRenderer::RenderAABB(WGPURenderPassEncoder pass, const core::AABB& aabb, const glm::mat4& viewProj,
+void AabbRenderer::RenderAABB(rhi::RenderPassEncoder& pass, const core::AABB& aabb, const glm::mat4& viewProj,
                               const glm::vec4& color) {
     AppendAABBLines(aabb, color);
     FlushAABBLines(pass, viewProj);

@@ -1,12 +1,13 @@
 /**
  * @file Application.cpp
- * @brief Core application loop, SDL2 window management, WebGPU pipeline and scene orchestration.
+ * @brief Core application loop, SDL2 window management, RHI pipeline and scene orchestration.
  */
 #include "viewer/Application.hpp"
 #include "core/Log.hpp"
 #include "core/MemoryTracker.hpp"
 #include "core/NetworkFetcher.hpp"
 #include "core/Version.hpp"
+#include "engine/InputBackend.hpp"
 #include "gpu/ShaderManager.hpp"
 #include <algorithm>
 #include <array>
@@ -32,6 +33,9 @@ core::Result<void> Application::Initialize(const ApplicationConfig& config) {
     engine::EngineCoreConfig coreConfig{};
     coreConfig.width = config.width;
     coreConfig.height = config.height;
+    coreConfig.backend = config.backend;
+    coreConfig.headless = config.headless;
+    coreConfig.enableValidation = config.enableValidation;
     if (auto res = EngineCore::Initialize(coreConfig); !res) {
         return res;
     }
@@ -58,18 +62,26 @@ core::Result<void> Application::Initialize(const ApplicationConfig& config) {
 
     skybox_.SetEnabled(config.enableSkybox);
 
-    if (auto res = debugOverlay_.Initialize(gpuContext_.GetDevice(), gpuContext_.GetQueue(),
-                                            gpuContext_.GetPreferredFormat(), 1);
-        !res) {
-        BGL_LOG_WARN("Could not initialize Debug Overlay: {}", res.error());
-    }
-    debugOverlay_.SetVisible(config.enableDebugOverlay);
+    showHudOverlay_ = config.enableDebugOverlay;
 
-    if (auto res = settingsUi_.Initialize(gpuContext_.GetDevice(), gpuContext_.GetQueue(),
-                                          gpuContext_.GetPreferredFormat(), 1);
-        !res) {
-        BGL_LOG_WARN("Could not initialize ImmediateUI: {}", res.error());
+    if (auto res = settingsUi_.Initialize(gpuContext_.GetDevicePtr(), gpuContext_.GetPreferredFormat(), 1); !res) {
+        BGL_LOG_WARN("Could not initialize UiContext: {}", res.error());
     }
+#if defined(BGL_PLATFORM_NATIVE)
+    settingsUi_.SetClipboardCallbacks(
+        []() -> std::string {
+            std::string out{};
+            if (char* clip{SDL_GetClipboardText()}) {
+                out = clip;
+                SDL_free(clip);
+            }
+            return out;
+        },
+        [](std::string_view text) {
+            const std::string copy{text};
+            SDL_SetClipboardText(copy.c_str());
+        });
+#endif
     switch (scene::TextureDecoder::GetDefaultKtxTarget()) {
     case scene::KtxTranscodeTarget::Bc7:
         selectedKtxOption_ = 1;
@@ -85,6 +97,7 @@ core::Result<void> Application::Initialize(const ApplicationConfig& config) {
         selectedKtxOption_ = 4;
         break;
     }
+    BuildSettingsUI();
 
     // Resolve model asset path from config or auto-detect Sponza.glb (primary) / ToyCar.glb (fallback)
     std::string assetPathToLoad{config.assetPath};
@@ -103,6 +116,7 @@ core::Result<void> Application::Initialize(const ApplicationConfig& config) {
     if (!assetPathToLoad.empty()) {
         if (auto loadRes = LoadSceneFromUri(assetPathToLoad); !loadRes) {
             BGL_LOG_WARN("Could not load '{}': {}", assetPathToLoad, loadRes.error());
+            NotifyError("Asset Load Failed", std::format("Could not load '{}'", assetPathToLoad), loadRes.error());
         }
     }
 
@@ -113,12 +127,12 @@ void Application::Update(float deltaTime) {
     if (!running_)
         return;
 
-    const float safeDt = (std::isfinite(deltaTime) && deltaTime > 0.0f) ? deltaTime : 0.016f;
-    const float clampedDelta = std::clamp(safeDt, 0.0005f, 0.25f);
+    const float safeDt{(std::isfinite(deltaTime) && deltaTime > 0.0f) ? deltaTime : 0.016f};
+    const float clampedDelta{std::clamp(safeDt, 0.0005f, 0.25f)};
     fpsSampleTimer_ += clampedDelta;
     if (fpsSampleTimer_ >= 0.06f) {
         fpsSampleTimer_ = 0.0f;
-        const float instFps = std::clamp(1.0f / std::max(safeDt, 1e-4f), 1.0f, 360.0f);
+        const float instFps{std::clamp(1.0f / std::max(safeDt, 1e-4f), 1.0f, 360.0f)};
         if (fpsHistoryCount_ < fpsHistory_.size()) {
             fpsHistory_[fpsHistoryCount_++] = instFps;
         } else {
@@ -127,23 +141,22 @@ void Application::Update(float deltaTime) {
         }
     }
 
-    uiInput_.mousePressed = false;
-    uiInput_.mouseReleased = false;
-    uiInput_.wheelDelta = 0.0f;
-    bool pendingPick = false;
-    float pickX = 0.0f;
-    float pickY = 0.0f;
-    float orbitDx = 0.0f;
-    float orbitDy = 0.0f;
-    float panDx = 0.0f;
-    float panDy = 0.0f;
-    float wheelDelta = 0.0f;
+    uiInput_.BeginFrame();
+    bool pendingPick{false};
+    float pickX{0.0f};
+    float pickY{0.0f};
+    float orbitDx{0.0f};
+    float orbitDy{0.0f};
+    float panDx{0.0f};
+    float panDy{0.0f};
+    float wheelDelta{0.0f};
     std::string pendingDropUri{};
 
 #if defined(BGL_PLATFORM_NATIVE)
     if (nativeWindow_) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
+            engine::FeedUiSdlEvent(event, uiInput_);
             if (event.type == SDL_QUIT) {
                 running_ = false;
                 return;
@@ -152,37 +165,22 @@ void Application::Update(float deltaTime) {
                     gpuContext_.Resize(static_cast<uint32_t>(event.window.data1),
                                        static_cast<uint32_t>(event.window.data2));
                     pipelineManager_.GetPostProcessPass().InvalidateBindGroup();
-                } else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
-                    uiInput_.mouseDown = false;
                 }
             } else if (event.type == SDL_KEYDOWN) {
-                HandleKeyDown(event.key.keysym.sym, event.key.keysym.mod);
-                if (!running_) {
-                    return;
+                if (!settingsUi_.WantsKeyboard()) {
+                    HandleKeyDown(event.key.keysym.sym, event.key.keysym.mod);
+                    if (!running_) {
+                        return;
+                    }
                 }
             } else if (event.type == SDL_MOUSEBUTTONDOWN) {
-                uiInput_.mouseX = static_cast<float>(event.button.x);
-                uiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    uiInput_.mouseDown = true;
-                    uiInput_.mousePressed = true;
-                }
                 if (event.button.button == SDL_BUTTON_MIDDLE ||
                     (event.button.button == SDL_BUTTON_LEFT && event.button.clicks == 2)) {
                     pendingPick = true;
                     pickX = static_cast<float>(event.button.x);
                     pickY = static_cast<float>(event.button.y);
                 }
-            } else if (event.type == SDL_MOUSEBUTTONUP) {
-                uiInput_.mouseX = static_cast<float>(event.button.x);
-                uiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    uiInput_.mouseDown = false;
-                    uiInput_.mouseReleased = true;
-                }
             } else if (event.type == SDL_MOUSEMOTION) {
-                uiInput_.mouseX = static_cast<float>(event.motion.x);
-                uiInput_.mouseY = static_cast<float>(event.motion.y);
                 if (event.motion.state & SDL_BUTTON_LMASK) {
                     orbitDx += static_cast<float>(event.motion.xrel);
                     orbitDy += static_cast<float>(event.motion.yrel);
@@ -213,8 +211,8 @@ void Application::Update(float deltaTime) {
     }
 
     const Uint8* keyState = SDL_GetKeyboardState(nullptr);
-    if (keyState) {
-        const float moveSpeed = std::max(camera_.GetDistance() * 1.5f, 1.0f) * clampedDelta;
+    if (keyState && !settingsUi_.WantsKeyboard()) {
+        const float moveSpeed{std::max(camera_.GetDistance() * 1.5f, 1.0f) * clampedDelta};
         if (keyState[SDL_SCANCODE_W] || keyState[SDL_SCANCODE_UP]) {
             camera_.MoveForward(moveSpeed);
         }
@@ -231,7 +229,7 @@ void Application::Update(float deltaTime) {
 #endif
 
     gamepad_.Update(clampedDelta);
-    const auto& gp = gamepad_.GetState();
+    const auto& gp{gamepad_.GetState()};
 
     if (gp.connected) {
         if (camera_.GetMode() == core::CameraMode::Fly) {
@@ -265,7 +263,7 @@ void Application::Update(float deltaTime) {
     UpdateSimulation(clampedDelta);
 
     // Collect telemetry stats for the in-engine debug HUD overlay
-    ui::OverlayStats& stats{cachedOverlayStats_};
+    HudTelemetryStats& stats{cachedOverlayStats_};
     stats.deltaTime = safeDt;
     stats.cameraPos = camera_.GetPosition();
     stats.cameraTarget = camera_.GetTarget();
@@ -299,11 +297,12 @@ void Application::Update(float deltaTime) {
         memTelemetryTimer_ = 0.0f;
         cachedMemTelemetry_ = core::MemoryTracker::Instance().Query();
     }
-    const auto& memTelemetry = cachedMemTelemetry_;
+    const auto& memTelemetry{cachedMemTelemetry_};
+    stats.backendName.assign(core::GetBackendTypeName(gpuContext_.GetBackendType()));
     stats.sampleCount = gpuContext_.GetSampleCount();
     stats.residentRamBytes = memTelemetry.residentRamBytes;
-    size_t vramBytes = memTelemetry.TotalGpuBytes();
-    size_t textureVramBytes = 0;
+    size_t vramBytes{memTelemetry.TotalGpuBytes()};
+    size_t textureVramBytes{0};
     if (activeScene_) {
         for (const auto& tex : activeScene_->gpuTextures) {
             const size_t texBytes = (tex.vramBytes > 0)
@@ -316,8 +315,8 @@ void Application::Update(float deltaTime) {
     }
     // Offscreen HDR + Depth render targets allocated in gpu::Context are not registered via MemoryTracker;
     // ShadowPass depth, geometry/skin/morph/ring/instance/UI buffers are already counted in TotalGpuBytes().
-    const size_t pxCount = static_cast<size_t>(gpuContext_.GetWidth()) * static_cast<size_t>(gpuContext_.GetHeight());
-    const size_t msaaSamples = static_cast<size_t>(std::max<uint32_t>(1u, gpuContext_.GetSampleCount()));
+    const size_t pxCount{static_cast<size_t>(gpuContext_.GetWidth()) * static_cast<size_t>(gpuContext_.GetHeight())};
+    const size_t msaaSamples{static_cast<size_t>(std::max<uint32_t>(1u, gpuContext_.GetSampleCount()))};
     vramBytes += pxCount * 8u; // HDR single-sampled resolve target (RGBA16Float)
     if (msaaSamples > 1u) {
         vramBytes += pxCount * 8u * msaaSamples; // HDR MSAA color target
@@ -327,10 +326,51 @@ void Application::Update(float deltaTime) {
     lastVramBytes_ = vramBytes;
     lastTextureVramBytes_ = textureVramBytes;
 
-    // Immediate Mode Settings UI & Mouse/Wheel Event Consumption (blocks 3D camera/picking when interacting with UI)
-    uiInput_.wheelDelta = wheelDelta;
-    UpdateSettingsUI();
-    uiInput_.wheelDelta = 0.0f;
+    // Retained Settings UI & Mouse/Wheel Event Consumption (blocks 3D camera/picking when interacting with UI)
+    SyncSettingsUI();
+#if defined(BGL_PLATFORM_NATIVE)
+    {
+        const bool wantTextInput{settingsUi_.HasFocusedTextInput()};
+        if (wantTextInput != SDL_IsTextInputActive()) {
+            if (wantTextInput) {
+                SDL_StartTextInput();
+            } else {
+                SDL_StopTextInput();
+            }
+        }
+        static ui::UiCursor sLastCursor{ui::UiCursor::Arrow};
+        static SDL_Cursor* sCursors[4]{nullptr, nullptr, nullptr, nullptr};
+        const ui::UiCursor desired{settingsUi_.DesiredCursor()};
+        if (desired != sLastCursor) {
+            sLastCursor = desired;
+            const size_t idx{static_cast<size_t>(desired)};
+            if (idx < 4u) {
+                if (!sCursors[idx]) {
+                    SDL_SystemCursor sys{SDL_SYSTEM_CURSOR_ARROW};
+                    switch (desired) {
+                    case ui::UiCursor::Hand:
+                        sys = SDL_SYSTEM_CURSOR_HAND;
+                        break;
+                    case ui::UiCursor::IBeam:
+                        sys = SDL_SYSTEM_CURSOR_IBEAM;
+                        break;
+                    case ui::UiCursor::ResizeNWSE:
+                        sys = SDL_SYSTEM_CURSOR_SIZENWSE;
+                        break;
+                    case ui::UiCursor::Arrow:
+                    default:
+                        sys = SDL_SYSTEM_CURSOR_ARROW;
+                        break;
+                    }
+                    sCursors[idx] = SDL_CreateSystemCursor(sys);
+                }
+                if (sCursors[idx]) {
+                    SDL_SetCursor(sCursors[idx]);
+                }
+            }
+        }
+    }
+#endif
     if (!settingsUi_.WantsMouse()) {
         if (pendingPick) {
             PickNodeAt(pickX, pickY, static_cast<float>(gpuContext_.GetWidth()),
@@ -351,7 +391,7 @@ void Application::Update(float deltaTime) {
     stats.isDualSense = gp.isDualSense;
     stats.gamepadName.assign(gp.deviceName);
 
-    const auto rtStats = pipelineManager_.GetRtPassStats();
+    const auto rtStats{pipelineManager_.GetRtPassStats()};
     stats.rtSupported = pipelineManager_.IsDesktopRayTracingSupported();
     stats.rtActive = rtStats.active;
     stats.rtShadowsActive = pipelineManager_.IsRtShadowsActive();
@@ -374,22 +414,20 @@ void Application::Update(float deltaTime) {
         stats.occludedPrimitives = 0;
     }
 
-    debugOverlay_.Update(safeDt, stats);
+    (void)0;
 }
 
 void Application::OnSceneActivated(std::string_view sourceUri) {
     SyncModelSelectionFromUri(sourceUri);
+    RebuildSceneHierarchyUI();
 }
 
 void Application::OnPrepareOverlay() {
     settingsUi_.SetBackdropTextureView(pipelineManager_.GetUiBackdropView());
 }
 
-void Application::OnRenderOverlay(WGPURenderPassEncoder swapchainPass) {
-    debugOverlay_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
-    if (showSettingsUi_) {
-        settingsUi_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
-    }
+void Application::OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) {
+    settingsUi_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
 }
 
 void Application::Shutdown() {
@@ -399,7 +437,6 @@ void Application::Shutdown() {
 void Application::ShutdownImpl() {
     CancelPendingSceneLoads();
     settingsUi_.Shutdown();
-    debugOverlay_.Shutdown();
     EngineCore::Shutdown();
 }
 

@@ -1,6 +1,6 @@
 /**
  * @file SpriteRenderer.hpp
- * @brief Batched WebGPU renderer for 2D screen sprites and depth-sorted 3D camera-facing HDR billboards.
+ * @brief Batched RHI renderer for 2D screen sprites and depth-sorted 3D camera-facing HDR billboards.
  */
 #ifndef BGL_GPU_SPRITERENDERER_HPP
 #define BGL_GPU_SPRITERENDERER_HPP
@@ -8,12 +8,14 @@
 #include "core/Sprite.hpp"
 #include "core/Types.hpp"
 #include "gpu/Handle.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <memory>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::gpu {
 
@@ -42,7 +44,7 @@ static_assert(sizeof(SpriteVertex) == 36, "SpriteVertex must be 36 bytes");
 
 /**
  * @class SpriteRenderer
- * @brief Manages WebGPU pipelines, texture caching, sorting, and batched submission for `core::Sprite`
+ * @brief Manages RHI pipelines, texture caching, sorting, and batched submission for `core::Sprite`
  *        (2D swapchain pass) and `core::Billboard` (3D HDR MSAA transparent pass).
  */
 class SpriteRenderer {
@@ -58,9 +60,8 @@ public:
     /**
      * @brief Initializes shader pipelines, samplers, fallback 1x1 white texture, and per-pass dynamic GPU buffers.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat hdrFormat,
-                                  WGPUTextureFormat swapchainFormat, uint32_t hdrSampleCount = 4,
-                                  WGPUTextureFormat depthFormat = WGPUTextureFormat_Depth24Plus);
+    core::Result<void> Initialize(rhi::Device* device, rhi::Format hdrFormat, rhi::Format swapchainFormat,
+                                  uint32_t hdrSampleCount = 4, rhi::Format depthFormat = rhi::Format::Depth24Plus);
 
     /** @brief Hot-reloads `sprite.wgsl` and recreates render pipelines. */
     core::Result<void> ReloadShader();
@@ -77,13 +78,13 @@ public:
     /**
      * @brief Builds, depth-sorts, and draws all queued 3D billboards inside the active MSAA HDR transparent pass.
      */
-    void Render3D(WGPURenderPassEncoder hdrTransparentPass, const glm::mat4& viewProj, const glm::vec3& cameraPos,
+    void Render3D(rhi::RenderPassEncoder& hdrTransparentPass, const glm::mat4& viewProj, const glm::vec3& cameraPos,
                   const glm::mat4& viewMatrix);
 
     /**
      * @brief Builds, layer-sorts, and draws all queued 2D sprites inside the active 1x swapchain pass.
      */
-    void Render2D(WGPURenderPassEncoder swapchainPass, uint32_t viewportWidth, uint32_t viewportHeight);
+    void Render2D(rhi::RenderPassEncoder& swapchainPass, uint32_t viewportWidth, uint32_t viewportHeight);
 
     /** @brief Clears queued per-frame sprite/billboard submission lists and prunes expired cached textures. */
     void ResetFrame() noexcept;
@@ -131,32 +132,30 @@ private:
     };
 
     struct DrawBatch {
-        WGPURenderPipeline pipeline{nullptr};
+        rhi::RenderPipelineHandle pipeline{};
         uint64_t textureKey{0};
         bool nearestFilter{false};
         uint32_t firstIndex{0};
         uint32_t indexCount{0};
     };
 
-    core::Result<void> BuildAllPipelines(WGPUShaderModule shaderModule);
-    [[nodiscard]] RenderPipelineHandle CreateSinglePipeline(WGPUShaderModule shaderModule,
-                                                            WGPUTextureFormat colorFormat, uint32_t sampleCount,
-                                                            bool useDepth, bool depthTest, core::SpriteBlendMode blend,
-                                                            const char* label);
-    core::Result<void> CreatePassUniformBuffer(PassBuffers& pass, const char* label);
+    core::Result<void> BuildAllPipelines(rhi::ShaderHandle shaderModule);
+    [[nodiscard]] RenderPipelineHandle CreateSinglePipeline(rhi::ShaderHandle shaderModule, rhi::Format colorFormat,
+                                                            uint32_t sampleCount, bool useDepth, bool depthTest,
+                                                            core::SpriteBlendMode blend, std::string_view label);
+    core::Result<void> CreatePassUniformBuffer(PassBuffers& pass, std::string_view label);
     bool EnsurePassGeometryCapacity(PassBuffers& pass, size_t vertexCount, size_t indexCount);
-    WGPUBindGroup ResolveTextureBindGroup(const std::shared_ptr<const core::SpriteTexture>& tex);
-    void EmitBatches(WGPURenderPassEncoder pass, const PassBuffers& gpuBufs, const std::vector<SpriteVertex>& verts,
+    rhi::BindGroupHandle ResolveTextureBindGroup(const std::shared_ptr<const core::SpriteTexture>& tex);
+    void EmitBatches(rhi::RenderPassEncoder& pass, const PassBuffers& gpuBufs, const std::vector<SpriteVertex>& verts,
                      const std::vector<uint32_t>& idxs, const SpriteUniforms& uboData,
                      const std::vector<DrawBatch>& batches);
     void PruneExpiredTextures() noexcept;
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUTextureFormat hdrFormat_{WGPUTextureFormat_RGBA16Float};
-    WGPUTextureFormat swapchainFormat_{WGPUTextureFormat_BGRA8Unorm};
+    rhi::Device* device_{nullptr};
+    rhi::Format hdrFormat_{rhi::Format::RGBA16Float};
+    rhi::Format swapchainFormat_{rhi::Format::BGRA8Unorm};
     uint32_t hdrSampleCount_{4};
-    WGPUTextureFormat depthFormat_{WGPUTextureFormat_Depth24Plus};
+    rhi::Format depthFormat_{rhi::Format::Depth24Plus};
     bool gpuInitialized_{false};
 
     BindGroupLayoutHandle uboBgl_{};

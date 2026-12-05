@@ -9,8 +9,13 @@
  */
 
 /**
- * @defgroup bgl_gpu WebGPU Backend, Ray Tracing & Post-Processing (`libbgl_gpu`)
- * @brief Hardware WebGPU context, 4x MSAA split render passes, clustered Forward+ PBR pipelines, IBL compute generation, shadows, Desktop 2-level BVH Hybrid Ray Tracing & Path Tracer, batched sprites/billboards, and HDR post-processing suite.
+ * @defgroup bgl_rhi Render Hardware Interface (`libbgl_rhi`)
+ * @brief Backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`) with generational 64-bit value handles, `Unique<H>` RAII wrappers, zero-virtual-overhead PMR command recording, and runtime-selectable native Vulkan 1.3 (`vulkan.hpp` + VMA) and WebGPU (`wgpu-native`) backends.
+ */
+
+/**
+ * @defgroup bgl_gpu GPU Render Passes, Ray Tracing & Post-Processing (`libbgl_gpu`)
+ * @brief Hardware RHI context, 4x MSAA split render passes, clustered Forward+ PBR pipelines, IBL compute generation, shadows, Desktop 2-level BVH Hybrid Ray Tracing & Path Tracer, batched sprites/billboards, and HDR post-processing suite.
  */
 
 /**
@@ -19,13 +24,8 @@
  */
 
 /**
- * @defgroup bgl_text Unicode Text Shaping & Atlas (`libbgl_text`)
- * @brief HarfBuzz Unicode shaping, FreeType 2 glyph rasterization, embedded Liberation Mono fallback, and batched 2D GPU text rendering.
- */
-
-/**
- * @defgroup bgl_ui SDF Custom UI Studio & HUD (`libbgl_ui`)
- * @brief Single-batch 2D analytical SDF immediate-mode UI studio with frosted glassmorphic backdrop sampling and telemetry overlay.
+ * @defgroup bgl_ui SDF Custom UI Studio, Font Engine & HUD (`libbgl_ui`)
+ * @brief Retained-mode 2D analytical SDF UI tree (`UiContext`, `UiWidget`), FreeType2/HarfBuzz/fontconfig font engine (`UiFontLibrary`, `UiFontAtlas`, `UiTextShaper`), frosted glassmorphic backdrop sampling, dialogs, and telemetry HUD.
  */
 
 /**
@@ -60,9 +60,15 @@
  */
 
 /**
+ * @namespace bgl::rhi
+ * @ingroup bgl_rhi
+ * @brief Backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, `RenderPassEncoder`, `ComputePassEncoder`, generational `Handle<Tag>`, `Unique<H>`, and runtime-switchable Vulkan 1.3 / WebGPU backends).
+ */
+
+/**
  * @namespace bgl::gpu
  * @ingroup bgl_gpu
- * @brief Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing & Path Tracer, sprite/billboard rendering, shader preprocessing, and GPU compute culling/picking.
+ * @brief RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing & Path Tracer, sprite/billboard rendering, WGSL/SPIR-V `#embed` shader manager, and GPU compute culling/picking.
  */
 
 /**
@@ -72,15 +78,9 @@
  */
 
 /**
- * @namespace bgl::text
- * @ingroup bgl_text
- * @brief FreeType 2 rasterizer, Dynamic RGBA8 font atlas, HarfBuzz shaper, embedded fallback font, and 2D text renderer.
- */
-
-/**
  * @namespace bgl::ui
  * @ingroup bgl_ui
- * @brief Immediate-mode SDF studio widgets, scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD.
+ * @brief Retained-mode SDF studio widgets (`UiContext`, `UiWidget`), FreeType2/HarfBuzz font & atlas subsystem (`bgl::ui::font`), tabs, dialogs, toasts, and telemetry HUD.
  */
 
 /**
@@ -98,7 +98,7 @@
 /**
  * @namespace bgl::gui
  * @ingroup bgl_engine
- * @brief Immediate-mode SDF UI helpers (`Begin`/`End`, panels/containers/groups, controls, ID/disabled scoping, hover/tooltips, modals, loading screens, and fonts).
+ * @brief Persistent retained-mode SDF UI SDK (`Widget`, `CreateWindow`/`CreatePanel`/`CreateBadge`, containers/groups, controls, tooltips, modals, loading screens, and fonts).
  */
 
 /**

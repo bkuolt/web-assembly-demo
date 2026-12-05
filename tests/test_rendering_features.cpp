@@ -39,7 +39,7 @@
 #include "scene/RayPicker.hpp"
 #include "scene/Scene.hpp"
 #include "scene/TextureDecoder.hpp"
-#include "ui/ImmediateUI.hpp"
+#include "ui/UiContext.hpp"
 #include "viewer/Application.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -150,7 +150,7 @@ TEST(RenderingFeaturesTest, BumpMappingDegenerateUVFallbackProducesOrthonormalBa
         glm::vec3 T(v.tangent);
         EXPECT_NEAR(glm::length(T), 1.0f, 1e-4f);
         EXPECT_NEAR(glm::dot(T, v.normal), 0.0f, 1e-4f);
-        glm::vec3 B = glm::cross(v.normal, T) * v.tangent.w;
+        glm::vec3 B{glm::cross(v.normal, T) * v.tangent.w};
         EXPECT_NEAR(glm::length(B), 1.0f, 1e-4f);
     }
 }
@@ -202,17 +202,17 @@ TEST(RenderingFeaturesTest, MipmapLevelCountForStandardAndNonPowerOfTwoTextures)
 }
 
 TEST(RenderingFeaturesTest, MipmapFullPyramidGenerationPreservesAverageColor) {
-    uint32_t w = 8;
-    uint32_t h = 8;
-    uint32_t levels = gpu::PipelineManager::CalculateMipLevels(w, h);
+    uint32_t w{8};
+    uint32_t h{8};
+    uint32_t levels{gpu::PipelineManager::CalculateMipLevels(w, h)};
     EXPECT_EQ(levels, 4u); // 8x8, 4x4, 2x2, 1x1
 
     // Create a checkerboard of two colors: (200, 100, 50, 255) and (100, 200, 150, 255)
     // Exact mean across all texels is (150, 150, 100, 255)
     std::vector<uint8_t> currentMip(w * h * 4);
-    for (uint32_t y = 0; y < h; ++y) {
-        for (uint32_t x = 0; x < w; ++x) {
-            size_t idx = (y * w + x) * 4;
+    for (uint32_t y{0}; y < h; ++y) {
+        for (uint32_t x{0}; x < w; ++x) {
+            size_t idx{(y * w + x) * 4};
             bool even = ((x + y) % 2) == 0;
             currentMip[idx + 0] = even ? 200 : 100;
             currentMip[idx + 1] = even ? 100 : 200;
@@ -243,9 +243,9 @@ TEST(RenderingFeaturesTest, NormalMapMipDownsamplingMaintainsUnitLengthVectors) 
     // 4x4 normal map with strongly varying tangent-space normals
     uint32_t w = 4, h = 4;
     std::vector<uint8_t> normalMip0(w * h * 4);
-    for (uint32_t i = 0; i < w * h; ++i) {
-        float angle = static_cast<float>(i) * 0.7f;
-        glm::vec3 n = glm::normalize(glm::vec3(std::cos(angle) * 0.8f, std::sin(angle) * 0.8f, 0.6f));
+    for (uint32_t i{0}; i < w * h; ++i) {
+        float angle{static_cast<float>(i) * 0.7f};
+        glm::vec3 n{glm::normalize(glm::vec3(std::cos(angle) * 0.8f, std::sin(angle) * 0.8f, 0.6f))};
         normalMip0[i * 4 + 0] = static_cast<uint8_t>(std::clamp((n.x * 0.5f + 0.5f) * 255.0f, 0.0f, 255.0f));
         normalMip0[i * 4 + 1] = static_cast<uint8_t>(std::clamp((n.y * 0.5f + 0.5f) * 255.0f, 0.0f, 255.0f));
         normalMip0[i * 4 + 2] = static_cast<uint8_t>(std::clamp((n.z * 0.5f + 0.5f) * 255.0f, 0.0f, 255.0f));
@@ -255,7 +255,7 @@ TEST(RenderingFeaturesTest, NormalMapMipDownsamplingMaintainsUnitLengthVectors) 
     auto normalMip1{gpu::PipelineManager::GenerateNextMipLevel(std::span<const uint8_t>{normalMip0}, 4, 4, 2, 2, true)};
     ASSERT_EQ(normalMip1.size(), 2u * 2u * 4u);
 
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i{0}; i < 4; ++i) {
         glm::vec3 decoded((static_cast<float>(normalMip1[i * 4 + 0]) / 255.0f) * 2.0f - 1.0f,
                           (static_cast<float>(normalMip1[i * 4 + 1]) / 255.0f) * 2.0f - 1.0f,
                           (static_cast<float>(normalMip1[i * 4 + 2]) / 255.0f) * 2.0f - 1.0f);
@@ -274,15 +274,15 @@ TEST(RenderingFeaturesTest, ShadowMatrixEnclosesAllEightSceneCornersAndOrdersDep
     sceneAABB.Expand(glm::vec3(-15.0f, -2.0f, -9.5f));
     sceneAABB.Expand(glm::vec3(14.5f, 12.0f, 9.0f));
 
-    glm::vec3 sunDir = glm::normalize(glm::vec3(0.35f, 1.0f, 0.25f));
-    glm::mat4 lightVP = gpu::PipelineManager::ComputeDirectionalLightMatrix(sceneAABB, sunDir);
+    glm::vec3 sunDir{glm::normalize(glm::vec3(0.35f, 1.0f, 0.25f))};
+    glm::mat4 lightVP{gpu::PipelineManager::ComputeDirectionalLightMatrix(sceneAABB, sunDir)};
 
     // Check all 8 corners of the scene AABB map strictly inside [-1, 1]^2 x [0, 1]
-    for (int mask = 0; mask < 8; ++mask) {
+    for (int mask{0}; mask < 8; ++mask) {
         glm::vec3 corner((mask & 1) ? sceneAABB.maxBound.x : sceneAABB.minBound.x,
                          (mask & 2) ? sceneAABB.maxBound.y : sceneAABB.minBound.y,
                          (mask & 4) ? sceneAABB.maxBound.z : sceneAABB.minBound.z);
-        glm::vec4 clip = lightVP * glm::vec4(corner, 1.0f);
+        glm::vec4 clip{lightVP * glm::vec4(corner, 1.0f)};
         ASSERT_NEAR(clip.w, 1.0f, 1e-5f); // Orthographic projection has w == 1
         EXPECT_GE(clip.x, -1.0f);
         EXPECT_LE(clip.x, 1.0f);
@@ -293,19 +293,19 @@ TEST(RenderingFeaturesTest, ShadowMatrixEnclosesAllEightSceneCornersAndOrdersDep
     }
 
     // Verify depth ordering: an occluder shifted toward the sun has smaller Z depth than the receiver at scene center
-    glm::vec3 receiver = sceneAABB.Center();
-    glm::vec3 occluder = receiver + sunDir * 3.0f;
-    float receiverDepth = (lightVP * glm::vec4(receiver, 1.0f)).z;
-    float occluderDepth = (lightVP * glm::vec4(occluder, 1.0f)).z;
+    glm::vec3 receiver{sceneAABB.Center()};
+    glm::vec3 occluder{receiver + sunDir * 3.0f};
+    float receiverDepth{(lightVP * glm::vec4(receiver, 1.0f)).z};
+    float occluderDepth{(lightVP * glm::vec4(occluder, 1.0f)).z};
     EXPECT_LT(occluderDepth, receiverDepth);
 }
 
 TEST(RenderingFeaturesTest, ShadowMatrixHandlesEmptyAABBAndVerticalSunDirection) {
     // 1. Uninitialized/inverted default AABB
     core::AABB emptyBox;
-    glm::mat4 matEmpty = gpu::PipelineManager::ComputeDirectionalLightMatrix(emptyBox, glm::vec3(0.0f, 1.0f, 0.0f));
-    for (int c = 0; c < 4; ++c) {
-        for (int r = 0; r < 4; ++r) {
+    glm::mat4 matEmpty{gpu::PipelineManager::ComputeDirectionalLightMatrix(emptyBox, glm::vec3(0.0f, 1.0f, 0.0f))};
+    for (int c{0}; c < 4; ++c) {
+        for (int r{0}; r < 4; ++r) {
             EXPECT_FALSE(std::isnan(matEmpty[c][r]) || std::isinf(matEmpty[c][r]));
         }
     }
@@ -314,8 +314,8 @@ TEST(RenderingFeaturesTest, ShadowMatrixHandlesEmptyAABBAndVerticalSunDirection)
     core::AABB validBox;
     validBox.Expand(glm::vec3(-5.0f));
     validBox.Expand(glm::vec3(5.0f));
-    glm::mat4 matZenith = gpu::PipelineManager::ComputeDirectionalLightMatrix(validBox, glm::vec3(0.0f, 1.0f, 0.0f));
-    glm::vec4 originClip = matZenith * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    glm::mat4 matZenith{gpu::PipelineManager::ComputeDirectionalLightMatrix(validBox, glm::vec3(0.0f, 1.0f, 0.0f))};
+    glm::vec4 originClip{matZenith * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f)};
     EXPECT_NEAR(originClip.x, 0.0f, 1e-4f);
     EXPECT_NEAR(originClip.y, 0.0f, 1e-4f);
     EXPECT_GE(originClip.z, 0.0f);
@@ -327,18 +327,18 @@ TEST(RenderingFeaturesTest, ShadowMatrixHandlesEmptyAABBAndVerticalSunDirection)
 // ============================================================================
 
 TEST(RenderingFeaturesTest, EnvCubemapSkyVsGroundAndRoughnessFiltering) {
-    glm::vec3 sunDir = glm::normalize(glm::vec3(0.35f, 1.0f, 0.25f));
+    glm::vec3 sunDir{glm::normalize(glm::vec3(0.35f, 1.0f, 0.25f))};
 
     // Face 2 is +Y (Sky Zenith), Face 3 is -Y (Ground Nadir)
-    auto skyFace = gpu::PipelineManager::GenerateEnvCubemapFaceMip(2, 16, 0.0f, sunDir);
-    auto groundFace = gpu::PipelineManager::GenerateEnvCubemapFaceMip(3, 16, 0.0f, sunDir);
+    auto skyFace{gpu::PipelineManager::GenerateEnvCubemapFaceMip(2, 16, 0.0f, sunDir)};
+    auto groundFace{gpu::PipelineManager::GenerateEnvCubemapFaceMip(3, 16, 0.0f, sunDir)};
     ASSERT_EQ(skyFace.size(), 16u * 16u * 4u);
     ASSERT_EQ(groundFace.size(), 16u * 16u * 4u);
 
     // Compute average blue channel intensity on +Y (sky) vs -Y (ground)
-    double skyBlueSum = 0.0;
-    double groundBlueSum = 0.0;
-    for (size_t i = 0; i < 16 * 16; ++i) {
+    double skyBlueSum{0.0};
+    double groundBlueSum{0.0};
+    for (size_t i{0}; i < 16 * 16; ++i) {
         skyBlueSum += skyFace[i * 4 + 2];
         groundBlueSum += groundFace[i * 4 + 2];
     }
@@ -636,7 +636,7 @@ TEST(RenderingFeaturesTest, NetworkFetcherDataUriAndExternalGltfLoading) {
 // ============================================================================
 
 namespace {
-int g_dummyReleaseCount = 0;
+int g_dummyReleaseCount{0};
 struct DummyWgpuResource {
     int id{42};
 };
@@ -668,7 +668,7 @@ TEST(RenderingFeaturesTest, ModernCpp23RaiiHandleLifecycle) {
 }
 
 TEST(RenderingFeaturesTest, RayPickerHitsTranslatedAndScaledPrimitiveAABB) {
-    auto node = std::make_shared<scene::SceneNode>();
+    auto node{std::make_shared<scene::SceneNode>()};
     node->name = "TranslatedTarget";
     node->localTransform = glm::translate(glm::mat4{1.0f}, glm::vec3{50.0f, 0.0f, 0.0f});
 
@@ -698,15 +698,15 @@ TEST(RenderingFeaturesTest, RayPickerHitsTranslatedAndScaledPrimitiveAABB) {
 
 TEST(RenderingFeaturesTest, NetworkFetcherErrorHandlingAndPercentDecoding) {
     // 1. Empty URI fetch rejection
-    auto resEmpty = core::NetworkFetcher::FetchSync("");
+    auto resEmpty{core::NetworkFetcher::FetchSync("")};
     EXPECT_FALSE(resEmpty.has_value());
 
     // 2. Non-existent file path
-    auto resNonExistent = core::NetworkFetcher::FetchSync("/nonexistent/file/path/that/cannot/exist/model.glb");
+    auto resNonExistent{core::NetworkFetcher::FetchSync("/nonexistent/file/path/that/cannot/exist/model.glb")};
     EXPECT_FALSE(resNonExistent.has_value());
 
     // 3. Directory path instead of regular file
-    auto resDir = core::NetworkFetcher::FetchSync("/tmp");
+    auto resDir{core::NetworkFetcher::FetchSync("/tmp")};
     EXPECT_FALSE(resDir.has_value());
 
     // 4. Invalid base64 data URI
@@ -758,7 +758,7 @@ TEST(RenderingFeaturesTest, ClusteredForwardGridBoundsValidation) {
 
     // Passing > 32 lights must safely clamp at 32 without undefined shift behavior
     std::array<gpu::GpuPunctualLight, 40> manyLights{};
-    for (size_t i = 0; i < manyLights.size(); ++i) {
+    for (size_t i{0}; i < manyLights.size(); ++i) {
         manyLights[i].posOrDir = glm::vec4{0.0f, 1.0f, 0.0f, 0.0f};
         manyLights[i].colorInt = glm::vec4{1.0f, 1.0f, 1.0f, 10.0f};
     }
@@ -773,7 +773,7 @@ TEST(RenderingFeaturesTest, SphericalHarmonicsDiffuseReconstruction) {
         face.resize(faceSize * faceSize * 4, 1.0f); // Uniform white RGBA (1, 1, 1, 1)
     }
 
-    const auto sh = gpu::PipelineManager::ComputeSphericalHarmonicsL2(uniformFaces, faceSize);
+    const auto sh{gpu::PipelineManager::ComputeSphericalHarmonicsL2(uniformFaces, faceSize)};
     // Evaluating diffuse irradiance across multiple surface normals should yield ~1.0
     const std::array<glm::vec3, 6> testNormals{{{1.0f, 0.0f, 0.0f},
                                                 {-1.0f, 0.0f, 0.0f},
@@ -783,7 +783,7 @@ TEST(RenderingFeaturesTest, SphericalHarmonicsDiffuseReconstruction) {
                                                 {0.0f, 0.0f, -1.0f}}};
 
     for (const auto& norm : testNormals) {
-        const glm::vec3 irr = gpu::PipelineManager::EvaluateSphericalHarmonicsL2(sh, norm);
+        const glm::vec3 irr{gpu::PipelineManager::EvaluateSphericalHarmonicsL2(sh, norm)};
         EXPECT_NEAR(irr.r, 1.0f, 0.08f);
         EXPECT_NEAR(irr.g, 1.0f, 0.08f);
         EXPECT_NEAR(irr.b, 1.0f, 0.08f);
@@ -850,15 +850,15 @@ TEST(RenderingFeaturesTest, UniformBufferAlignmentAndStd140Rules) {
 }
 
 TEST(RenderingFeaturesTest, ClusteredForwardZSliceLogarithmicDistribution) {
-    constexpr float zNear = 0.1f;
-    constexpr float zFar = 500.0f;
-    constexpr uint32_t kClusterSlicesZ = 8;
+    constexpr float zNear{0.1f};
+    constexpr float zFar{500.0f};
+    constexpr uint32_t kClusterSlicesZ{8};
 
-    float previousDepth = 0.0f;
-    for (uint32_t slice = 0; slice <= kClusterSlicesZ; ++slice) {
+    float previousDepth{0.0f};
+    for (uint32_t slice{0}; slice <= kClusterSlicesZ; ++slice) {
         // Standard clustered shading logarithmic depth partition formula
-        float sliceRatio = static_cast<float>(slice) / static_cast<float>(kClusterSlicesZ);
-        float depth = zNear * std::pow(zFar / zNear, sliceRatio);
+        float sliceRatio{static_cast<float>(slice) / static_cast<float>(kClusterSlicesZ)};
+        float depth{zNear * std::pow(zFar / zNear, sliceRatio)};
 
         if (slice == 0) {
             EXPECT_NEAR(depth, zNear, 1e-4f);
@@ -880,8 +880,8 @@ TEST(RenderingFeaturesTest, SphericalHarmonicsExtremeRadiances) {
     for (auto& face : blackFaces) {
         face.resize(faceSize * faceSize * 4, 0.0f);
     }
-    const auto shBlack = gpu::PipelineManager::ComputeSphericalHarmonicsL2(blackFaces, faceSize);
-    const glm::vec3 irrBlack = gpu::PipelineManager::EvaluateSphericalHarmonicsL2(shBlack, glm::vec3(0.0f, 1.0f, 0.0f));
+    const auto shBlack{gpu::PipelineManager::ComputeSphericalHarmonicsL2(blackFaces, faceSize)};
+    const glm::vec3 irrBlack{gpu::PipelineManager::EvaluateSphericalHarmonicsL2(shBlack, glm::vec3(0.0f, 1.0f, 0.0f))};
     EXPECT_FLOAT_EQ(irrBlack.r, 0.0f);
     EXPECT_FLOAT_EQ(irrBlack.g, 0.0f);
     EXPECT_FLOAT_EQ(irrBlack.b, 0.0f);
@@ -891,8 +891,8 @@ TEST(RenderingFeaturesTest, SphericalHarmonicsExtremeRadiances) {
     for (auto& face : hdrFaces10) {
         face.resize(faceSize * faceSize * 4, 10.0f);
     }
-    const auto shHdr10 = gpu::PipelineManager::ComputeSphericalHarmonicsL2(hdrFaces10, faceSize);
-    const glm::vec3 irrHdr10 = gpu::PipelineManager::EvaluateSphericalHarmonicsL2(shHdr10, glm::vec3(0.0f, 1.0f, 0.0f));
+    const auto shHdr10{gpu::PipelineManager::ComputeSphericalHarmonicsL2(hdrFaces10, faceSize)};
+    const glm::vec3 irrHdr10{gpu::PipelineManager::EvaluateSphericalHarmonicsL2(shHdr10, glm::vec3(0.0f, 1.0f, 0.0f))};
     EXPECT_NEAR(irrHdr10.r, 10.0f, 0.8f);
     EXPECT_NEAR(irrHdr10.g, 10.0f, 0.8f);
     EXPECT_NEAR(irrHdr10.b, 10.0f, 0.8f);
@@ -902,7 +902,7 @@ TEST(RenderingFeaturesTest, SphericalHarmonicsExtremeRadiances) {
     for (auto& face : hdrFaces100) {
         face.resize(faceSize * faceSize * 4, 100.0f);
     }
-    const auto shHdr100 = gpu::PipelineManager::ComputeSphericalHarmonicsL2(hdrFaces100, faceSize);
+    const auto shHdr100{gpu::PipelineManager::ComputeSphericalHarmonicsL2(hdrFaces100, faceSize)};
     const glm::vec3 irrHdr100 =
         gpu::PipelineManager::EvaluateSphericalHarmonicsL2(shHdr100, glm::vec3(0.0f, 1.0f, 0.0f));
     EXPECT_NEAR(irrHdr100.r, 25.0f, 2.0f);
@@ -915,15 +915,15 @@ TEST(RenderingFeaturesTest, ShadowMatrixBoundingBoxContainment) {
     sceneBounds.minBound = glm::vec3(-25.0f, 0.0f, -25.0f);
     sceneBounds.maxBound = glm::vec3(25.0f, 20.0f, 25.0f);
 
-    const glm::vec3 sunDirection = glm::normalize(glm::vec3(0.4f, 0.8f, 0.3f));
-    const glm::mat4 lightVP = gpu::PipelineManager::ComputeDirectionalLightMatrix(sceneBounds, sunDirection);
+    const glm::vec3 sunDirection{glm::normalize(glm::vec3(0.4f, 0.8f, 0.3f))};
+    const glm::mat4 lightVP{gpu::PipelineManager::ComputeDirectionalLightMatrix(sceneBounds, sunDirection)};
 
     // Project all 8 corners of scene bounding box through light view-projection
     for (float x : {sceneBounds.minBound.x, sceneBounds.maxBound.x}) {
         for (float y : {sceneBounds.minBound.y, sceneBounds.maxBound.y}) {
             for (float z : {sceneBounds.minBound.z, sceneBounds.maxBound.z}) {
-                glm::vec4 clip = lightVP * glm::vec4(x, y, z, 1.0f);
-                glm::vec3 ndc = glm::vec3(clip) / clip.w;
+                glm::vec4 clip{lightVP * glm::vec4(x, y, z, 1.0f)};
+                glm::vec3 ndc{glm::vec3(clip) / clip.w};
 
                 // WebGPU clip coordinates: X in [-1, 1], Y in [-1, 1], Z in [0, 1]
                 EXPECT_GE(ndc.x, -1.05f);
@@ -946,28 +946,28 @@ TEST(RenderingFeaturesTest, ParallaxOcclusionMappingTangentSpaceProjection) {
 
     // 1. Direct normal incidence: V points directly along +Z
     const glm::vec3 viewNormal(0.0f, 0.0f, 1.0f);
-    const glm::vec3 vTanNorm = glm::transpose(tbn) * viewNormal;
+    const glm::vec3 vTanNorm{glm::transpose(tbn) * viewNormal};
     EXPECT_NEAR(vTanNorm.x, 0.0f, 1e-5f);
     EXPECT_NEAR(vTanNorm.y, 0.0f, 1e-5f);
     EXPECT_NEAR(vTanNorm.z, 1.0f, 1e-5f);
 
     // Normal view: abs(vTanNorm.z) is 1.0 -> adaptive POM layer count is minimum (8 steps)
-    const float minLayers = 8.0f;
-    const float maxLayers = 32.0f;
-    const float layersNorm = glm::mix(maxLayers, minLayers, std::clamp(std::abs(vTanNorm.z), 0.0f, 1.0f));
+    const float minLayers{8.0f};
+    const float maxLayers{32.0f};
+    const float layersNorm{glm::mix(maxLayers, minLayers, std::clamp(std::abs(vTanNorm.z), 0.0f, 1.0f))};
     EXPECT_FLOAT_EQ(layersNorm, 8.0f);
 
     // 2. Steep grazing incidence: V at 80 degrees from normal
-    const float angle = glm::radians(80.0f);
+    const float angle{glm::radians(80.0f)};
     const glm::vec3 viewGrazing(std::sin(angle), 0.0f, std::cos(angle));
-    const glm::vec3 vTanGrazing = glm::transpose(tbn) * viewGrazing;
-    const float layersGrazing = glm::mix(maxLayers, minLayers, std::clamp(std::abs(vTanGrazing.z), 0.0f, 1.0f));
+    const glm::vec3 vTanGrazing{glm::transpose(tbn) * viewGrazing};
+    const float layersGrazing{glm::mix(maxLayers, minLayers, std::clamp(std::abs(vTanGrazing.z), 0.0f, 1.0f))};
     EXPECT_GT(layersGrazing, 25.0f);
     EXPECT_LE(layersGrazing, 32.0f);
 
     // 3. Parallax offset displacement vector P = (vTan.xy / max(abs(vTan.z), 0.15)) * scale
-    const float pomScale = 0.035f;
-    const glm::vec2 P = (glm::vec2(vTanGrazing.x, vTanGrazing.y) / std::max(std::abs(vTanGrazing.z), 0.15f)) * pomScale;
+    const float pomScale{0.035f};
+    const glm::vec2 P{(glm::vec2(vTanGrazing.x, vTanGrazing.y) / std::max(std::abs(vTanGrazing.z), 0.15f)) * pomScale};
     EXPECT_GT(glm::length(P), 0.0f);
     EXPECT_LT(glm::length(P), 0.3f); // Must stay tightly bounded to prevent UV tearing
 }
@@ -977,19 +977,19 @@ TEST(RenderingFeaturesTest, MultiBounceAmbientOcclusionConservation) {
     // ao_multi = mix(ao, ao * (diffuseColor * (1.0 - ao) + 1.0), 0.35)
     auto evalMultiBounceAO = [](float ao, const glm::vec3& diffuseColor) -> glm::vec3 {
         const glm::vec3 combinedAO(std::clamp(ao, 0.0f, 1.0f));
-        const glm::vec3 multiBounce = combinedAO * (diffuseColor * (glm::vec3(1.0f) - combinedAO) + glm::vec3(1.0f));
+        const glm::vec3 multiBounce{combinedAO * (diffuseColor * (glm::vec3(1.0f) - combinedAO) + glm::vec3(1.0f))};
         return glm::mix(combinedAO, multiBounce, 0.35f);
     };
 
     // 1. Fully unoccluded surface (AO = 1.0): returns 1.0 on all channels regardless of color
     const glm::vec3 white(1.0f);
-    const glm::vec3 aoFull = evalMultiBounceAO(1.0f, white);
+    const glm::vec3 aoFull{evalMultiBounceAO(1.0f, white)};
     EXPECT_NEAR(aoFull.r, 1.0f, 1e-5f);
     EXPECT_NEAR(aoFull.g, 1.0f, 1e-5f);
     EXPECT_NEAR(aoFull.b, 1.0f, 1e-5f);
 
     // 2. Fully occluded crevice (AO = 0.0): returns 0.0
-    const glm::vec3 aoZero = evalMultiBounceAO(0.0f, white);
+    const glm::vec3 aoZero{evalMultiBounceAO(0.0f, white)};
     EXPECT_NEAR(aoZero.r, 0.0f, 1e-5f);
     EXPECT_NEAR(aoZero.g, 0.0f, 1e-5f);
     EXPECT_NEAR(aoZero.b, 0.0f, 1e-5f);
@@ -997,7 +997,7 @@ TEST(RenderingFeaturesTest, MultiBounceAmbientOcclusionConservation) {
     // 3. Partial occlusion (AO = 0.5) on vivid red surface (1.0, 0.1, 0.1)
     // Multi-bounce conservation boosts the red channel bounce more than green/blue
     const glm::vec3 redSurface(1.0f, 0.1f, 0.1f);
-    const glm::vec3 aoRed = evalMultiBounceAO(0.5f, redSurface);
+    const glm::vec3 aoRed{evalMultiBounceAO(0.5f, redSurface)};
     EXPECT_GT(aoRed.r, 0.5f);    // Red bounce lifts ambient brightness in crevices
     EXPECT_GT(aoRed.r, aoRed.g); // Preserves chromatic saturation without turning dirty gray
     EXPECT_NEAR(aoRed.g, aoRed.b, 1e-5f);
@@ -1006,16 +1006,16 @@ TEST(RenderingFeaturesTest, MultiBounceAmbientOcclusionConservation) {
 TEST(RenderingFeaturesTest, DirectionalSunLensFlareScreenProjection) {
     core::Camera camera(glm::vec3(0.0f, 0.0f, 0.0f), 10.0f);
     camera.Update(16.0f / 9.0f);
-    const glm::mat4 vp = camera.GetViewProjectionMatrix();
-    const glm::vec3 camPos = camera.GetPosition();
+    const glm::mat4 vp{camera.GetViewProjectionMatrix()};
+    const glm::vec3 camPos{camera.GetPosition()};
 
     // 1. Sun positioned directly ahead of camera along view target
-    const glm::vec3 sunAhead = glm::normalize(camera.GetTarget() - camera.GetPosition());
-    const glm::vec4 sunAheadWorld = glm::vec4(camPos + sunAhead * 1000.0f, 1.0f);
-    const glm::vec4 sunAheadClip = vp * sunAheadWorld;
+    const glm::vec3 sunAhead{glm::normalize(camera.GetTarget() - camera.GetPosition())};
+    const glm::vec4 sunAheadWorld{glm::vec4(camPos + sunAhead * 1000.0f, 1.0f)};
+    const glm::vec4 sunAheadClip{vp * sunAheadWorld};
 
     EXPECT_GT(sunAheadClip.w, 0.0f); // In front of camera
-    const glm::vec3 sunAheadNdc = glm::vec3(sunAheadClip) / sunAheadClip.w;
+    const glm::vec3 sunAheadNdc{glm::vec3(sunAheadClip) / sunAheadClip.w};
     EXPECT_NEAR(sunAheadNdc.x, 0.0f, 0.05f); // Near center X
     EXPECT_NEAR(sunAheadNdc.y, 0.0f, 0.05f); // Near center Y
 
@@ -1024,9 +1024,9 @@ TEST(RenderingFeaturesTest, DirectionalSunLensFlareScreenProjection) {
     EXPECT_NEAR(sunAheadUV.y, 0.5f, 0.05f);
 
     // 2. Sun positioned behind camera: W clip must be negative or depth inverted
-    const glm::vec3 sunBehind = -sunAhead;
-    const glm::vec4 sunBehindWorld = glm::vec4(camPos + sunBehind * 1000.0f, 1.0f);
-    const glm::vec4 sunBehindClip = vp * sunBehindWorld;
+    const glm::vec3 sunBehind{-sunAhead};
+    const glm::vec4 sunBehindWorld{glm::vec4(camPos + sunBehind * 1000.0f, 1.0f)};
+    const glm::vec4 sunBehindClip{vp * sunBehindWorld};
     EXPECT_LT(sunBehindClip.w, 0.0f); // Culled behind near plane
 }
 
@@ -1044,7 +1044,7 @@ TEST(RenderingFeaturesTest, PipelineTonemapOperatorAndExposureCPU) {
     EXPECT_LE(mappedNeutral.b, 1.0f);
 
     // 2. AgX tonemapper
-    const glm::vec3 mappedAgX = gpu::PipelineManager::ApplyToneMappingCPU(brightHdr, 1.0f, gpu::ToneMapOperator::AgX);
+    const glm::vec3 mappedAgX{gpu::PipelineManager::ApplyToneMappingCPU(brightHdr, 1.0f, gpu::ToneMapOperator::AgX)};
     EXPECT_GE(mappedAgX.r, 0.0f);
     EXPECT_LE(mappedAgX.r, 1.0f);
     EXPECT_GE(mappedAgX.g, 0.0f);
@@ -1053,7 +1053,7 @@ TEST(RenderingFeaturesTest, PipelineTonemapOperatorAndExposureCPU) {
     EXPECT_LE(mappedAgX.b, 1.0f);
 
     // 3. ACES Filmic tonemapper
-    const glm::vec3 mappedACES = gpu::PipelineManager::ApplyToneMappingCPU(brightHdr, 1.0f, gpu::ToneMapOperator::ACES);
+    const glm::vec3 mappedACES{gpu::PipelineManager::ApplyToneMappingCPU(brightHdr, 1.0f, gpu::ToneMapOperator::ACES)};
     EXPECT_GE(mappedACES.r, 0.0f);
     EXPECT_LE(mappedACES.r, 1.0f);
     EXPECT_GE(mappedACES.g, 0.0f);
@@ -1073,7 +1073,7 @@ TEST(RenderingFeaturesTest, AlphaTestedShadowMaskDiscardLogic) {
     // Helper replicating the shadow shader fragment discard logic
     auto evaluateShadowDiscard = [](uint32_t alphaMode, float alphaCutoff, float textureAlpha,
                                     float baseColorFactorAlpha, bool hasBaseTex) -> bool {
-        float alpha = baseColorFactorAlpha;
+        float alpha{baseColorFactorAlpha};
         if (hasBaseTex) {
             alpha *= textureAlpha;
         }
@@ -1105,7 +1105,7 @@ TEST(RenderingFeaturesTest, AlphaTestedShadowMaskDiscardLogic) {
 
 TEST(RenderingFeaturesTest, Ktx2TranscodeTargetSelectionByGPUFeatures) {
     // Save original default target
-    const auto origTarget = scene::TextureDecoder::GetDefaultKtxTarget();
+    const auto origTarget{scene::TextureDecoder::GetDefaultKtxTarget()};
 
     // 1. Check setting and getting transcode targets
     scene::TextureDecoder::SetDefaultKtxTarget(scene::KtxTranscodeTarget::Bc7);
@@ -1148,7 +1148,7 @@ TEST(RenderingFeaturesTest, Ktx2TranscodeTargetSelectionByGPUFeatures) {
 TEST(RenderingFeaturesTest, TrueTransmissionBeerLambertVolumeAttenuation) {
     // 1. Zero thickness produces no attenuation (transmittance = 1.0)
     const glm::vec3 greenTint(0.2f, 0.9f, 0.3f);
-    const glm::vec3 noAtten = gpu::PipelineManager::EvaluateBeerLambertVolumeAttenuation(greenTint, 1.0f, 0.0f, 1.0f);
+    const glm::vec3 noAtten{gpu::PipelineManager::EvaluateBeerLambertVolumeAttenuation(greenTint, 1.0f, 0.0f, 1.0f)};
     EXPECT_NEAR(noAtten.r, 1.0f, 1e-5f);
     EXPECT_NEAR(noAtten.g, 1.0f, 1e-5f);
     EXPECT_NEAR(noAtten.b, 1.0f, 1e-5f);
@@ -1183,62 +1183,62 @@ TEST(RenderingFeaturesTest, TrueTransmissionBeerLambertVolumeAttenuation) {
 }
 
 TEST(RenderingFeaturesTest, EmissiveBloomThresholdAndScatter) {
-    const float threshold = 1.05f;
+    const float threshold{1.05f};
 
     // 1. Color with luminance below threshold produces zero bloom
     const glm::vec3 dimColor(0.5f, 0.5f, 0.5f);
-    const glm::vec3 noBloom = gpu::PipelineManager::EvaluateBloomThreshold(dimColor, 1.0f, threshold);
+    const glm::vec3 noBloom{gpu::PipelineManager::EvaluateBloomThreshold(dimColor, 1.0f, threshold)};
     EXPECT_FLOAT_EQ(noBloom.r, 0.0f);
     EXPECT_FLOAT_EQ(noBloom.g, 0.0f);
     EXPECT_FLOAT_EQ(noBloom.b, 0.0f);
 
     // 2. High-intensity emissive neon surface produces bright bloom extraction
     const glm::vec3 neonColor(6.0f, 2.0f, 1.0f);
-    const glm::vec3 bloom = gpu::PipelineManager::EvaluateBloomThreshold(neonColor, 1.0f, threshold);
+    const glm::vec3 bloom{gpu::PipelineManager::EvaluateBloomThreshold(neonColor, 1.0f, threshold)};
     EXPECT_GT(bloom.r, 0.0f);
     EXPECT_LT(bloom.r, neonColor.r);
 
     // 3. Increasing exposure scales luminance and increases extracted bloom
-    const glm::vec3 lowExpBloom = gpu::PipelineManager::EvaluateBloomThreshold(neonColor, 1.0f, threshold);
-    const glm::vec3 highExpBloom = gpu::PipelineManager::EvaluateBloomThreshold(neonColor, 2.0f, threshold);
+    const glm::vec3 lowExpBloom{gpu::PipelineManager::EvaluateBloomThreshold(neonColor, 1.0f, threshold)};
+    const glm::vec3 highExpBloom{gpu::PipelineManager::EvaluateBloomThreshold(neonColor, 2.0f, threshold)};
     EXPECT_GT(highExpBloom.r, lowExpBloom.r);
 }
 
 TEST(RenderingFeaturesTest, ScreenSpaceAmbientOcclusionHorizonFactor) {
-    const float radius = 0.05f;
-    const float bias = 0.005f;
+    const float radius{0.05f};
+    const float bias{0.005f};
 
     // 1. Coplanar neighbor (diff <= bias) produces 1.0 (unoccluded)
-    const float flatOcclusion = gpu::PipelineManager::EvaluateScreenSpaceOcclusionFactor(1.0f, 1.002f, radius, bias);
+    const float flatOcclusion{gpu::PipelineManager::EvaluateScreenSpaceOcclusionFactor(1.0f, 1.002f, radius, bias)};
     EXPECT_FLOAT_EQ(flatOcclusion, 1.0f);
 
     // 2. Crevice geometry (diff > bias and diff < radius) produces occlusion < 1.0
-    const float creviceOcclusion = gpu::PipelineManager::EvaluateScreenSpaceOcclusionFactor(1.03f, 1.0f, radius, bias);
+    const float creviceOcclusion{gpu::PipelineManager::EvaluateScreenSpaceOcclusionFactor(1.03f, 1.0f, radius, bias)};
     EXPECT_LT(creviceOcclusion, 1.0f);
     EXPECT_GT(creviceOcclusion, 0.0f);
 
     // 3. Far distant geometry (diff >= radius) falls outside horizon kernel (factor = 1.0)
-    const float farOcclusion = gpu::PipelineManager::EvaluateScreenSpaceOcclusionFactor(1.5f, 1.0f, radius, bias);
+    const float farOcclusion{gpu::PipelineManager::EvaluateScreenSpaceOcclusionFactor(1.5f, 1.0f, radius, bias)};
     EXPECT_FLOAT_EQ(farOcclusion, 1.0f);
 }
 
 TEST(RenderingFeaturesTest, DiurnalSunTrajectoryCalculation) {
     auto computeSunDir = [](float hour) -> glm::vec3 {
-        const float time = std::clamp(hour, 0.0f, 24.0f);
-        const float dayFraction = (time - 6.0f) / 12.0f;
-        const float el = std::max(std::sin(dayFraction * std::numbers::pi_v<float>), 0.05f);
-        const float az = (time / 24.0f) * 2.0f * std::numbers::pi_v<float>;
-        const float cosEl = std::cos(el);
+        const float time{std::clamp(hour, 0.0f, 24.0f)};
+        const float dayFraction{(time - 6.0f) / 12.0f};
+        const float el{std::max(std::sin(dayFraction * std::numbers::pi_v<float>), 0.05f)};
+        const float az{(time / 24.0f) * 2.0f * std::numbers::pi_v<float>};
+        const float cosEl{std::cos(el)};
         return glm::normalize(glm::vec3{cosEl * std::sin(az), std::sin(el), cosEl * std::cos(az)});
     };
 
     // 1. Solar noon (12:00) has peak upward elevation
-    const glm::vec3 noonSun = computeSunDir(12.0f);
+    const glm::vec3 noonSun{computeSunDir(12.0f)};
     EXPECT_GT(noonSun.y, 0.7f);
     EXPECT_NEAR(glm::length(noonSun), 1.0f, 1e-4f);
 
     // 2. Sunset (~18:00) has low elevation near horizon
-    const glm::vec3 sunsetSun = computeSunDir(18.0f);
+    const glm::vec3 sunsetSun{computeSunDir(18.0f)};
     EXPECT_LT(sunsetSun.y, noonSun.y);
     EXPECT_NEAR(glm::length(sunsetSun), 1.0f, 1e-4f);
 }
@@ -1246,24 +1246,24 @@ TEST(RenderingFeaturesTest, DiurnalSunTrajectoryCalculation) {
 TEST(RenderingFeaturesTest, GamepadRadialDeadzoneRemapping) {
     // 1. Sub-deadzone values filtered completely to zero
     const glm::vec2 slightDrift(0.05f, -0.06f);
-    const glm::vec2 filtered = core::Gamepad::ApplyDeadzone(slightDrift);
+    const glm::vec2 filtered{core::Gamepad::ApplyDeadzone(slightDrift)};
     EXPECT_FLOAT_EQ(filtered.x, 0.0f);
     EXPECT_FLOAT_EQ(filtered.y, 0.0f);
 
     // 2. Full deflection returns unit magnitude
     const glm::vec2 fullRight(1.0f, 0.0f);
-    const glm::vec2 remapped = core::Gamepad::ApplyDeadzone(fullRight);
+    const glm::vec2 remapped{core::Gamepad::ApplyDeadzone(fullRight)};
     EXPECT_NEAR(remapped.x, 1.0f, 1e-3f);
     EXPECT_FLOAT_EQ(remapped.y, 0.0f);
 }
 
 TEST(RenderingFeaturesTest, SceneNodeHierarchyAndCameraData) {
     scene::Scene scene{};
-    auto root = std::make_shared<scene::SceneNode>();
+    auto root{std::make_shared<scene::SceneNode>()};
     root->name = "RootNode";
     root->nodeIndex = 0;
 
-    auto child = std::make_shared<scene::SceneNode>();
+    auto child{std::make_shared<scene::SceneNode>()};
     child->name = "CameraMount";
     child->nodeIndex = 1;
     child->cameraIndex = 0;
@@ -1291,24 +1291,24 @@ TEST(RenderingFeaturesTest, SceneNodeHierarchyAndCameraData) {
 // ============================================================================
 
 TEST(RenderingFeaturesTest, MemoryTrackerRssAndVramAccounting) {
-    auto& tracker = core::MemoryTracker::Instance();
+    auto& tracker{core::MemoryTracker::Instance()};
 
     // 1. Resident Set Size (RAM) query
-    const auto initialTelemetry = tracker.Query();
+    const auto initialTelemetry{tracker.Query()};
 #if defined(__linux__)
     EXPECT_GE(initialTelemetry.RamMb(), 0.0f);
 #endif
 
     // 2. VRAM byte accounting
-    constexpr size_t kBufBytes = 4 * 1024 * 1024; // 4 MB
-    constexpr size_t kTexBytes = 8 * 1024 * 1024; // 8 MB
+    constexpr size_t kBufBytes{4 * 1024 * 1024}; // 4 MB
+    constexpr size_t kTexBytes{8 * 1024 * 1024}; // 8 MB
 
     tracker.TrackBufferAlloc(kBufBytes);
     tracker.TrackTextureAlloc(kTexBytes);
 
     EXPECT_EQ(tracker.GetGpuBufferBytes(), kBufBytes);
     EXPECT_EQ(tracker.GetGpuTextureBytes(), kTexBytes);
-    const auto activeTelemetry = tracker.Query();
+    const auto activeTelemetry{tracker.Query()};
     EXPECT_NEAR(activeTelemetry.VramMb(), initialTelemetry.VramMb() + 12.0f, 0.05f);
 
     tracker.TrackBufferFree(kBufBytes);
@@ -1316,13 +1316,13 @@ TEST(RenderingFeaturesTest, MemoryTrackerRssAndVramAccounting) {
 
     EXPECT_EQ(tracker.GetGpuBufferBytes(), 0u);
     EXPECT_EQ(tracker.GetGpuTextureBytes(), 0u);
-    const auto freedTelemetry = tracker.Query();
+    const auto freedTelemetry{tracker.Query()};
     EXPECT_NEAR(freedTelemetry.VramMb(), initialTelemetry.VramMb(), 0.05f);
 }
 
 TEST(RenderingFeaturesTest, Ps5DualSenseDetectionAndExponentialResponseCurve) {
     // 1. Radial Deadzone (kDeadzone = 0.12)
-    const glm::vec2 insideDeadzone = core::Gamepad::ApplyDeadzone(glm::vec2{0.05f, -0.08f}); // length ~ 0.094 < 0.12
+    const glm::vec2 insideDeadzone{core::Gamepad::ApplyDeadzone(glm::vec2{0.05f, -0.08f})}; // length ~ 0.094 < 0.12
     EXPECT_FLOAT_EQ(insideDeadzone.x, 0.0f);
     EXPECT_FLOAT_EQ(insideDeadzone.y, 0.0f);
 
@@ -1336,34 +1336,34 @@ TEST(RenderingFeaturesTest, Ps5DualSenseDetectionAndExponentialResponseCurve) {
     EXPECT_FLOAT_EQ(gamepad.GetState().curvedLook.y, 0.0f);
 
     // 2. Full Deflection Preserved
-    const glm::vec2 fullDeflectionX = core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{1.0f, 0.0f}, 2.1f, 0.70f);
+    const glm::vec2 fullDeflectionX{core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{1.0f, 0.0f}, 2.1f, 0.70f)};
     EXPECT_NEAR(fullDeflectionX.x, 1.0f, 0.001f);
     EXPECT_FLOAT_EQ(fullDeflectionX.y, 0.0f);
 
     // Pitch axis dampened by 0.70
-    const glm::vec2 fullDeflectionY = core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{0.0f, 1.0f}, 2.1f, 0.70f);
+    const glm::vec2 fullDeflectionY{core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{0.0f, 1.0f}, 2.1f, 0.70f)};
     EXPECT_FLOAT_EQ(fullDeflectionY.x, 0.0f);
     EXPECT_NEAR(fullDeflectionY.y, 0.70f, 0.001f);
 
     // 3. Exponential Sensitivity Curve: mag^2.1 grants finer aiming control near center
-    constexpr float rawX = 0.5f;
-    const glm::vec2 halfStick = core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{rawX, 0.0f}, 2.1f, 0.70f);
-    const float expectedExpNorm = std::pow(rawX, 2.1f); // ~0.233258
+    constexpr float rawX{0.5f};
+    const glm::vec2 halfStick{core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{rawX, 0.0f}, 2.1f, 0.70f)};
+    const float expectedExpNorm{std::pow(rawX, 2.1f)}; // ~0.233258
     EXPECT_NEAR(halfStick.x, expectedExpNorm, 0.001f);
     EXPECT_LT(halfStick.x, rawX); // Exponential curve grants finer control near center!
 
     // 4. Symmetry under negative axes
-    const glm::vec2 negStick = core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{-rawX, 0.0f}, 2.1f, 0.70f);
+    const glm::vec2 negStick{core::Gamepad::ApplyPs5ResponseCurve(glm::vec2{-rawX, 0.0f}, 2.1f, 0.70f)};
     EXPECT_NEAR(negStick.x, -halfStick.x, 0.001f);
 }
 
 TEST(RenderingFeaturesTest, GpuCullerFrustumAnalyticalPlanesEvaluation) {
     // Verify frustum analytical plane tests identical to cs_cull WGSL shader
     // Symmetrical perspective frustum from origin looking down -Z
-    const glm::mat4 proj = glm::perspectiveRH_ZO(glm::radians(90.0f), 1.0f, 0.1f, 100.0f);
+    const glm::mat4 proj{glm::perspectiveRH_ZO(glm::radians(90.0f), 1.0f, 0.1f, 100.0f)};
     const glm::mat4 view =
         glm::lookAtRH(glm::vec3{0.0f, 0.0f, 0.0f}, glm::vec3{0.0f, 0.0f, -1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
-    const core::Frustum frustum = core::Frustum::FromViewProjection(proj * view);
+    const core::Frustum frustum{core::Frustum::FromViewProjection(proj * view)};
 
     // 1. Box strictly in front of camera
     const core::AABB boxInside{glm::vec3{-1.0f, -1.0f, -10.0f}, glm::vec3{1.0f, 1.0f, -5.0f}};
@@ -1374,8 +1374,8 @@ TEST(RenderingFeaturesTest, GpuCullerFrustumAnalyticalPlanesEvaluation) {
     EXPECT_FALSE(frustum.IntersectsAABB(boxBehind));
 
     // 3. Plane equation dot(normal, pVertex) + d evaluation
-    for (int p = 0; p < 6; ++p) {
-        const auto& plane = frustum.planes[p];
+    for (int p{0}; p < 6; ++p) {
+        const auto& plane{frustum.planes[p]};
         const glm::vec3 pVertex{(plane.normal.x >= 0.0f) ? boxInside.maxBound.x : boxInside.minBound.x,
                                 (plane.normal.y >= 0.0f) ? boxInside.maxBound.y : boxInside.minBound.y,
                                 (plane.normal.z >= 0.0f) ? boxInside.maxBound.z : boxInside.minBound.z};
@@ -1400,12 +1400,12 @@ TEST(RenderingFeaturesTest, GpuRayPickerSlabIntersectionOrdering) {
     EXPECT_LT(tNearMin, tFarMin);
 
     // IEEE-754 positive floats preserve strict ordering under bitcast to uint32_t
-    const uint32_t bitsNear = std::bit_cast<uint32_t>(tNearMin);
-    const uint32_t bitsFar = std::bit_cast<uint32_t>(tFarMin);
+    const uint32_t bitsNear{std::bit_cast<uint32_t>(tNearMin)};
+    const uint32_t bitsFar{std::bit_cast<uint32_t>(tFarMin)};
     EXPECT_LT(bitsNear, bitsFar);
 
     // Atomic minimum in WGSL cs_pick will thus correctly select bitsNear
-    const uint32_t minBits = std::min(bitsNear, bitsFar);
+    const uint32_t minBits{std::min(bitsNear, bitsFar)};
     EXPECT_EQ(minBits, bitsNear);
     EXPECT_FLOAT_EQ(std::bit_cast<float>(minBits), 5.0f);
 }
@@ -1442,47 +1442,6 @@ TEST(RenderingFeaturesTest, ModularPassesRaiiAndDelegation) {
         gpu::GpuRayPicker movedPicker{std::move(rayPicker)};
         EXPECT_FALSE(movedPicker.IsInitialized());
     }
-}
-
-TEST(RenderingFeaturesTest, DebugOverlayModeCyclingAndStatsState) {
-    ui::DebugOverlay overlay{};
-    EXPECT_TRUE(overlay.IsVisible());
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Full);
-
-    // Test cycling: Full -> Minimal -> Hidden -> Full
-    overlay.Toggle();
-    EXPECT_TRUE(overlay.IsVisible());
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Minimal);
-
-    overlay.Toggle();
-    EXPECT_FALSE(overlay.IsVisible());
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Hidden);
-
-    overlay.Toggle();
-    EXPECT_TRUE(overlay.IsVisible());
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Full);
-
-    // Direct mode setting
-    overlay.SetMode(ui::OverlayMode::Minimal);
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Minimal);
-    EXPECT_TRUE(overlay.IsVisible());
-
-    overlay.SetVisible(false);
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Hidden);
-    EXPECT_FALSE(overlay.IsVisible());
-
-    overlay.SetVisible(true);
-    EXPECT_EQ(overlay.GetMode(), ui::OverlayMode::Full);
-    EXPECT_TRUE(overlay.IsVisible());
-
-    // Update with default stats
-    ui::OverlayStats stats{};
-    stats.deltaTime = 0.0166f;
-    stats.sceneName = "TestScene";
-    stats.primitiveCount = 42;
-    stats.residentRamBytes = 64 * 1024 * 1024;
-    stats.weatherModeName = "Rain";
-    overlay.Update(0.0166f, stats);
 }
 
 TEST(RenderingFeaturesTest, WeatherModeStateTransitionsAndClamping) {
@@ -1551,30 +1510,30 @@ TEST(RenderingFeaturesTest, WeatherModeStateTransitionsAndClamping) {
 TEST(RenderingFeaturesTest, WeatherMaterialModulationRainAndSnowPhysics) {
     // 1. Rain wet surface roughness reduction and diffuse absorption darkening
     const glm::vec3 dryStone(0.6f, 0.55f, 0.5f);
-    const glm::vec3 wetStone = gpu::PipelineManager::EvaluateRainWetAlbedo(dryStone, 0.0f, 1.0f);
+    const glm::vec3 wetStone{gpu::PipelineManager::EvaluateRainWetAlbedo(dryStone, 0.0f, 1.0f)};
     EXPECT_LT(wetStone.r, dryStone.r);
     EXPECT_LT(wetStone.g, dryStone.g);
     EXPECT_LT(wetStone.b, dryStone.b);
 
     // Pure metal (metallic = 1.0) does not absorb water into porous diffuse albedo
     const glm::vec3 goldMetal(1.0f, 0.85f, 0.57f);
-    const glm::vec3 wetGold = gpu::PipelineManager::EvaluateRainWetAlbedo(goldMetal, 1.0f, 1.0f);
+    const glm::vec3 wetGold{gpu::PipelineManager::EvaluateRainWetAlbedo(goldMetal, 1.0f, 1.0f)};
     EXPECT_NEAR(wetGold.r, goldMetal.r, 1e-5f);
     EXPECT_NEAR(wetGold.g, goldMetal.g, 1e-5f);
     EXPECT_NEAR(wetGold.b, goldMetal.b, 1e-5f);
 
     // Wet roughness glaze: rough concrete (0.85) becomes glossy (~0.20) in rain
-    const float dryRoughness = 0.85f;
-    const float wetRoughness = gpu::PipelineManager::EvaluateRainWetRoughness(dryRoughness, 1.0f);
+    const float dryRoughness{0.85f};
+    const float wetRoughness{gpu::PipelineManager::EvaluateRainWetRoughness(dryRoughness, 1.0f)};
     EXPECT_LT(wetRoughness, 0.25f);
     EXPECT_GT(wetRoughness, 0.05f);
     EXPECT_FLOAT_EQ(gpu::PipelineManager::EvaluateRainWetRoughness(dryRoughness, 0.0f), dryRoughness);
 
     // 2. Snow accumulation factor based on upward surface normal N.y
-    const float snowUp = gpu::PipelineManager::EvaluateSnowAccumulationFactor(1.0f, 1.0f);
-    const float snowSlope = gpu::PipelineManager::EvaluateSnowAccumulationFactor(0.475f, 1.0f);
-    const float snowWall = gpu::PipelineManager::EvaluateSnowAccumulationFactor(0.0f, 1.0f);
-    const float snowCeiling = gpu::PipelineManager::EvaluateSnowAccumulationFactor(-1.0f, 1.0f);
+    const float snowUp{gpu::PipelineManager::EvaluateSnowAccumulationFactor(1.0f, 1.0f)};
+    const float snowSlope{gpu::PipelineManager::EvaluateSnowAccumulationFactor(0.475f, 1.0f)};
+    const float snowWall{gpu::PipelineManager::EvaluateSnowAccumulationFactor(0.0f, 1.0f)};
+    const float snowCeiling{gpu::PipelineManager::EvaluateSnowAccumulationFactor(-1.0f, 1.0f)};
 
     EXPECT_NEAR(snowUp, 1.0f, 1e-5f);
     EXPECT_NEAR(snowSlope, 0.5f, 1e-3f);
@@ -1596,18 +1555,18 @@ TEST(RenderingFeaturesTest, WgslShaderContainsRainAndSnowEffects) {
 
 TEST(RenderingFeaturesTest, FogSmokeAndDiurnalDayNightPhysics) {
     // 1. Exponential height and distance fog
-    const float fogNear = gpu::PipelineManager::EvaluateFogFactor(2.0f, 0.0f, 1.0f);
-    const float fogFar = gpu::PipelineManager::EvaluateFogFactor(40.0f, 0.0f, 1.0f);
-    const float fogValley = gpu::PipelineManager::EvaluateFogFactor(15.0f, -2.0f, 1.0f);
-    const float fogMountain = gpu::PipelineManager::EvaluateFogFactor(15.0f, 25.0f, 1.0f);
+    const float fogNear{gpu::PipelineManager::EvaluateFogFactor(2.0f, 0.0f, 1.0f)};
+    const float fogFar{gpu::PipelineManager::EvaluateFogFactor(40.0f, 0.0f, 1.0f)};
+    const float fogValley{gpu::PipelineManager::EvaluateFogFactor(15.0f, -2.0f, 1.0f)};
+    const float fogMountain{gpu::PipelineManager::EvaluateFogFactor(15.0f, 25.0f, 1.0f)};
 
     EXPECT_GT(fogFar, fogNear);
     EXPECT_GT(fogValley, fogMountain);
     EXPECT_FLOAT_EQ(gpu::PipelineManager::EvaluateFogFactor(20.0f, 0.0f, 0.0f), 0.0f);
 
     // 2. Smoke plume vertical density profile
-    const float smokeLow = gpu::PipelineManager::EvaluateSmokeDensity(0.0f, 1.0f);
-    const float smokeHigh = gpu::PipelineManager::EvaluateSmokeDensity(25.0f, 1.0f);
+    const float smokeLow{gpu::PipelineManager::EvaluateSmokeDensity(0.0f, 1.0f)};
+    const float smokeHigh{gpu::PipelineManager::EvaluateSmokeDensity(25.0f, 1.0f)};
     EXPECT_GT(smokeLow, smokeHigh);
     EXPECT_FLOAT_EQ(gpu::PipelineManager::EvaluateSmokeDensity(0.0f, 0.0f), 0.0f);
 
@@ -1620,17 +1579,17 @@ TEST(RenderingFeaturesTest, FogSmokeAndDiurnalDayNightPhysics) {
     pm.SetTimeOfDay(0.0f); // Midnight nadir
     EXPECT_NEAR(pm.GetSolarElevationFactor(), -1.0f, 1e-4f);
 
-    const glm::vec3 noonRad = gpu::PipelineManager::EvaluateDiurnalSunRadiance(12.0f);
-    const glm::vec3 sunsetRad = gpu::PipelineManager::EvaluateDiurnalSunRadiance(18.0f);
-    const glm::vec3 nightRad = gpu::PipelineManager::EvaluateDiurnalSunRadiance(0.0f);
+    const glm::vec3 noonRad{gpu::PipelineManager::EvaluateDiurnalSunRadiance(12.0f)};
+    const glm::vec3 sunsetRad{gpu::PipelineManager::EvaluateDiurnalSunRadiance(18.0f)};
+    const glm::vec3 nightRad{gpu::PipelineManager::EvaluateDiurnalSunRadiance(0.0f)};
 
     // Noon is brightest; sunset is golden-warm (R > G > B); night is cool lunar blue (B > R)
     EXPECT_GT(noonRad.g, sunsetRad.g);
     EXPECT_GT(sunsetRad.r, sunsetRad.b);
     EXPECT_GT(nightRad.b, nightRad.r);
 
-    const glm::vec3 noonAmb = gpu::PipelineManager::EvaluateDiurnalAmbientScale(12.0f);
-    const glm::vec3 nightAmb = gpu::PipelineManager::EvaluateDiurnalAmbientScale(0.0f);
+    const glm::vec3 noonAmb{gpu::PipelineManager::EvaluateDiurnalAmbientScale(12.0f)};
+    const glm::vec3 nightAmb{gpu::PipelineManager::EvaluateDiurnalAmbientScale(0.0f)};
     EXPECT_GT(noonAmb.r, nightAmb.r);
     EXPECT_GT(nightAmb.b, nightAmb.r);
 }
@@ -1657,16 +1616,16 @@ TEST(RenderingFeaturesTest, DayNightCycleProgressionAndTimeOfDayWrapping) {
 
     // 3. Symmetry of solar elevation around noon (09:00 vs 15:00)
     pm.SetTimeOfDay(9.0f);
-    const float elevMorning = pm.GetSolarElevationFactor();
+    const float elevMorning{pm.GetSolarElevationFactor()};
     pm.SetTimeOfDay(15.0f);
-    const float elevAfternoon = pm.GetSolarElevationFactor();
+    const float elevAfternoon{pm.GetSolarElevationFactor()};
     EXPECT_NEAR(elevMorning, elevAfternoon, 1e-4f);
     EXPECT_NEAR(elevMorning, std::sin(std::numbers::pi_v<float> * 0.25f), 1e-4f);
 
     // 4. Continuity of diurnal radiance and ambient scale across 24 hours
-    for (int h = 0; h <= 24; ++h) {
-        const glm::vec3 rad = gpu::PipelineManager::EvaluateDiurnalSunRadiance(static_cast<float>(h));
-        const glm::vec3 amb = gpu::PipelineManager::EvaluateDiurnalAmbientScale(static_cast<float>(h));
+    for (int h{0}; h <= 24; ++h) {
+        const glm::vec3 rad{gpu::PipelineManager::EvaluateDiurnalSunRadiance(static_cast<float>(h))};
+        const glm::vec3 amb{gpu::PipelineManager::EvaluateDiurnalAmbientScale(static_cast<float>(h))};
         EXPECT_GT(rad.r, 0.0f);
         EXPECT_GT(rad.g, 0.0f);
         EXPECT_GT(rad.b, 0.0f);
@@ -1682,7 +1641,7 @@ TEST(RenderingFeaturesTest, FogAndSmokeBoundaryAndSaturationPhysics) {
     EXPECT_FLOAT_EQ(gpu::PipelineManager::EvaluateFogFactor(-10.0f, 0.0f, 1.0f), 0.0f);
 
     // 2. Extreme distance saturates smoothly at 0.96 maximum opacity cap
-    const float extremeFog = gpu::PipelineManager::EvaluateFogFactor(10000.0f, -5.0f, 2.0f);
+    const float extremeFog{gpu::PipelineManager::EvaluateFogFactor(10000.0f, -5.0f, 2.0f)};
     EXPECT_NEAR(extremeFog, 0.96f, 1e-4f);
 
     // 3. Smoke vertical exponential decay and saturation cap [0.0, 0.95]
@@ -1690,7 +1649,7 @@ TEST(RenderingFeaturesTest, FogAndSmokeBoundaryAndSaturationPhysics) {
     EXPECT_LT(gpu::PipelineManager::EvaluateSmokeDensity(100.0f, 1.0f), 0.01f);
 
     // Maximum intensity (2.0) at ground level saturates at 0.95 cap
-    const float peakSmoke = gpu::PipelineManager::EvaluateSmokeDensity(-3.0f, 2.0f);
+    const float peakSmoke{gpu::PipelineManager::EvaluateSmokeDensity(-3.0f, 2.0f)};
     EXPECT_NEAR(peakSmoke, 0.95f, 1e-4f);
 }
 
@@ -1724,23 +1683,23 @@ TEST(RenderingFeaturesTest, TiledUvMikkTSpaceTangentsOrthogonality) {
 TEST(RenderingFeaturesTest, MeshPrimitiveMultiLevelLodGeneration) {
     // 1. Build a 24x24 grid mesh (576 vertices, 1058 triangles = 3174 indices)
     scene::MeshPrimitive prim{};
-    constexpr uint32_t kGrid = 24;
+    constexpr uint32_t kGrid{24};
     prim.vertices.resize(kGrid * kGrid);
-    for (uint32_t y = 0; y < kGrid; ++y) {
-        for (uint32_t x = 0; x < kGrid; ++x) {
-            auto& v = prim.vertices[y * kGrid + x];
+    for (uint32_t y{0}; y < kGrid; ++y) {
+        for (uint32_t x{0}; x < kGrid; ++x) {
+            auto& v{prim.vertices[y * kGrid + x]};
             v.position = glm::vec3(static_cast<float>(x) * 0.5f, std::sin(static_cast<float>(x + y) * 0.2f),
                                    static_cast<float>(y) * 0.5f);
             v.normal = glm::vec3(0.0f, 1.0f, 0.0f);
             v.uv = glm::vec2(static_cast<float>(x) / kGrid, static_cast<float>(y) / kGrid);
         }
     }
-    for (uint32_t y = 0; y + 1 < kGrid; ++y) {
-        for (uint32_t x = 0; x + 1 < kGrid; ++x) {
-            const uint32_t i0 = y * kGrid + x;
-            const uint32_t i1 = i0 + 1;
-            const uint32_t i2 = (y + 1) * kGrid + x;
-            const uint32_t i3 = i2 + 1;
+    for (uint32_t y{0}; y + 1 < kGrid; ++y) {
+        for (uint32_t x{0}; x + 1 < kGrid; ++x) {
+            const uint32_t i0{y * kGrid + x};
+            const uint32_t i1{i0 + 1};
+            const uint32_t i2{(y + 1) * kGrid + x};
+            const uint32_t i3{i2 + 1};
             prim.indices.push_back(i0);
             prim.indices.push_back(i2);
             prim.indices.push_back(i1);
@@ -1761,7 +1720,7 @@ TEST(RenderingFeaturesTest, MeshPrimitiveMultiLevelLodGeneration) {
     EXPECT_GE(prim.lodIndices[3].size(), 9u);
 
     // Every generated index must be valid and divisible by 3
-    for (size_t lod = 0; lod < 4; ++lod) {
+    for (size_t lod{0}; lod < 4; ++lod) {
         EXPECT_EQ(prim.lodIndices[lod].size() % 3, 0u);
         for (uint32_t idx : prim.lodIndices[lod]) {
             EXPECT_LT(idx, prim.vertices.size());
@@ -1773,7 +1732,7 @@ TEST(RenderingFeaturesTest, MeshPrimitiveMultiLevelLodGeneration) {
     smallPrim.vertices.resize(4);
     smallPrim.indices = {0, 1, 2, 1, 3, 2};
     smallPrim.GenerateLODs();
-    for (size_t lod = 0; lod < 4; ++lod) {
+    for (size_t lod{0}; lod < 4; ++lod) {
         EXPECT_EQ(smallPrim.lodIndices[lod].size(), 6u);
     }
 }
@@ -1796,7 +1755,7 @@ TEST(RenderingFeaturesTest, PipelineManagerLodDebugViewsAndBayerDithering) {
 
     // 3. Adaptive Auto-LOD feedback loop
     pm.SetAutoLodEnabled(true);
-    for (int i = 0; i < 10; ++i) {
+    for (int i{0}; i < 10; ++i) {
         pm.UpdateAutoLod(0.033f); // 30 FPS slow frame -> should increase lodBias
     }
     EXPECT_GT(pm.GetLodBias(), 1.0f);
@@ -1823,28 +1782,28 @@ TEST(RenderingFeaturesTest, PipelineManagerLodDebugViewsAndBayerDithering) {
     EXPECT_EQ(pm.GetDebugViewMode(), gpu::DebugViewMode::LitPbr);
 
     // 5. Bayer 4x4 dithering and LOD heatmap colors
-    for (uint32_t y = 0; y < 4; ++y) {
-        for (uint32_t x = 0; x < 4; ++x) {
-            const float d = gpu::PipelineManager::EvaluateBayerDither4x4(x, y);
+    for (uint32_t y{0}; y < 4; ++y) {
+        for (uint32_t x{0}; x < 4; ++x) {
+            const float d{gpu::PipelineManager::EvaluateBayerDither4x4(x, y)};
             EXPECT_GE(d, 0.0f);
             EXPECT_LT(d, 1.0f);
         }
     }
-    const glm::vec3 c0 = gpu::PipelineManager::EvaluateLodHeatmapColor(0);
-    const glm::vec3 c3 = gpu::PipelineManager::EvaluateLodHeatmapColor(3);
+    const glm::vec3 c0{gpu::PipelineManager::EvaluateLodHeatmapColor(0)};
+    const glm::vec3 c3{gpu::PipelineManager::EvaluateLodHeatmapColor(3)};
     EXPECT_GT(c0.g, c0.r); // LOD0 is emerald green
     EXPECT_GT(c3.r, c3.g); // LOD3 is rose red
 
     // 6. Auto-LOD relaxation when frames are fast (< 13.8 ms) and disabling Auto-LOD freezes bias
-    const float highBias = pm.GetLodBias();
-    for (int i = 0; i < 20; ++i) {
+    const float highBias{pm.GetLodBias()};
+    for (int i{0}; i < 20; ++i) {
         pm.UpdateAutoLod(0.008f); // 125 FPS fast frame -> relaxes lodBias back toward 1.0f
     }
     EXPECT_LT(pm.GetLodBias(), highBias);
     EXPECT_GE(pm.GetLodBias(), 1.0f);
 
     pm.SetAutoLodEnabled(false);
-    const float frozenBias = pm.GetLodBias();
+    const float frozenBias{pm.GetLodBias()};
     pm.UpdateAutoLod(0.050f);
     EXPECT_FLOAT_EQ(pm.GetLodBias(), frozenBias);
 }
@@ -1855,7 +1814,7 @@ TEST(RenderingFeaturesTest, MeshPrimitiveGetLodSliceAndCopyMoveSemantics) {
     prim.indices = {0, 1, 2, 1, 3, 2, 4, 5, 6, 5, 7, 6};
 
     // Before GenerateLODs(), GetLodSlice() safely falls back to full indices
-    const auto fallbackSlice = prim.GetLodSlice(2u);
+    const auto fallbackSlice{prim.GetLodSlice(2u)};
     EXPECT_EQ(fallbackSlice.firstIndex, 0u);
     EXPECT_EQ(fallbackSlice.indexCount, 12u);
 
@@ -1933,7 +1892,7 @@ TEST(PipelineDelegationTest, PostProcessGettersAndSettersSyncWithPass) {
     pm.SetLensFlareEnabled(true);
     pm.SetLensFlareIntensity(0.95f);
 
-    const gpu::PostProcessPass& pass = pm.GetPostProcessPass();
+    const gpu::PostProcessPass& pass{pm.GetPostProcessPass()};
     EXPECT_FLOAT_EQ(pm.GetExposure(), 3.5f);
     EXPECT_FLOAT_EQ(pass.GetExposure(), 3.5f);
     EXPECT_EQ(pm.GetToneMapOperator(), gpu::ToneMapOperator::ACES);
@@ -1957,24 +1916,24 @@ TEST(PipelineDelegationTest, PostProcessGettersAndSettersSyncWithPass) {
 }
 
 TEST(QuadtreeLodTest, EvaluateLodForMetricHandlesThresholdsAndTransitions) {
-    const auto lod0 = scene::Quadtree::EvaluateLodForMetric(2.0f);
+    const auto lod0{scene::Quadtree::EvaluateLodForMetric(2.0f)};
     EXPECT_EQ(lod0.level, scene::LODLevel::LOD0);
     EXPECT_FLOAT_EQ(lod0.transition, 0.0f);
 
     // Near upper boundary of LOD0 (0.80 * 8.0 = 6.4 .. 8.0)
-    const auto lod0Transition = scene::Quadtree::EvaluateLodForMetric(7.2f);
+    const auto lod0Transition{scene::Quadtree::EvaluateLodForMetric(7.2f)};
     EXPECT_EQ(lod0Transition.level, scene::LODLevel::LOD0);
     EXPECT_NEAR(lod0Transition.transition, 0.5f, 1e-4f);
 
-    const auto lod1 = scene::Quadtree::EvaluateLodForMetric(15.0f);
+    const auto lod1{scene::Quadtree::EvaluateLodForMetric(15.0f)};
     EXPECT_EQ(lod1.level, scene::LODLevel::LOD1);
     EXPECT_FLOAT_EQ(lod1.transition, 0.0f);
 
-    const auto lod2 = scene::Quadtree::EvaluateLodForMetric(50.0f);
+    const auto lod2{scene::Quadtree::EvaluateLodForMetric(50.0f)};
     EXPECT_EQ(lod2.level, scene::LODLevel::LOD2);
     EXPECT_FLOAT_EQ(lod2.transition, 0.0f);
 
-    const auto lod3 = scene::Quadtree::EvaluateLodForMetric(120.0f);
+    const auto lod3{scene::Quadtree::EvaluateLodForMetric(120.0f)};
     EXPECT_EQ(lod3.level, scene::LODLevel::LOD3);
     EXPECT_FLOAT_EQ(lod3.transition, 0.0f);
 }
@@ -1991,15 +1950,15 @@ TEST(GamepadTest, ExponentialSmoothingAccumulatesAcrossFrames) {
     input.rightStick = glm::vec2(0.0f, 1.0f);
 
     pad.SetRawState(input, 0.016f);
-    const float firstMoveX = pad.GetState().smoothedMove.x;
-    const float firstLookY = pad.GetState().smoothedLook.y;
+    const float firstMoveX{pad.GetState().smoothedMove.x};
+    const float firstLookY{pad.GetState().smoothedLook.y};
     EXPECT_GT(firstMoveX, 0.0f);
     EXPECT_LT(firstMoveX, 1.0f);
     EXPECT_GT(firstLookY, 0.0f);
 
     pad.SetRawState(input, 0.016f);
-    const float secondMoveX = pad.GetState().smoothedMove.x;
-    const float secondLookY = pad.GetState().smoothedLook.y;
+    const float secondMoveX{pad.GetState().smoothedMove.x};
+    const float secondLookY{pad.GetState().smoothedLook.y};
     EXPECT_GT(secondMoveX, firstMoveX);
     EXPECT_LT(secondMoveX, 1.0f);
     EXPECT_GT(secondLookY, firstLookY);
@@ -2017,7 +1976,7 @@ TEST(TextureDecoderHdrTest, SupportsPlusXMinusYAxisOrdering) {
     };
     bytes.insert(bytes.end(), pixels.begin(), pixels.end());
 
-    auto res = scene::TextureDecoder::DecodeHDR(bytes);
+    auto res{scene::TextureDecoder::DecodeHDR(bytes)};
     ASSERT_TRUE(res.has_value()) << res.error();
     EXPECT_EQ(res->width, 2u);
     EXPECT_EQ(res->height, 2u);
@@ -2029,27 +1988,23 @@ TEST(TextureDecoderHdrTest, SupportsPlusXMinusYAxisOrdering) {
 }
 
 TEST(RenderingFeaturesTest, MultiInstancePerDrawRingStrideAndDistinctTransforms) {
-    auto sharedMesh = std::make_shared<scene::Mesh>();
-    auto& prim = sharedMesh->primitives.emplace_back();
+    auto sharedMesh{std::make_shared<scene::Mesh>()};
+    auto& prim{sharedMesh->primitives.emplace_back()};
     prim.vertices.resize(3);
     prim.gpuMorphTargetCount = 6;
     prim.gpuMorphVertexCount = 3;
-    // Simulate allocated GPU handle sentinel (non-null pointer identity for branch testing without real device)
-    prim.gpuMorphDeltaBuffer = reinterpret_cast<WGPUBuffer>(static_cast<uintptr_t>(0x1));
-    struct SentinelReset {
-        scene::MeshPrimitive& target;
-        ~SentinelReset() { target.gpuMorphDeltaBuffer = nullptr; }
-    } sentinelGuard{prim};
+    // Simulate allocated GPU handle sentinel (non-null RHI handle identity for branch testing without real device)
+    prim.gpuMorphDeltaBuffer = rhi::UniqueBuffer{{}, rhi::BufferHandle{1u, 1u}};
 
     scene::SceneNode instA;
     instA.mesh = sharedMesh;
     instA.morphWeights = {0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f};
-    const glm::mat4 modelA = glm::translate(glm::mat4{1.0f}, glm::vec3{-5.0f, 0.0f, 0.0f});
+    const glm::mat4 modelA{glm::translate(glm::mat4{1.0f}, glm::vec3{-5.0f, 0.0f, 0.0f})};
 
     scene::SceneNode instB;
     instB.mesh = sharedMesh;
     instB.morphWeights = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.9f};
-    const glm::mat4 modelB = glm::translate(glm::mat4{1.0f}, glm::vec3{7.0f, 2.0f, -3.0f});
+    const glm::mat4 modelB{glm::translate(glm::mat4{1.0f}, glm::vec3{7.0f, 2.0f, -3.0f})};
 
     std::vector<gpu::PerDrawUniforms> ringStaging(2);
     gpu::PreparedDrawBindings prepA{};
@@ -2063,8 +2018,8 @@ TEST(RenderingFeaturesTest, MultiInstancePerDrawRingStrideAndDistinctTransforms)
     ringStaging[1] = prepB.uniforms;
 
     // 256-byte dynamic alignment stride between instances & independent model/morph states
-    const auto* baseByte = reinterpret_cast<const std::byte*>(ringStaging.data());
-    const auto* secondByte = reinterpret_cast<const std::byte*>(&ringStaging[1]);
+    const auto* baseByte{reinterpret_cast<const std::byte*>(ringStaging.data())};
+    const auto* secondByte{reinterpret_cast<const std::byte*>(&ringStaging[1])};
     EXPECT_EQ(secondByte - baseByte, 256);
     EXPECT_FLOAT_EQ(ringStaging[0].model[3][0], -5.0f);
     EXPECT_FLOAT_EQ(ringStaging[1].model[3][0], 7.0f);
@@ -2140,12 +2095,12 @@ TEST(RenderingFeaturesTest, PerChannelKhrTextureTransformParsing) {
     scene::AssetManager assetMgr;
     scene::FastGltfLoader loader(assetMgr);
     std::vector<uint8_t> bytes(kGltfJson.begin(), kGltfJson.end());
-    auto loaded = loader.LoadFromMemory(bytes, ".");
+    auto loaded{loader.LoadFromMemory(bytes, ".")};
     ASSERT_TRUE(loaded.has_value()) << loaded.error();
     ASSERT_NE(*loaded, nullptr);
     ASSERT_EQ((*loaded)->materials.size(), 1u);
 
-    const auto& mat = (*loaded)->materials[0];
+    const auto& mat{(*loaded)->materials[0]};
     EXPECT_NEAR(mat.baseColorUvTransform.offset.x, 0.1f, 1e-5f);
     EXPECT_NEAR(mat.baseColorUvTransform.scale.y, 3.0f, 1e-5f);
     EXPECT_NEAR(mat.baseColorUvTransform.rotation, 0.5f, 1e-5f);
@@ -2175,16 +2130,16 @@ TEST(ShaderManagerTest, PreprocessorExpandsIncludesAndRespectsPragmaOnce) {
         {"entry.wgsl", "#include \"a.wgsl\"\n#include \"b.wgsl\"\nfn mainFn() -> f32 { return fnA() + fnB(); }\n"},
     };
     auto lookup = [&](std::string_view p) -> bgl::core::Result<std::string> {
-        if (auto it = vfs.find(std::string{p}); it != vfs.end()) {
+        if (auto it{vfs.find(std::string{p})}; it != vfs.end()) {
             return it->second;
         }
         return std::unexpected("Not found: " + std::string{p});
     };
 
-    auto res = bgl::gpu::ShaderManager::PreprocessWithLookup("entry.wgsl", lookup);
+    auto res{bgl::gpu::ShaderManager::PreprocessWithLookup("entry.wgsl", lookup)};
     ASSERT_TRUE(res.has_value()) << res.error();
 
-    const size_t firstPi = res->code.find("const PI_VAL");
+    const size_t firstPi{res->code.find("const PI_VAL")};
     ASSERT_NE(firstPi, std::string::npos);
     EXPECT_EQ(res->code.find("const PI_VAL", firstPi + 1), std::string::npos)
         << "#pragma once must prevent duplicate diamond include expansion";
@@ -2202,16 +2157,16 @@ TEST(ShaderManagerTest, PreprocessorDetectsCircularAndMissingIncludes) {
         {"b.wgsl", "#include \"a.wgsl\"\n"},
     };
     auto circularLookup = [&](std::string_view p) -> bgl::core::Result<std::string> {
-        if (auto it = circularVfs.find(std::string{p}); it != circularVfs.end()) {
+        if (auto it{circularVfs.find(std::string{p})}; it != circularVfs.end()) {
             return it->second;
         }
         return std::unexpected("Not found");
     };
-    auto circularRes = bgl::gpu::ShaderManager::PreprocessWithLookup("a.wgsl", circularLookup);
+    auto circularRes{bgl::gpu::ShaderManager::PreprocessWithLookup("a.wgsl", circularLookup)};
     ASSERT_FALSE(circularRes.has_value());
     EXPECT_NE(circularRes.error().find("Circular"), std::string::npos);
 
-    auto missingRes = bgl::gpu::ShaderManager::PreprocessWithLookup("missing.wgsl", circularLookup);
+    auto missingRes{bgl::gpu::ShaderManager::PreprocessWithLookup("missing.wgsl", circularLookup)};
     EXPECT_FALSE(missingRes.has_value());
 
     bgl::gpu::ShaderManager mgr;
@@ -2340,12 +2295,12 @@ TEST(ShaderManagerTest, HotReloadDetectsIncludeAndEntryModifications) {
     bgl::gpu::ShaderManager mgr;
     mgr.SetShaderDirectory(tmpDir);
 
-    auto code1 = mgr.LoadShader("entry.wgsl");
+    auto code1{mgr.LoadShader("entry.wgsl")};
     ASSERT_TRUE(code1.has_value()) << code1.error();
     EXPECT_NE(code1->find("VAL: f32 = 1.0"), std::string::npos);
     EXPECT_TRUE(mgr.PollModifiedShaders().empty());
 
-    const auto oldTime = fs::last_write_time(commonPath, ec);
+    const auto oldTime{fs::last_write_time(commonPath, ec)};
     ASSERT_FALSE(ec);
     {
         std::ofstream ofs{commonPath, std::ios::binary | std::ios::trunc};
@@ -2354,11 +2309,11 @@ TEST(ShaderManagerTest, HotReloadDetectsIncludeAndEntryModifications) {
     fs::last_write_time(commonPath, oldTime + std::chrono::seconds(2), ec);
     ASSERT_FALSE(ec);
 
-    const auto modified = mgr.PollModifiedShaders();
+    const auto modified{mgr.PollModifiedShaders()};
     ASSERT_EQ(modified.size(), 1u);
     EXPECT_EQ(modified[0], "entry.wgsl");
 
-    auto code2 = mgr.LoadShader("entry.wgsl");
+    auto code2{mgr.LoadShader("entry.wgsl")};
     ASSERT_TRUE(code2.has_value()) << code2.error();
     EXPECT_NE(code2->find("VAL: f32 = 2.0"), std::string::npos);
     EXPECT_TRUE(mgr.PollModifiedShaders().empty());
@@ -2385,27 +2340,27 @@ TEST(RenderingFeaturesTest, SplitPassBlendAndTransmissionClassification) {
     glassMat.transmissionFactor = 0.85f;
     EXPECT_TRUE(gpu::PipelineManager::IsMaterialTransparentOrTransmissive(glassMat));
 
-    const WGPUBlendState blend = gpu::PipelineManager::GetTransparentBlendState();
-    EXPECT_EQ(blend.color.operation, WGPUBlendOperation_Add);
-    EXPECT_EQ(blend.color.srcFactor, WGPUBlendFactor_SrcAlpha);
-    EXPECT_EQ(blend.color.dstFactor, WGPUBlendFactor_OneMinusSrcAlpha);
-    EXPECT_EQ(blend.alpha.operation, WGPUBlendOperation_Add);
-    EXPECT_EQ(blend.alpha.srcFactor, WGPUBlendFactor_One);
-    EXPECT_EQ(blend.alpha.dstFactor, WGPUBlendFactor_OneMinusSrcAlpha);
+    const rhi::BlendState blend{gpu::PipelineManager::GetTransparentBlendState()};
+    EXPECT_EQ(blend.color.operation, rhi::BlendOp::Add);
+    EXPECT_EQ(blend.color.srcFactor, rhi::BlendFactor::SrcAlpha);
+    EXPECT_EQ(blend.color.dstFactor, rhi::BlendFactor::OneMinusSrcAlpha);
+    EXPECT_EQ(blend.alpha.operation, rhi::BlendOp::Add);
+    EXPECT_EQ(blend.alpha.srcFactor, rhi::BlendFactor::One);
+    EXPECT_EQ(blend.alpha.dstFactor, rhi::BlendFactor::OneMinusSrcAlpha);
 }
 
 TEST(RenderingFeaturesTest, HdrDecodeSupportsAsymmetricAxisOrdering) {
     const std::string header = "#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n+X 4 -Y 2\n";
     std::vector<uint8_t> bytes(header.begin(), header.end());
     // 4 * 2 = 8 pixels in uncompressed RGBE
-    for (int i = 0; i < 8; ++i) {
+    for (int i{0}; i < 8; ++i) {
         bytes.push_back(static_cast<uint8_t>(128 + i * 8));
         bytes.push_back(96);
         bytes.push_back(64);
         bytes.push_back(128);
     }
 
-    auto res = scene::TextureDecoder::DecodeHDR(bytes);
+    auto res{scene::TextureDecoder::DecodeHDR(bytes)};
     ASSERT_TRUE(res.has_value()) << res.error();
     EXPECT_EQ(res->width, 4u);
     EXPECT_EQ(res->height, 2u);
@@ -2453,14 +2408,14 @@ TEST(RenderingFeaturesTest, ExtMeshGpuInstancingZeroQuaternionSafe) {
     std::vector<uint8_t> bytes(kGltfJson.begin(), kGltfJson.end());
     scene::AssetManager assetManager;
     scene::FastGltfLoader loader(assetManager);
-    auto sceneRes = loader.LoadFromMemory(bytes, "inst_zero_quat.gltf");
+    auto sceneRes{loader.LoadFromMemory(bytes, "inst_zero_quat.gltf")};
     ASSERT_TRUE(sceneRes.has_value()) << sceneRes.error();
     ASSERT_EQ((*sceneRes)->rootNodes.size(), 1u);
-    const auto& instances = (*sceneRes)->rootNodes[0]->instanceTransforms;
+    const auto& instances{(*sceneRes)->rootNodes[0]->instanceTransforms};
     ASSERT_EQ(instances.size(), 2u);
     for (const glm::mat4& m : instances) {
-        for (int c = 0; c < 4; ++c) {
-            for (int r = 0; r < 4; ++r) {
+        for (int c{0}; c < 4; ++c) {
+            for (int r{0}; r < 4; ++r) {
                 EXPECT_TRUE(std::isfinite(m[c][r]));
             }
         }
@@ -2468,64 +2423,34 @@ TEST(RenderingFeaturesTest, ExtMeshGpuInstancingZeroQuaternionSafe) {
 }
 
 #if defined(BGL_PLATFORM_NATIVE)
-TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
-    gpu::InstanceHandle instance{wgpuCreateInstance(nullptr)};
-    if (!instance) {
-        GTEST_SKIP() << "WebGPU instance unavailable";
-    }
+namespace {
 
-    WGPURequestAdapterOptions opts = WGPU_REQUEST_ADAPTER_OPTIONS_INIT;
-    opts.powerPreference = WGPUPowerPreference_HighPerformance;
-    struct AdapterData {
-        WGPUAdapter adapter{nullptr};
-    } adapterData{};
-    WGPURequestAdapterCallbackInfo adapterCb = WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT;
-    adapterCb.mode = WGPUCallbackMode_AllowProcessEvents;
-    adapterCb.callback = [](WGPURequestAdapterStatus status, WGPUAdapter adapter, WGPUStringView, void* u1, void*) {
-        if (status == WGPURequestAdapterStatus_Success) {
-            static_cast<AdapterData*>(u1)->adapter = adapter;
-        }
-    };
-    adapterCb.userdata1 = &adapterData;
-    wgpuInstanceRequestAdapter(instance, &opts, adapterCb);
-    gpu::AdapterHandle adapter{adapterData.adapter};
-    if (!adapter) {
-        GTEST_SKIP() << "No hardware/software WebGPU adapter available";
+void RunOffscreenPipelineAndGpuCullerTest(rhi::BackendType backend) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = backend,
+        .width = 64,
+        .height = 64,
+        .nativeWindowHandle = nullptr,
+        .enableValidation = (backend == rhi::BackendType::Vulkan),
+    })};
+    if (!devRes) {
+        GTEST_SKIP() << "Headless RHI device unavailable for " << core::GetBackendTypeName(backend) << ": "
+                     << devRes.error();
     }
-
-    WGPUDeviceDescriptor devDesc = WGPU_DEVICE_DESCRIPTOR_INIT;
-    devDesc.label = gpu::ToWgpuStringView("TestHeadlessDevice");
-    struct DeviceData {
-        WGPUDevice device{nullptr};
-    } devData{};
-    WGPURequestDeviceCallbackInfo devCb = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
-    devCb.mode = WGPUCallbackMode_AllowProcessEvents;
-    devCb.callback = [](WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView, void* u1, void*) {
-        if (status == WGPURequestDeviceStatus_Success) {
-            static_cast<DeviceData*>(u1)->device = device;
-        }
-    };
-    devCb.userdata1 = &devData;
-    wgpuAdapterRequestDevice(adapter, &devDesc, devCb);
-    gpu::DeviceHandle device{devData.device};
-    if (!device) {
-        GTEST_SKIP() << "Could not create headless WebGPU device";
-    }
-    gpu::QueueHandle queue{wgpuDeviceGetQueue(device)};
-    ASSERT_TRUE(queue);
+    rhi::Device device{std::move(*devRes)};
 
     // 1. Validate PipelineManager (including 2-slot vertex+instance PBR, Wireframe, ShadowPass, PostProcess)
     {
-        gpu::PipelineManager pipelineMgr;
-        auto initRes = pipelineMgr.Initialize(device, queue, WGPUTextureFormat_BGRA8Unorm, 4);
+        gpu::PipelineManager pipelineMgr{};
+        auto initRes{pipelineMgr.Initialize(&device, rhi::Format::BGRA8Unorm, 4)};
         ASSERT_TRUE(initRes.has_value()) << initRes.error();
         EXPECT_TRUE(pipelineMgr.IsInitialized());
 
         // 2. Validate GpuCuller (@binding 0..4 including indirectArgs) with an instanced scene
-        auto scene = std::make_shared<scene::Scene>();
-        auto node = std::make_shared<scene::SceneNode>();
-        auto mesh = std::make_shared<scene::Mesh>();
-        auto& prim = mesh->primitives.emplace_back();
+        auto scene{std::make_shared<scene::Scene>()};
+        auto node{std::make_shared<scene::SceneNode>()};
+        auto mesh{std::make_shared<scene::Mesh>()};
+        auto& prim{mesh->primitives.emplace_back()};
         prim.vertices.resize(3);
         prim.vertices[0].position = glm::vec3{0.0f, 0.5f, 0.0f};
         prim.vertices[1].position = glm::vec3{-0.5f, -0.5f, 0.0f};
@@ -2546,7 +2471,7 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
         EXPECT_NE(prim.gpuUniformBuffer, nullptr);
         EXPECT_GT(core::MemoryTracker::Instance().Query().TotalGpuBytes(), 0u);
 
-        auto& culler = pipelineMgr.GetGpuCuller();
+        auto& culler{pipelineMgr.GetGpuCuller()};
         EXPECT_TRUE(culler.IsInitialized());
         culler.UploadSceneBounds(*scene);
         EXPECT_EQ(culler.GetPrimitiveCount(), 1u);
@@ -2554,39 +2479,50 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
 
         // Create offscreen HDR & Depth24Plus targets to exercise Opaque Mips, Selection Outline, and PostProcess
         // Prepare
-        WGPUTextureDescriptor hdrTd = WGPU_TEXTURE_DESCRIPTOR_INIT;
-        hdrTd.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopySrc;
-        hdrTd.dimension = WGPUTextureDimension_2D;
-        hdrTd.size = WGPUExtent3D{64, 64, 1};
-        hdrTd.format = WGPUTextureFormat_RGBA16Float;
-        hdrTd.mipLevelCount = 1;
-        hdrTd.sampleCount = 1;
-        gpu::TextureHandle offHdrTex{wgpuDeviceCreateTexture(device, &hdrTd)};
-        gpu::TextureViewHandle offHdrView{offHdrTex ? wgpuTextureCreateView(offHdrTex.Get(), nullptr) : nullptr};
+        auto offHdrTexRes{device.CreateTexture({
+            .label = "TestOffHdr",
+            .size = {64, 64, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA16Float,
+            .usage =
+                rhi::TextureUsage::RenderAttachment | rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopySrc,
+        })};
+        gpu::TextureHandle offHdrTex{offHdrTexRes ? std::move(*offHdrTexRes) : gpu::TextureHandle{}};
+        auto offHdrViewRes{offHdrTex ? device.CreateTextureView(offHdrTex.Get(), {.label = "TestOffHdrView"})
+                                     : core::Result<rhi::UniqueTextureView>{std::unexpected("No HDR texture")}};
+        gpu::TextureViewHandle offHdrView{offHdrViewRes ? std::move(*offHdrViewRes) : gpu::TextureViewHandle{}};
 
-        WGPUTextureDescriptor depTd = WGPU_TEXTURE_DESCRIPTOR_INIT;
-        depTd.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
-        depTd.dimension = WGPUTextureDimension_2D;
-        depTd.size = WGPUExtent3D{64, 64, 1};
-        depTd.format = WGPUTextureFormat_Depth24Plus;
-        depTd.mipLevelCount = 1;
-        depTd.sampleCount = 1;
-        gpu::TextureHandle offDepTex{wgpuDeviceCreateTexture(device, &depTd)};
+        auto offDepTexRes{device.CreateTexture({
+            .label = "TestOffDep",
+            .size = {64, 64, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::Depth24Plus,
+            .usage = rhi::TextureUsage::RenderAttachment | rhi::TextureUsage::TextureBinding,
+        })};
+        gpu::TextureHandle offDepTex{offDepTexRes ? std::move(*offDepTexRes) : gpu::TextureHandle{}};
         gpu::TextureViewHandle offDepView{};
         if (offDepTex) {
-            WGPUTextureViewDescriptor dv = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-            dv.format = WGPUTextureFormat_Depth24Plus;
-            dv.dimension = WGPUTextureViewDimension_2D;
-            dv.mipLevelCount = 1;
-            dv.arrayLayerCount = 1;
-            dv.aspect = WGPUTextureAspect_DepthOnly;
-            offDepView = wgpuTextureCreateView(offDepTex.Get(), &dv);
+            if (auto dvRes{device.CreateTextureView(offDepTex.Get(), {
+                                                                         .label = "TestOffDepView",
+                                                                         .format = rhi::Format::Depth24Plus,
+                                                                         .dimension = rhi::TextureViewDimension::View2D,
+                                                                         .mipLevelCount = 1,
+                                                                         .arrayLayerCount = 1,
+                                                                         .aspect = rhi::TextureAspect::DepthOnly,
+                                                                     })}) {
+                offDepView = std::move(*dvRes);
+            }
         }
 
-        if (gpu::CommandEncoderHandle enc{wgpuDeviceCreateCommandEncoder(device, nullptr)}) {
-            const glm::mat4 proj = glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f);
-            const glm::mat4 vp =
-                proj * glm::lookAt(glm::vec3{0.0f, 0.0f, 5.0f}, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
+        {
+            rhi::CommandEncoder enc{"TestOffscreenEncoder"};
+            const glm::mat4 proj{glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f)};
+            const glm::mat4 vp{proj *
+                               glm::lookAt(glm::vec3{0.0f, 0.0f, 5.0f}, glm::vec3{0.0f}, glm::vec3{0.0f, 1.0f, 0.0f})};
             culler.Dispatch(enc, core::Frustum::FromViewProjection(vp));
             pipelineMgr.EnsureOpaqueCopyTexture(64, 64);
             pipelineMgr.RenderShadowPass(enc, *scene, glm::vec3{0.35f, 1.0f, 0.25f});
@@ -2598,30 +2534,38 @@ TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
                                                    64, 0.016f, 1.0f);
                 EXPECT_NE(pipelineMgr.GetUiBackdropView(), nullptr);
             }
-            if (gpu::CommandBufferHandle cmd{wgpuCommandEncoderFinish(enc, nullptr)}) {
-                WGPUCommandBuffer rawCmd{cmd.Get()};
-                wgpuQueueSubmit(queue, 1, &rawCmd);
-            }
+            device.Submit(enc);
+            device.WaitIdle();
         }
 
         scene.reset();
         pipelineMgr.Shutdown();
     }
 }
+
+} // namespace
+
+TEST(RenderingFeaturesTest, OffscreenWebGpuPipelineAndGpuCullerValidation) {
+    RunOffscreenPipelineAndGpuCullerTest(rhi::BackendType::WebGpu);
+}
+
+TEST(RenderingFeaturesTest, OffscreenVulkanPipelineAndGpuCullerValidation) {
+    RunOffscreenPipelineAndGpuCullerTest(rhi::BackendType::Vulkan);
+}
 #endif
 
 TEST(ShaderManagerSecurityTest, RejectsAbsoluteAndParentTraversalPaths) {
-    auto& sm = gpu::ShaderManager::Instance();
+    auto& sm{gpu::ShaderManager::Instance()};
     EXPECT_FALSE(sm.Preprocess("").has_value());
     EXPECT_FALSE(sm.Preprocess("/etc/passwd").has_value());
     EXPECT_FALSE(sm.Preprocess("../CMakeLists.txt").has_value());
     EXPECT_FALSE(sm.Preprocess("common/../../CMakeLists.txt").has_value());
 }
 
-TEST(ImmediateUiSafetyTest, NullDeviceInitializeFailsCleanlyAndLeavesContextClear) {
-    bgl::ui::ImmediateUI ui;
-    auto res = ui.Initialize(nullptr, nullptr, WGPUTextureFormat_BGRA8Unorm, 1);
+TEST(RetainedUiSafetyTest, NullDeviceInitializeFailsCleanlyAndLeavesContextClear) {
+    bgl::ui::UiContext ui;
+    auto res{ui.Initialize(nullptr, rhi::Format::BGRA8Unorm, 1)};
     EXPECT_FALSE(res.has_value());
-    EXPECT_FALSE(bgl::ui::ImmediateUI::GetEmbeddedShaderSource().empty());
+    EXPECT_FALSE(bgl::ui::UiContext::GetEmbeddedShaderSource().empty());
     ui.Shutdown();
 }

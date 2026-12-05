@@ -1,10 +1,12 @@
 /**
  * @file Scene.cpp
- * @brief Scene graph hierarchy transforms, WebGPU resource cleanup, and node/light queries.
+ * @brief Scene graph hierarchy transforms, RHI GPU resource cleanup, and node/light queries.
  */
 #include "scene/Scene.hpp"
 #include "core/MemoryTracker.hpp"
+#include "rhi/Device.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <unordered_set>
 #include <utility>
@@ -13,12 +15,12 @@ namespace bgl::scene {
 
 namespace {
 
-void ReleaseTrackedGpuBuffer(WGPUBuffer& buf, uint64_t& bytes) noexcept {
-    if (auto b = std::exchange(buf, nullptr)) {
+void ReleaseTrackedGpuBuffer(rhi::UniqueBuffer& buf, uint64_t& bytes) noexcept {
+    if (buf) {
         if (bytes > 0) {
             core::MemoryTracker::Instance().TrackBufferFree(bytes);
         }
-        wgpuBufferRelease(b);
+        buf.Reset();
     }
     bytes = 0;
 }
@@ -31,10 +33,10 @@ MeshPrimitive::MeshPrimitive(const MeshPrimitive& other)
     : vertices{other.vertices}, baseVertices{other.baseVertices}, indices{other.indices}, lodIndices{other.lodIndices},
       lodLevels{other.lodLevels}, morphTargets{other.morphTargets}, morphDirty{other.morphDirty},
       boundingBox{other.boundingBox}, materialIndex{other.materialIndex}, indexFormat{other.indexFormat},
-      gpuVertexBuffer{nullptr}, gpuIndexBuffer{nullptr}, gpuWireframeIndexBuffer{nullptr}, gpuVertexBufferSize{0},
-      gpuIndexBufferSize{0}, gpuWireframeIndexBufferSize{0}, wireframeIndexCount{0}, gpuUniformBuffer{nullptr},
-      gpuUniformBufferSize{0}, gpuMorphDeltaBuffer{nullptr}, gpuMorphDeltaBufferSize{0}, gpuMorphTargetCount{0},
-      gpuMorphVertexCount{0}, gpuBindGroup{nullptr} {}
+      gpuVertexBuffer{}, gpuIndexBuffer{}, gpuWireframeIndexBuffer{}, gpuVertexBufferSize{0}, gpuIndexBufferSize{0},
+      gpuWireframeIndexBufferSize{0}, wireframeIndexCount{0}, gpuUniformBuffer{}, gpuUniformBufferSize{0},
+      gpuMorphDeltaBuffer{}, gpuMorphDeltaBufferSize{0}, gpuMorphTargetCount{0}, gpuMorphVertexCount{0},
+      gpuBindGroup{} {}
 
 MeshPrimitive& MeshPrimitive::operator=(const MeshPrimitive& other) {
     if (this != &other) {
@@ -49,20 +51,6 @@ MeshPrimitive& MeshPrimitive::operator=(const MeshPrimitive& other) {
         boundingBox = other.boundingBox;
         materialIndex = other.materialIndex;
         indexFormat = other.indexFormat;
-        gpuVertexBuffer = nullptr;
-        gpuIndexBuffer = nullptr;
-        gpuWireframeIndexBuffer = nullptr;
-        gpuVertexBufferSize = 0;
-        gpuIndexBufferSize = 0;
-        gpuWireframeIndexBufferSize = 0;
-        wireframeIndexCount = 0;
-        gpuUniformBuffer = nullptr;
-        gpuUniformBufferSize = 0;
-        gpuMorphDeltaBuffer = nullptr;
-        gpuMorphDeltaBufferSize = 0;
-        gpuMorphTargetCount = 0;
-        gpuMorphVertexCount = 0;
-        gpuBindGroup = nullptr;
     }
     return *this;
 }
@@ -72,20 +60,18 @@ MeshPrimitive::MeshPrimitive(MeshPrimitive&& other) noexcept
       indices{std::move(other.indices)}, lodIndices{std::move(other.lodIndices)}, lodLevels{other.lodLevels},
       morphTargets{std::move(other.morphTargets)}, morphDirty{std::exchange(other.morphDirty, false)},
       boundingBox{other.boundingBox}, materialIndex{other.materialIndex}, indexFormat{other.indexFormat},
-      gpuVertexBuffer{std::exchange(other.gpuVertexBuffer, nullptr)},
-      gpuIndexBuffer{std::exchange(other.gpuIndexBuffer, nullptr)},
-      gpuWireframeIndexBuffer{std::exchange(other.gpuWireframeIndexBuffer, nullptr)},
+      gpuVertexBuffer{std::move(other.gpuVertexBuffer)}, gpuIndexBuffer{std::move(other.gpuIndexBuffer)},
+      gpuWireframeIndexBuffer{std::move(other.gpuWireframeIndexBuffer)},
       gpuVertexBufferSize{std::exchange(other.gpuVertexBufferSize, 0)},
       gpuIndexBufferSize{std::exchange(other.gpuIndexBufferSize, 0)},
       gpuWireframeIndexBufferSize{std::exchange(other.gpuWireframeIndexBufferSize, 0)},
       wireframeIndexCount{std::exchange(other.wireframeIndexCount, 0)},
-      gpuUniformBuffer{std::exchange(other.gpuUniformBuffer, nullptr)},
+      gpuUniformBuffer{std::move(other.gpuUniformBuffer)},
       gpuUniformBufferSize{std::exchange(other.gpuUniformBufferSize, 0)},
-      gpuMorphDeltaBuffer{std::exchange(other.gpuMorphDeltaBuffer, nullptr)},
+      gpuMorphDeltaBuffer{std::move(other.gpuMorphDeltaBuffer)},
       gpuMorphDeltaBufferSize{std::exchange(other.gpuMorphDeltaBufferSize, 0)},
       gpuMorphTargetCount{std::exchange(other.gpuMorphTargetCount, 0)},
-      gpuMorphVertexCount{std::exchange(other.gpuMorphVertexCount, 0)},
-      gpuBindGroup{std::exchange(other.gpuBindGroup, nullptr)} {}
+      gpuMorphVertexCount{std::exchange(other.gpuMorphVertexCount, 0)}, gpuBindGroup{std::move(other.gpuBindGroup)} {}
 
 MeshPrimitive& MeshPrimitive::operator=(MeshPrimitive&& other) noexcept {
     if (this != &other) {
@@ -100,20 +86,20 @@ MeshPrimitive& MeshPrimitive::operator=(MeshPrimitive&& other) noexcept {
         boundingBox = other.boundingBox;
         materialIndex = other.materialIndex;
         indexFormat = other.indexFormat;
-        gpuVertexBuffer = std::exchange(other.gpuVertexBuffer, nullptr);
-        gpuIndexBuffer = std::exchange(other.gpuIndexBuffer, nullptr);
-        gpuWireframeIndexBuffer = std::exchange(other.gpuWireframeIndexBuffer, nullptr);
+        gpuVertexBuffer = std::move(other.gpuVertexBuffer);
+        gpuIndexBuffer = std::move(other.gpuIndexBuffer);
+        gpuWireframeIndexBuffer = std::move(other.gpuWireframeIndexBuffer);
         gpuVertexBufferSize = std::exchange(other.gpuVertexBufferSize, 0);
         gpuIndexBufferSize = std::exchange(other.gpuIndexBufferSize, 0);
         gpuWireframeIndexBufferSize = std::exchange(other.gpuWireframeIndexBufferSize, 0);
         wireframeIndexCount = std::exchange(other.wireframeIndexCount, 0);
-        gpuUniformBuffer = std::exchange(other.gpuUniformBuffer, nullptr);
+        gpuUniformBuffer = std::move(other.gpuUniformBuffer);
         gpuUniformBufferSize = std::exchange(other.gpuUniformBufferSize, 0);
-        gpuMorphDeltaBuffer = std::exchange(other.gpuMorphDeltaBuffer, nullptr);
+        gpuMorphDeltaBuffer = std::move(other.gpuMorphDeltaBuffer);
         gpuMorphDeltaBufferSize = std::exchange(other.gpuMorphDeltaBufferSize, 0);
         gpuMorphTargetCount = std::exchange(other.gpuMorphTargetCount, 0);
         gpuMorphVertexCount = std::exchange(other.gpuMorphVertexCount, 0);
-        gpuBindGroup = std::exchange(other.gpuBindGroup, nullptr);
+        gpuBindGroup = std::move(other.gpuBindGroup);
     }
     return *this;
 }
@@ -123,9 +109,7 @@ MeshPrimitive::~MeshPrimitive() {
 }
 
 void MeshPrimitive::ReleaseGpu() noexcept {
-    if (auto bg = std::exchange(gpuBindGroup, nullptr)) {
-        wgpuBindGroupRelease(bg);
-    }
+    gpuBindGroup.Reset();
     ReleaseTrackedGpuBuffer(gpuMorphDeltaBuffer, gpuMorphDeltaBufferSize);
     gpuMorphTargetCount = 0;
     gpuMorphVertexCount = 0;
@@ -137,9 +121,9 @@ void MeshPrimitive::ReleaseGpu() noexcept {
 }
 
 void SceneNode::UpdateLocalTransform() noexcept {
-    const glm::mat4 tMat = glm::translate(glm::mat4(1.0f), translation);
-    const glm::mat4 rMat = glm::mat4_cast(rotation);
-    const glm::mat4 sMat = glm::scale(glm::mat4(1.0f), scale);
+    const glm::mat4 tMat{glm::translate(glm::mat4(1.0f), translation)};
+    const glm::mat4 rMat{glm::mat4_cast(rotation)};
+    const glm::mat4 sMat{glm::scale(glm::mat4(1.0f), scale)};
     localTransform = tMat * rMat * sMat;
 }
 
@@ -147,7 +131,7 @@ void SceneNode::ApplyMorphWeights() {
     if (morphWeights.empty())
         return;
     for (auto& prim : GetPrimitives()) {
-        if (!prim.morphTargets.empty() && prim.gpuMorphDeltaBuffer == nullptr) {
+        if (!prim.morphTargets.empty() && !prim.gpuMorphDeltaBuffer) {
             prim.ApplyMorphTargets(morphWeights);
         }
     }
@@ -197,12 +181,8 @@ Scene::~Scene() {
         }
     }
     for (auto& t : gpuTextures) {
-        if (auto view = std::exchange(t.view, nullptr)) {
-            wgpuTextureViewRelease(view);
-        }
-        if (auto tex = std::exchange(t.texture, nullptr)) {
-            wgpuTextureRelease(tex);
-        }
+        t.view.Reset();
+        t.texture.Reset();
         t.sampler = nullptr;
     }
     gpuTextures.clear();
@@ -224,7 +204,7 @@ void Scene::UpdateAnimation(float deltaTime) {
     if (activeAnimationIndex < 0 || static_cast<size_t>(activeAnimationIndex) >= animations.size()) {
         return;
     }
-    const auto& anim = animations[activeAnimationIndex];
+    const auto& anim{animations[activeAnimationIndex]};
     if (anim.duration <= 0.0f || !std::isfinite(anim.duration)) {
         return;
     }
@@ -244,15 +224,15 @@ void Scene::UpdateAnimation(float deltaTime) {
 void Scene::EvaluateAnimation(size_t animIndex, float time) {
     if (animIndex >= animations.size())
         return;
-    const auto& anim = animations[animIndex];
+    const auto& anim{animations[animIndex]};
 
     for (const auto& channel : anim.channels) {
         if (channel.samplerIndex >= anim.samplers.size())
             continue;
-        const auto& sampler = anim.samplers[channel.samplerIndex];
+        const auto& sampler{anim.samplers[channel.samplerIndex]};
         if (channel.targetNodeIndex < 0 || static_cast<size_t>(channel.targetNodeIndex) >= allNodes.size())
             continue;
-        const auto& targetNode = allNodes[static_cast<size_t>(channel.targetNodeIndex)];
+        const auto& targetNode{allNodes[static_cast<size_t>(channel.targetNodeIndex)]};
         if (!targetNode)
             continue;
 
@@ -271,7 +251,7 @@ void Scene::EvaluateAnimation(size_t animIndex, float time) {
             sampler.Sample(time, 4, channel.path, val);
             if (std::isfinite(val[0]) && std::isfinite(val[1]) && std::isfinite(val[2]) && std::isfinite(val[3])) {
                 const glm::quat rawQ(val[3], val[0], val[1], val[2]);
-                const float lenSq = glm::dot(rawQ, rawQ);
+                const float lenSq{glm::dot(rawQ, rawQ)};
                 targetNode->rotation = (lenSq > 1e-10f) ? glm::normalize(rawQ) : glm::quat{1.0f, 0.0f, 0.0f, 0.0f};
             }
             break;
@@ -285,7 +265,7 @@ void Scene::EvaluateAnimation(size_t animIndex, float time) {
             break;
         }
         case AnimationPath::Weights: {
-            size_t count = targetNode->morphWeights.size();
+            size_t count{targetNode->morphWeights.size()};
             if (count == 0 && targetNode->mesh) {
                 for (const auto& p : targetNode->mesh->primitives) {
                     count = std::max(count, p.morphTargets.size());
@@ -296,7 +276,7 @@ void Scene::EvaluateAnimation(size_t animIndex, float time) {
             }
             if (count > 0 && !sampler.timestamps.empty()) {
                 const size_t keyFactor = (sampler.interpolation == AnimationInterpolation::CubicSpline) ? 3u : 1u;
-                const size_t denom = sampler.timestamps.size() * keyFactor;
+                const size_t denom{sampler.timestamps.size() * keyFactor};
                 const size_t samplerStride = (denom > 0 && (sampler.keyframeValues.size() % denom) == 0)
                                                  ? (sampler.keyframeValues.size() / denom)
                                                  : count;
@@ -306,7 +286,7 @@ void Scene::EvaluateAnimation(size_t animIndex, float time) {
                     } else {
                         std::vector<float> tmpWeights(samplerStride, 0.0f);
                         sampler.Sample(time, samplerStride, channel.path, tmpWeights);
-                        const size_t copyN = std::min(samplerStride, targetNode->morphWeights.size());
+                        const size_t copyN{std::min(samplerStride, targetNode->morphWeights.size())};
                         std::copy_n(tmpWeights.data(), copyN, targetNode->morphWeights.data());
                     }
                     targetNode->ApplyMorphWeights();
@@ -334,9 +314,8 @@ void Scene::SetAnimation(int index) noexcept {
 
 Skin::Skin(const Skin& other)
     : name{other.name}, inverseBindMatrices{other.inverseBindMatrices},
-      skeletonRootNodeIndex{other.skeletonRootNodeIndex}, joints{other.joints}, gpuJointBuffer{nullptr},
-      gpuJointBufferSize{0}, gpuBindGroup{nullptr}, primaryGpuNode{nullptr}, gpuDevice_{nullptr},
-      gpuBindGroupLayout_{nullptr} {}
+      skeletonRootNodeIndex{other.skeletonRootNodeIndex}, joints{other.joints}, gpuJointBuffer{}, gpuJointBufferSize{0},
+      gpuBindGroup{}, primaryGpuNode{nullptr}, gpuDevice_{nullptr}, gpuBindGroupLayout_{} {}
 
 Skin& Skin::operator=(const Skin& other) {
     if (this != &other) {
@@ -359,17 +338,16 @@ Skin& Skin::operator=(const Skin& other) {
 Skin::Skin(Skin&& other) noexcept
     : name{std::move(other.name)}, inverseBindMatrices{std::move(other.inverseBindMatrices)},
       skeletonRootNodeIndex{std::exchange(other.skeletonRootNodeIndex, -1)}, joints{std::move(other.joints)},
-      gpuJointBuffer{std::exchange(other.gpuJointBuffer, nullptr)},
-      gpuJointBufferSize{std::exchange(other.gpuJointBufferSize, 0)},
-      gpuBindGroup{std::exchange(other.gpuBindGroup, nullptr)},
-      cachedJointMatrices{std::move(other.cachedJointMatrices)}, cachedFrameId{std::exchange(other.cachedFrameId, 0)},
+      gpuJointBuffer{std::move(other.gpuJointBuffer)}, gpuJointBufferSize{std::exchange(other.gpuJointBufferSize, 0)},
+      gpuBindGroup{std::move(other.gpuBindGroup)}, cachedJointMatrices{std::move(other.cachedJointMatrices)},
+      cachedFrameId{std::exchange(other.cachedFrameId, 0)},
       cachedUploadedFrameId{std::exchange(other.cachedUploadedFrameId, 0)},
       cachedMeshNode{std::exchange(other.cachedMeshNode, nullptr)},
       cachedJointCount{std::exchange(other.cachedJointCount, 0)},
       primaryGpuNode{std::exchange(other.primaryGpuNode, nullptr)},
       extraNodeGpuBindings_{std::move(other.extraNodeGpuBindings_)},
       gpuDevice_{std::exchange(other.gpuDevice_, nullptr)},
-      gpuBindGroupLayout_{std::exchange(other.gpuBindGroupLayout_, nullptr)} {
+      gpuBindGroupLayout_{std::exchange(other.gpuBindGroupLayout_, rhi::BindGroupLayoutHandle{})} {
     other.extraNodeGpuBindings_.clear();
 }
 
@@ -380,9 +358,9 @@ Skin& Skin::operator=(Skin&& other) noexcept {
         inverseBindMatrices = std::move(other.inverseBindMatrices);
         skeletonRootNodeIndex = std::exchange(other.skeletonRootNodeIndex, -1);
         joints = std::move(other.joints);
-        gpuJointBuffer = std::exchange(other.gpuJointBuffer, nullptr);
+        gpuJointBuffer = std::move(other.gpuJointBuffer);
         gpuJointBufferSize = std::exchange(other.gpuJointBufferSize, 0);
-        gpuBindGroup = std::exchange(other.gpuBindGroup, nullptr);
+        gpuBindGroup = std::move(other.gpuBindGroup);
         cachedJointMatrices = std::move(other.cachedJointMatrices);
         cachedFrameId = std::exchange(other.cachedFrameId, 0);
         cachedUploadedFrameId = std::exchange(other.cachedUploadedFrameId, 0);
@@ -392,7 +370,7 @@ Skin& Skin::operator=(Skin&& other) noexcept {
         extraNodeGpuBindings_ = std::move(other.extraNodeGpuBindings_);
         other.extraNodeGpuBindings_.clear();
         gpuDevice_ = std::exchange(other.gpuDevice_, nullptr);
-        gpuBindGroupLayout_ = std::exchange(other.gpuBindGroupLayout_, nullptr);
+        gpuBindGroupLayout_ = std::exchange(other.gpuBindGroupLayout_, rhi::BindGroupLayoutHandle{});
     }
     return *this;
 }
@@ -402,14 +380,10 @@ Skin::~Skin() {
 }
 
 void Skin::ReleaseGpu() noexcept {
-    if (auto bg = std::exchange(gpuBindGroup, nullptr)) {
-        wgpuBindGroupRelease(bg);
-    }
+    gpuBindGroup.Reset();
     ReleaseTrackedGpuBuffer(gpuJointBuffer, gpuJointBufferSize);
     for (auto& [nodePtr, slot] : extraNodeGpuBindings_) {
-        if (auto bg = std::exchange(slot.bindGroup, nullptr)) {
-            wgpuBindGroupRelease(bg);
-        }
+        slot.bindGroup.Reset();
         ReleaseTrackedGpuBuffer(slot.jointBuffer, slot.jointBufferSize);
     }
     extraNodeGpuBindings_.clear();
@@ -421,8 +395,8 @@ void Skin::ReleaseGpu() noexcept {
     gpuBindGroupLayout_ = nullptr;
 }
 
-void Skin::ResolveNodeGpuBinding(const SceneNode* meshNode, uint64_t frameId, WGPUBuffer& outBuffer,
-                                 WGPUBindGroup& outBindGroup, bool& outNeedsUpload) const noexcept {
+void Skin::ResolveNodeGpuBinding(const SceneNode* meshNode, uint64_t frameId, rhi::BufferHandle& outBuffer,
+                                 rhi::BindGroupHandle& outBindGroup, bool& outNeedsUpload) const noexcept {
     outBuffer = nullptr;
     outBindGroup = nullptr;
     outNeedsUpload = false;
@@ -433,50 +407,48 @@ void Skin::ResolveNodeGpuBinding(const SceneNode* meshNode, uint64_t frameId, WG
         if (meshNode) {
             primaryGpuNode = meshNode;
         }
-        outBuffer = gpuJointBuffer;
-        outBindGroup = gpuBindGroup;
+        outBuffer = gpuJointBuffer.Get();
+        outBindGroup = gpuBindGroup.Get();
         outNeedsUpload = (frameId == 0 || cachedUploadedFrameId != frameId);
         return;
     }
 
-    auto it = extraNodeGpuBindings_.find(meshNode);
-    if (it == extraNodeGpuBindings_.end() && gpuDevice_ && gpuBindGroupLayout_) {
+    auto it{extraNodeGpuBindings_.find(meshNode)};
+    if (it == extraNodeGpuBindings_.end() && gpuDevice_ && gpuDevice_->IsValid() && gpuBindGroupLayout_) {
         const size_t jointCount{std::max<size_t>(1, joints.size())};
         const uint64_t bufSize{static_cast<uint64_t>(jointCount) * sizeof(glm::mat4)};
-        WGPUBufferDescriptor bufDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        bufDesc.size = bufSize;
-        bufDesc.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
-        bufDesc.label = WGPUStringView{"SkinNodeJointMatrices_SSBO", 26};
-        if (WGPUBuffer buf{wgpuDeviceCreateBuffer(gpuDevice_, &bufDesc)}) {
+        auto bufRes = gpuDevice_->CreateBuffer({
+            .label = "SkinNodeJointMatrices_SSBO",
+            .size = bufSize,
+            .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst,
+        });
+        if (bufRes) {
             core::MemoryTracker::Instance().TrackBufferAlloc(bufSize);
-            WGPUBindGroupEntry bgEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-            bgEntry.binding = 0;
-            bgEntry.buffer = buf;
-            bgEntry.offset = 0;
-            bgEntry.size = bufSize;
-
-            WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-            bgDesc.layout = gpuBindGroupLayout_;
-            bgDesc.entryCount = 1;
-            bgDesc.entries = &bgEntry;
-            bgDesc.label = WGPUStringView{"SkinNodeStorage_BindGroup", 25};
-            if (WGPUBindGroup bg{wgpuDeviceCreateBindGroup(gpuDevice_, &bgDesc)}) {
+            const std::array<rhi::BindGroupEntry, 1> bgEntries{
+                rhi::BindGroupEntry::Buffer(0, bufRes->Get(), 0, bufSize),
+            };
+            auto bgRes = gpuDevice_->CreateBindGroup({
+                .label = "SkinNodeStorage_BindGroup",
+                .layout = gpuBindGroupLayout_,
+                .entries = bgEntries,
+            });
+            if (bgRes) {
                 it = extraNodeGpuBindings_
-                         .emplace(meshNode, NodeGpuBinding{.jointBuffer = buf,
+                         .emplace(meshNode, NodeGpuBinding{.jointBuffer = std::move(*bufRes),
                                                            .jointBufferSize = bufSize,
-                                                           .bindGroup = bg,
+                                                           .bindGroup = std::move(*bgRes),
                                                            .uploadedFrameId = 0})
                          .first;
             } else {
                 uint64_t freeSize{bufSize};
-                ReleaseTrackedGpuBuffer(buf, freeSize);
+                ReleaseTrackedGpuBuffer(*bufRes, freeSize);
             }
         }
     }
 
     if (it != extraNodeGpuBindings_.end() && it->second.jointBuffer && it->second.bindGroup) {
-        outBuffer = it->second.jointBuffer;
-        outBindGroup = it->second.bindGroup;
+        outBuffer = it->second.jointBuffer.Get();
+        outBindGroup = it->second.bindGroup.Get();
         outNeedsUpload = (frameId == 0 || it->second.uploadedFrameId != frameId);
     }
 }
@@ -487,7 +459,7 @@ void Skin::MarkNodeGpuUploaded(uint64_t frameId, const SceneNode* meshNode) cons
         cachedMeshNode = meshNode;
         return;
     }
-    if (auto it = extraNodeGpuBindings_.find(meshNode); it != extraNodeGpuBindings_.end()) {
+    if (auto it{extraNodeGpuBindings_.find(meshNode)}; it != extraNodeGpuBindings_.end()) {
         it->second.uploadedFrameId = frameId;
     }
 }
@@ -497,16 +469,16 @@ uint32_t Skin::ComputeJointMatrices(const glm::mat4& meshNodeWorldTransform,
                                     std::span<glm::mat4> outJointMatrices) const noexcept {
     const uint32_t count =
         std::min(static_cast<uint32_t>(joints.size()), static_cast<uint32_t>(outJointMatrices.size()));
-    const glm::mat4 invWorld = glm::inverse(meshNodeWorldTransform);
-    for (uint32_t j = 0; j < count; ++j) {
-        const int jointNodeIdx = joints[j];
+    const glm::mat4 invWorld{glm::inverse(meshNodeWorldTransform)};
+    for (uint32_t j{0}; j < count; ++j) {
+        const int jointNodeIdx{joints[j]};
         glm::mat4 jointWorld{1.0f};
         if (jointNodeIdx >= 0 && static_cast<size_t>(jointNodeIdx) < allNodes.size()) {
             if (const auto& jointNode = allNodes[static_cast<size_t>(jointNodeIdx)]) {
                 jointWorld = jointNode->worldTransform;
             }
         }
-        const glm::mat4 ibm = (j < inverseBindMatrices.size()) ? inverseBindMatrices[j] : glm::mat4{1.0f};
+        const glm::mat4 ibm{(j < inverseBindMatrices.size()) ? inverseBindMatrices[j] : glm::mat4{1.0f}};
         outJointMatrices[j] = invWorld * jointWorld * ibm;
     }
     return count;
@@ -518,7 +490,7 @@ Skin::GetOrComputeJointMatrices(uint64_t frameId, const SceneNode* meshNode, con
     if (frameId != 0 && cachedFrameId == frameId && cachedMeshNode == meshNode && !cachedJointMatrices.empty()) {
         return std::span<const glm::mat4>{cachedJointMatrices.data(), cachedJointCount};
     }
-    const size_t count = std::max<size_t>(1, joints.size());
+    const size_t count{std::max<size_t>(1, joints.size())};
     if (cachedJointMatrices.size() < count) {
         cachedJointMatrices.resize(count, glm::mat4{1.0f});
     }

@@ -1,6 +1,7 @@
 /**
  * @file PipelineEffects.cpp
- * @brief GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines.
+ * @brief GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines via
+ * `bgl::rhi`.
  */
 #include "core/Log.hpp"
 #include "core/MemoryTracker.hpp"
@@ -12,7 +13,10 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <span>
+#include <string_view>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace bgl::gpu {
@@ -20,61 +24,69 @@ using namespace detail;
 
 namespace {
 
-void EncodeGpuMipChain(WGPUDevice device, WGPUBindGroupLayout mipGenBgl, WGPUCommandEncoder encoder,
-                       WGPUTexture texture, uint32_t mipLevels, WGPUTextureFormat fmt, WGPURenderPipeline pipeline,
-                       const char* passLabel) {
-    if (!encoder || !device || !mipGenBgl || !pipeline || !texture || mipLevels <= 1) {
+void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl, rhi::CommandEncoder& encoder,
+                       rhi::TextureHandle texture, uint32_t mipLevels, rhi::Format fmt,
+                       rhi::RenderPipelineHandle pipeline, std::string_view passLabel) {
+    if (!device || !device->IsValid() || !mipGenBgl || !pipeline || !texture || mipLevels <= 1) {
         return;
     }
+
+    // Execute per-mip downsample passes to populate the texture mip chain.
     for (uint32_t level{1}; level < mipLevels; ++level) {
-        WGPUTextureViewDescriptor srcDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-        srcDesc.format = fmt;
-        srcDesc.dimension = WGPUTextureViewDimension_2D;
-        srcDesc.baseMipLevel = level - 1;
-        srcDesc.mipLevelCount = 1;
-        srcDesc.baseArrayLayer = 0;
-        srcDesc.arrayLayerCount = 1;
-        srcDesc.aspect = WGPUTextureAspect_All;
-        TextureViewHandle srcView{wgpuTextureCreateView(texture, &srcDesc)};
-
-        WGPUTextureViewDescriptor dstDesc = srcDesc;
-        dstDesc.baseMipLevel = level;
-        TextureViewHandle dstView{wgpuTextureCreateView(texture, &dstDesc)};
-        if (!srcView || !dstView) {
+        auto srcViewRes = device->CreateTextureView(texture, {
+                                                                 .label = "MipGen_SrcView",
+                                                                 .format = fmt,
+                                                                 .dimension = rhi::TextureViewDimension::View2D,
+                                                                 .baseMipLevel = level - 1,
+                                                                 .mipLevelCount = 1,
+                                                                 .baseArrayLayer = 0,
+                                                                 .arrayLayerCount = 1,
+                                                                 .aspect = rhi::TextureAspect::All,
+                                                             });
+        auto dstViewRes = device->CreateTextureView(texture, {
+                                                                 .label = "MipGen_DstView",
+                                                                 .format = fmt,
+                                                                 .dimension = rhi::TextureViewDimension::View2D,
+                                                                 .baseMipLevel = level,
+                                                                 .mipLevelCount = 1,
+                                                                 .baseArrayLayer = 0,
+                                                                 .arrayLayerCount = 1,
+                                                                 .aspect = rhi::TextureAspect::All,
+                                                             });
+        if (!srcViewRes || !dstViewRes) {
             break;
         }
 
-        WGPUBindGroupEntry bgEntry = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntry.binding = 0;
-        bgEntry.textureView = srcView.Get();
-
-        WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        bgDesc.layout = mipGenBgl;
-        bgDesc.entryCount = 1;
-        bgDesc.entries = &bgEntry;
-        BindGroupHandle srcBg{wgpuDeviceCreateBindGroup(device, &bgDesc)};
-        if (!srcBg) {
+        const std::array<rhi::BindGroupEntry, 1> bgEntries{{
+            rhi::BindGroupEntry::TextureView(0, srcViewRes->Get()),
+        }};
+        auto srcBgRes = device->CreateBindGroup({
+            .label = "MipGen_SrcBg",
+            .layout = mipGenBgl,
+            .entries = bgEntries,
+        });
+        if (!srcBgRes) {
             break;
         }
 
-        WGPURenderPassColorAttachment colorAtt = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-        colorAtt.view = dstView.Get();
-        colorAtt.loadOp = WGPULoadOp_Clear;
-        colorAtt.storeOp = WGPUStoreOp_Store;
-        colorAtt.clearValue = WGPUColor{0.0, 0.0, 0.0, 1.0};
-
-        WGPURenderPassDescriptor rpDesc = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-        rpDesc.colorAttachmentCount = 1;
-        rpDesc.colorAttachments = &colorAtt;
-        rpDesc.label = ToWgpuStringView(passLabel);
-
-        if (RenderPassEncoderHandle pass{wgpuCommandEncoderBeginRenderPass(encoder, &rpDesc)}) {
-            wgpuRenderPassEncoderSetPipeline(pass.Get(), pipeline);
-            wgpuRenderPassEncoderSetBindGroup(pass.Get(), 0, srcBg.Get(), 0, nullptr);
-            wgpuRenderPassEncoderDraw(pass.Get(), 3, 1, 0, 0);
-            wgpuRenderPassEncoderEnd(pass.Get());
+        rhi::CommandEncoder stepEnc{passLabel};
+        const std::array<rhi::RenderPassColorAttachment, 1> colorAtts{{
+            {
+                .view = dstViewRes->Get(),
+                .loadOp = rhi::LoadOp::Clear,
+                .storeOp = rhi::StoreOp::Store,
+                .clearValue = {0.0, 0.0, 0.0, 1.0},
+            },
+        }};
+        if (auto pass = stepEnc.BeginRenderPass({.label = passLabel, .colorAttachments = colorAtts})) {
+            pass.SetPipeline(pipeline);
+            pass.SetBindGroup(0, srcBgRes->Get());
+            pass.Draw(3, 1, 0, 0);
+            pass.End();
         }
+        device->Submit(stepEnc);
     }
+    (void)encoder;
 }
 
 } // namespace
@@ -144,31 +156,25 @@ std::vector<uint8_t> PipelineManager::GenerateNextMipLevel(std::span<const uint8
 }
 
 void PipelineManager::InitMipGenPipelines() {
-    if (!device_) {
+    if (!device_ || !device_->IsValid()) {
         return;
     }
 
-    WGPUBindGroupLayoutEntry bglEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-    bglEntry.binding = 0;
-    bglEntry.visibility = WGPUShaderStage_Fragment;
-    bglEntry.texture.sampleType = WGPUTextureSampleType_Float;
-    bglEntry.texture.viewDimension = WGPUTextureViewDimension_2D;
-    bglEntry.texture.multisampled = WGPU_FALSE;
-
-    WGPUBindGroupLayoutDescriptor bglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    bglDesc.entryCount = 1;
-    bglDesc.entries = &bglEntry;
-    bglDesc.label = ToWgpuStringView("MipGen_BGL");
-    mipGenBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bglDesc);
+    const std::array<rhi::BindGroupLayoutEntry, 1> bglEntries{{
+        rhi::BindGroupLayoutEntry::Texture(0, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float,
+                                           rhi::TextureViewDimension::View2D),
+    }};
+    if (auto res = device_->CreateBindGroupLayout({.label = "MipGen_BGL", .entries = bglEntries}); res) {
+        mipGenBgl_ = std::move(*res);
+    }
     if (!mipGenBgl_) {
         return;
     }
 
-    WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    plDesc.bindGroupLayoutCount = 1;
-    plDesc.bindGroupLayouts = mipGenBgl_.AddressOf();
-    plDesc.label = ToWgpuStringView("MipGen_PL");
-    mipGenPipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
+    const std::array<rhi::BindGroupLayoutHandle, 1> bgls{mipGenBgl_.Get()};
+    if (auto plRes = device_->CreatePipelineLayout({.label = "MipGen_PL", .bindGroupLayouts = bgls}); plRes) {
+        mipGenPipelineLayout_ = std::move(*plRes);
+    }
     if (!mipGenPipelineLayout_) {
         return;
     }
@@ -180,7 +186,7 @@ void PipelineManager::InitMipGenPipelines() {
 }
 
 core::Result<void> PipelineManager::CreateMipGenPipelines(bool validateScope) {
-    if (!device_ || !mipGenPipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !mipGenPipelineLayout_) {
         return std::unexpected("Cannot create MipGen pipelines without device or pipeline layout");
     }
 
@@ -190,36 +196,34 @@ core::Result<void> PipelineManager::CreateMipGenPipelines(bool validateScope) {
         return std::unexpected(shaderModuleRes.error());
     }
 
-    auto createMipPipeline = [&](WGPUTextureFormat fmt, std::string_view fsEntry,
+    auto createMipPipeline = [&](rhi::Format fmt, std::string_view fsEntry,
                                  std::string_view label) -> RenderPipelineHandle {
-        WGPUColorTargetState colorTarget = WGPU_COLOR_TARGET_STATE_INIT;
-        colorTarget.format = fmt;
-        colorTarget.writeMask = WGPUColorWriteMask_All;
-
-        WGPUFragmentState fragState = WGPU_FRAGMENT_STATE_INIT;
-        fragState.module = shaderModuleRes->Get();
-        fragState.entryPoint = ToWgpuStringView(fsEntry);
-        fragState.targetCount = 1;
-        fragState.targets = &colorTarget;
-
-        WGPURenderPipelineDescriptor rpDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-        rpDesc.layout = mipGenPipelineLayout_.Get();
-        rpDesc.vertex.module = shaderModuleRes->Get();
-        rpDesc.vertex.entryPoint = ToWgpuStringView("vs_mip");
-        rpDesc.fragment = &fragState;
-        rpDesc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-        rpDesc.primitive.cullMode = WGPUCullMode_None;
-        rpDesc.multisample.count = 1;
-        rpDesc.multisample.mask = 0xFFFFFFFF;
-        rpDesc.label = ToWgpuStringView(label);
-        return RenderPipelineHandle{wgpuDeviceCreateRenderPipeline(device_, &rpDesc)};
+        const std::array<rhi::ColorTargetState, 1> targets{{
+            {
+                .format = fmt,
+                .blend = std::nullopt,
+                .writeMask = rhi::ColorWriteMask::All,
+            },
+        }};
+        auto rpRes = device_->CreateRenderPipeline({
+            .label = label,
+            .layout = mipGenPipelineLayout_.Get(),
+            .vertexShader = shaderModuleRes->Get(),
+            .vertexEntry = "vs_mip",
+            .fragmentShader = shaderModuleRes->Get(),
+            .fragmentEntry = fsEntry,
+            .colorTargets = targets,
+            .topology = rhi::Topology::TriangleList,
+            .cullMode = rhi::CullMode::None,
+            .sampleCount = 1,
+        });
+        return rpRes ? std::move(*rpRes) : RenderPipelineHandle{};
     };
 
-    RenderPipelineHandle nextUnorm = createMipPipeline(WGPUTextureFormat_RGBA8Unorm, "fs_mip", "MipGen_RGBA8Unorm");
-    RenderPipelineHandle nextSrgb =
-        createMipPipeline(WGPUTextureFormat_RGBA8UnormSrgb, "fs_mip", "MipGen_RGBA8UnormSrgb");
-    RenderPipelineHandle nextNormal = createMipPipeline(WGPUTextureFormat_RGBA8Unorm, "fs_mip_normal", "MipGen_Normal");
-    RenderPipelineHandle nextHdr = createMipPipeline(WGPUTextureFormat_RGBA16Float, "fs_mip", "MipGen_RGBA16Float");
+    RenderPipelineHandle nextUnorm = createMipPipeline(rhi::Format::RGBA8Unorm, "fs_mip", "MipGen_RGBA8Unorm");
+    RenderPipelineHandle nextSrgb = createMipPipeline(rhi::Format::RGBA8UnormSrgb, "fs_mip", "MipGen_RGBA8UnormSrgb");
+    RenderPipelineHandle nextNormal = createMipPipeline(rhi::Format::RGBA8Unorm, "fs_mip_normal", "MipGen_Normal");
+    RenderPipelineHandle nextHdr = createMipPipeline(rhi::Format::RGBA16Float, "fs_mip", "MipGen_RGBA16Float");
 
     if (!nextUnorm || !nextSrgb || !nextNormal || !nextHdr) {
         return std::unexpected("Failed to create MipGen render pipelines");
@@ -232,15 +236,15 @@ core::Result<void> PipelineManager::CreateMipGenPipelines(bool validateScope) {
     return {};
 }
 
-void PipelineManager::GenerateTextureMipsGpu(WGPUCommandEncoder encoder, WGPUTexture texture, uint32_t width,
+void PipelineManager::GenerateTextureMipsGpu(rhi::CommandEncoder& encoder, rhi::TextureHandle texture, uint32_t width,
                                              uint32_t height, uint32_t mipLevels, bool isSrgb, bool isNormalMap) {
     (void)width;
     (void)height;
-    if (!encoder || !device_ || !mipGenBgl_ || !texture || mipLevels <= 1) {
+    if (!device_ || !device_->IsValid() || !mipGenBgl_ || !texture || mipLevels <= 1) {
         return;
     }
 
-    WGPURenderPipeline pipeline{nullptr};
+    rhi::RenderPipelineHandle pipeline{};
     if (isNormalMap) {
         pipeline = mipGenNormalPipeline_.Get();
     } else if (isSrgb) {
@@ -252,7 +256,7 @@ void PipelineManager::GenerateTextureMipsGpu(WGPUCommandEncoder encoder, WGPUTex
         return;
     }
 
-    const WGPUTextureFormat fmt{isSrgb ? WGPUTextureFormat_RGBA8UnormSrgb : WGPUTextureFormat_RGBA8Unorm};
+    const rhi::Format fmt{isSrgb ? rhi::Format::RGBA8UnormSrgb : rhi::Format::RGBA8Unorm};
     EncodeGpuMipChain(device_, mipGenBgl_.Get(), encoder, texture, mipLevels, fmt, pipeline, "GpuMipGenPass");
 }
 
@@ -265,31 +269,101 @@ void PipelineManager::EnsureOpaqueCopyTexture(uint32_t width, uint32_t height) {
     opaqueCopyWidth_ = width;
     opaqueCopyHeight_ = height;
     opaqueCopyMipCount_ = std::min(5u, CalculateMipLevels(width, height));
+    for (auto& bg : opaqueCopyMipBindGroups_) {
+        bg.Reset();
+    }
+    for (auto& mv : opaqueCopyMipViews_) {
+        mv.Reset();
+    }
     opaqueColorCopyView_.Reset();
     opaqueColorCopyTexture_.Reset();
 
-    WGPUTextureDescriptor desc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    desc.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst | WGPUTextureUsage_RenderAttachment;
-    desc.dimension = WGPUTextureDimension_2D;
-    desc.size = WGPUExtent3D{opaqueCopyWidth_, opaqueCopyHeight_, 1};
-    desc.format = WGPUTextureFormat_RGBA16Float;
-    desc.mipLevelCount = opaqueCopyMipCount_;
-    desc.sampleCount = 1;
-    desc.label = ToWgpuStringView("OpaqueColorCopyTexture");
-    opaqueColorCopyTexture_ = wgpuDeviceCreateTexture(device_, &desc);
-    if (opaqueColorCopyTexture_) {
-        opaqueColorCopyView_ = wgpuTextureCreateView(opaqueColorCopyTexture_, nullptr);
+    if (auto texRes = device_->CreateTexture({
+            .label = "OpaqueColorCopyTexture",
+            .size = {opaqueCopyWidth_, opaqueCopyHeight_, 1},
+            .mipLevelCount = opaqueCopyMipCount_,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA16Float,
+            .usage =
+                rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst | rhi::TextureUsage::RenderAttachment,
+        });
+        texRes) {
+        opaqueColorCopyTexture_ = std::move(*texRes);
+        if (auto viewRes = device_->CreateTextureView(opaqueColorCopyTexture_.Get(), {.label = "OpaqueColorCopyView"});
+            viewRes) {
+            opaqueColorCopyView_ = std::move(*viewRes);
+        }
+        for (uint32_t mip{0}; mip < opaqueCopyMipCount_; ++mip) {
+            if (auto mvRes = device_->CreateTextureView(opaqueColorCopyTexture_.Get(),
+                                                        {
+                                                            .label = "OpaqueColorCopyMipView",
+                                                            .format = rhi::Format::RGBA16Float,
+                                                            .dimension = rhi::TextureViewDimension::View2D,
+                                                            .baseMipLevel = mip,
+                                                            .mipLevelCount = 1,
+                                                            .baseArrayLayer = 0,
+                                                            .arrayLayerCount = 1,
+                                                            .aspect = rhi::TextureAspect::All,
+                                                        });
+                mvRes) {
+                opaqueCopyMipViews_[mip] = std::move(*mvRes);
+            }
+        }
+        if (mipGenBgl_) {
+            for (uint32_t level{1}; level < opaqueCopyMipCount_; ++level) {
+                if (!opaqueCopyMipViews_[level - 1]) {
+                    break;
+                }
+                const std::array<rhi::BindGroupEntry, 1> bgEntries{{
+                    rhi::BindGroupEntry::TextureView(0, opaqueCopyMipViews_[level - 1].Get()),
+                }};
+                if (auto bgRes = device_->CreateBindGroup({
+                        .label = "OpaqueCopyMip_SrcBg",
+                        .layout = mipGenBgl_.Get(),
+                        .entries = bgEntries,
+                    });
+                    bgRes) {
+                    opaqueCopyMipBindGroups_[level - 1] = std::move(*bgRes);
+                }
+            }
+        }
     }
     RebuildSceneGlobalsBindGroup();
 }
 
-void PipelineManager::GenerateOpaqueCopyMips(WGPUCommandEncoder encoder) {
-    EncodeGpuMipChain(device_, mipGenBgl_.Get(), encoder, opaqueColorCopyTexture_.Get(), opaqueCopyMipCount_,
-                      WGPUTextureFormat_RGBA16Float, mipGenHdrPipeline_.Get(), "OpaqueCopyHdrMipGenPass");
+void PipelineManager::GenerateOpaqueCopyMips(rhi::CommandEncoder& encoder) {
+    if (!mipGenHdrPipeline_ || opaqueCopyMipCount_ <= 1) {
+        return;
+    }
+    for (uint32_t level{1}; level < opaqueCopyMipCount_; ++level) {
+        const auto& dstView = opaqueCopyMipViews_[level];
+        const auto& srcBg = opaqueCopyMipBindGroups_[level - 1];
+        if (!dstView || !srcBg) {
+            break;
+        }
+        const std::array<rhi::RenderPassColorAttachment, 1> colorAtts{{
+            {
+                .view = dstView.Get(),
+                .loadOp = rhi::LoadOp::Clear,
+                .storeOp = rhi::StoreOp::Store,
+                .clearValue = {0.0, 0.0, 0.0, 1.0},
+            },
+        }};
+        if (auto pass = encoder.BeginRenderPass({
+                .label = "OpaqueCopyHdrMipGenPass",
+                .colorAttachments = colorAtts,
+            })) {
+            pass.SetPipeline(mipGenHdrPipeline_.Get());
+            pass.SetBindGroup(0, srcBg.Get());
+            pass.Draw(3, 1, 0, 0);
+            pass.End();
+        }
+    }
 }
 
 core::Result<void> PipelineManager::CreateSelectionOutlinePipelines(bool validateScope) {
-    if (!device_ || !mainPipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !mainPipelineLayout_) {
         return std::unexpected("Cannot create selection outline pipelines without initialized main layout");
     }
 
@@ -302,110 +376,85 @@ core::Result<void> PipelineManager::CreateSelectionOutlinePipelines(bool validat
     }
 
     if (!outlineCompBgl_) {
-        std::array<WGPUBindGroupLayoutEntry, 2> entries{};
-        entries[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        entries[0].binding = 0;
-        entries[0].visibility = WGPUShaderStage_Fragment;
-        entries[0].buffer.type = WGPUBufferBindingType_Uniform;
-        entries[0].buffer.minBindingSize = sizeof(glm::vec4) * 3u;
-
-        entries[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        entries[1].binding = 1;
-        entries[1].visibility = WGPUShaderStage_Fragment;
-        entries[1].texture.sampleType = WGPUTextureSampleType_UnfilterableFloat;
-        entries[1].texture.viewDimension = WGPUTextureViewDimension_2D;
-
-        WGPUBindGroupLayoutDescriptor bglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bglDesc.entryCount = entries.size();
-        bglDesc.entries = entries.data();
-        bglDesc.label = ToWgpuStringView("OutlineComp_BGL");
-        outlineCompBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bglDesc);
-        if (!outlineCompBgl_) {
+        const std::array<rhi::BindGroupLayoutEntry, 2> entries{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false, sizeof(glm::vec4) * 3u),
+            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Fragment, rhi::TextureSampleType::UnfilterableFloat,
+                                               rhi::TextureViewDimension::View2D),
+        }};
+        auto bglRes = device_->CreateBindGroupLayout({.label = "OutlineComp_BGL", .entries = entries});
+        if (!bglRes) {
             return std::unexpected("Failed to create OutlineComp bind group layout");
         }
+        outlineCompBgl_ = std::move(*bglRes);
     }
     if (!outlineCompPl_) {
-        const WGPUBindGroupLayout raw{outlineCompBgl_.Get()};
-        WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        plDesc.bindGroupLayoutCount = 1;
-        plDesc.bindGroupLayouts = &raw;
-        plDesc.label = ToWgpuStringView("OutlineComp_PL");
-        outlineCompPl_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
+        const std::array<rhi::BindGroupLayoutHandle, 1> raw{outlineCompBgl_.Get()};
+        if (auto plRes = device_->CreatePipelineLayout({.label = "OutlineComp_PL", .bindGroupLayouts = raw}); plRes) {
+            outlineCompPl_ = std::move(*plRes);
+        }
     }
     if (!outlineCompUniformBuffer_) {
-        WGPUBufferDescriptor ubDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        ubDesc.size = sizeof(glm::vec4) * 3u;
-        ubDesc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-        ubDesc.label = ToWgpuStringView("OutlineComp_Uniforms");
-        outlineCompUniformBuffer_ = wgpuDeviceCreateBuffer(device_, &ubDesc);
-        if (outlineCompUniformBuffer_) {
-            core::MemoryTracker::Instance().TrackBufferAlloc(ubDesc.size);
+        constexpr uint64_t kUbSize = sizeof(glm::vec4) * 3u;
+        if (auto ubRes = device_->CreateBuffer({
+                .label = "OutlineComp_Uniforms",
+                .size = kUbSize,
+                .usage = rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing,
+            });
+            ubRes) {
+            outlineCompUniformBuffer_ = std::move(*ubRes);
+            core::MemoryTracker::Instance().TrackBufferAlloc(kUbSize);
         }
     }
 
     VertexAndInstanceLayoutStorage layoutStorage;
     FillVertexAndInstanceLayouts(layoutStorage);
 
-    WGPUColorTargetState maskTarget = WGPU_COLOR_TARGET_STATE_INIT;
-    maskTarget.format = WGPUTextureFormat_RGBA8Unorm;
-    maskTarget.writeMask = WGPUColorWriteMask_All;
+    const std::array<rhi::ColorTargetState, 1> maskTargets{{
+        {
+            .format = rhi::Format::RGBA8Unorm,
+            .blend = std::nullopt,
+            .writeMask = rhi::ColorWriteMask::All,
+        },
+    }};
+    auto nextMaskRes = device_->CreateRenderPipeline({
+        .label = "OutlineMask_Pipeline",
+        .layout = mainPipelineLayout_.Get(),
+        .vertexShader = maskModRes->Get(),
+        .vertexEntry = "vs_outline_mask",
+        .vertexBuffers = layoutStorage.layouts,
+        .fragmentShader = maskModRes->Get(),
+        .fragmentEntry = "fs_outline_mask",
+        .colorTargets = maskTargets,
+        .topology = rhi::Topology::TriangleList,
+        .cullMode = rhi::CullMode::None,
+        .sampleCount = 1,
+    });
 
-    WGPUFragmentState maskFrag = WGPU_FRAGMENT_STATE_INIT;
-    maskFrag.module = maskModRes->Get();
-    maskFrag.entryPoint = ToWgpuStringView("fs_outline_mask");
-    maskFrag.targetCount = 1;
-    maskFrag.targets = &maskTarget;
+    const std::array<rhi::ColorTargetState, 1> compTargets{{
+        {
+            .format = hdrFormat_,
+            .blend = rhi::BlendState::AlphaBlend(),
+            .writeMask = rhi::ColorWriteMask::All,
+        },
+    }};
+    auto nextCompRes = device_->CreateRenderPipeline({
+        .label = "OutlineComposite_Pipeline",
+        .layout = outlineCompPl_.Get(),
+        .vertexShader = compModRes->Get(),
+        .vertexEntry = "vs_outline_comp",
+        .fragmentShader = compModRes->Get(),
+        .fragmentEntry = "fs_outline_comp",
+        .colorTargets = compTargets,
+        .topology = rhi::Topology::TriangleList,
+        .cullMode = rhi::CullMode::None,
+        .sampleCount = 1,
+    });
 
-    WGPURenderPipelineDescriptor maskDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-    maskDesc.layout = mainPipelineLayout_.Get();
-    maskDesc.vertex.module = maskModRes->Get();
-    maskDesc.vertex.entryPoint = ToWgpuStringView("vs_outline_mask");
-    maskDesc.vertex.bufferCount = static_cast<uint32_t>(layoutStorage.layouts.size());
-    maskDesc.vertex.buffers = layoutStorage.layouts.data();
-    maskDesc.fragment = &maskFrag;
-    maskDesc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-    maskDesc.primitive.cullMode = WGPUCullMode_None;
-    maskDesc.multisample.count = 1;
-    maskDesc.multisample.mask = 0xFFFFFFFF;
-    maskDesc.label = ToWgpuStringView("OutlineMask_Pipeline");
-    RenderPipelineHandle nextMask{wgpuDeviceCreateRenderPipeline(device_, &maskDesc)};
-
-    WGPUBlendState compBlend = WGPU_BLEND_STATE_INIT;
-    compBlend.color.srcFactor = WGPUBlendFactor_SrcAlpha;
-    compBlend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
-    compBlend.color.operation = WGPUBlendOperation_Add;
-    compBlend.alpha.srcFactor = WGPUBlendFactor_One;
-    compBlend.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
-    compBlend.alpha.operation = WGPUBlendOperation_Add;
-
-    WGPUColorTargetState compTarget = WGPU_COLOR_TARGET_STATE_INIT;
-    compTarget.format = hdrFormat_;
-    compTarget.blend = &compBlend;
-    compTarget.writeMask = WGPUColorWriteMask_All;
-
-    WGPUFragmentState compFrag = WGPU_FRAGMENT_STATE_INIT;
-    compFrag.module = compModRes->Get();
-    compFrag.entryPoint = ToWgpuStringView("fs_outline_comp");
-    compFrag.targetCount = 1;
-    compFrag.targets = &compTarget;
-
-    WGPURenderPipelineDescriptor compDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-    compDesc.layout = outlineCompPl_.Get();
-    compDesc.vertex.module = compModRes->Get();
-    compDesc.vertex.entryPoint = ToWgpuStringView("vs_outline_comp");
-    compDesc.fragment = &compFrag;
-    compDesc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-    compDesc.primitive.cullMode = WGPUCullMode_None;
-    compDesc.multisample.count = 1;
-    compDesc.multisample.mask = 0xFFFFFFFF;
-    compDesc.label = ToWgpuStringView("OutlineComposite_Pipeline");
-    RenderPipelineHandle nextComp{wgpuDeviceCreateRenderPipeline(device_, &compDesc)};
-
-    if (!nextMask || !nextComp || !outlineCompUniformBuffer_) {
-        return std::unexpected("Failed to create selection outline WebGPU pipelines");
+    if (!nextMaskRes || !nextCompRes || !outlineCompUniformBuffer_) {
+        return std::unexpected("Failed to create selection outline RHI pipelines");
     }
-    outlineMaskPipeline_ = std::move(nextMask);
-    outlineCompPipeline_ = std::move(nextComp);
+    outlineMaskPipeline_ = std::move(*nextMaskRes);
+    outlineCompPipeline_ = std::move(*nextCompRes);
     return {};
 }
 
@@ -421,42 +470,44 @@ void PipelineManager::EnsureSelectionMaskTexture(uint32_t width, uint32_t height
     selectionMaskView_.Reset();
     selectionMaskTexture_.Reset();
 
-    WGPUTextureDescriptor desc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    desc.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
-    desc.dimension = WGPUTextureDimension_2D;
-    desc.size = WGPUExtent3D{width, height, 1};
-    desc.format = WGPUTextureFormat_RGBA8Unorm;
-    desc.mipLevelCount = 1;
-    desc.sampleCount = 1;
-    desc.label = ToWgpuStringView("SelectionOutlineMaskTexture");
-    selectionMaskTexture_ = wgpuDeviceCreateTexture(device_, &desc);
-    if (selectionMaskTexture_) {
-        selectionMaskView_ = wgpuTextureCreateView(selectionMaskTexture_.Get(), nullptr);
+    if (auto texRes = device_->CreateTexture({
+            .label = "SelectionOutlineMaskTexture",
+            .size = {width, height, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA8Unorm,
+            .usage = rhi::TextureUsage::RenderAttachment | rhi::TextureUsage::TextureBinding,
+        });
+        texRes) {
+        selectionMaskTexture_ = std::move(*texRes);
+        if (auto viewRes = device_->CreateTextureView(selectionMaskTexture_.Get(), {.label = "SelectionMaskView"});
+            viewRes) {
+            selectionMaskView_ = std::move(*viewRes);
+        }
     }
 
     if (selectionMaskView_ && outlineCompBgl_ && outlineCompUniformBuffer_) {
-        std::array<WGPUBindGroupEntry, 2> bgEntries{};
-        bgEntries[0] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[0].binding = 0;
-        bgEntries[0].buffer = outlineCompUniformBuffer_.Get();
-        bgEntries[0].size = sizeof(glm::vec4) * 3u;
-        bgEntries[1] = WGPU_BIND_GROUP_ENTRY_INIT;
-        bgEntries[1].binding = 1;
-        bgEntries[1].textureView = selectionMaskView_.Get();
-
-        WGPUBindGroupDescriptor bgDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        bgDesc.layout = outlineCompBgl_.Get();
-        bgDesc.entryCount = bgEntries.size();
-        bgDesc.entries = bgEntries.data();
-        outlineCompBindGroup_ = wgpuDeviceCreateBindGroup(device_, &bgDesc);
+        const std::array<rhi::BindGroupEntry, 2> bgEntries{{
+            rhi::BindGroupEntry::Buffer(0, outlineCompUniformBuffer_.Get(), 0, sizeof(glm::vec4) * 3u),
+            rhi::BindGroupEntry::TextureView(1, selectionMaskView_.Get()),
+        }};
+        if (auto bgRes = device_->CreateBindGroup({
+                .label = "OutlineComp_BindGroup",
+                .layout = outlineCompBgl_.Get(),
+                .entries = bgEntries,
+            });
+            bgRes) {
+            outlineCompBindGroup_ = std::move(*bgRes);
+        }
     }
 }
 
-void PipelineManager::RenderSelectionOutline(WGPUCommandEncoder encoder, scene::Scene& scene,
+void PipelineManager::RenderSelectionOutline(rhi::CommandEncoder& encoder, scene::Scene& scene,
                                              const scene::SceneNode* selectedNode, const glm::mat4& viewProj,
-                                             WGPUTextureView hdrResolveView, uint32_t width, uint32_t height) {
-    if (!encoder || !selectedNode || !hdrResolveView || !outlineMaskPipeline_ || !outlineCompPipeline_ ||
-        !sceneGlobalsBindGroup_) {
+                                             rhi::TextureViewHandle hdrResolveView, uint32_t width, uint32_t height) {
+    if (!device_ || !device_->IsValid() || !selectedNode || !hdrResolveView || !outlineMaskPipeline_ ||
+        !outlineCompPipeline_ || !sceneGlobalsBindGroup_) {
         return;
     }
 
@@ -477,7 +528,6 @@ void PipelineManager::RenderSelectionOutline(WGPUCommandEncoder encoder, scene::
         }
         auto prims = node.GetPrimitives();
         if (!prims.empty()) {
-            // DynamicInstanceBuffer stores identity at slot 0 and per-node transforms starting at slot 1.
             uint32_t instStart = 0u;
             uint32_t instCount = 1u;
             if (!node.instanceTransforms.empty()) {
@@ -492,7 +542,7 @@ void PipelineManager::RenderSelectionOutline(WGPUCommandEncoder encoder, scene::
                     continue;
                 }
                 PreparedDrawBindings prepared{};
-                PopulatePerDrawMorphAndSkin(queue_, prim, &node, node.worldTransform, viewProj, currentLightViewProj_,
+                PopulatePerDrawMorphAndSkin(device_, prim, &node, node.worldTransform, viewProj, currentLightViewProj_,
                                             0u, 0.0f, scene.skins, scene.allNodes, skinFrameId_,
                                             dummySkinBindGroup_.Get(), prepared);
                 const uint32_t dynOffset = static_cast<uint32_t>(mainPerDrawScratch_.size() * sizeof(PerDrawUniforms));
@@ -520,52 +570,49 @@ void PipelineManager::RenderSelectionOutline(WGPUCommandEncoder encoder, scene::
         return;
     }
 
-    outlineInstanceBuffer_.Upload(queue_, frameInstanceTransformsScratch_);
-    WGPUBuffer instBuf = outlineInstanceBuffer_.GetBuffer();
-    WGPUBindGroup perDrawBg = outlinePerDrawRing_.Upload(mainPerDrawScratch_);
+    outlineInstanceBuffer_.Upload(frameInstanceTransformsScratch_);
+    const rhi::BufferHandle instBuf = outlineInstanceBuffer_.GetBuffer();
+    const rhi::BindGroupHandle perDrawBg = outlinePerDrawRing_.Upload(mainPerDrawScratch_);
     if (!instBuf || !perDrawBg) {
         return;
     }
 
     // 1. Render selected primitives into 1x RGBA8Unorm silhouette mask
     {
-        WGPURenderPassColorAttachment maskAtt = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-        maskAtt.view = selectionMaskView_.Get();
-        maskAtt.loadOp = WGPULoadOp_Clear;
-        maskAtt.storeOp = WGPUStoreOp_Store;
-        maskAtt.clearValue = WGPUColor{0.0, 0.0, 0.0, 0.0};
+        const std::array<rhi::RenderPassColorAttachment, 1> maskAtts{{
+            {
+                .view = selectionMaskView_.Get(),
+                .loadOp = rhi::LoadOp::Clear,
+                .storeOp = rhi::StoreOp::Store,
+                .clearValue = {0.0, 0.0, 0.0, 0.0},
+            },
+        }};
 
-        WGPURenderPassDescriptor maskRp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-        maskRp.colorAttachmentCount = 1;
-        maskRp.colorAttachments = &maskAtt;
-        maskRp.label = ToWgpuStringView("Pass_SelectionOutlineMask");
-
-        if (RenderPassEncoderHandle pass{wgpuCommandEncoderBeginRenderPass(encoder, &maskRp)}) {
-            wgpuRenderPassEncoderSetPipeline(pass.Get(), outlineMaskPipeline_.Get());
-            wgpuRenderPassEncoderSetBindGroup(pass.Get(), 0, sceneGlobalsBindGroup_.Get(), 0, nullptr);
+        if (auto pass = encoder.BeginRenderPass({
+                .label = "Pass_SelectionOutlineMask",
+                .colorAttachments = maskAtts,
+            })) {
+            pass.SetPipeline(outlineMaskPipeline_.Get());
+            pass.SetBindGroup(0, sceneGlobalsBindGroup_.Get());
             for (const auto& dc : drawCallsScratch_) {
                 scene::MeshPrimitive& prim = *dc.prim;
-                wgpuRenderPassEncoderSetBindGroup(pass.Get(), 1, perDrawBg, 1, &dc.dynamicOffset);
-                wgpuRenderPassEncoderSetBindGroup(pass.Get(), 2, prim.gpuBindGroup, 0, nullptr);
-                wgpuRenderPassEncoderSetBindGroup(pass.Get(), 3, dc.skinBindGroup, 0, nullptr);
-                wgpuRenderPassEncoderSetVertexBuffer(pass.Get(), 0, prim.gpuVertexBuffer, 0, prim.gpuVertexBufferSize);
-                wgpuRenderPassEncoderSetVertexBuffer(pass.Get(), 1, instBuf,
-                                                     DynamicInstanceBuffer::GetByteOffset(dc.instanceStart),
-                                                     DynamicInstanceBuffer::GetSliceSize(dc.instanceCount));
+                pass.SetBindGroup(1, perDrawBg, std::span<const uint32_t, 1>{&dc.dynamicOffset, 1});
+                pass.SetBindGroup(2, prim.gpuBindGroup.Get());
+                pass.SetBindGroup(3, dc.skinBindGroup);
+                pass.SetVertexBuffer(0, prim.gpuVertexBuffer.Get(), 0, prim.gpuVertexBufferSize);
+                pass.SetVertexBuffer(1, instBuf, DynamicInstanceBuffer::GetByteOffset(dc.instanceStart),
+                                     DynamicInstanceBuffer::GetSliceSize(dc.instanceCount));
                 if (prim.gpuIndexBuffer && !prim.indices.empty()) {
                     const auto lod0 = prim.GetLodSlice(0u);
                     if (lod0.indexCount > 0u) {
-                        wgpuRenderPassEncoderSetIndexBuffer(pass.Get(), prim.gpuIndexBuffer, prim.indexFormat, 0,
-                                                            prim.gpuIndexBufferSize);
-                        wgpuRenderPassEncoderDrawIndexed(pass.Get(), lod0.indexCount, std::max(1u, dc.instanceCount),
-                                                         lod0.firstIndex, 0, 0);
+                        pass.SetIndexBuffer(prim.gpuIndexBuffer.Get(), prim.indexFormat, 0, prim.gpuIndexBufferSize);
+                        pass.DrawIndexed(lod0.indexCount, std::max(1u, dc.instanceCount), lod0.firstIndex, 0, 0);
                     }
                 } else if (!prim.vertices.empty()) {
-                    wgpuRenderPassEncoderDraw(pass.Get(), static_cast<uint32_t>(prim.vertices.size()),
-                                              std::max(1u, dc.instanceCount), 0, 0);
+                    pass.Draw(static_cast<uint32_t>(prim.vertices.size()), std::max(1u, dc.instanceCount), 0, 0);
                 }
             }
-            wgpuRenderPassEncoderEnd(pass.Get());
+            pass.End();
         }
     }
 
@@ -576,23 +623,24 @@ void PipelineManager::RenderSelectionOutline(WGPUCommandEncoder encoder, scene::
             glm::vec4{1.0f, 0.72f, 0.22f, 0.055f}, // Soft subtle interior selection wash
             glm::vec4{2.75f, 0.0f, 0.0f, 0.0f},    // Outline width in pixels
         };
-        wgpuQueueWriteBuffer(queue_, outlineCompUniformBuffer_.Get(), 0, compUniforms.data(), sizeof(compUniforms));
+        device_->WriteBuffer(outlineCompUniformBuffer_.Get(), std::span<const glm::vec4>{compUniforms}, 0);
 
-        WGPURenderPassColorAttachment compAtt = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-        compAtt.view = hdrResolveView;
-        compAtt.loadOp = WGPULoadOp_Load;
-        compAtt.storeOp = WGPUStoreOp_Store;
+        const std::array<rhi::RenderPassColorAttachment, 1> compAtts{{
+            {
+                .view = hdrResolveView,
+                .loadOp = rhi::LoadOp::Load,
+                .storeOp = rhi::StoreOp::Store,
+            },
+        }};
 
-        WGPURenderPassDescriptor compRp = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-        compRp.colorAttachmentCount = 1;
-        compRp.colorAttachments = &compAtt;
-        compRp.label = ToWgpuStringView("Pass_SelectionOutlineComposite");
-
-        if (RenderPassEncoderHandle pass{wgpuCommandEncoderBeginRenderPass(encoder, &compRp)}) {
-            wgpuRenderPassEncoderSetPipeline(pass.Get(), outlineCompPipeline_.Get());
-            wgpuRenderPassEncoderSetBindGroup(pass.Get(), 0, outlineCompBindGroup_.Get(), 0, nullptr);
-            wgpuRenderPassEncoderDraw(pass.Get(), 3, 1, 0, 0);
-            wgpuRenderPassEncoderEnd(pass.Get());
+        if (auto pass = encoder.BeginRenderPass({
+                .label = "Pass_SelectionOutlineComposite",
+                .colorAttachments = compAtts,
+            })) {
+            pass.SetPipeline(outlineCompPipeline_.Get());
+            pass.SetBindGroup(0, outlineCompBindGroup_.Get());
+            pass.Draw(3, 1, 0, 0);
+            pass.End();
         }
     }
 }

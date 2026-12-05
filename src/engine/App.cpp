@@ -51,9 +51,6 @@ int RunApp(std::unique_ptr<App> app, int argc, char** argv) {
         if (!engine.IsRunning()) {
             break;
         }
-        engine.BeginGui();
-        app->OnGui();
-        engine.EndGui();
         engine.Render();
     }
 

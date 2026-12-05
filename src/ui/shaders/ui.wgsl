@@ -74,10 +74,21 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
 
     let mode = i32(floor(in.isSdf + 0.5));
 
-    // Mode 1: SDF Font Glyph
+    // Mode 1: SDF Font Glyph (with optional outline & sharpness)
     if (mode == 1) {
-        let sdfAlpha = smoothstep(ubo.sdfParams.y - fwDist, ubo.sdfParams.y + fwDist, dist);
-        return vec4<f32>(in.color.rgb, in.color.a * sdfAlpha);
+        let sharpness = select(in.sdfRect.y, 1.0, in.sdfRect.y <= 0.001);
+        let effFw = fwDist / max(sharpness, 0.25);
+        let threshold = ubo.sdfParams.y;
+        let fillAlpha = smoothstep(threshold - effFw, threshold + effFw, dist);
+        if (in.sdfRect.x > 0.001 && in.auxColor.a > 0.001) {
+            let outlineShift = clamp(in.sdfRect.x * 0.06, 0.02, 0.35);
+            let outerThreshold = max(0.05, threshold - outlineShift);
+            let outerAlpha = smoothstep(outerThreshold - effFw, outerThreshold + effFw, dist);
+            let outRgb = mix(in.auxColor.rgb, in.color.rgb, fillAlpha);
+            let outA = max(fillAlpha * in.color.a, outerAlpha * in.auxColor.a);
+            return vec4<f32>(outRgb, outA);
+        }
+        return vec4<f32>(in.color.rgb, in.color.a * fillAlpha);
     }
 
     // Mode 2 / Mode 4: Analytical SDF Rounded Rectangle (+ optional frosted glass backdrop)

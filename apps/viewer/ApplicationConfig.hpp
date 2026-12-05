@@ -5,6 +5,7 @@
 #ifndef BGL_VIEWER_APPLICATION_CONFIG_HPP
 #define BGL_VIEWER_APPLICATION_CONFIG_HPP
 
+#include "core/Types.hpp"
 #include <cstdint>
 #include <string>
 
@@ -12,11 +13,14 @@ namespace bgl::app {
 
 /**
  * @struct ApplicationConfig
- * @brief Startup window geometry, asset URI, and initial rendering/atmosphere settings for `Application`.
+ * @brief Startup window geometry, RHI backend, asset URI, and initial rendering/atmosphere settings for `Application`.
  */
 struct ApplicationConfig {
     uint32_t width{1280};
     uint32_t height{720};
+    core::BackendType backend{core::BackendType::Auto};
+    bool headless{false};
+    bool enableValidation{false};
     std::string assetPath{};
 
     bool enableSkybox{true};

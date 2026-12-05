@@ -20,6 +20,7 @@ if command -v clang-tidy >/dev/null 2>&1; then
   clang-tidy --config-file=.clang-tidy src/wasm/wasm_bridge.cpp -- -std=c++23 -Wall -Wextra -Isrc
 fi
 if command -v node >/dev/null 2>&1; then
+  node --check scripts/compile_shaders_spirv.mjs
   node --check web/js/core.js
   node --check web/js/gltf.js
   node --check web/js/math.js
@@ -86,7 +87,8 @@ cmake -B "${BUILD_DIR}" -G Ninja \
 
 if command -v clang-tidy >/dev/null 2>&1; then
   clang-tidy -p "${BUILD_DIR}" --config-file=.clang-tidy \
-    src/core/Camera.cpp src/core/MemoryPool.cpp src/gpu/ShadowPass.cpp
+    src/core/Camera.cpp src/core/MemoryPool.cpp src/gpu/ShadowPass.cpp \
+    src/rhi/Device.cpp src/rhi/vulkan/VulkanBackend.cpp src/rhi/webgpu/WebGpuBackend.cpp
 fi
 
 # Step 5: Compilation
@@ -105,9 +107,10 @@ fi
 echo "[Step 6/7] Running GTest and Web unit test suites..."
 ctest --test-dir "${BUILD_DIR}" --output-on-failure -E BrowserE2ETest
 
-# Step 7: Smoke Test
-echo "[Step 7/7] Running native WebGPU smoke test (headless CI mode)..."
-timeout 20s ./"${BUILD_DIR}/bgl_viewer" --headless assets/ToyCar.glb
+# Step 7: Smoke Test (Vulkan Validation + WebGPU)
+echo "[Step 7/7] Running native Vulkan validation & WebGPU smoke tests (headless CI mode)..."
+timeout 20s ./"${BUILD_DIR}/bgl_viewer" --backend vulkan --validation --headless assets/ToyCar.glb
+timeout 20s ./"${BUILD_DIR}/bgl_viewer" --backend webgpu --headless assets/ToyCar.glb
 
 echo "================================================================================"
 echo "[Local CI Runner] SUCCESS: All CI pipeline stages passed cleanly!"

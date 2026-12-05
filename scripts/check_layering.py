@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fails if a module includes a header from a module it must not depend on."""
+"""Fails if a module includes a header from a module it must not depend on,
+or if any module outside src/rhi directly includes WebGPU / Vulkan headers."""
 import re
 import sys
 from pathlib import Path
@@ -10,19 +11,23 @@ INCLUDE_RE = re.compile(r'^\s*#\s*include\s+[<"]([^">]+)[>"]', re.MULTILINE)
 # module directory (relative to ROOT) -> allowed include prefixes
 RULES = {
     "src/core":    {"core"},
+    "src/rhi":     {"core", "rhi"},
     "src/audio":   {"core", "audio"},
-    "src/scene":   {"core", "scene"},
-    "src/gpu":     {"core", "gpu", "scene"},   # known debt: gpu -> scene (see docs/ENGINE_ARCHITECTURE_PLAN.md)
-    "src/text":    {"core", "gpu", "text"},
-    "src/ui":      {"core", "gpu", "text", "ui"},
-    "src/engine":  {"core", "gpu", "scene", "audio", "text", "ui", "engine", "bgl"},
+    "src/scene":   {"core", "rhi", "scene"},
+    "src/gpu":     {"core", "rhi", "gpu", "scene"},
+    "src/ui":      {"core", "rhi", "ui"},
+    "src/engine":  {"core", "rhi", "gpu", "scene", "audio", "ui", "engine", "bgl"},
     "src/wasm":    {"wasm"},
-    "apps/viewer": {"core", "gpu", "scene", "audio", "text", "ui", "engine", "bgl", "viewer"},
+    "apps/viewer": {"core", "rhi", "gpu", "scene", "audio", "ui", "engine", "bgl", "viewer"},
     "include/bgl": {"core", "bgl"},
     "samples":     {"bgl"},
 }
-FORBIDDEN_IN_PUBLIC = re.compile(r'webgpu|WGPU|SDL|fastgltf|miniaudio|ft2build|freetype|hb\.h|curl|ktx', re.IGNORECASE)
-INTERNAL_PREFIXES = {"core", "audio", "scene", "gpu", "text", "ui", "engine", "wasm", "viewer", "bgl"}
+FORBIDDEN_IN_PUBLIC = re.compile(
+    r'webgpu|WGPU|vulkan|vk_mem_alloc|SDL|fastgltf|miniaudio|ft2build|freetype|hb\.h|curl|ktx',
+    re.IGNORECASE,
+)
+FORBIDDEN_OUTSIDE_RHI = re.compile(r'webgpu|wgpu\.h|vulkan|vk_mem_alloc', re.IGNORECASE)
+INTERNAL_PREFIXES = {"core", "rhi", "audio", "scene", "gpu", "ui", "engine", "wasm", "viewer", "bgl"}
 
 
 def _resolve_include_prefix(path: Path, inc: str) -> str | None:
@@ -54,6 +59,10 @@ def main() -> int:
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             for inc in INCLUDE_RE.findall(text):
+                if module not in {"src/rhi", "src/wasm"} and FORBIDDEN_OUTSIDE_RHI.search(inc):
+                    errors.append(
+                        f"{path.relative_to(ROOT)}: forbidden graphics API include \"{inc}\" outside src/rhi"
+                    )
                 prefix = _resolve_include_prefix(path, inc)
                 if prefix is None:
                     continue  # same-directory or external/system header
@@ -70,7 +79,9 @@ def main() -> int:
                         if not line.lstrip().startswith("#include"):
                             continue
                         if FORBIDDEN_IN_PUBLIC.search(line):
-                            errors.append(f"{cur.relative_to(ROOT)}:{i}: public header includes backend header (via {path.relative_to(ROOT)})")
+                            errors.append(
+                                f"{cur.relative_to(ROOT)}:{i}: public header includes backend header (via {path.relative_to(ROOT)})"
+                            )
                         m = INCLUDE_RE.match(line)
                         if m:
                             inc = m.group(1)
@@ -80,6 +91,19 @@ def main() -> int:
                                     seen.add(cand)
                                     stack.append(cand)
                                     break
+    # Also enforce zero raw graphics backend includes in tests/
+    tests_dir = ROOT / "tests"
+    if tests_dir.exists():
+        for path in sorted(tests_dir.rglob("*")):
+            if path.suffix not in {".hpp", ".cpp", ".h"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for inc in INCLUDE_RE.findall(text):
+                if FORBIDDEN_OUTSIDE_RHI.search(inc):
+                    errors.append(
+                        f"{path.relative_to(ROOT)}: forbidden graphics API include \"{inc}\" outside src/rhi"
+                    )
+
     for e in errors:
         print(e)
     print(f"layering check: {'FAILED' if errors else 'OK'} ({len(errors)} violation(s))")

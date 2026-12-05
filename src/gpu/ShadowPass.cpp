@@ -10,6 +10,7 @@
 #include "gpu/ShaderManager.hpp"
 #include <algorithm>
 #include <array>
+#include <span>
 #include <unordered_set>
 #include <utility>
 
@@ -33,7 +34,6 @@ ShadowPass& ShadowPass::operator=(ShadowPass&& other) noexcept {
 
 void ShadowPass::MoveFrom(ShadowPass& other) noexcept {
     device_ = std::exchange(other.device_, nullptr);
-    queue_ = std::exchange(other.queue_, nullptr);
     shadowPipeline_ = std::move(other.shadowPipeline_);
     pipelineLayout_ = std::move(other.pipelineLayout_);
     shadowTexture_ = std::move(other.shadowTexture_);
@@ -74,7 +74,6 @@ void ShadowPass::Shutdown() noexcept {
     pipelineLayout_.Reset();
     dummySkinBindGroup_ = nullptr;
     device_ = nullptr;
-    queue_ = nullptr;
     dirty_ = true;
     cleared_ = false;
     lastScene_ = nullptr;
@@ -82,98 +81,93 @@ void ShadowPass::Shutdown() noexcept {
     lastLightDir_ = glm::vec3{0.0f};
 }
 
-core::Result<void> ShadowPass::Initialize(WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout perDrawBgl,
-                                          WGPUBindGroupLayout materialBgl, WGPUBindGroupLayout skinBgl,
-                                          WGPUBindGroup dummySkinBindGroup) {
-    if (!device || !queue || !perDrawBgl || !materialBgl || !skinBgl || !dummySkinBindGroup) {
+core::Result<void> ShadowPass::Initialize(rhi::Device* device, rhi::BindGroupLayoutHandle perDrawBgl,
+                                          rhi::BindGroupLayoutHandle materialBgl, rhi::BindGroupLayoutHandle skinBgl,
+                                          rhi::BindGroupHandle dummySkinBindGroup) {
+    if (!device || !device->IsValid() || !perDrawBgl || !materialBgl || !skinBgl || !dummySkinBindGroup) {
         return std::unexpected(
-            "Cannot initialize ShadowPass with null WebGPU device, queue, or shared bind group layouts");
+            "Cannot initialize ShadowPass with null RHI device or invalid shared bind group layouts");
     }
     Shutdown();
     device_ = device;
-    queue_ = queue;
     dummySkinBindGroup_ = dummySkinBindGroup;
 
-    // 1. Create 2048x2048 Depth32Float Shadow Texture
-    WGPUTextureDescriptor shadowTexDesc = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    shadowTexDesc.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
-    shadowTexDesc.dimension = WGPUTextureDimension_2D;
-    shadowTexDesc.size = WGPUExtent3D{kShadowMapSize, kShadowMapSize, 1};
-    shadowTexDesc.format = WGPUTextureFormat_Depth32Float;
-    shadowTexDesc.mipLevelCount = 1;
-    shadowTexDesc.sampleCount = 1;
-    shadowTexDesc.label = ToWgpuStringView("DirectionalShadowMap");
-    shadowTexture_ = wgpuDeviceCreateTexture(device_, &shadowTexDesc);
-
-    if (!shadowTexture_) {
+    auto shadowTexRes = device_->CreateTexture({
+        .label = "DirectionalShadowMap",
+        .size = {kShadowMapSize, kShadowMapSize, 1},
+        .mipLevelCount = 1,
+        .sampleCount = 1,
+        .dimension = rhi::TextureDimension::Tex2D,
+        .format = rhi::Format::Depth32Float,
+        .usage = rhi::TextureUsage::RenderAttachment | rhi::TextureUsage::TextureBinding,
+    });
+    if (!shadowTexRes) {
         Shutdown();
-        return std::unexpected("Failed to allocate 2048x2048 Depth32Float shadow map texture");
+        return std::unexpected(shadowTexRes.error());
     }
+    shadowTexture_ = std::move(*shadowTexRes);
     core::MemoryTracker::Instance().TrackTextureAlloc(static_cast<size_t>(kShadowMapSize) * kShadowMapSize * 4);
 
-    WGPUTextureViewDescriptor shadowViewDesc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    shadowViewDesc.format = WGPUTextureFormat_Depth32Float;
-    shadowViewDesc.dimension = WGPUTextureViewDimension_2D;
-    shadowViewDesc.baseMipLevel = 0;
-    shadowViewDesc.mipLevelCount = 1;
-    shadowViewDesc.baseArrayLayer = 0;
-    shadowViewDesc.arrayLayerCount = 1;
-    shadowViewDesc.aspect = WGPUTextureAspect_DepthOnly;
-    shadowViewDesc.label = ToWgpuStringView("DirectionalShadowMapView");
-    shadowTextureView_ = wgpuTextureCreateView(shadowTexture_, &shadowViewDesc);
-    if (!shadowTextureView_) {
+    auto shadowViewRes =
+        device_->CreateTextureView(shadowTexture_.Get(), {
+                                                             .label = "DirectionalShadowMapView",
+                                                             .format = rhi::Format::Depth32Float,
+                                                             .dimension = rhi::TextureViewDimension::View2D,
+                                                             .baseMipLevel = 0,
+                                                             .mipLevelCount = 1,
+                                                             .baseArrayLayer = 0,
+                                                             .arrayLayerCount = 1,
+                                                             .aspect = rhi::TextureAspect::DepthOnly,
+                                                         });
+    if (!shadowViewRes) {
         Shutdown();
-        return std::unexpected("Failed to create directional shadow map texture view");
+        return std::unexpected(shadowViewRes.error());
     }
+    shadowTextureView_ = std::move(*shadowViewRes);
 
-    // 2. Hardware PCF Comparison Sampler
-    WGPUSamplerDescriptor compSamplerDesc = WGPU_SAMPLER_DESCRIPTOR_INIT;
-    compSamplerDesc.addressModeU = WGPUAddressMode_ClampToEdge;
-    compSamplerDesc.addressModeV = WGPUAddressMode_ClampToEdge;
-    compSamplerDesc.addressModeW = WGPUAddressMode_ClampToEdge;
-    compSamplerDesc.magFilter = WGPUFilterMode_Linear;
-    compSamplerDesc.minFilter = WGPUFilterMode_Linear;
-    compSamplerDesc.mipmapFilter = WGPUMipmapFilterMode_Nearest;
-    compSamplerDesc.compare = WGPUCompareFunction_LessEqual;
-    compSamplerDesc.label = ToWgpuStringView("ShadowPcfComparisonSampler");
-    shadowSampler_ = wgpuDeviceCreateSampler(device_, &compSamplerDesc);
-    if (!shadowSampler_) {
+    auto sampRes = device_->CreateSampler({
+        .label = "ShadowPcfComparisonSampler",
+        .addressModeU = rhi::AddressMode::ClampToEdge,
+        .addressModeV = rhi::AddressMode::ClampToEdge,
+        .addressModeW = rhi::AddressMode::ClampToEdge,
+        .magFilter = rhi::FilterMode::Linear,
+        .minFilter = rhi::FilterMode::Linear,
+        .mipmapFilter = rhi::FilterMode::Nearest,
+        .compare = rhi::CompareOp::LessEqual,
+    });
+    if (!sampRes) {
         Shutdown();
-        return std::unexpected("Failed to create PCF shadow comparison sampler");
+        return std::unexpected(sampRes.error());
     }
+    shadowSampler_ = std::move(*sampRes);
 
-    // 3. Shared 3-Group Pipeline Layout (0: PerDrawDynamic, 1: MaterialStatic, 2: SkinStorage)
-    const std::array<WGPUBindGroupLayout, 3> layouts{perDrawBgl, materialBgl, skinBgl};
-    WGPUPipelineLayoutDescriptor plDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    plDesc.bindGroupLayoutCount = layouts.size();
-    plDesc.bindGroupLayouts = layouts.data();
-    plDesc.label = ToWgpuStringView("Shadow_PipelineLayout");
-    pipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &plDesc);
-    if (!pipelineLayout_) {
+    const std::array<rhi::BindGroupLayoutHandle, 3> layouts{perDrawBgl, materialBgl, skinBgl};
+    auto plRes = device_->CreatePipelineLayout({
+        .label = "Shadow_PipelineLayout",
+        .bindGroupLayouts = layouts,
+    });
+    if (!plRes) {
         Shutdown();
-        return std::unexpected("Failed to create shadow pipeline layout");
+        return std::unexpected(plRes.error());
     }
+    pipelineLayout_ = std::move(*plRes);
 
-    if (auto res = instanceBuffer_.Initialize(device_, 256, "Shadow_InstanceBuffer"); !res) {
-        Shutdown();
-        return res;
-    }
-
-    if (auto res = CreatePipeline(false); !res) {
+    if (auto res{instanceBuffer_.Initialize(device_, 256, "Shadow_InstanceBuffer")}; !res) {
         Shutdown();
         return res;
     }
 
-    perDrawRing_.Initialize(device_, queue_, perDrawBgl, "Shadow_PerDrawRing");
+    if (auto res{CreatePipeline(false)}; !res) {
+        Shutdown();
+        return res;
+    }
+
+    perDrawRing_.Initialize(device_, perDrawBgl, "Shadow_PerDrawRing");
 
     // Initialize depth texture to 1.0 (unshadowed) so sampling is well-defined before first render.
-    if (CommandEncoderHandle initEnc{wgpuDeviceCreateCommandEncoder(device_, nullptr)}) {
-        Clear(initEnc.Get());
-        if (CommandBufferHandle initCmd{wgpuCommandEncoderFinish(initEnc, nullptr)}) {
-            WGPUCommandBuffer rawCmd{initCmd.Get()};
-            wgpuQueueSubmit(queue_, 1, &rawCmd);
-        }
-    }
+    rhi::CommandEncoder initEnc{"ShadowInitClear"};
+    Clear(initEnc);
+    device_->Submit(initEnc);
 
     BGL_LOG_INFO("ShadowPass initialized successfully (2048x2048 Depth32F PCF Pre-Pass, Dynamic PerDraw Ring)");
     return {};
@@ -228,36 +222,35 @@ glm::mat4 ShadowPass::ComputeDirectionalLightMatrix(const core::AABB& sceneBound
     return lightProj * lightView;
 }
 
-void ShadowPass::Clear(WGPUCommandEncoder encoder) {
-    if (!encoder || !shadowTextureView_ || cleared_) {
+void ShadowPass::Clear(rhi::CommandEncoder& encoder) {
+    if (!shadowTextureView_ || cleared_) {
         return;
     }
 
-    WGPURenderPassDepthStencilAttachment depthAttachment = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
-    depthAttachment.view = shadowTextureView_;
-    depthAttachment.depthLoadOp = WGPULoadOp_Clear;
-    depthAttachment.depthStoreOp = WGPUStoreOp_Store;
-    depthAttachment.depthClearValue = 1.0f;
+    auto clearPass{encoder.BeginRenderPass({
+        .label = "DirectionalShadowClearPass",
+        .depthAttachment =
+            rhi::RenderPassDepthAttachment{
+                .view = shadowTextureView_.Get(),
+                .depthLoadOp = rhi::LoadOp::Clear,
+                .depthStoreOp = rhi::StoreOp::Store,
+                .depthClearValue = 1.0f,
+            },
+    })};
+    clearPass.End();
 
-    WGPURenderPassDescriptor passDesc = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-    passDesc.label = ToWgpuStringView("DirectionalShadowClearPass");
-    passDesc.depthStencilAttachment = &depthAttachment;
-
-    if (RenderPassEncoderHandle clearPass{wgpuCommandEncoderBeginRenderPass(encoder, &passDesc)}) {
-        wgpuRenderPassEncoderEnd(clearPass);
-    }
     cleared_ = true;
     dirty_ = true;
 }
 
-void ShadowPass::Render(WGPUCommandEncoder encoder, scene::Scene& scene, const glm::vec3& lightDir,
+void ShadowPass::Render(rhi::CommandEncoder& encoder, scene::Scene& scene, const glm::vec3& lightDir,
                         const scene::Quadtree* spatialIndex, uint64_t skinFrameId) {
-    if (!encoder || !shadowPipeline_ || !shadowTextureView_) {
+    if (!device_ || !device_->IsValid() || !shadowPipeline_ || !shadowTextureView_) {
         return;
     }
 
-    const float dirLen = glm::length(lightDir);
-    const glm::vec3 safeDir = (dirLen > 1e-4f) ? (lightDir / dirLen) : glm::normalize(glm::vec3{0.35f, 1.0f, 0.25f});
+    const float dirLen{glm::length(lightDir)};
+    const glm::vec3 safeDir{(dirLen > 1e-4f) ? (lightDir / dirLen) : glm::normalize(glm::vec3{0.35f, 1.0f, 0.25f})};
     lightViewProj_ = ComputeDirectionalLightMatrix(scene.sceneAABB, safeDir);
 
     if (!dirty_ && (!scene.animationPlaying || scene.activeAnimationIndex < 0) && lastScene_ == &scene &&
@@ -295,7 +288,7 @@ void ShadowPass::Render(WGPUCommandEncoder encoder, scene::Scene& scene, const g
         }
 
         PreparedDrawBindings prepared{};
-        PopulatePerDrawMorphAndSkin(queue_, prim, &node, worldMat, lightViewProj_, lightViewProj_, 0u, 0.0f,
+        PopulatePerDrawMorphAndSkin(device_, prim, &node, worldMat, lightViewProj_, lightViewProj_, 0u, 0.0f,
                                     scene.skins, scene.allNodes, skinFrameId, dummySkinBindGroup_, prepared);
         const uint32_t dynOffset{static_cast<uint32_t>(perDrawScratch_.size() * sizeof(PerDrawUniforms))};
         perDrawScratch_.push_back(prepared.uniforms);
@@ -319,7 +312,7 @@ void ShadowPass::Render(WGPUCommandEncoder encoder, scene::Scene& scene, const g
             if (!vis.node) {
                 continue;
             }
-            auto prims = vis.node->GetPrimitives();
+            auto prims{vis.node->GetPrimitives()};
             if (vis.primitiveIndex >= prims.size()) {
                 continue;
             }
@@ -356,82 +349,76 @@ void ShadowPass::Render(WGPUCommandEncoder encoder, scene::Scene& scene, const g
         }
     }
 
-    WGPUBindGroup perDrawBg{nullptr};
+    rhi::BindGroupHandle perDrawBg{};
     if (!perDrawScratch_.empty()) {
         perDrawBg = perDrawRing_.Upload(perDrawScratch_);
-        instanceBuffer_.Upload(queue_, instanceTransformsScratch_);
+        instanceBuffer_.Upload(instanceTransformsScratch_);
         if (!perDrawBg || !instanceBuffer_.GetBuffer()) {
             drawItemsScratch_.clear();
         }
     }
 
-    WGPURenderPassDepthStencilAttachment depthAttachment = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
-    depthAttachment.view = shadowTextureView_;
-    depthAttachment.depthLoadOp = WGPULoadOp_Clear;
-    depthAttachment.depthStoreOp = WGPUStoreOp_Store;
-    depthAttachment.depthClearValue = 1.0f;
-
-    WGPURenderPassDescriptor passDesc = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-    passDesc.label = ToWgpuStringView("DirectionalShadowDepthPass");
-    passDesc.depthStencilAttachment = &depthAttachment;
-
-    RenderPassEncoderHandle pass{wgpuCommandEncoderBeginRenderPass(encoder, &passDesc)};
+    auto pass{encoder.BeginRenderPass({
+        .label = "DirectionalShadowDepthPass",
+        .depthAttachment =
+            rhi::RenderPassDepthAttachment{
+                .view = shadowTextureView_.Get(),
+                .depthLoadOp = rhi::LoadOp::Clear,
+                .depthStoreOp = rhi::StoreOp::Store,
+                .depthClearValue = 1.0f,
+            },
+    })};
     if (!pass) {
         return;
     }
 
-    WGPUBuffer instBuf{instanceBuffer_.GetBuffer()};
+    const rhi::BufferHandle instBuf{instanceBuffer_.GetBuffer()};
     if (!drawItemsScratch_.empty() && perDrawBg && instBuf) {
-        wgpuRenderPassEncoderSetPipeline(pass.Get(), shadowPipeline_.Get());
+        pass.SetPipeline(shadowPipeline_.Get());
 
-        WGPUBindGroup boundMatBg{nullptr};
-        WGPUBindGroup boundSkinBg{nullptr};
-        WGPUBuffer boundVb{nullptr};
-        WGPUBuffer boundIb{nullptr};
+        rhi::BindGroupHandle boundMatBg{};
+        rhi::BindGroupHandle boundSkinBg{};
+        rhi::BufferHandle boundVb{};
+        rhi::BufferHandle boundIb{};
         uint32_t boundInstStart{std::numeric_limits<uint32_t>::max()};
         uint32_t boundInstCount{0};
 
         for (const auto& draw : drawItemsScratch_) {
-            const scene::MeshPrimitive* prim = draw.prim;
-            wgpuRenderPassEncoderSetBindGroup(pass.Get(), 0, perDrawBg, 1, &draw.dynamicOffset);
-            if (prim->gpuBindGroup != boundMatBg) {
-                wgpuRenderPassEncoderSetBindGroup(pass.Get(), 1, prim->gpuBindGroup, 0, nullptr);
-                boundMatBg = prim->gpuBindGroup;
+            const scene::MeshPrimitive* prim{draw.prim};
+            pass.SetBindGroup(0, perDrawBg, std::span<const uint32_t, 1>{&draw.dynamicOffset, 1});
+            if (prim->gpuBindGroup.Get() != boundMatBg) {
+                pass.SetBindGroup(1, prim->gpuBindGroup.Get());
+                boundMatBg = prim->gpuBindGroup.Get();
             }
             if (draw.skinBindGroup != boundSkinBg) {
-                wgpuRenderPassEncoderSetBindGroup(pass.Get(), 2, draw.skinBindGroup, 0, nullptr);
+                pass.SetBindGroup(2, draw.skinBindGroup);
                 boundSkinBg = draw.skinBindGroup;
             }
-            if (prim->gpuVertexBuffer != boundVb) {
-                wgpuRenderPassEncoderSetVertexBuffer(pass.Get(), 0, prim->gpuVertexBuffer, 0,
-                                                     prim->gpuVertexBufferSize);
-                boundVb = prim->gpuVertexBuffer;
+            if (prim->gpuVertexBuffer.Get() != boundVb) {
+                pass.SetVertexBuffer(0, prim->gpuVertexBuffer.Get(), 0, prim->gpuVertexBufferSize);
+                boundVb = prim->gpuVertexBuffer.Get();
             }
             if (draw.instanceStart != boundInstStart || draw.instanceCount != boundInstCount) {
-                wgpuRenderPassEncoderSetVertexBuffer(pass.Get(), 1, instBuf,
-                                                     DynamicInstanceBuffer::GetByteOffset(draw.instanceStart),
-                                                     DynamicInstanceBuffer::GetSliceSize(draw.instanceCount));
+                pass.SetVertexBuffer(1, instBuf, DynamicInstanceBuffer::GetByteOffset(draw.instanceStart),
+                                     DynamicInstanceBuffer::GetSliceSize(draw.instanceCount));
                 boundInstStart = draw.instanceStart;
                 boundInstCount = draw.instanceCount;
             }
 
             if (prim->gpuIndexBuffer && !prim->indices.empty()) {
-                const auto slice = prim->GetLodSlice(1u);
-                if (prim->gpuIndexBuffer != boundIb) {
-                    wgpuRenderPassEncoderSetIndexBuffer(pass.Get(), prim->gpuIndexBuffer, prim->indexFormat, 0,
-                                                        prim->gpuIndexBufferSize);
-                    boundIb = prim->gpuIndexBuffer;
+                const auto slice{prim->GetLodSlice(1u)};
+                if (prim->gpuIndexBuffer.Get() != boundIb) {
+                    pass.SetIndexBuffer(prim->gpuIndexBuffer.Get(), prim->indexFormat, 0, prim->gpuIndexBufferSize);
+                    boundIb = prim->gpuIndexBuffer.Get();
                 }
-                wgpuRenderPassEncoderDrawIndexed(pass.Get(), slice.indexCount, draw.instanceCount, slice.firstIndex, 0,
-                                                 0);
+                pass.DrawIndexed(slice.indexCount, draw.instanceCount, slice.firstIndex, 0, 0);
             } else if (!prim->vertices.empty()) {
-                wgpuRenderPassEncoderDraw(pass.Get(), static_cast<uint32_t>(prim->vertices.size()), draw.instanceCount,
-                                          0, 0);
+                pass.Draw(static_cast<uint32_t>(prim->vertices.size()), draw.instanceCount, 0, 0);
             }
         }
     }
 
-    wgpuRenderPassEncoderEnd(pass.Get());
+    pass.End();
 
     dirty_ = false;
     cleared_ = false;
@@ -450,45 +437,39 @@ core::Result<void> ShadowPass::CreatePipeline(bool validateScope) {
     VertexAndInstanceLayoutStorage layoutStorage;
     FillVertexAndInstanceLayouts(layoutStorage);
 
-    WGPUDepthStencilState depthStencil = WGPU_DEPTH_STENCIL_STATE_INIT;
-    depthStencil.format = WGPUTextureFormat_Depth32Float;
-    depthStencil.depthWriteEnabled = WGPUOptionalBool_True;
-    depthStencil.depthCompare = WGPUCompareFunction_LessEqual;
-    depthStencil.depthBias = 2;
-    depthStencil.depthBiasSlopeScale = 2.0f;
-    depthStencil.depthBiasClamp = 0.0f;
+    const rhi::DepthStencilState depthStencil{
+        .format = rhi::Format::Depth32Float,
+        .depthWriteEnabled = true,
+        .depthCompare = rhi::CompareOp::LessEqual,
+        .depthBias = 2,
+        .depthBiasSlopeScale = 2.0f,
+        .depthBiasClamp = 0.0f,
+    };
 
-    WGPUFragmentState fragState = WGPU_FRAGMENT_STATE_INIT;
-    fragState.module = shaderModuleRes->Get();
-    fragState.entryPoint = ToWgpuStringView("fs_shadow");
-    fragState.targetCount = 0;
-    fragState.targets = nullptr;
-
-    WGPURenderPipelineDescriptor rpDesc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-    rpDesc.label = ToWgpuStringView("Shadow_RenderPipeline");
-    rpDesc.layout = pipelineLayout_;
-    rpDesc.vertex.module = shaderModuleRes->Get();
-    rpDesc.vertex.entryPoint = ToWgpuStringView("vs_shadow");
-    rpDesc.vertex.bufferCount = static_cast<uint32_t>(layoutStorage.layouts.size());
-    rpDesc.vertex.buffers = layoutStorage.layouts.data();
-    rpDesc.fragment = &fragState;
-    rpDesc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-    rpDesc.primitive.cullMode = WGPUCullMode_None;
-    rpDesc.depthStencil = &depthStencil;
-    rpDesc.multisample.count = 1;
-    rpDesc.multisample.mask = 0xFFFFFFFF;
-
-    RenderPipelineHandle nextPipeline{wgpuDeviceCreateRenderPipeline(device_, &rpDesc)};
+    auto nextPipeline = device_->CreateRenderPipeline({
+        .label = "Shadow_RenderPipeline",
+        .layout = pipelineLayout_.Get(),
+        .vertexShader = shaderModuleRes->Get(),
+        .vertexEntry = "vs_shadow",
+        .vertexBuffers = layoutStorage.layouts,
+        .fragmentShader = shaderModuleRes->Get(),
+        .fragmentEntry = "fs_shadow",
+        .colorTargets = {},
+        .depthStencil = depthStencil,
+        .topology = rhi::Topology::TriangleList,
+        .cullMode = rhi::CullMode::None,
+        .sampleCount = 1,
+    });
     if (!nextPipeline) {
-        return std::unexpected("Failed to create shadow render pipeline");
+        return std::unexpected(nextPipeline.error());
     }
 
-    shadowPipeline_ = std::move(nextPipeline);
+    shadowPipeline_ = std::move(*nextPipeline);
     return {};
 }
 
 core::Result<void> ShadowPass::ReloadShader() {
-    if (!device_ || !pipelineLayout_) {
+    if (!device_ || !device_->IsValid() || !pipelineLayout_) {
         return std::unexpected("Cannot reload ShadowPass shader before initialization");
     }
     return CreatePipeline(true);

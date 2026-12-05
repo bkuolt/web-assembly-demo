@@ -7,11 +7,11 @@
 
 #include "core/MemoryTracker.hpp"
 #include "engine/EngineCore.hpp"
-#include "ui/DebugOverlay.hpp"
-#include "ui/ImmediateUI.hpp"
+#include "ui/UiContext.hpp"
 #include "viewer/ApplicationConfig.hpp"
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <span>
 #include <string>
@@ -40,7 +40,7 @@ public:
     ~Application() override;
 
     /**
-     * @brief Initializes all engine subsystems (WebGPU context, audio, pipelines, default scene).
+     * @brief Initializes all engine subsystems (RHI context, audio, pipelines, default scene).
      * @param config Application startup parameters, window geometry, and initial feature states.
      * @return Result indicating success or an error description string.
      */
@@ -61,15 +61,18 @@ public:
     void Update(float deltaTime);
 
     /**
-     * @brief Gracefully releases WebGPU device resources, pipelines, and native window handles.
+     * @brief Gracefully releases RHI device resources, pipelines, and native window handles.
      */
     void Shutdown() override;
 
     /** @brief Toggles procedural atmospheric skybox rendering. */
     void ToggleSkybox() noexcept { skybox_.Toggle(); }
 
-    /** @brief Toggles visibility of the in-engine FreeType2/HarfBuzz telemetry HUD overlay. */
-    void ToggleDebugOverlay() noexcept { debugOverlay_.Toggle(); }
+    /** @brief Toggles visibility of the in-engine telemetry HUD overlay. */
+    void ToggleDebugOverlay() noexcept {
+        showHudOverlay_ = !showHudOverlay_;
+        hudPanel_.SetVisible(showHudOverlay_);
+    }
 
     /** @brief Toggles tangent-space normal and bump mapping. */
     void ToggleBumpMapping() noexcept { pipelineManager_.ToggleBumpMapping(); }
@@ -194,7 +197,7 @@ public:
     void ToggleCameraMode() noexcept { camera_.ToggleMode(); }
 
     [[nodiscard]] bool IsSkyboxEnabled() const noexcept { return skybox_.IsEnabled(); }
-    [[nodiscard]] bool IsDebugOverlayEnabled() const noexcept { return debugOverlay_.IsVisible(); }
+    [[nodiscard]] bool IsDebugOverlayEnabled() const noexcept { return showHudOverlay_; }
     [[nodiscard]] bool IsBumpMappingEnabled() const noexcept { return pipelineManager_.IsBumpMappingEnabled(); }
     [[nodiscard]] bool IsMipmappingEnabled() const noexcept { return pipelineManager_.IsMipmappingEnabled(); }
     [[nodiscard]] bool IsShadowsEnabled() const noexcept { return pipelineManager_.IsShadowsEnabled(); }
@@ -234,8 +237,7 @@ public:
     [[nodiscard]] float GetLoadingProgress() const noexcept;
     [[nodiscard]] const std::string& GetLoadingStatus() const noexcept;
 
-    [[nodiscard]] ui::DebugOverlay& GetDebugOverlay() noexcept { return debugOverlay_; }
-    [[nodiscard]] ui::ImmediateUI& GetImmediateUI() noexcept { return settingsUi_; }
+    [[nodiscard]] ui::UiContext& GetUiContext() noexcept { return settingsUi_; }
 
     void ToggleSettingsUI() noexcept { showSettingsUi_ = !showSettingsUi_; }
     [[nodiscard]] bool IsSettingsUIVisible() const noexcept { return showSettingsUi_; }
@@ -243,19 +245,15 @@ public:
 protected:
     void OnSceneActivated(std::string_view sourceUri) override;
     void OnPrepareOverlay() override;
-    void OnRenderOverlay(WGPURenderPassEncoder swapchainPass) override;
+    void OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) override;
 
 private:
     struct AsyncLoadTask;
 
-    void UpdateSettingsUI();
-    void DrawSelectionFloatingBadge(uint32_t vpW, uint32_t vpH);
-    void DrawModelSelectorSection(bool showLoadingUi);
-    void DrawCameraSceneSection();
-    void DrawRayTracingSection();
-    void DrawPostProcessSection();
-    void DrawAtmosphereWeatherSection();
-    void DrawEngineThemeSection();
+    void BuildSettingsUI();
+    void SyncSettingsUI();
+    void RebuildSceneHierarchyUI();
+    void UpdateSelectionFloatingBadge(uint32_t vpW, uint32_t vpH);
     void PollAsyncSceneLoad(float deltaTime);
     void RetireActiveLoadAsync() noexcept;
     void CancelPendingSceneLoads() noexcept;
@@ -263,15 +261,92 @@ private:
     void SyncModelSelectionFromUri(std::string_view sourceUri);
     void SetLoadingSucceededState();
     void SetLoadingFailedState(std::string_view titleName, std::string_view errorMsg, bool revertSelection);
+    void NotifyError(std::string_view title, std::string_view message, std::string_view details = {},
+                     std::function<void()> retryFn = {});
 #if defined(BGL_PLATFORM_NATIVE)
     void HandleKeyDown(int32_t keySym, uint16_t keyMod);
 #endif
 
-    ui::DebugOverlay debugOverlay_{};
-    ui::ImmediateUI settingsUi_{};
+    ui::UiContext settingsUi_{};
     ui::UiInputState uiInput_{};
+
+    // Retained UI widget handles
+    ui::UiWidget hudPanel_{};
+    ui::UiWidget hudFpsLabel_{};
+    ui::UiWidget hudSceneLabel_{};
+    ui::UiWidget hudGpuLabel_{};
+    ui::UiWidget studioWindow_{};
+    ui::UiWidget loadingBanner_{};
+    ui::UiWidget selectionBadge_{};
+    ui::UiWidget telemetryRhiLabel_{};
+    ui::UiWidget telemetryVramLabel_{};
+    ui::UiWidget fpsSparkline_{};
+    ui::UiWidget modelDropdown_{};
+    ui::UiWidget loadingProgress_{};
+    ui::UiWidget sectionsScroll_{};
+    ui::UiWidget studioTabs_{};
+    ui::UiWidget sceneSearchBox_{};
+    ui::UiWidget shadingDropdown_{};
+    ui::UiWidget turntableBtn_{};
+    ui::UiWidget wireframeToggle_{};
+    ui::UiWidget bboxCheck_{};
+    ui::UiWidget anchorsCheck_{};
+    ui::UiWidget sceneNodesLabel_{};
+    ui::UiWidget sceneNodesScroll_{};
+    ui::UiWidget rtUnavailableLabel_{};
+    ui::UiWidget rtStatsLabel_{};
+    ui::UiWidget rtEnableCheck_{};
+    ui::UiWidget rtPathCheck_{};
+    ui::UiWidget rtPathGroup_{};
+    ui::UiWidget rtPathSamplesLabel_{};
+    ui::UiWidget rtBouncesSlider_{};
+    ui::UiWidget rtHybridGroup_{};
+    ui::UiWidget rtHalfResCheck_{};
+    ui::UiWidget rtShadowsCheck_{};
+    ui::UiWidget rtSoftnessSlider_{};
+    ui::UiWidget rtAoCheck_{};
+    ui::UiWidget rtAoRadiusSlider_{};
+    ui::UiWidget rtReflCheck_{};
+    ui::UiWidget rtReflIntSlider_{};
+    ui::UiWidget toneMapperOpts_{};
+    ui::UiWidget gradingDropdown_{};
+    ui::UiWidget exposureSlider_{};
+    ui::UiWidget autoExpToggle_{};
+    ui::UiWidget fxaaToggle_{};
+    ui::UiWidget bloomToggle_{};
+    ui::UiWidget bloomIntSlider_{};
+    ui::UiWidget gtaoCheck_{};
+    ui::UiWidget gtaoIntSlider_{};
+    ui::UiWidget ssrCheck_{};
+    ui::UiWidget godRaysCheck_{};
+    ui::UiWidget dofCheck_{};
+    ui::UiWidget dofFocusDistSlider_{};
+    ui::UiWidget dofFocusRangeSlider_{};
+    ui::UiWidget vignetteSlider_{};
+    ui::UiWidget envPresetDropdown_{};
+    ui::UiWidget timeOfDaySlider_{};
+    ui::UiWidget dayNightCheck_{};
+    ui::UiWidget weatherDropdown_{};
+    ui::UiWidget weatherIntSlider_{};
+    ui::UiWidget ktxDropdown_{};
+    ui::UiWidget mipmapsCheck_{};
+    ui::UiWidget shadowsCheck_{};
+    ui::UiWidget hoverEffectsToggle_{};
+    ui::UiWidget uiFontDropdown_{};
+    ui::UiWidget accentColorPicker_{};
+    std::string syncedCustomModelLabel_{};
+    bool syncedEnvHadCustom_{false};
+    int syncedSelectedNodeIndex_{-1};
+    bool syncedTurntableActive_{false};
+    struct SceneNodeButtonEntry {
+        size_t nodeIndex{0};
+        std::string baseName{};
+        ui::UiWidget button{};
+    };
+    std::vector<SceneNodeButtonEntry> sceneNodeButtons_{};
     bool prevGamepadY_{false};
     bool prevGamepadX_{false};
+    bool showHudOverlay_{true};
     bool showSettingsUi_{true};
     size_t selectedKtxOption_{0};
     size_t lastVramBytes_{0};
@@ -281,15 +356,69 @@ private:
     bool turntableActive_{false};
     float turntableSpeed_{0.35f}; // rad/s
 
-    ui::OverlayStats cachedOverlayStats_{};
+    struct HudTelemetryStats {
+        float deltaTime{0.0166f};
+        glm::vec3 cameraPos{0.0f};
+        glm::vec3 cameraTarget{0.0f};
+        float cameraDistance{5.0f};
+        std::string sceneName{};
+        size_t primitiveCount{0};
+        size_t vertexCount{0};
+        size_t indexCount{0};
+        bool boundingBoxesEnabled{false};
+        bool quadtreeBoundsEnabled{false};
+        bool skyboxEnabled{false};
+        bool bumpMappingEnabled{false};
+        bool mipmappingEnabled{false};
+        bool shadowsEnabled{false};
+        bool reflectionsEnabled{false};
+        bool ambientOcclusionEnabled{false};
+        bool occlusionCullingEnabled{false};
+        bool lodEnabled{false};
+        bool autoLodEnabled{false};
+        float lodBias{0.0f};
+        size_t renderedTriangles{0};
+        size_t totalVisibleTriangles{0};
+        std::string debugViewName{};
+        std::string weatherModeName{};
+        float timeOfDay{12.0f};
+        bool dayNightCycleEnabled{false};
+        std::string backendName{};
+        uint32_t sampleCount{1};
+        size_t residentRamBytes{0};
+        size_t vramBytes{0};
+        bool gamepadConnected{false};
+        bool isDualSense{false};
+        std::string gamepadName{};
+        bool rtSupported{false};
+        bool rtActive{false};
+        bool rtShadowsActive{false};
+        bool rtAoActive{false};
+        bool rtReflectionsActive{false};
+        bool rtPathTracingActive{false};
+        bool rtBindlessActive{false};
+        uint32_t rtPathSamples{0};
+        size_t rtTriangles{0};
+        size_t rtBlasNodes{0};
+        float rtGpuMs{0.0f};
+        size_t quadtreeNodes{0};
+        size_t visiblePrimitives{0};
+        size_t occludedPrimitives{0};
+    };
+
+    HudTelemetryStats cachedOverlayStats_{};
     core::MemoryTelemetry cachedMemTelemetry_{};
     float memTelemetryTimer_{0.25f};
+    float telemetryUiTimer_{0.15f};
     float fpsSampleTimer_{0.0f};
     std::array<float, 48> fpsHistory_{};
     size_t fpsHistoryCount_{0};
     bool showSelectionAnchors_{true};
     glm::vec3 uiAccentColor_{0.24f, 0.62f, 0.96f};
     size_t selectedUiFontIdx_{0};
+    size_t activeStudioTab_{0};
+    std::string sceneSearchQuery_{};
+    std::vector<std::string> discoveredFontFamilies_{};
 
     size_t selectedModelOption_{0};
     size_t lastCommittedModelOption_{0};

@@ -14,6 +14,8 @@
 #include <cmath>
 #include <cstring>
 #include <glm/gtc/matrix_transform.hpp>
+#include <span>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -22,27 +24,39 @@ using namespace detail;
 
 namespace {
 
-[[nodiscard]] BufferHandle CreateTrackedBuffer(WGPUDevice device, uint64_t size, WGPUBufferUsage usage,
-                                               std::string_view label, const void* initialData = nullptr,
-                                               WGPUQueue queue = nullptr) {
-    WGPUBufferDescriptor desc = WGPU_BUFFER_DESCRIPTOR_INIT;
-    desc.size = size;
-    desc.usage = usage;
-    desc.label = ToWgpuStringView(label);
-    BufferHandle buf{wgpuDeviceCreateBuffer(device, &desc)};
-    if (buf) {
-        core::MemoryTracker::Instance().TrackBufferAlloc(size);
-        if (initialData && queue) {
-            wgpuQueueWriteBuffer(queue, buf.Get(), 0, initialData, size);
-        }
+[[nodiscard]] BufferHandle CreateTrackedBuffer(rhi::Device* device, uint64_t size, rhi::BufferUsage usage,
+                                               std::string_view label, std::span<const std::byte> initialData = {}) {
+    if (!device || !device->IsValid()) {
+        return {};
     }
-    return buf;
+    auto res = device->CreateBuffer({
+        .label = label,
+        .size = size,
+        .usage = usage,
+        .initialData = initialData,
+    });
+    if (!res) {
+        return {};
+    }
+    core::MemoryTracker::Instance().TrackBufferAlloc(size);
+    return std::move(*res);
 }
 
 void ReleaseTrackedBuffer(BufferHandle& buf, uint64_t size) noexcept {
     if (buf) {
         core::MemoryTracker::Instance().TrackBufferFree(size);
         buf.Reset();
+    }
+}
+
+void MakeBglAndPl(rhi::Device* device, std::span<const rhi::BindGroupLayoutEntry> entries, std::string_view label,
+                  BindGroupLayoutHandle& outBgl, PipelineLayoutHandle& outPl) {
+    if (auto bRes{device->CreateBindGroupLayout({.label = label, .entries = entries})}; bRes) {
+        outBgl = std::move(*bRes);
+        const std::array<rhi::BindGroupLayoutHandle, 1> bgls{outBgl.Get()};
+        if (auto pRes{device->CreatePipelineLayout({.label = label, .bindGroupLayouts = bgls})}; pRes) {
+            outPl = std::move(*pRes);
+        }
     }
 }
 
@@ -66,7 +80,6 @@ PostProcessPass& PostProcessPass::operator=(PostProcessPass&& other) noexcept {
 
 void PostProcessPass::MoveFrom(PostProcessPass& other) noexcept {
     device_ = std::exchange(other.device_, nullptr);
-    queue_ = std::exchange(other.queue_, nullptr);
     surfaceFormat_ = other.surfaceFormat_;
 
     tonemapBindGroupLayout_ = std::move(other.tonemapBindGroupLayout_);
@@ -152,6 +165,8 @@ void PostProcessPass::MoveFrom(PostProcessPass& other) noexcept {
     preparedLdrThisFrame_ = other.preparedLdrThisFrame_;
     preparedDepthThisFrame_ = other.preparedDepthThisFrame_;
     preparedGtaoThisFrame_ = other.preparedGtaoThisFrame_;
+    externalAoView_ = std::exchange(other.externalAoView_, nullptr);
+    suppressSsr_ = other.suppressSsr_;
 
     exposure_ = other.exposure_;
     enableAutoExposure_ = other.enableAutoExposure_;
@@ -287,66 +302,60 @@ void PostProcessPass::Shutdown() noexcept {
     cachedDepthReadView_ = nullptr;
     cachedDepthSampleCount_ = 0;
     cachedAutoExpHdrView_ = nullptr;
+    externalAoView_ = nullptr;
     device_ = nullptr;
-    queue_ = nullptr;
 }
 
 core::Result<void> PostProcessPass::CreateFallbackResources() {
     auto makeRgba1x1 = [&](const std::array<uint8_t, 4>& rgba, TextureHandle& tex, TextureViewHandle& view,
-                           const char* label) {
-        WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
-        td.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-        td.dimension = WGPUTextureDimension_2D;
-        td.size = WGPUExtent3D{1, 1, 1};
-        td.format = WGPUTextureFormat_RGBA8Unorm;
-        td.mipLevelCount = 1;
-        td.sampleCount = 1;
-        td.label = ToWgpuStringView(label);
-        tex = wgpuDeviceCreateTexture(device_, &td);
-        if (!tex) {
+                           std::string_view label) {
+        auto texRes = device_->CreateTexture({
+            .label = label,
+            .size = {1, 1, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::RGBA8Unorm,
+            .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst,
+        });
+        if (!texRes) {
             return;
         }
-        WGPUTexelCopyTextureInfo dst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-        dst.texture = tex.Get();
-        dst.aspect = WGPUTextureAspect_All;
-        WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-        layout.bytesPerRow = 4;
-        layout.rowsPerImage = 1;
-        const WGPUExtent3D sz{1, 1, 1};
-        wgpuQueueWriteTexture(queue_, &dst, rgba.data(), rgba.size(), &layout, &sz);
-        view = wgpuTextureCreateView(tex.Get(), nullptr);
+        tex = std::move(*texRes);
+        device_->WriteTexture({.texture = tex.Get()}, std::as_bytes(std::span{rgba}),
+                              {.offset = 0, .bytesPerRow = 4, .rowsPerImage = 1}, {1, 1, 1});
+        if (auto viewRes{device_->CreateTextureView(tex.Get(), {.label = label})}; viewRes) {
+            view = std::move(*viewRes);
+        }
     };
 
     makeRgba1x1({0, 0, 0, 255}, fallbackBlackTex_, fallbackBlackView_, "PostProcess_FallbackBlack");
     makeRgba1x1({255, 255, 255, 255}, fallbackWhiteTex_, fallbackWhiteView_, "PostProcess_FallbackWhite");
 
-    // 1x1 R32Float fallback far-depth (1e6 = sky)
-    WGPUTextureDescriptor depthTd = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    depthTd.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-    depthTd.dimension = WGPUTextureDimension_2D;
-    depthTd.size = WGPUExtent3D{1, 1, 1};
-    depthTd.format = WGPUTextureFormat_R32Float;
-    depthTd.mipLevelCount = 1;
-    depthTd.sampleCount = 1;
-    depthTd.label = ToWgpuStringView("PostProcess_FallbackDepth");
-    fallbackDepthTex_ = wgpuDeviceCreateTexture(device_, &depthTd);
-    if (fallbackDepthTex_) {
-        const float skyZ = 1000000.0f;
-        WGPUTexelCopyTextureInfo dst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-        dst.texture = fallbackDepthTex_.Get();
-        dst.aspect = WGPUTextureAspect_All;
-        WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-        layout.bytesPerRow = 4;
-        layout.rowsPerImage = 1;
-        const WGPUExtent3D sz{1, 1, 1};
-        wgpuQueueWriteTexture(queue_, &dst, &skyZ, sizeof(skyZ), &layout, &sz);
-        fallbackDepthView_ = wgpuTextureCreateView(fallbackDepthTex_.Get(), nullptr);
+    if (auto depthRes = device_->CreateTexture({
+            .label = "PostProcess_FallbackDepth",
+            .size = {1, 1, 1},
+            .mipLevelCount = 1,
+            .sampleCount = 1,
+            .dimension = rhi::TextureDimension::Tex2D,
+            .format = rhi::Format::R32Float,
+            .usage = rhi::TextureUsage::TextureBinding | rhi::TextureUsage::CopyDst,
+        });
+        depthRes) {
+        fallbackDepthTex_ = std::move(*depthRes);
+        const float skyZ{1000000.0f};
+        device_->WriteTexture({.texture = fallbackDepthTex_.Get()}, std::as_bytes(std::span<const float, 1>{&skyZ, 1}),
+                              {.offset = 0, .bytesPerRow = 4, .rowsPerImage = 1}, {1, 1, 1});
+        if (auto viewRes{device_->CreateTextureView(fallbackDepthTex_.Get(), {.label = "PostProcess_FallbackDepth"})};
+            viewRes) {
+            fallbackDepthView_ = std::move(*viewRes);
+        }
     }
 
     const glm::vec4 initExposure{1.0f, 0.25f, 0.0f, 0.0f};
-    exposureStateBuffer_ =
-        CreateTrackedBuffer(device_, sizeof(glm::vec4), WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst,
-                            "PostProcess_ExposureState", &initExposure, queue_);
+    exposureStateBuffer_ = CreateTrackedBuffer(
+        device_, sizeof(glm::vec4), rhi::BufferUsage::Storage | rhi::BufferUsage::CopyDst, "PostProcess_ExposureState",
+        std::as_bytes(std::span<const glm::vec4, 1>{&initExposure, 1}));
 
     if (!fallbackBlackView_ || !fallbackWhiteView_ || !fallbackDepthView_ || !exposureStateBuffer_) {
         return std::unexpected("Failed to allocate PostProcessPass fallback GPU resources");
@@ -354,265 +363,134 @@ core::Result<void> PostProcessPass::CreateFallbackResources() {
     return {};
 }
 
-core::Result<void> PostProcessPass::Initialize(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat) {
-    if (!device || !queue) {
-        return std::unexpected("Cannot initialize PostProcessPass with null WebGPU device or queue");
+core::Result<void> PostProcessPass::Initialize(rhi::Device* device, rhi::Format surfaceFormat) {
+    if (!device || !device->IsValid()) {
+        return std::unexpected("Cannot initialize PostProcessPass with null or invalid RHI device");
     }
     Shutdown();
     device_ = device;
-    queue_ = queue;
     surfaceFormat_ = surfaceFormat;
 
-    // 1. Sampler
-    WGPUSamplerDescriptor sampDesc = WGPU_SAMPLER_DESCRIPTOR_INIT;
-    sampDesc.addressModeU = WGPUAddressMode_ClampToEdge;
-    sampDesc.addressModeV = WGPUAddressMode_ClampToEdge;
-    sampDesc.addressModeW = WGPUAddressMode_ClampToEdge;
-    sampDesc.magFilter = WGPUFilterMode_Linear;
-    sampDesc.minFilter = WGPUFilterMode_Linear;
-    sampDesc.mipmapFilter = WGPUMipmapFilterMode_Linear;
-    sampDesc.maxAnisotropy = 1;
-    sampDesc.label = ToWgpuStringView("PostProcess_LinearSampler");
-    linearSampler_ = wgpuDeviceCreateSampler(device_, &sampDesc);
+    if (auto sampRes = device_->CreateSampler({
+            .label = "PostProcess_LinearSampler",
+            .addressModeU = rhi::AddressMode::ClampToEdge,
+            .addressModeV = rhi::AddressMode::ClampToEdge,
+            .addressModeW = rhi::AddressMode::ClampToEdge,
+            .magFilter = rhi::FilterMode::Linear,
+            .minFilter = rhi::FilterMode::Linear,
+            .mipmapFilter = rhi::FilterMode::Linear,
+            .maxAnisotropy = 1,
+        });
+        sampRes) {
+        linearSampler_ = std::move(*sampRes);
+    }
     if (!linearSampler_) {
         Shutdown();
         return std::unexpected("Failed to create PostProcessPass sampler");
     }
 
-    if (auto res = CreateFallbackResources(); !res) {
+    if (auto res{CreateFallbackResources()}; !res) {
         Shutdown();
         return res;
     }
 
-    // 2. Main Tonemap Uniform Buffers & BGL (bindings 0..7)
-    tonemapUniformBuffer_ = CreateTrackedBuffer(device_, sizeof(TonemapUniforms),
-                                                WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst, "Tonemap_Uniforms");
+    constexpr auto kUboUsage{rhi::BufferUsage::Uniform | rhi::BufferUsage::CopyDst | rhi::BufferUsage::CpuRing};
+
+    tonemapUniformBuffer_ = CreateTrackedBuffer(device_, sizeof(TonemapUniforms), kUboUsage, "Tonemap_Uniforms");
     extraUniformBuffer_ =
-        CreateTrackedBuffer(device_, sizeof(PostProcessExtraUniforms),
-                            WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst, "Tonemap_ExtraUniforms");
+        CreateTrackedBuffer(device_, sizeof(PostProcessExtraUniforms), kUboUsage, "Tonemap_ExtraUniforms");
 
-    std::array<WGPUBindGroupLayoutEntry, 8> tEntries{};
-    for (uint32_t i = 0; i < 8; ++i) {
-        tEntries[i] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        tEntries[i].binding = i;
-        tEntries[i].visibility = WGPUShaderStage_Fragment;
+    {
+        const std::array<rhi::BindGroupLayoutEntry, 8> tEntries{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false, sizeof(TonemapUniforms)),
+            rhi::BindGroupLayoutEntry::Sampler(1, rhi::ShaderStage::Fragment, rhi::SamplerBindingType::Filtering),
+            rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float),
+            rhi::BindGroupLayoutEntry::Texture(3, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float),
+            rhi::BindGroupLayoutEntry::Texture(4, rhi::ShaderStage::Fragment,
+                                               rhi::TextureSampleType::UnfilterableFloat),
+            rhi::BindGroupLayoutEntry::Texture(5, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float),
+            rhi::BindGroupLayoutEntry::UniformBuffer(6, rhi::ShaderStage::Fragment, false,
+                                                     sizeof(PostProcessExtraUniforms)),
+            rhi::BindGroupLayoutEntry::StorageBuffer(7, rhi::ShaderStage::Fragment, true, false, sizeof(glm::vec4)),
+        }};
+        MakeBglAndPl(device_, tEntries, "Tonemap_BindGroupLayout", tonemapBindGroupLayout_, tonemapPipelineLayout_);
     }
-    tEntries[0].buffer.type = WGPUBufferBindingType_Uniform;
-    tEntries[0].buffer.minBindingSize = sizeof(TonemapUniforms);
-    tEntries[1].sampler.type = WGPUSamplerBindingType_Filtering;
-    tEntries[2].texture.sampleType = WGPUTextureSampleType_Float;
-    tEntries[2].texture.viewDimension = WGPUTextureViewDimension_2D;
-    tEntries[3].texture.sampleType = WGPUTextureSampleType_Float;
-    tEntries[3].texture.viewDimension = WGPUTextureViewDimension_2D;
-    tEntries[4].texture.sampleType = WGPUTextureSampleType_UnfilterableFloat;
-    tEntries[4].texture.viewDimension = WGPUTextureViewDimension_2D;
-    tEntries[5].texture.sampleType = WGPUTextureSampleType_Float;
-    tEntries[5].texture.viewDimension = WGPUTextureViewDimension_2D;
-    tEntries[6].buffer.type = WGPUBufferBindingType_Uniform;
-    tEntries[6].buffer.minBindingSize = sizeof(PostProcessExtraUniforms);
-    tEntries[7].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
-    tEntries[7].buffer.minBindingSize = sizeof(glm::vec4);
 
-    WGPUBindGroupLayoutDescriptor tbglDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    tbglDesc.entryCount = tEntries.size();
-    tbglDesc.entries = tEntries.data();
-    tbglDesc.label = ToWgpuStringView("Tonemap_BindGroupLayout");
-    tonemapBindGroupLayout_ = wgpuDeviceCreateBindGroupLayout(device_, &tbglDesc);
-
-    const WGPUBindGroupLayout tBglRaw{tonemapBindGroupLayout_.Get()};
-    WGPUPipelineLayoutDescriptor tplDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    tplDesc.bindGroupLayoutCount = 1;
-    tplDesc.bindGroupLayouts = &tBglRaw;
-    tonemapPipelineLayout_ = wgpuDeviceCreatePipelineLayout(device_, &tplDesc);
-
-    // 3. Depth Linearize Layouts & Buffer (MSAA + 1x)
     depthLinUniformBuffer_ =
-        CreateTrackedBuffer(device_, sizeof(DepthLinearizeUniformData),
-                            WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst, "DepthLinearize_Uniforms");
-    auto makeDepthBgl = [&](bool multisampled, BindGroupLayoutHandle& bgl, PipelineLayoutHandle& pl, const char* lbl) {
-        std::array<WGPUBindGroupLayoutEntry, 2> e{};
-        e[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[0].binding = 0;
-        e[0].visibility = WGPUShaderStage_Fragment;
-        e[0].buffer.type = WGPUBufferBindingType_Uniform;
-        e[0].buffer.minBindingSize = sizeof(DepthLinearizeUniformData);
-
-        e[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[1].binding = 1;
-        e[1].visibility = WGPUShaderStage_Fragment;
-        e[1].texture.sampleType = WGPUTextureSampleType_Depth;
-        e[1].texture.viewDimension = WGPUTextureViewDimension_2D;
-        e[1].texture.multisampled = multisampled ? WGPU_TRUE : WGPU_FALSE;
-
-        WGPUBindGroupLayoutDescriptor bDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bDesc.entryCount = e.size();
-        bDesc.entries = e.data();
-        bDesc.label = ToWgpuStringView(lbl);
-        bgl = wgpuDeviceCreateBindGroupLayout(device_, &bDesc);
-
-        const WGPUBindGroupLayout raw{bgl.Get()};
-        WGPUPipelineLayoutDescriptor pDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        pDesc.bindGroupLayoutCount = 1;
-        pDesc.bindGroupLayouts = &raw;
-        pl = wgpuDeviceCreatePipelineLayout(device_, &pDesc);
+        CreateTrackedBuffer(device_, sizeof(DepthLinearizeUniformData), kUboUsage, "DepthLinearize_Uniforms");
+    auto makeDepthBgl = [&](bool multisampled, BindGroupLayoutHandle& bgl, PipelineLayoutHandle& pl,
+                            std::string_view lbl) {
+        const std::array<rhi::BindGroupLayoutEntry, 2> e{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false,
+                                                     sizeof(DepthLinearizeUniformData)),
+            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Depth,
+                                               rhi::TextureViewDimension::View2D, multisampled),
+        }};
+        MakeBglAndPl(device_, e, lbl, bgl, pl);
     };
     makeDepthBgl(true, depthLinMsaaBgl_, depthLinMsaaPl_, "DepthLinearizeMsaa_BGL");
     makeDepthBgl(false, depthLin1xBgl_, depthLin1xPl_, "DepthLinearize1x_BGL");
 
-    // 4. GTAO + Bilateral Blur Layouts & Buffer
-    gtaoUniformBuffer_ = CreateTrackedBuffer(device_, sizeof(GtaoUniformData),
-                                             WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst, "GTAO_Uniforms");
+    gtaoUniformBuffer_ = CreateTrackedBuffer(device_, sizeof(GtaoUniformData), kUboUsage, "GTAO_Uniforms");
     {
-        std::array<WGPUBindGroupLayoutEntry, 2> e{};
-        e[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[0].binding = 0;
-        e[0].visibility = WGPUShaderStage_Fragment;
-        e[0].buffer.type = WGPUBufferBindingType_Uniform;
-        e[0].buffer.minBindingSize = sizeof(GtaoUniformData);
-        e[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[1].binding = 1;
-        e[1].visibility = WGPUShaderStage_Fragment;
-        e[1].texture.sampleType = WGPUTextureSampleType_UnfilterableFloat;
-        e[1].texture.viewDimension = WGPUTextureViewDimension_2D;
-        WGPUBindGroupLayoutDescriptor bDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bDesc.entryCount = e.size();
-        bDesc.entries = e.data();
-        gtaoBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bDesc);
-        const WGPUBindGroupLayout raw{gtaoBgl_.Get()};
-        WGPUPipelineLayoutDescriptor pDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        pDesc.bindGroupLayoutCount = 1;
-        pDesc.bindGroupLayouts = &raw;
-        gtaoPl_ = wgpuDeviceCreatePipelineLayout(device_, &pDesc);
+        const std::array<rhi::BindGroupLayoutEntry, 2> e{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false, sizeof(GtaoUniformData)),
+            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Fragment,
+                                               rhi::TextureSampleType::UnfilterableFloat),
+        }};
+        MakeBglAndPl(device_, e, "GTAO_BGL", gtaoBgl_, gtaoPl_);
 
-        std::array<WGPUBindGroupLayoutEntry, 3> be{};
-        be[0] = e[0];
-        be[1] = e[1];
-        be[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        be[2].binding = 2;
-        be[2].visibility = WGPUShaderStage_Fragment;
-        be[2].texture.sampleType = WGPUTextureSampleType_UnfilterableFloat;
-        be[2].texture.viewDimension = WGPUTextureViewDimension_2D;
-        WGPUBindGroupLayoutDescriptor bbDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bbDesc.entryCount = be.size();
-        bbDesc.entries = be.data();
-        gtaoBlurBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bbDesc);
-        const WGPUBindGroupLayout rawBlur{gtaoBlurBgl_.Get()};
-        WGPUPipelineLayoutDescriptor pbDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        pbDesc.bindGroupLayoutCount = 1;
-        pbDesc.bindGroupLayouts = &rawBlur;
-        gtaoBlurPl_ = wgpuDeviceCreatePipelineLayout(device_, &pbDesc);
+        const std::array<rhi::BindGroupLayoutEntry, 3> be{{
+            e[0],
+            e[1],
+            rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Fragment,
+                                               rhi::TextureSampleType::UnfilterableFloat),
+        }};
+        MakeBglAndPl(device_, be, "GTAOBlur_BGL", gtaoBlurBgl_, gtaoBlurPl_);
     }
 
-    // 5. 5-Mip Bloom Dynamic-Offset Layout & Buffer
     bloomUniformBuffer_ =
-        CreateTrackedBuffer(device_, static_cast<uint64_t>(kMaxBloomUniformSlots) * kPostUniformSlotStride,
-                            WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst, "Bloom_DynamicUniforms");
+        CreateTrackedBuffer(device_, static_cast<uint64_t>(kMaxBloomUniformSlots) * kPostUniformSlotStride, kUboUsage,
+                            "Bloom_DynamicUniforms");
     {
-        std::array<WGPUBindGroupLayoutEntry, 3> e{};
-        e[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[0].binding = 0;
-        e[0].visibility = WGPUShaderStage_Fragment;
-        e[0].buffer.type = WGPUBufferBindingType_Uniform;
-        e[0].buffer.hasDynamicOffset = WGPU_TRUE;
-        e[0].buffer.minBindingSize = sizeof(BloomUniformData);
-
-        e[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[1].binding = 1;
-        e[1].visibility = WGPUShaderStage_Fragment;
-        e[1].sampler.type = WGPUSamplerBindingType_Filtering;
-
-        e[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[2].binding = 2;
-        e[2].visibility = WGPUShaderStage_Fragment;
-        e[2].texture.sampleType = WGPUTextureSampleType_Float;
-        e[2].texture.viewDimension = WGPUTextureViewDimension_2D;
-
-        WGPUBindGroupLayoutDescriptor bDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bDesc.entryCount = e.size();
-        bDesc.entries = e.data();
-        bloomBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bDesc);
-        const WGPUBindGroupLayout raw{bloomBgl_.Get()};
-        WGPUPipelineLayoutDescriptor pDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        pDesc.bindGroupLayoutCount = 1;
-        pDesc.bindGroupLayouts = &raw;
-        bloomPl_ = wgpuDeviceCreatePipelineLayout(device_, &pDesc);
+        const std::array<rhi::BindGroupLayoutEntry, 3> e{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, true, sizeof(BloomUniformData)),
+            rhi::BindGroupLayoutEntry::Sampler(1, rhi::ShaderStage::Fragment, rhi::SamplerBindingType::Filtering),
+            rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float),
+        }};
+        MakeBglAndPl(device_, e, "Bloom_BGL", bloomBgl_, bloomPl_);
     }
 
-    // 6. Auto-Exposure Compute Layout & Buffer
     autoExpUniformBuffer_ =
-        CreateTrackedBuffer(device_, sizeof(AutoExposureUniformData), WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst,
-                            "AutoExposure_Uniforms");
+        CreateTrackedBuffer(device_, sizeof(AutoExposureUniformData), kUboUsage, "AutoExposure_Uniforms");
     {
-        std::array<WGPUBindGroupLayoutEntry, 3> e{};
-        e[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[0].binding = 0;
-        e[0].visibility = WGPUShaderStage_Compute;
-        e[0].buffer.type = WGPUBufferBindingType_Uniform;
-        e[0].buffer.minBindingSize = sizeof(AutoExposureUniformData);
-
-        e[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[1].binding = 1;
-        e[1].visibility = WGPUShaderStage_Compute;
-        e[1].texture.sampleType = WGPUTextureSampleType_UnfilterableFloat;
-        e[1].texture.viewDimension = WGPUTextureViewDimension_2D;
-
-        e[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[2].binding = 2;
-        e[2].visibility = WGPUShaderStage_Compute;
-        e[2].buffer.type = WGPUBufferBindingType_Storage;
-        e[2].buffer.minBindingSize = sizeof(glm::vec4);
-
-        WGPUBindGroupLayoutDescriptor bDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bDesc.entryCount = e.size();
-        bDesc.entries = e.data();
-        autoExpBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bDesc);
-        const WGPUBindGroupLayout raw{autoExpBgl_.Get()};
-        WGPUPipelineLayoutDescriptor pDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        pDesc.bindGroupLayoutCount = 1;
-        pDesc.bindGroupLayouts = &raw;
-        autoExpPl_ = wgpuDeviceCreatePipelineLayout(device_, &pDesc);
+        const std::array<rhi::BindGroupLayoutEntry, 3> e{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Compute, false,
+                                                     sizeof(AutoExposureUniformData)),
+            rhi::BindGroupLayoutEntry::Texture(1, rhi::ShaderStage::Compute, rhi::TextureSampleType::UnfilterableFloat),
+            rhi::BindGroupLayoutEntry::StorageBuffer(2, rhi::ShaderStage::Compute, false, false, sizeof(glm::vec4)),
+        }};
+        MakeBglAndPl(device_, e, "AutoExposure_BGL", autoExpBgl_, autoExpPl_);
     }
 
-    // 7. FXAA Layout & Buffer
-    fxaaUniformBuffer_ = CreateTrackedBuffer(device_, sizeof(FxaaUniformData),
-                                             WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst, "FXAA_Uniforms");
+    fxaaUniformBuffer_ = CreateTrackedBuffer(device_, sizeof(FxaaUniformData), kUboUsage, "FXAA_Uniforms");
     {
-        std::array<WGPUBindGroupLayoutEntry, 3> e{};
-        e[0] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[0].binding = 0;
-        e[0].visibility = WGPUShaderStage_Fragment;
-        e[0].buffer.type = WGPUBufferBindingType_Uniform;
-        e[0].buffer.minBindingSize = sizeof(FxaaUniformData);
-
-        e[1] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[1].binding = 1;
-        e[1].visibility = WGPUShaderStage_Fragment;
-        e[1].sampler.type = WGPUSamplerBindingType_Filtering;
-
-        e[2] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-        e[2].binding = 2;
-        e[2].visibility = WGPUShaderStage_Fragment;
-        e[2].texture.sampleType = WGPUTextureSampleType_Float;
-        e[2].texture.viewDimension = WGPUTextureViewDimension_2D;
-
-        WGPUBindGroupLayoutDescriptor bDesc = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-        bDesc.entryCount = e.size();
-        bDesc.entries = e.data();
-        fxaaBgl_ = wgpuDeviceCreateBindGroupLayout(device_, &bDesc);
-        const WGPUBindGroupLayout raw{fxaaBgl_.Get()};
-        WGPUPipelineLayoutDescriptor pDesc = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-        pDesc.bindGroupLayoutCount = 1;
-        pDesc.bindGroupLayouts = &raw;
-        fxaaPl_ = wgpuDeviceCreatePipelineLayout(device_, &pDesc);
+        const std::array<rhi::BindGroupLayoutEntry, 3> e{{
+            rhi::BindGroupLayoutEntry::UniformBuffer(0, rhi::ShaderStage::Fragment, false, sizeof(FxaaUniformData)),
+            rhi::BindGroupLayoutEntry::Sampler(1, rhi::ShaderStage::Fragment, rhi::SamplerBindingType::Filtering),
+            rhi::BindGroupLayoutEntry::Texture(2, rhi::ShaderStage::Fragment, rhi::TextureSampleType::Float),
+        }};
+        MakeBglAndPl(device_, e, "FXAA_BGL", fxaaBgl_, fxaaPl_);
     }
 
     if (!tonemapUniformBuffer_ || !extraUniformBuffer_ || !tonemapPipelineLayout_ || !depthLinUniformBuffer_ ||
-        !gtaoUniformBuffer_ || !bloomUniformBuffer_ || !autoExpUniformBuffer_ || !fxaaUniformBuffer_) {
+        !depthLinMsaaPl_ || !depthLin1xPl_ || !gtaoUniformBuffer_ || !gtaoPl_ || !gtaoBlurPl_ || !bloomUniformBuffer_ ||
+        !bloomPl_ || !autoExpUniformBuffer_ || !autoExpPl_ || !fxaaUniformBuffer_ || !fxaaPl_) {
         Shutdown();
         return std::unexpected("Failed to allocate PostProcessPass layouts or uniform buffers");
     }
 
-    if (auto res = CreatePipelines(false); !res) {
+    if (auto res{CreatePipelines(false)}; !res) {
         Shutdown();
         return res;
     }

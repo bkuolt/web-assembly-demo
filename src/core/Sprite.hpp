@@ -95,7 +95,7 @@ struct SpriteClip {
 
 /**
  * @struct SpriteTexture
- * @brief CPU pixel payload & sampler configuration lazily uploaded to WebGPU by `SpriteRenderer`.
+ * @brief CPU pixel payload & sampler configuration lazily uploaded to the RHI device by `SpriteRenderer`.
  */
 struct SpriteTexture {
     uint64_t id{0};

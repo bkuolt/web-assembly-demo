@@ -97,7 +97,7 @@ def test_firefox(port):
         stderr=subprocess.DEVNULL,
     )
     try:
-        wait_http_json(f'http://127.0.0.1:{gd_port}/status', timeout=10.0)
+        wait_http_json(f'http://127.0.0.1:{gd_port}/status', timeout=25.0)
 
         req = urllib.request.Request(
             f'http://127.0.0.1:{gd_port}/session',

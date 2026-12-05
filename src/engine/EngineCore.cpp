@@ -1,6 +1,6 @@
 /**
  * @file EngineCore.cpp
- * @brief Reusable engine runtime implementation: SDL2/WebGPU initialization, scene loading,
+ * @brief Reusable engine runtime implementation: SDL2/RHI initialization, scene loading,
  *        picking, simulation update, and multi-pass HDR render sequence.
  */
 #include "engine/EngineCore.hpp"
@@ -30,41 +30,56 @@ EngineCore::~EngineCore() = default;
 core::Result<void> EngineCore::Initialize(const EngineCoreConfig& config) {
     const uint32_t width{config.width};
     const uint32_t height{config.height};
-    BGL_LOG_INFO("Initializing {} v{} ({}x{})...", kEngineName, kEngineVersion, width, height);
+    BGL_LOG_INFO("Initializing {} v{} ({}x{}, backend={}, headless={})...", kEngineName, kEngineVersion, width, height,
+                 core::GetBackendTypeName(config.backend), config.headless ? "YES" : "NO");
 
 #if defined(BGL_PLATFORM_NATIVE)
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) < 0) {
-        return std::unexpected(std::string{"Failed to initialize SDL2: "} + SDL_GetError());
-    }
-    sdlInitialized_ = true;
+    if (!config.headless) {
+        if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) < 0) {
+            return std::unexpected(std::string{"Failed to initialize SDL2: "} + SDL_GetError());
+        }
+        sdlInitialized_ = true;
 
-    const std::string title{config.windowTitle.empty() ? std::string{kEngineName} : config.windowTitle};
-    SDL_Window* window{SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                        static_cast<int>(width), static_cast<int>(height),
-                                        SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE)};
-    if (!window) {
-        const std::string err{SDL_GetError()};
-        Shutdown();
-        return std::unexpected("Failed to create SDL2 window: " + err);
+        const std::string title{config.windowTitle.empty() ? std::string{kEngineName} : config.windowTitle};
+        Uint32 winFlags{SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE};
+        if (config.backend != core::BackendType::WebGpu) {
+            winFlags |= SDL_WINDOW_VULKAN;
+        }
+        SDL_Window* window{SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                            static_cast<int>(width), static_cast<int>(height), winFlags)};
+        if (!window && config.backend == core::BackendType::Auto && (winFlags & SDL_WINDOW_VULKAN) != 0u) {
+            BGL_LOG_WARN("SDL_CreateWindow with SDL_WINDOW_VULKAN failed ({}); retrying without Vulkan flag",
+                         SDL_GetError());
+            winFlags &= ~Uint32{SDL_WINDOW_VULKAN};
+            window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                      static_cast<int>(width), static_cast<int>(height), winFlags);
+        }
+        if (!window) {
+            const std::string err{SDL_GetError()};
+            Shutdown();
+            return std::unexpected("Failed to create SDL2 window: " + err);
+        }
+        nativeWindow_ = window;
+        SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
+        SDL_EventState(SDL_DROPTEXT, SDL_ENABLE);
+        BGL_LOG_INFO("Created native SDL2 window {}x{} (Drag & Drop enabled for files and URLs)", width, height);
     }
-    nativeWindow_ = window;
-    SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
-    SDL_EventState(SDL_DROPTEXT, SDL_ENABLE);
-    BGL_LOG_INFO("Created native SDL2 window {}x{} (Drag & Drop enabled for files and URLs)", width, height);
 #endif
 
     gpu::ContextConfig cfg{};
     cfg.width = width;
     cfg.height = height;
+    cfg.backend = config.backend;
+    cfg.enableValidation = config.enableValidation;
     cfg.nativeWindowHandle = nativeWindow_;
 
-    if (auto res = gpuContext_.Initialize(cfg); !res) {
+    if (auto res{gpuContext_.Initialize(cfg)}; !res) {
         Shutdown();
         return res;
     }
 
-    if (auto res = pipelineManager_.Initialize(gpuContext_.GetDevice(), gpuContext_.GetQueue(),
-                                               gpuContext_.GetPreferredFormat(), gpuContext_.GetSampleCount());
+    if (auto res = pipelineManager_.Initialize(gpuContext_.GetDevicePtr(), gpuContext_.GetPreferredFormat(),
+                                               gpuContext_.GetSampleCount());
         !res) {
         Shutdown();
         return res;
@@ -77,21 +92,21 @@ core::Result<void> EngineCore::Initialize(const EngineCoreConfig& config) {
         BGL_LOG_WARN("Desktop RayTracing disabled: {}", rtRes.error());
     }
 
-    if (auto res = skybox_.Initialize(gpuContext_.GetDevice(), gpuContext_.GetQueue(), gpu::Context::GetHdrFormat(),
-                                      gpuContext_.GetSampleCount());
+    if (auto res{
+            skybox_.Initialize(gpuContext_.GetDevicePtr(), gpu::Context::GetHdrFormat(), gpuContext_.GetSampleCount())};
         !res) {
         BGL_LOG_WARN("Could not initialize Atmospheric Skybox: {}", res.error());
     }
     skybox_.SetEnvironmentCubemap(pipelineManager_.GetEnvironmentCubemapView(), pipelineManager_.GetDefaultSampler());
 
-    if (auto spriteRes = spriteRenderer_.Initialize(gpuContext_.GetDevice(), gpuContext_.GetQueue(),
-                                                    gpu::Context::GetHdrFormat(), gpuContext_.GetPreferredFormat(),
-                                                    gpuContext_.GetSampleCount(), WGPUTextureFormat_Depth24Plus);
+    if (auto spriteRes = spriteRenderer_.Initialize(gpuContext_.GetDevicePtr(), gpu::Context::GetHdrFormat(),
+                                                    gpuContext_.GetPreferredFormat(), gpuContext_.GetSampleCount(),
+                                                    rhi::Format::Depth24Plus);
         !spriteRes) {
         BGL_LOG_WARN("Could not initialize SpriteRenderer: {}", spriteRes.error());
     }
 
-    if (auto audioRes = soundEngine_.Initialize(); !audioRes) {
+    if (auto audioRes{soundEngine_.Initialize()}; !audioRes) {
         BGL_LOG_WARN("3D audio engine disabled: {}", audioRes.error());
     }
     gltfLoader_ = std::make_unique<scene::FastGltfLoader>(assetManager_);
@@ -106,7 +121,8 @@ core::Result<void> EngineCore::Initialize(const EngineCoreConfig& config) {
     loggedFirstFrame_ = false;
     initialized_ = true;
     running_ = true;
-    BGL_LOG_INFO("bgl Engine initialized successfully.");
+    BGL_LOG_INFO("bgl Engine initialized successfully (active RHI: {}).",
+                 core::GetBackendTypeName(gpuContext_.GetBackendType()));
     return {};
 }
 
@@ -116,14 +132,14 @@ void EngineCore::SyncCameraAndListener() noexcept {
     camera_.Update(aspect);
 
     const glm::vec3 forwardDelta{camera_.GetTarget() - camera_.GetPosition()};
-    const float forwardLenSq = glm::dot(forwardDelta, forwardDelta);
+    const float forwardLenSq{glm::dot(forwardDelta, forwardDelta)};
     const glm::vec3 forwardDir =
         (forwardLenSq > 1e-8f) ? (forwardDelta / std::sqrt(forwardLenSq)) : glm::vec3{0.0f, 0.0f, -1.0f};
     soundEngine_.UpdateListener(camera_.GetPosition(), forwardDir);
 }
 
 void EngineCore::UpdateSimulation(float deltaTime) {
-    const float safeDt = std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0005f, 0.25f) : 0.016f;
+    const float safeDt{std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0005f, 0.25f) : 0.016f};
     lastDeltaTime_ = safeDt;
     elapsedTime_ += lastDeltaTime_;
 
@@ -160,12 +176,13 @@ void EngineCore::Render() {
 
     SyncCameraAndListener();
 
-    if (!gpuContext_.PrepareFrame())
+    if (!gpuContext_.PrepareFrame()) {
         return;
+    }
 
-    glm::mat4 vp = camera_.GetViewProjectionMatrix();
-    glm::vec3 camPos = camera_.GetPosition();
-    glm::vec3 sunDir = sunDir_;
+    const glm::mat4 vp{camera_.GetViewProjectionMatrix()};
+    const glm::vec3 camPos{camera_.GetPosition()};
+    const glm::vec3 sunDir{sunDir_};
 
     if (activeScene_ && pipelineManager_.IsPathTracingActive()) {
         pipelineManager_.RenderPathTracePass(gpuContext_.GetCommandEncoder(), *activeScene_,
@@ -176,7 +193,7 @@ void EngineCore::Render() {
                                                 skybox_.GetRotation(), gpuContext_.GetWidth(), gpuContext_.GetHeight(),
                                                 lastDeltaTime_, elapsedTime_);
         OnPrepareOverlay();
-        WGPURenderPassEncoder swapchainPass = gpuContext_.BeginSwapchainPass();
+        rhi::RenderPassEncoder swapchainPass{gpuContext_.BeginSwapchainPass()};
         if (!swapchainPass) {
             gpuContext_.AbortFrame();
             return;
@@ -202,7 +219,7 @@ void EngineCore::Render() {
         }
     }
 
-    WGPURenderPassEncoder hdrPass = gpuContext_.BeginFrame();
+    rhi::RenderPassEncoder hdrPass{gpuContext_.BeginFrame()};
     if (!hdrPass) {
         gpuContext_.AbortFrame();
         return;
@@ -230,7 +247,7 @@ void EngineCore::Render() {
     gpuContext_.SnapshotOpaqueToCopy(hdrPass, pipelineManager_.GetOpaqueColorCopyTexture(),
                                      pipelineManager_.GetOpaqueCopyWidth(), pipelineManager_.GetOpaqueCopyHeight());
     pipelineManager_.GenerateOpaqueCopyMips(gpuContext_.GetCommandEncoder());
-    WGPURenderPassEncoder transparentPass = gpuContext_.OpenTransparentPass();
+    rhi::RenderPassEncoder transparentPass{gpuContext_.OpenTransparentPass()};
     if (!transparentPass) {
         gpuContext_.AbortFrame();
         return;
@@ -247,7 +264,6 @@ void EngineCore::Render() {
             pipelineManager_.BatchQuadtreeBounds(*quadtree_);
         }
         if (selectedNode_ && selectedNode_->worldAABB.minBound.x <= selectedNode_->worldAABB.maxBound.x) {
-            // Highlight selected node with a vibrant gold bounding outline
             pipelineManager_.AppendAABBLines(selectedNode_->worldAABB, glm::vec4{1.0f, 0.72f, 0.05f, 1.0f});
         }
         if (showBoundingBoxes_ || (showQuadtreeBounds_ && quadtree_) || selectedNode_) {
@@ -281,8 +297,8 @@ void EngineCore::Render() {
 
     OnPrepareOverlay();
 
-    // 7. Open Swapchain pass (1x), finish FXAA / Tonemap, and draw HUD + ImmediateUI crisp on top
-    WGPURenderPassEncoder swapchainPass = gpuContext_.BeginSwapchainPass();
+    // 7. Open Swapchain pass (1x), finish FXAA / Tonemap, and draw HUD + retained UI crisp on top
+    rhi::RenderPassEncoder swapchainPass{gpuContext_.BeginSwapchainPass()};
     if (!swapchainPass) {
         gpuContext_.AbortFrame();
         return;
@@ -338,26 +354,26 @@ void EngineCore::PollShaderHotReload(float deltaTime) {
     }
     hotReloadPollTimer_ = 0.0f;
 
-    const auto modified = gpu::ShaderManager::Instance().PollModifiedShaders();
+    const auto modified{gpu::ShaderManager::Instance().PollModifiedShaders()};
     if (modified.empty()) {
         return;
     }
 
     if (std::ranges::find(modified, std::string{"skybox.wgsl"}) != modified.end()) {
-        if (auto res = skybox_.ReloadShader(); !res) {
+        if (auto res{skybox_.ReloadShader()}; !res) {
             BGL_LOG_ERROR("WGSL hot-reload failed for skybox.wgsl: {}", res.error());
         } else {
             BGL_LOG_INFO("WGSL hot-reloaded: skybox.wgsl");
         }
     }
     if (std::ranges::find(modified, std::string{"sprite.wgsl"}) != modified.end()) {
-        if (auto res = spriteRenderer_.ReloadShader(); !res) {
+        if (auto res{spriteRenderer_.ReloadShader()}; !res) {
             BGL_LOG_ERROR("WGSL hot-reload failed for sprite.wgsl: {}", res.error());
         } else {
             BGL_LOG_INFO("WGSL hot-reloaded: sprite.wgsl");
         }
     }
-    if (auto res = pipelineManager_.ReloadShaders(modified); !res) {
+    if (auto res{pipelineManager_.ReloadShaders(modified)}; !res) {
         BGL_LOG_ERROR("WGSL hot-reload failed for pipeline shaders: {}", res.error());
     } else {
         BGL_LOG_INFO("WGSL hot-reloaded pipeline shaders cleanly.");

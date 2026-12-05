@@ -77,6 +77,27 @@ public:
         orbBillboard_.blend = bgl::SpriteBlend::Additive;
         orbBillboard_.mode = bgl::BillboardMode::Spherical;
         orbBillboard_.color = {0.5f, 1.8f, 2.8f, 0.95f};
+
+        auto win = bgl::gui::CreateWindow("Sprites & Billboards");
+        win.AddToggle("2D Animated Sprites", showSprites_, "Draws HUD sprite & rotating ring");
+        win.AddToggle("3D HDR Billboards", showBillboards_, "Cylindrical flame & spherical glow orbs");
+        win.AddSlider({
+            .label = "Orbit Speed",
+            .min = 0.0f,
+            .max = 4.0f,
+            .value = orbitSpeed_,
+            .defaultValue = 1.5f,
+            .bind = &orbitSpeed_,
+            .tooltip = "Double-click to reset orb speed",
+        });
+        win.AddOptionGroup({
+            .label = "Billboard Mode",
+            .options = {"Spherical", "CylindricalY", "ScreenAligned"},
+            .selectedIndex = selectedMode_,
+            .bind = &selectedMode_,
+            .horizontal = true,
+            .onChange = [this](size_t idx) { orbBillboard_.mode = static_cast<bgl::BillboardMode>(idx); },
+        });
     }
 
     void OnUpdate(float deltaTime) override {
@@ -95,23 +116,12 @@ public:
         if (showBillboards_) {
             GetEngine().DrawBillboard(flameBillboard_);
             for (int i = 0; i < 4; ++i) {
-                const float angle = timeSec_ * 1.5f + static_cast<float>(i) * 1.5708f;
+                const float angle = timeSec_ * orbitSpeed_ + static_cast<float>(i) * 1.5708f;
                 orbBillboard_.position = {std::cos(angle) * 1.6f, 0.65f + 0.25f * std::sin(timeSec_ * 3.0f + angle),
                                           std::sin(angle) * 1.6f};
                 GetEngine().DrawBillboard(orbBillboard_);
             }
         }
-    }
-
-    void OnGui() override {
-        bgl::gui::Begin("Sprites & Billboards");
-        bgl::gui::Toggle("2D Animated Sprites", showSprites_, "Draws HUD sprite & rotating ring");
-        bgl::gui::Toggle("3D HDR Billboards", showBillboards_, "Cylindrical flame & spherical glow orbs");
-        constexpr std::array<const char*, 3> kModes{"Spherical", "CylindricalY", "ScreenAligned"};
-        if (bgl::gui::OptionGroup("Billboard Mode", kModes, selectedMode_, true)) {
-            orbBillboard_.mode = static_cast<bgl::BillboardMode>(selectedMode_);
-        }
-        bgl::gui::End();
     }
 
 private:
@@ -120,6 +130,7 @@ private:
     bgl::AnimatedBillboard flameBillboard_{};
     bgl::Billboard orbBillboard_{};
     float timeSec_{0.0f};
+    float orbitSpeed_{1.5f};
     bool showSprites_{true};
     bool showBillboards_{true};
     size_t selectedMode_{0};

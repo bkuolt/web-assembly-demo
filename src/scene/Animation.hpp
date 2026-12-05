@@ -6,6 +6,7 @@
 #define BGL_SCENE_ANIMATION_HPP
 
 #include "core/Types.hpp"
+#include "rhi/Handles.hpp"
 #include <algorithm>
 #include <cmath>
 #include <glm/glm.hpp>
@@ -15,7 +16,10 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <webgpu/webgpu.h>
+
+namespace bgl::rhi {
+class Device;
+} // namespace bgl::rhi
 
 namespace bgl::scene {
 
@@ -92,9 +96,9 @@ struct Animation {
  */
 struct Skin {
     struct NodeGpuBinding {
-        WGPUBuffer jointBuffer{nullptr};
+        rhi::UniqueBuffer jointBuffer{};
         uint64_t jointBufferSize{0};
-        WGPUBindGroup bindGroup{nullptr};
+        rhi::UniqueBindGroup bindGroup{};
         uint64_t uploadedFrameId{0};
     };
 
@@ -102,9 +106,9 @@ struct Skin {
     std::vector<glm::mat4> inverseBindMatrices{};
     int skeletonRootNodeIndex{-1};
     std::vector<int> joints{};
-    WGPUBuffer gpuJointBuffer{nullptr};
+    rhi::UniqueBuffer gpuJointBuffer{};
     uint64_t gpuJointBufferSize{0};
-    WGPUBindGroup gpuBindGroup{nullptr};
+    rhi::UniqueBindGroup gpuBindGroup{};
     mutable std::vector<glm::mat4> cachedJointMatrices{};
     mutable uint64_t cachedFrameId{0};
     mutable uint64_t cachedUploadedFrameId{0};
@@ -112,8 +116,8 @@ struct Skin {
     mutable uint32_t cachedJointCount{0};
     mutable const SceneNode* primaryGpuNode{nullptr};
     mutable std::unordered_map<const SceneNode*, NodeGpuBinding> extraNodeGpuBindings_{};
-    WGPUDevice gpuDevice_{nullptr};
-    WGPUBindGroupLayout gpuBindGroupLayout_{nullptr};
+    rhi::Device* gpuDevice_{nullptr};
+    rhi::BindGroupLayoutHandle gpuBindGroupLayout_{};
 
     Skin() = default;
     Skin(const Skin& other);
@@ -124,13 +128,13 @@ struct Skin {
 
     void ReleaseGpu() noexcept;
 
-    void SetGpuContext(WGPUDevice device, WGPUBindGroupLayout skinBgl) noexcept {
+    void SetGpuContext(rhi::Device* device, rhi::BindGroupLayoutHandle skinBgl) noexcept {
         gpuDevice_ = device;
         gpuBindGroupLayout_ = skinBgl;
     }
 
-    void ResolveNodeGpuBinding(const SceneNode* meshNode, uint64_t frameId, WGPUBuffer& outBuffer,
-                               WGPUBindGroup& outBindGroup, bool& outNeedsUpload) const noexcept;
+    void ResolveNodeGpuBinding(const SceneNode* meshNode, uint64_t frameId, rhi::BufferHandle& outBuffer,
+                               rhi::BindGroupHandle& outBindGroup, bool& outNeedsUpload) const noexcept;
     void MarkNodeGpuUploaded(uint64_t frameId, const SceneNode* meshNode) const noexcept;
 
     [[nodiscard]] bool NeedsGpuUpload(uint64_t frameId, const SceneNode* meshNode) const noexcept {

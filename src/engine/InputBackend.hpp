@@ -8,10 +8,15 @@
 #if defined(BGL_PLATFORM_NATIVE)
 union SDL_Event;
 
+namespace bgl::ui {
+struct UiInputState;
+} // namespace bgl::ui
+
 namespace bgl::engine {
 
 void BeginInputFrame() noexcept;
 void FeedSdlEvent(const SDL_Event& event) noexcept;
+void FeedUiSdlEvent(const SDL_Event& event, ui::UiInputState& uiInput) noexcept;
 void SyncKeyboardState() noexcept;
 
 } // namespace bgl::engine

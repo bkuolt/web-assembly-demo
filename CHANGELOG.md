@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+---
+
+## [1.4.0] - 2026-12-05
+
+### Retained-Mode SDF UI (`UiContext`, `UiWidget`), Hardened WASM Binary & Documentation Alignment
+- **Retained-Mode SDF UI Architecture (`src/ui/`, `include/bgl/Gui.hpp`, `src/engine/`, `apps/viewer/`):**
+  - Replaced `ImmediateUI` with a persistent, retained-mode 2D analytical SDF UI tree (`UiContext` and copyable generational `UiWidget` handles) organized across [`UiTypes.hpp`](src/ui/UiTypes.hpp), [`UiContext.hpp`](src/ui/UiContext.hpp), [`UiTree.cpp`](src/ui/UiTree.cpp), [`UiBuilder.cpp`](src/ui/UiBuilder.cpp), [`UiLayout.cpp`](src/ui/UiLayout.cpp), [`UiInput.cpp`](src/ui/UiInput.cpp), [`UiOverlays.cpp`](src/ui/UiOverlays.cpp), and [`UiGpu.cpp`](src/ui/UiGpu.cpp).
+  - Updated the public `bgl::gui` SDK (`bgl::gui::Widget`, `CreateWindow`, `CreatePanel`, reactive bindings, tooltips, hover highlights, frosted-glass modals, loading screens, and multi-font slots), simplified `bgl::App` lifecycle hooks (`OnStart` / `OnUpdate` / `OnResize` / `OnFileDrop` / `OnShutdown`), and migrated [`apps/viewer/`](apps/viewer/ApplicationUI.cpp), [`samples/01_hello_engine`](samples/01_hello_engine/main.cpp), [`samples/03_sprites_and_billboards`](samples/03_sprites_and_billboards/main.cpp), and [`tests/test_text_rendering.cpp`](tests/test_text_rendering.cpp) (`RetainedUITest` & `RetainedUiSafetyTest`).
+- **WebAssembly Binary Synchronization & CI Coverage (`web/dist/`, `.github/workflows/`, `scripts/`, `Taskfile.yml`):**
+  - Rebuilt tracked [`web/dist/bgl_engine.wasm`](web/dist/bgl_engine.wasm) from the hardened C++23 [`wasm_bridge.cpp`](src/wasm/wasm_bridge.cpp) (`8,948 bytes`, `54` exports, strict `env.memory`-only import, O(1) free-list coalescing, `BlockHeader` magic checks, and finite-value guards).
+  - Extended `clang-tidy` CI checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`scripts/run_ci_locally.sh`](scripts/run_ci_locally.sh), and [`Taskfile.yml`](Taskfile.yml) to cover `bgl::rhi` alongside `core`, `scene`, and `gpu`, and verified **342 C++ GoogleTests across 46 suites**, **80 Web unit tests**, headless Vulkan/WebGPU validation, ASan/UBSan sanitizers, and Firefox/Chrome Browser E2E.
+- **English Documentation & Code Style Polish (`README.md`, `AGENT_INSTRUCTIONS.md`, `docs/`):**
+  - Synchronized architecture guides, quickstart snippets, test suite inventory, and inline comments with `bgl::rhi` and the retained-mode `UiContext` architecture while maintaining 0 Doxygen warnings and 0 module-layering violations.
+
+---
+
+## [1.3.0] - 2026-11-29
+
+### C++23 Render Hardware Interface (`bgl::rhi`) & Runtime Vulkan 1.3 / WebGPU Backends
+- **Modular C++23 RHI (`src/rhi/`, `libbgl_rhi.so`):**
+  - Introduced a backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, `RenderPassEncoder`, `ComputePassEncoder`, generational 64-bit `Handle<Tag>` / `Unique<H>`, `SlotPool`, and `std::pmr` command recording).
+  - Confined all raw `<vulkan/vulkan.hpp>`, `<vk_mem_alloc.h>`, and `<webgpu/webgpu.h>` headers strictly to `src/rhi/vulkan/` and `src/rhi/webgpu/`, enforced by [`scripts/check_layering.py`](scripts/check_layering.py).
+  - Extracted dedicated Vulkan/WebGPU type conversion helpers (`VulkanTypes.cpp`, `WebGpuTypes.cpp`), `VulkanSwapchain.cpp`, unified `FillTimestampWrites` and one-shot submit helpers, and hardened buffer-offset bounds checks across command recording, `WriteBuffer`, and bind-group creation.
+- **Runtime-Selectable Backends (`--backend auto|vulkan|webgpu`, `BGL_BACKEND`):**
+  - Implemented the native **Vulkan 1.3** backend (`vulkan.hpp` Dynamic Rendering + Synchronization2 + VMA allocator + `StagedBindGroupState` descriptor compatibility flushing) alongside the modularized **WebGPU** (`wgpu-native`) backend.
+  - Added offline WGSL → SPIR-V compilation (`scripts/compile_shaders_spirv.mjs`) and `#embed` `.spv` shader bundles for `src/gpu/`, `src/text/`, and `src/ui/`.
+  - Added `bgl::rhi` parity, generational ABA safety, and multi-pipeline descriptor-switch unit tests in [`tests/test_rhi.cpp`](tests/test_rhi.cpp), alongside parameterized offscreen WebGPU & Vulkan pipeline/culler validation in [`tests/test_rendering_features.cpp`](tests/test_rendering_features.cpp) (**348 C++ GoogleTests across 52 suites**).
+
+---
+
 ## [1.2.0] - 2026-11-22
 
 ### Comprehensive Security Hardening, Web CSP & Compliance, CI Sanitizers & Expanded Verification
@@ -28,7 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added worker timeout/root-object validation and iterative cyclic hierarchy guards across [`web/gltf_worker.js`](web/gltf_worker.js), [`web/js/gltf.js`](web/js/gltf.js), and [`web/js/renderer.js`](web/js/renderer.js).
 - **Build System, Toolchain Hardening & Expanded Verification (`CMakeLists.txt`, `.github/workflows/`, `tests/`):**
   - Enabled Linux ELF binary hardening (`-fPIE`, `-fstack-protector-strong`, `-D_FORTIFY_SOURCE=2`, `-Wl,-z,relro,-z,now`, `-Wl,-z,noexecstack`), `wasm-ld --stack-first`, configure-time `SHA256SUMS` verification for `libwgpu_native.so`, expanded [`check_layering.py`](scripts/check_layering.py) coverage, and added the `native-sanitizers` (ASan + UBSan) CI job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
-  - Expanded automated verification to **337 C++ GoogleTests across 51 suites** and **80 Web runtime unit tests** (`tests/test_web_unit.js`), hardened [`test_golden_image.cpp`](tests/test_golden_image.cpp) and [`test_browsers_e2e.py`](tests/test_browsers_e2e.py) (ephemeral ports, CDP console/exception checks, and live delegated UI toggle assertions under strict CSP), hardened `ThreadPool::ParallelFor` worker-exception join ordering, fixed WebGPU `[0, 1]` NDC projection & Khronos PBR Neutral toe tonemapping, and added adversarial regression coverage across loaders, decoders, SSRF networking, CLI parsing, and UI lifetimes.
+  - Expanded automated verification to **334 C++ GoogleTests across 51 suites** and **80 Web runtime unit tests** (`tests/test_web_unit.js`), hardened [`test_golden_image.cpp`](tests/test_golden_image.cpp) and [`test_browsers_e2e.py`](tests/test_browsers_e2e.py) (ephemeral ports, CDP console/exception checks, and live delegated UI toggle assertions under strict CSP), and added adversarial regression coverage across loaders, decoders, SSRF networking, CLI parsing, and UI lifetimes.
 
 ---
 

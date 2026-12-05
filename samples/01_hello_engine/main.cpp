@@ -1,4 +1,4 @@
-// Minimal bgl Engine app: load a glTF model, orbit cleanly, and drive the sleek SDF GUI.
+// Minimal bgl Engine app: load a glTF model, orbit cleanly, and build a persistent retained SDF GUI.
 // Run from the repository root:  ./build/Release/sample_01_hello_engine
 #include <bgl/bgl.hpp>
 
@@ -9,6 +9,23 @@ public:
         if (auto result = GetEngine().LoadModel("assets/ToyCar.glb"); !result) {
             bgl::gui::ShowMessage("Load Failed", result.error(), bgl::gui::MessageType::Error);
         }
+
+        auto win = bgl::gui::CreateWindow("Hello bgl");
+        auto sec = win.AddSection("Scene Controls", true);
+        sec.AddSlider({
+            .label = "Exposure",
+            .min = 0.2f,
+            .max = 4.0f,
+            .bind = &GetEngine().Settings().exposure,
+            .tooltip = "Adjust HDR camera exposure",
+        });
+        sec.AddToggle("Auto Orbit", autoOrbit_, "Continuously orbit the active camera");
+        auto aboutBtn = sec.AddButton("About bgl GUI", [] {
+            bgl::gui::ShowToast("bgl Engine GUI: frosted-glass SDF widgets & OS fonts");
+            bgl::gui::ShowMessage("bgl Engine GUI",
+                                  "Persistent frosted-glass SDF widgets with hover highlights and OS font discovery.");
+        });
+        aboutBtn.SetStyle({.cornerRadius = 8.0f});
     }
 
     void OnUpdate(float deltaTime) override {
@@ -18,20 +35,6 @@ public:
         if (autoOrbit_) {
             GetEngine().GetCamera().Orbit(0.3f * deltaTime, 0.0f);
         }
-    }
-
-    void OnGui() override {
-        bgl::gui::Begin("Hello bgl");
-        if (bgl::gui::Section("Scene Controls", true)) {
-            bgl::gui::Slider("Exposure", GetEngine().Settings().exposure, 0.2f, 4.0f);
-            bgl::gui::Tooltip("Adjust HDR camera exposure");
-            bgl::gui::Toggle("Auto Orbit", autoOrbit_, "Continuously orbit the active camera");
-            if (bgl::gui::Button("About bgl GUI")) {
-                bgl::gui::ShowMessage("bgl Engine GUI",
-                                      "Frosted-glass SDF widgets with hover highlights and OS font discovery.");
-            }
-        }
-        bgl::gui::End();
     }
 
 private:

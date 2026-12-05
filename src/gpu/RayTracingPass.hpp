@@ -1,7 +1,7 @@
 /**
  * @file RayTracingPass.hpp
- * @brief Desktop WebGPU Hybrid Ray Tracing (G-Buffer, RT Shadows, RTAO, RT Reflections, Temporal/À-Trous Denoiser,
- *        and Progressive Compute Path Tracer).
+ * @brief Desktop Hybrid Ray Tracing (G-Buffer, RT Shadows, RTAO, RT Reflections, Temporal/À-Trous Denoiser,
+ *        and Progressive Compute Path Tracer) via `bgl::rhi`.
  */
 #ifndef BGL_GPU_RAYTRACINGPASS_HPP
 #define BGL_GPU_RAYTRACINGPASS_HPP
@@ -11,15 +11,18 @@
 #include "gpu/Handle.hpp"
 #include "gpu/RayTracingScene.hpp"
 #include "gpu/Uniforms.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Device.hpp"
 #include <array>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
-#include <webgpu/webgpu.h>
 
 namespace bgl::scene {
 struct Scene;
@@ -76,7 +79,7 @@ struct RtConfig {
 
 /**
  * @struct RtPassStats
- * @brief Telemetry metrics exposed to `DebugOverlay` and Studio UI.
+ * @brief Telemetry metrics exposed to the HUD panel and Studio UI.
  */
 struct RtPassStats {
     bool active{false};            ///< True when RT pass is initialized, enabled, and has valid BVH scene data.
@@ -109,28 +112,15 @@ public:
 
     /**
      * @brief Allocates shared RT uniform/timestamp buffers, layouts, and compute/render pipelines.
-     * @param device Active WebGPU device.
-     * @param queue Active WebGPU command queue.
-     * @param mainPipelineLayout Shared 4-group pipeline layout reused by the 1x G-Buffer pass.
-     * @param perDrawBgl Per-draw dynamic uniform bind group layout for G-Buffer draws.
-     * @param dummySkinBindGroup Default empty skin SSBO bind group.
-     * @param rtScene Initialized `RayTracingScene` providing BVH and bindless layouts.
-     * @param envCubemapView Environment cubemap view sampled on reflection/path-trace ray misses.
-     * @param defaultSampler Shared filtering sampler.
-     * @param fallbackWhiteView Fallback white texture view.
-     * @param supportsTimestampQueries Enables `WGPUQuerySet` GPU timing when supported by device.
-     * @return Success or descriptive initialization failure message.
      */
-    core::Result<void> Initialize(WGPUDevice device, WGPUQueue queue, WGPUPipelineLayout mainPipelineLayout,
-                                  WGPUBindGroupLayout perDrawBgl, WGPUBindGroup dummySkinBindGroup,
-                                  const RayTracingScene& rtScene, WGPUTextureView envCubemapView,
-                                  WGPUSampler defaultSampler, WGPUTextureView fallbackWhiteView,
+    core::Result<void> Initialize(rhi::Device* device, rhi::PipelineLayoutHandle mainPipelineLayout,
+                                  rhi::BindGroupLayoutHandle perDrawBgl, rhi::BindGroupHandle dummySkinBindGroup,
+                                  const RayTracingScene& rtScene, rhi::TextureViewHandle envCubemapView,
+                                  rhi::SamplerHandle defaultSampler, rhi::TextureViewHandle fallbackWhiteView,
                                   bool supportsTimestampQueries);
 
     /**
      * @brief Recompiles affected RT compute/render pipelines when watched `.wgsl` files change on disk.
-     * @param modifiedVirtualPaths Virtual shader paths reported by `ShaderManager`.
-     * @return Success or shader compilation error while keeping prior valid pipelines intact.
      */
     core::Result<void> ReloadShaders(std::span<const std::string> modifiedVirtualPaths);
 
@@ -142,7 +132,6 @@ public:
     /**
      * @brief Applies new RT configuration and resets temporal/path accumulation counters when structural toggles
      * change.
-     * @param cfg Updated runtime RT tuning configuration.
      */
     void SetConfig(const RtConfig& cfg) noexcept;
 
@@ -154,32 +143,19 @@ public:
 
     /**
      * @brief Updates the environment cubemap texture view used on secondary ray misses and rebuilds bind groups.
-     * @param envCubemapView New pre-filtered cubemap view.
-     * @param envMipCount Mip level count of the environment cubemap.
      */
-    void SetEnvironmentCubemap(WGPUTextureView envCubemapView, uint32_t envMipCount) noexcept;
+    void SetEnvironmentCubemap(rhi::TextureViewHandle envCubemapView, uint32_t envMipCount) noexcept;
+
+    /**
+     * @brief Ensures RT offscreen G-Buffer, shadow, AO, and reflection targets match `(fullW, fullH)`.
+     */
+    void EnsureResolutionTargets(uint32_t fullW, uint32_t fullH);
 
     /**
      * @brief Records the 1x opaque G-Buffer pass, RT Shadows, and RTAO compute + denoise passes before `pbr.wgsl`.
-     * @param encoder Active frame command encoder.
-     * @param rtScene Built 2-level BVH scene.
-     * @param scene CPU/GPU scene state containing materials, skins, lights, and meshes.
-     * @param sceneGlobalsBindGroup Main `@group(0)` bind group shared with the 1x G-Buffer pass.
-     * @param opaqueItems Visible opaque node/primitive pairs for G-Buffer rasterization.
-     * @param viewProj Current camera view-projection matrix.
-     * @param lightViewProj Directional shadow light view-projection matrix.
-     * @param cameraPos Camera world coordinates.
-     * @param sunDir Normalized direction toward the primary directional light.
-     * @param solarElev Diurnal sun elevation scalar.
-     * @param envRotation Environment azimuth rotation in radians.
-     * @param baseDrawFlags Active frame draw flags.
-     * @param skinFrameId Monotonic skinning upload generation counter.
-     * @param aoIntensity RTAO intensity scalar forwarded to denoised/PBR shading.
-     * @param viewportW Current viewport width in pixels.
-     * @param viewportH Current viewport height in pixels.
      */
-    void ExecutePrePass(WGPUCommandEncoder encoder, const RayTracingScene& rtScene, scene::Scene& scene,
-                        WGPUBindGroup sceneGlobalsBindGroup,
+    void ExecutePrePass(rhi::CommandEncoder& encoder, const RayTracingScene& rtScene, scene::Scene& scene,
+                        rhi::BindGroupHandle sceneGlobalsBindGroup,
                         std::span<const std::pair<const scene::SceneNode*, size_t>> opaqueItems,
                         const glm::mat4& viewProj, const glm::mat4& lightViewProj, const glm::vec3& cameraPos,
                         const glm::vec3& sunDir, float solarElev, float envRotation, uint32_t baseDrawFlags,
@@ -187,37 +163,17 @@ public:
 
     /**
      * @brief Records RT Reflections + Temporal/À-Trous Denoiser + HDR additive composite after opaque + skybox.
-     * @param encoder Active frame command encoder.
-     * @param rtScene Built 2-level BVH scene.
-     * @param hdrResolveView Single-sampled `RGBA16Float` resolve target receiving additive reflections.
-     * @param viewProj Current camera view-projection matrix.
-     * @param cameraPos Camera world coordinates.
-     * @param sunDir Normalized direction toward the primary directional light.
-     * @param solarElev Diurnal sun elevation scalar.
-     * @param envRotation Environment azimuth rotation in radians.
-     * @param viewportW Current viewport width in pixels.
-     * @param viewportH Current viewport height in pixels.
      */
-    void ExecutePostOpaque(WGPUCommandEncoder encoder, const RayTracingScene& rtScene, WGPUTextureView hdrResolveView,
-                           const glm::mat4& viewProj, const glm::vec3& cameraPos, const glm::vec3& sunDir,
-                           float solarElev, float envRotation, uint32_t viewportW, uint32_t viewportH);
+    void ExecutePostOpaque(rhi::CommandEncoder& encoder, const RayTracingScene& rtScene,
+                           rhi::TextureViewHandle hdrResolveView, const glm::mat4& viewProj, const glm::vec3& cameraPos,
+                           const glm::vec3& sunDir, float solarElev, float envRotation, uint32_t viewportW,
+                           uint32_t viewportH);
 
     /**
      * @brief Records progressive compute path tracing and presents the accumulated HDR image onto `hdrResolveView`.
-     * @param encoder Active frame command encoder.
-     * @param rtScene Built 2-level BVH scene.
-     * @param scene Scene light/transform metadata evaluated for path accumulation resets.
-     * @param hdrResolveView Single-sampled `RGBA16Float` resolve target receiving the presented HDR image.
-     * @param viewProj Current camera view-projection matrix.
-     * @param cameraPos Camera world coordinates.
-     * @param sunDir Normalized direction toward the primary directional light.
-     * @param solarElev Diurnal sun elevation scalar.
-     * @param envRotation Environment azimuth rotation in radians.
-     * @param viewportW Current viewport width in pixels.
-     * @param viewportH Current viewport height in pixels.
      */
-    void ExecutePathTrace(WGPUCommandEncoder encoder, const RayTracingScene& rtScene, const scene::Scene& scene,
-                          WGPUTextureView hdrResolveView, const glm::mat4& viewProj, const glm::vec3& cameraPos,
+    void ExecutePathTrace(rhi::CommandEncoder& encoder, const RayTracingScene& rtScene, const scene::Scene& scene,
+                          rhi::TextureViewHandle hdrResolveView, const glm::mat4& viewProj, const glm::vec3& cameraPos,
                           const glm::vec3& sunDir, float solarElev, float envRotation, uint32_t viewportW,
                           uint32_t viewportH);
 
@@ -229,52 +185,53 @@ public:
     /** @brief Returns true if GPU pipelines and uniform buffers are initialized. */
     [[nodiscard]] bool IsInitialized() const noexcept { return initialized_; }
     /** @brief Returns the denoised full-resolution RT shadow factor texture view. */
-    [[nodiscard]] WGPUTextureView GetShadowView() const noexcept { return shadowFinalView_.Get(); }
+    [[nodiscard]] rhi::TextureViewHandle GetShadowView() const noexcept { return shadowFinalView_.Get(); }
     /** @brief Returns the denoised full-resolution RTAO factor texture view. */
-    [[nodiscard]] WGPUTextureView GetAoView() const noexcept { return aoFinalView_.Get(); }
+    [[nodiscard]] rhi::TextureViewHandle GetAoView() const noexcept { return aoFinalView_.Get(); }
     /** @brief Monotonic generation counter incremented whenever RT offscreen targets are allocated/released. */
     [[nodiscard]] uint64_t GetTargetGeneration() const noexcept { return targetGeneration_; }
     /** @brief Returns true if RT shadows are active for `rtScene` in the current mode. */
     [[nodiscard]] bool IsShadowActive(const RayTracingScene& rtScene) const noexcept {
         return initialized_ && config_.enabled && !config_.pathTracing && config_.shadows && rtScene.IsReady() &&
-               shadowFinalView_ != nullptr;
+               static_cast<bool>(shadowFinalView_);
     }
     /** @brief Returns true if RTAO is active for `rtScene` in the current mode. */
     [[nodiscard]] bool IsAoActive(const RayTracingScene& rtScene) const noexcept {
         return initialized_ && config_.enabled && !config_.pathTracing && config_.ambientOcclusion &&
-               rtScene.IsReady() && aoFinalView_ != nullptr;
+               rtScene.IsReady() && static_cast<bool>(aoFinalView_);
     }
     /** @brief Returns true if 1-bounce RT reflections are active for `rtScene` in the current mode. */
     [[nodiscard]] bool IsReflectionsActive(const RayTracingScene& rtScene) const noexcept {
         return initialized_ && config_.enabled && !config_.pathTracing && config_.reflections && rtScene.IsReady() &&
-               reflPipeline_ != nullptr;
+               static_cast<bool>(reflPipeline_);
     }
     /** @brief Returns true if the progressive compute path tracer is active for `rtScene`. */
     [[nodiscard]] bool IsPathTracingActive(const RayTracingScene& rtScene) const noexcept {
         return initialized_ && config_.enabled && config_.pathTracing && rtScene.IsReady() &&
-               pathTracePipeline_ != nullptr;
+               static_cast<bool>(pathTracePipeline_);
     }
     /** @brief Returns combined RT configuration status, path-sample count, GPU timing, and BVH scene metrics. */
     [[nodiscard]] RtPassStats GetStats(const RayTracingScene& rtScene) const noexcept;
 
 private:
     struct DenoisePassLabels {
-        const char* trace{nullptr};
-        const char* temporal{nullptr};
-        const char* atrous1{nullptr};
-        const char* atrous2{nullptr};
-        const char* atrous3{nullptr};
-        const char* upsample{nullptr};
+        std::string_view trace{};
+        std::string_view temporal{};
+        std::string_view atrous1{};
+        std::string_view atrous2{};
+        std::string_view atrous3{};
+        std::string_view upsample{};
     };
 
     struct GbufDraw {
         scene::MeshPrimitive* prim{nullptr};
-        WGPUBindGroup skinBg{nullptr};
-        WGPURenderPipeline pipe{nullptr};
+        rhi::BindGroupHandle skinBg{};
+        rhi::RenderPipelineHandle pipe{};
         uint32_t dynOffset{0};
         uint32_t instanceStart{0};
         uint32_t instanceCount{1};
     };
+
     struct DenoiseBindGroupSet {
         std::array<BindGroupHandle, 2> temporal{};
         std::array<BindGroupHandle, 2> atrousStep1{};
@@ -295,9 +252,9 @@ private:
         }
     };
 
-    core::Result<void> CreateLayoutsAndBuffers(WGPUPipelineLayout mainPipelineLayout, const RayTracingScene& rtScene);
+    core::Result<void> CreateLayoutsAndBuffers(rhi::PipelineLayoutHandle mainPipelineLayout,
+                                               const RayTracingScene& rtScene);
     core::Result<void> CreatePipelines(bool validateScope, bool allowBindlessFallback);
-    void EnsureResolutionTargets(uint32_t fullW, uint32_t fullH);
     void RebuildPassBindGroups();
     void ReleaseResolutionTargets() noexcept;
 
@@ -306,35 +263,37 @@ private:
                                  float envRotation, uint32_t fullW, uint32_t fullH) const noexcept;
     void WriteUniformSlot(uint32_t slotIdx, const RtPassUniforms& u) noexcept;
     void WriteAtrousUniformBlock(uint32_t baseSlot, RtPassUniforms& u) noexcept;
-    void RenderGBufferPass(WGPUCommandEncoder encoder, scene::Scene& scene, WGPUBindGroup sceneGlobalsBindGroup,
+    void RenderGBufferPass(rhi::CommandEncoder& encoder, scene::Scene& scene,
+                           rhi::BindGroupHandle sceneGlobalsBindGroup,
                            std::span<const std::pair<const scene::SceneNode*, size_t>> opaqueItems,
                            const glm::mat4& viewProj, const glm::mat4& lightViewProj, uint32_t baseDrawFlags,
                            uint64_t skinFrameId);
-    void RenderFullscreenComposite(WGPUCommandEncoder encoder, WGPURenderPipeline pipeline, WGPUBindGroup bindGroup,
-                                   WGPUTextureView targetView, uint32_t srcW, uint32_t srcH, bool clearTarget,
-                                   const char* label) noexcept;
-    void DispatchComputePass(WGPUCommandEncoder encoder, WGPUComputePipeline pipe, WGPUBindGroup bg0, WGPUBindGroup bg1,
-                             WGPUBindGroup bg2, uint32_t slotIdx, uint32_t wgX, uint32_t wgY, const char* label,
-                             uint32_t startTsIdx = kNoTimestampIndex, uint32_t endTsIdx = kNoTimestampIndex) noexcept;
-    void ExecuteDenoise8Chain(WGPUCommandEncoder encoder, WGPUComputePipeline tracePipe, WGPUBindGroup traceBg,
-                              WGPUBindGroup rtSceneBg, const DenoiseBindGroupSet& denoiseSet, uint32_t baseSlot,
-                              uint32_t traceWgX, uint32_t traceWgY, uint32_t fullWgX, uint32_t fullWgY,
-                              const DenoisePassLabels& labels, bool writeStartTs, bool writeEndTs) noexcept;
-    void ResolveTimestampQueries(WGPUCommandEncoder encoder) noexcept;
+    void RenderFullscreenComposite(rhi::CommandEncoder& encoder, rhi::RenderPipelineHandle pipeline,
+                                   rhi::BindGroupHandle bindGroup, rhi::TextureViewHandle targetView, uint32_t srcW,
+                                   uint32_t srcH, bool clearTarget, std::string_view label);
+    void DispatchComputePass(rhi::CommandEncoder& encoder, rhi::ComputePipelineHandle pipe, rhi::BindGroupHandle bg0,
+                             rhi::BindGroupHandle bg1, rhi::BindGroupHandle bg2, uint32_t slotIdx, uint32_t wgX,
+                             uint32_t wgY, std::string_view label, uint32_t startTsIdx = kNoTimestampIndex,
+                             uint32_t endTsIdx = kNoTimestampIndex);
+    void ExecuteDenoise8Chain(rhi::CommandEncoder& encoder, rhi::ComputePipelineHandle tracePipe,
+                              rhi::BindGroupHandle traceBg, rhi::BindGroupHandle rtSceneBg,
+                              const DenoiseBindGroupSet& denoiseSet, uint32_t baseSlot, uint32_t traceWgX,
+                              uint32_t traceWgY, uint32_t fullWgX, uint32_t fullWgY, const DenoisePassLabels& labels,
+                              bool writeStartTs, bool writeEndTs);
+    void ResolveTimestampQueries(rhi::CommandEncoder& encoder);
 
     bool initialized_{false};
     bool bindlessActive_{false};
     bool supportsTimestampQueries_{false};
     RtConfig config_{};
 
-    WGPUDevice device_{nullptr};
-    WGPUQueue queue_{nullptr};
-    WGPUPipelineLayout mainPipelineLayout_{nullptr};
-    WGPUBindGroupLayout sceneBgl_{nullptr};
-    WGPUBindGroup dummySkinBindGroup_{nullptr};
-    WGPUTextureView envCubemapView_{nullptr};
-    WGPUSampler defaultSampler_{nullptr};
-    WGPUTextureView fallbackWhiteView_{nullptr};
+    rhi::Device* device_{nullptr};
+    rhi::PipelineLayoutHandle mainPipelineLayout_{};
+    rhi::BindGroupLayoutHandle sceneBgl_{};
+    rhi::BindGroupHandle dummySkinBindGroup_{};
+    rhi::TextureViewHandle envCubemapView_{};
+    rhi::SamplerHandle defaultSampler_{};
+    rhi::TextureViewHandle fallbackWhiteView_{};
     uint32_t envMipCount_{8};
 
     uint32_t fullWidth_{0};
@@ -464,7 +423,7 @@ private:
     float timestampPeriodNs_{1.0f};
     float lastGpuMs_{0.0f};
 
-    std::array<uint8_t, kMaxUniformSlots * kUniformSlotStride> uniformStaging_{};
+    std::array<std::byte, kMaxUniformSlots * kUniformSlotStride> uniformStaging_{};
 };
 
 } // namespace bgl::gpu

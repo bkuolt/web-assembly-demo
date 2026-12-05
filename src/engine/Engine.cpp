@@ -21,7 +21,7 @@ Engine::~Engine() {
 }
 
 Result<std::unique_ptr<Engine>> Engine::Create(const EngineConfig& config) {
-    auto engine = std::unique_ptr<Engine>(new Engine());
+    auto engine{std::unique_ptr<Engine>(new Engine())};
     engine->impl_->config_ = config;
     engine->impl_->settings_ = config.render;
 
@@ -29,19 +29,21 @@ Result<std::unique_ptr<Engine>> Engine::Create(const EngineConfig& config) {
     coreCfg.width = config.width;
     coreCfg.height = config.height;
     coreCfg.windowTitle = config.title;
+    coreCfg.backend = config.backend;
+    coreCfg.headless = config.headless;
 
-    if (auto res = engine->impl_->Initialize(coreCfg); !res) {
+    if (auto res{engine->impl_->Initialize(coreCfg)}; !res) {
         return std::unexpected(res.error());
     }
 
-    auto& ctx = engine->impl_->GetContext();
-    if (auto guiRes = engine->impl_->gui_.Initialize(ctx.GetDevice(), ctx.GetQueue(), ctx.GetPreferredFormat(), 1);
-        !guiRes) {
-        BGL_LOG_WARN("Could not initialize ImmediateUI: {}", guiRes.error());
+    auto& ctx{engine->impl_->GetContext()};
+    if (auto guiRes{engine->impl_->gui_.Initialize(ctx.GetDevicePtr(), ctx.GetPreferredFormat(), 1)}; !guiRes) {
+        BGL_LOG_WARN("Could not initialize UiContext: {}", guiRes.error());
     }
 
     engine->impl_->ApplySettings();
-    engine::g_registeredEngineGui = &engine->impl_->gui_;
+    engine->impl_->guiAnchor_ = std::make_shared<gui::detail::GuiAnchor>(gui::detail::GuiAnchor{&engine->impl_->gui_});
+    engine::g_registeredGuiAnchor = engine->impl_->guiAnchor_;
     return engine;
 }
 
@@ -101,6 +103,10 @@ uint32_t Engine::Height() const noexcept {
     return impl_->GetContext().GetHeight();
 }
 
+BackendType Engine::GetBackend() const noexcept {
+    return impl_->GetContext().GetBackendType();
+}
+
 void Engine::SetResizeCallback(std::function<void(uint32_t width, uint32_t height)> callback) {
     impl_->resizeCb_ = std::move(callback);
 }
@@ -109,19 +115,11 @@ void Engine::SetFileDropCallback(std::function<void(std::string_view path)> call
     impl_->dropCb_ = std::move(callback);
 }
 
-void Engine::BeginGui() {
-    impl_->BeginGui();
-}
-
-void Engine::EndGui() {
-    impl_->EndGui();
-}
-
 Result<std::shared_ptr<SpriteTexture>> Engine::LoadSpriteTexture(std::string_view pathOrUrl, bool nearestFilter) {
     if (pathOrUrl.empty()) {
         return std::unexpected("Sprite texture path or URL cannot be empty");
     }
-    auto bytesRes = core::NetworkFetcher::FetchSync(pathOrUrl);
+    auto bytesRes{core::NetworkFetcher::FetchSync(pathOrUrl)};
     if (!bytesRes) {
         return std::unexpected(bytesRes.error());
     }
@@ -133,19 +131,19 @@ Result<std::shared_ptr<SpriteTexture>> Engine::LoadSpriteTexture(std::span<const
     if (data.empty()) {
         return std::unexpected("Sprite texture byte buffer cannot be empty");
     }
-    auto imgRes = scene::TextureDecoder::DecodeAuto(data, formatHint);
+    auto imgRes{scene::TextureDecoder::DecodeAuto(data, formatHint)};
     if (!imgRes) {
         return std::unexpected(imgRes.error());
     }
-    scene::DecodedImage img = std::move(*imgRes);
+    scene::DecodedImage img{std::move(*imgRes)};
     if (img.isCompressed) {
-        auto rgbaRes = scene::TextureDecoder::DecodeKTX2(data, scene::KtxTranscodeTarget::Rgba32);
+        auto rgbaRes{scene::TextureDecoder::DecodeKTX2(data, scene::KtxTranscodeTarget::Rgba32)};
         if (!rgbaRes) {
             return std::unexpected(rgbaRes.error());
         }
         img = std::move(*rgbaRes);
     }
-    auto tex = core::SpriteTexture::FromRGBA8(img.rgbaData, img.width, img.height, nearestFilter, true);
+    auto tex{core::SpriteTexture::FromRGBA8(img.rgbaData, img.width, img.height, nearestFilter, true)};
     if (!tex) {
         return std::unexpected("Decoded sprite texture has invalid dimensions");
     }

@@ -7,8 +7,10 @@
 
 #include "bgl/Engine.hpp"
 #include "engine/EngineCore.hpp"
-#include "ui/ImmediateUI.hpp"
+#include "engine/GuiInternal.hpp"
+#include "ui/UiContext.hpp"
 #include <functional>
+#include <memory>
 
 namespace bgl {
 
@@ -18,24 +20,22 @@ struct Engine::Impl final : engine::EngineCore {
     RenderSettings settings_{};
     RenderSettings applied_{};
     bool settingsApplied_{false};
-    ui::ImmediateUI gui_{};
+    ui::UiContext gui_{};
+    std::shared_ptr<gui::detail::GuiAnchor> guiAnchor_{};
     ui::UiInputState guiInput_{};
     std::function<void(uint32_t, uint32_t)> resizeCb_{};
     std::function<void(std::string_view)> dropCb_{};
-    bool guiFrameOpen_{false};
     bool guiWantsMouse_{false};
 
     void ApplySettings();
     bool PollEvents();
     void Update(float deltaTime);
-    void BeginGui();
-    void EndGui();
     void RenderFrame();
     void Shutdown() override;
 
 protected:
     void OnPrepareOverlay() override;
-    void OnRenderOverlay(WGPURenderPassEncoder swapchainPass) override;
+    void OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) override;
 };
 
 } // namespace bgl

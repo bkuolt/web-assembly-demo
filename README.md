@@ -1,12 +1,12 @@
-# bgl Engine (v1.2.0)
+# bgl Engine (v1.4.0)
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue?style=flat)](https://en.cppreference.com/w/cpp/23)
-[![Backend](https://img.shields.io/badge/Backend-WebGPU-0284c7?style=flat)](https://gpuweb.github.io/gpuweb/)
+[![Backend](https://img.shields.io/badge/Backend-Vulkan%201.3%20%7C%20WebGPU-0284c7?style=flat)](https://gpuweb.github.io/gpuweb/)
 [![API Docs](https://img.shields.io/badge/Docs-Doxygen-0f766e?style=flat)](https://bkuolt.github.io/web-assembly-demo/docs/)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat)](https://bkuolt.github.io/web-assembly-demo/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.6.0_%E2%86%92_v1.2.0-d97706?style=flat)](CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.6.0_%E2%86%92_v1.4.0-d97706?style=flat)](CHANGELOG.md)
 
-Modular C++23 3D graphics engine built on WebGPU (`wgpu-native` + SDL2 on Linux desktop, paired with an Emscripten WebAssembly core and native WebGPU client for browsers). It supports glTF 2.0/2.1 PBR rendering, HDR Image-Based Lighting (IBL), Forward+ clustered lighting, directional PCF shadows, desktop hybrid ray tracing and progressive path tracing, spatial Quadtree culling, and an SDF immediate-mode UI behind a backend-free public API (`#include <bgl/bgl.hpp>`).
+Modular C++23 3D graphics engine built on a backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends on Linux desktop, paired with an Emscripten WebAssembly core and native WebGPU client for browsers. It supports glTF 2.0/2.1 PBR rendering, HDR Image-Based Lighting (IBL), Forward+ clustered lighting, directional PCF shadows, desktop hybrid ray tracing and progressive path tracing, spatial Quadtree culling, and a retained-mode SDF UI behind a backend-free public API (`#include <bgl/bgl.hpp>`).
 
 ### Online Demo & Documentation
 
@@ -28,8 +28,8 @@ Modular C++23 3D graphics engine built on WebGPU (`wgpu-native` + SDL2 on Linux 
 ### Minimal Example (`samples/01_hello_engine/main.cpp`)
 
 ```cpp
-// Minimal bgl Engine app: load a glTF model, orbit the camera, and drive the SDF GUI.
-// Run from the repository root: ./build/Release/sample_01_hello_engine
+// Minimal bgl Engine app: load a glTF model, orbit cleanly, and build a persistent retained SDF GUI.
+// Run from the repository root:  ./build/Release/sample_01_hello_engine
 #include <bgl/bgl.hpp>
 
 class HelloEngine : public bgl::App {
@@ -39,6 +39,21 @@ public:
         if (auto result = GetEngine().LoadModel("assets/ToyCar.glb"); !result) {
             bgl::gui::ShowMessage("Load Failed", result.error(), bgl::gui::MessageType::Error);
         }
+
+        auto win = bgl::gui::CreateWindow("Hello bgl");
+        auto sec = win.AddSection("Scene Controls", true);
+        sec.AddSlider({
+            .label = "Exposure",
+            .min = 0.2f,
+            .max = 4.0f,
+            .bind = &GetEngine().Settings().exposure,
+            .tooltip = "Adjust HDR camera exposure",
+        });
+        sec.AddToggle("Auto Orbit", autoOrbit_, "Continuously orbit the active camera");
+        sec.AddButton("About bgl GUI", [] {
+            bgl::gui::ShowMessage("bgl Engine GUI",
+                                  "Persistent frosted-glass SDF widgets with hover highlights and OS font discovery.");
+        });
     }
 
     void OnUpdate(float deltaTime) override {
@@ -48,20 +63,6 @@ public:
         if (autoOrbit_) {
             GetEngine().GetCamera().Orbit(0.3f * deltaTime, 0.0f);
         }
-    }
-
-    void OnGui() override {
-        bgl::gui::Begin("Hello bgl");
-        if (bgl::gui::Section("Scene Controls", true)) {
-            bgl::gui::Slider("Exposure", GetEngine().Settings().exposure, 0.2f, 4.0f);
-            bgl::gui::Tooltip("Adjust HDR camera exposure");
-            bgl::gui::Toggle("Auto Orbit", autoOrbit_, "Continuously orbit the active camera");
-            if (bgl::gui::Button("About bgl GUI")) {
-                bgl::gui::ShowMessage("bgl Engine GUI",
-                                      "Frosted-glass SDF widgets with hover highlights and OS font discovery.");
-            }
-        }
-        bgl::gui::End();
     }
 
 private:
@@ -80,11 +81,11 @@ task build
 
 | Concept | Role | Public Header |
 | :--- | :--- | :--- |
-| **`bgl::App` & `BGL_RUN`** | Lifecycle hooks (`OnStart`, `OnUpdate`, `OnGui`, `OnResize`, `OnFileDrop`, `OnShutdown`) | [`include/bgl/App.hpp`](include/bgl/App.hpp) |
-| **`bgl::Engine`** | Facade owning window, GPU device, renderer, camera, and active scene | [`include/bgl/Engine.hpp`](include/bgl/Engine.hpp) |
+| **`bgl::App` & `BGL_RUN`** | Lifecycle hooks (`Configure`, `OnStart`, `OnUpdate`, `OnResize`, `OnFileDrop`, `OnShutdown`) | [`include/bgl/App.hpp`](include/bgl/App.hpp) |
+| **`bgl::Engine`** | Facade owning window, RHI device, renderer, camera, retained UI, and active scene | [`include/bgl/Engine.hpp`](include/bgl/Engine.hpp) |
 | **`bgl::Input`** | Frame-buffered polling for keyboard and mouse (`IsKeyDown/Pressed/Released`, `MouseDelta`) | [`include/bgl/Input.hpp`](include/bgl/Input.hpp) |
 | **`bgl::RenderSettings`** | Plain-data rendering, post-processing, and desktop RT configuration applied per frame | [`include/bgl/Settings.hpp`](include/bgl/Settings.hpp) |
-| **`bgl::gui`** | Immediate-mode SDF UI (`Begin`, `End`, `BeginPanel`, `BeginContainer`, `BeginGroup`, `Section`, widgets, `Tooltip`, hover effects, `MessageBox`, `LoadingScreen`, font discovery) | [`include/bgl/Gui.hpp`](include/bgl/Gui.hpp) |
+| **`bgl::gui`** | Retained-mode SDF UI (`CreateWindow`, `CreatePanel`, persistent `bgl::gui::Widget` handles, containers/sections/groups, sliders/toggles/dropdowns/color pickers, tooltips, hover effects, `ShowMessage`, `ShowLoadingScreen`, font discovery) | [`include/bgl/Gui.hpp`](include/bgl/Gui.hpp) |
 | **`bgl::Entity`** | Lightweight handle to a scene node (transform, parent/child hierarchy, punctual lights) | [`include/bgl/Entity.hpp`](include/bgl/Entity.hpp) |
 | **`bgl::Sprite` & `Billboard`** | Batched 2D screen sprites, animated sprite sheets (`AnimatedSprite`), and 3D HDR billboards | [`include/bgl/Sprite.hpp`](include/bgl/Sprite.hpp) |
 
@@ -106,7 +107,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 
 ## Overview & Capabilities
 
-`bgl Engine` separates a modular C++23 runtime (`bgl_core`, `bgl_gpu`, `bgl_scene`, `bgl_text`, `bgl_ui`, `bgl_audio`, `bgl_engine`) from platform integration (SDL2 + `wgpu-native` on Linux x86_64; freestanding Emscripten WebAssembly + JS WebGPU client in browsers). Memory lifetimes are managed explicitly via RAII `Handle<>` GPU wrappers, `std::pmr` scratch arenas, and concurrent asset workers.
+`bgl Engine` separates a modular C++23 runtime (`bgl_core`, `bgl_rhi`, `bgl_gpu`, `bgl_scene`, `bgl_text`, `bgl_ui`, `bgl_audio`, `bgl_engine`) from platform integration (SDL2 + Vulkan 1.3 / `wgpu-native` on Linux x86_64; freestanding Emscripten WebAssembly + JS WebGPU client in browsers). Memory lifetimes are managed explicitly via generational `bgl::rhi::Handle<Tag>` / `Unique<H>` GPU wrappers, `std::pmr` scratch arenas, and concurrent asset workers.
 
 | Subsystem | Key Capabilities | Runtime Toggle / CLI |
 | :--- | :--- | :--- |
@@ -146,10 +147,11 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 ### Modules & Namespaces (`bgl`)
 
 - `bgl::core`: Math, types (`AABB`, `Ray`, `Frustum`, `Vertex`, `Result<T>`), camera, block memory pool, PMR arenas, concurrent `ThreadPool`, POSIX signal crash handler, C++23 `std::stacktrace` diagnosis, `libcurl` fetcher, and `spdlog` logging.
-- `bgl::gpu`: WebGPU device context, swapchain surface, 4x MSAA, modular WGSL shader pipeline (`#include`, `#pragma once`, hot-reload), Forward+ rendering, directional shadows, IBL, post-processing, 2-level SAH BVH & RT passes, skybox, and batched AABB/sprite renderers.
+- `bgl::rhi`: Backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, generational `Handle<Tag>` / `Unique<H>`, `SlotPool`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends.
+- `bgl::gpu`: RHI-backed GPU device context, swapchain surface, 4x MSAA, modular WGSL/SPIR-V `#embed` shader pipeline (`#include`, `#pragma once`, hot-reload), Forward+ rendering, directional shadows, IBL, post-processing, 2-level SAH BVH & RT passes, skybox, and batched AABB/sprite renderers.
 - `bgl::scene`: Multithreaded glTF ingestion (`fastgltf`), toggleable KTX / PNG / JPEG / WebP / HDR / EXR decoders, Basis Universal transcoding, CPU mip generation, MikkTSpace tangents, loose-bounds XZ Quadtree with `Refit()` and Hi-Z occlusion, and Möller-Trumbore ray picking.
 - `bgl::text`: Cross-platform font discovery (`FontLibrary`), FreeType 2 glyph/SDF rasterization into RGBA8 atlases with fallback faces, HarfBuzz Unicode shaping, and batched 2D text rendering.
-- `bgl::ui`: Immediate-mode SDF renderer (`ImmediateUI`) with containers, panels, visual groups, widgets, tooltips, hover animations, modals/loading banners, and telemetry overlay (`DebugOverlay`).
+- `bgl::ui`: Retained-mode SDF UI tree (`UiContext`, `UiWidget`) with two-pass layout, containers, panels, visual groups, widgets, tooltips, hover animations, modals/loading banners, and telemetry overlay (`DebugOverlay`).
 - `bgl::audio`: 3D spatial sound engine via `miniaudio`.
 - `bgl::engine` & `bgl` (`include/bgl/`, `src/engine/`): Backend-free public SDK (`Engine`, `App`, `Input`, `RenderSettings`, `gui`, `Entity`) and `EngineCore` runtime.
 - `bgl::app` (`apps/viewer/`): Reference desktop viewer built on `EngineCore` with CLI parser, 19-model preset switcher, studio UI, and Emscripten exports.
@@ -184,7 +186,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 .
 ├── CMakeLists.txt                     # C++23 target-based CMake configuration (+ optional Doxygen target)
 ├── CMakePresets.json                  # Release, Clang, ASan, UBSan & TSan presets
-├── CHANGELOG.md                       # Release history (v0.6.0 -> v1.2.0)
+├── CHANGELOG.md                       # Release history (v0.6.0 -> v1.4.0)
 ├── Doxyfile                           # Doxygen + Graphviz SVG configuration
 ├── Taskfile.yml                       # Format, lint, build, test, docs & web helper tasks
 ├── conanfile.py                       # Conan 2.x package recipe
@@ -203,24 +205,47 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │       └── LiberationMono-Regular.ttf # Embedded fallback monospace font
 ├── src/
 │   ├── core/                          # -> libbgl_core.so
-│   │   ├── Camera.hpp/.cpp            # Orbit, Pan, Zoom, Fly camera with [0,1] WebGPU projection
+│   │   ├── Camera.hpp/.cpp            # Orbit, Pan, Zoom, Fly camera with [0,1] projection
 │   │   ├── CrashHandler.hpp/.cpp      # POSIX signal handler & C++23 stacktrace
 │   │   ├── Gamepad.hpp/.cpp           # Controller deadzone & response curve calibration
 │   │   ├── Log.hpp/.cpp               # spdlog wrapper and RAII ScopedTimer
 │   │   ├── MemoryPool.hpp/.cpp        # Fixed block pool & PMR scratch arena
-│   │   ├── MemoryTracker.hpp/.cpp     # OS RSS RAM & atomic WebGPU VRAM counters
+│   │   ├── MemoryTracker.hpp/.cpp     # OS RSS RAM & atomic GPU VRAM counters
 │   │   ├── NetworkFetcher.hpp/.cpp    # libcurl / local streaming with timeout & cancellation
 │   │   ├── Sprite.hpp/.cpp            # 2D Sprites, AnimatedSprites, SpriteClip & 3D Billboards
 │   │   ├── ThreadPool.hpp/.cpp        # Concurrent worker pool and ParallelFor scheduler
-│   │   ├── Types.hpp                  # AABB, Ray, Frustum, 96-byte Vertex, Result<T>
+│   │   ├── Types.hpp                  # AABB, Ray, Frustum, 96-byte Vertex, Result<T>, BackendType
 │   │   └── Version.hpp(.in)           # Generated version header
+│   ├── rhi/                           # -> libbgl_rhi.so
+│   │   ├── Backend.hpp                # Internal IDeviceBackend interface & factory declarations
+│   │   ├── CommandList.hpp            # Zero-virtual PMR CommandEncoder & pass records
+│   │   ├── Descriptors.hpp            # Pipeline, bind group, buffer, texture & pass descriptors
+│   │   ├── Device.hpp/.cpp            # Public RHI facade & runtime Auto/Vulkan/WebGPU creation
+│   │   ├── Handles.hpp                # Generational 64-bit Handle<Tag>, Unique<H> & ResourceHandle
+│   │   ├── SlotPool.hpp               # Generational ABA-safe slot allocator
+│   │   ├── Types.hpp                  # RHI enums, BitmaskEnum operators & format helpers
+│   │   ├── vulkan/                    # Native Vulkan 1.3 backend (vulkan.hpp + VMA)
+│   │   │   ├── VulkanCommon.hpp       # Resource records & VulkanBackend declarations
+│   │   │   ├── VulkanTypes.cpp        # RHI <-> Vulkan enum & usage flag mappers
+│   │   │   ├── VulkanBackend.cpp      # Instance, physical/logical device & VMA setup
+│   │   │   ├── VulkanSwapchain.cpp    # KHR swapchain, resize recovery & present semaphores
+│   │   │   ├── VulkanResources.cpp    # VMA buffers/images, views, samplers, SPIR-V & readback
+│   │   │   ├── VulkanPipelines.cpp    # Bindless descriptor sets & graphics/compute pipelines
+│   │   │   └── VulkanCommand.cpp      # Dynamic Rendering, Synchronization2 & staged bind groups
+│   │   └── webgpu/                    # WebGPU backend (wgpu-native)
+│   │       ├── WebGpuCommon.hpp       # RAII WGPU wrappers & WebGpuBackend declarations
+│   │       ├── WebGpuTypes.cpp        # RHI <-> WebGPU enum & usage flag mappers
+│   │       ├── WebGpuBackend.cpp      # WGPU instance, adapter, device & surface swapchain
+│   │       ├── WebGpuResources.cpp    # Buffers, textures, views, samplers & async readback
+│   │       ├── WebGpuPipelines.cpp    # Bindless layouts & graphics/compute pipelines
+│   │       └── WebGpuCommand.cpp      # PMR command stream replay to WGPUCommandEncoder
 │   ├── gpu/                           # -> libbgl_gpu.so
 │   │   ├── AabbRenderer.hpp/.cpp      # Batched 3D wireframe bounding box renderer
-│   │   ├── Context.hpp/.cpp           # WebGPU device, MSAA, depth & swapchain surface
+│   │   ├── Context.hpp/.cpp           # RHI device wrapper, MSAA, depth & swapchain surface
 │   │   ├── DrawHelpers.hpp            # Shared per-draw UBO/skin/morph helpers & DynamicInstanceBuffer
 │   │   ├── GpuCuller.hpp/.cpp         # Compute frustum culling
 │   │   ├── GpuRayPicker.hpp/.cpp      # Two-pass compute ray-AABB picker
-│   │   ├── Handle.hpp                 # RAII WebGPU Handle<> wrappers
+│   │   ├── Handle.hpp                 # RHI Unique* handle aliases & helpers
 │   │   ├── Pipeline.hpp/.cpp          # PBR pipelines, state caching & shader hot-reload
 │   │   ├── PipelineRender.cpp         # Frame staging, clustered Forward+, shadows & pass dispatch
 │   │   ├── PipelineEffects.cpp        # GPU mip chains, opaque copy mips & selection outlines
@@ -236,13 +261,13 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   │   ├── RayTracingPass.hpp/.cpp    # G-Buffer, RT shadows, RTAO, reflections & path trace execution
 │   │   ├── RayTracingPassPipelines.cpp# RT compute/render pipeline compilation & hot-reload
 │   │   ├── RayTracingPassTargets.cpp  # RT resolution target allocation, tracking & denoiser bind groups
-│   │   ├── ShaderManager.hpp/.cpp     # Modular .wgsl loader, #include/#pragma once & hot-reload
-│   │   ├── Shaders.hpp                # WGSL shader accessors
+│   │   ├── ShaderManager.hpp/.cpp     # Modular .wgsl & #embed .spv loader, #include & hot-reload
+│   │   ├── Shaders.hpp                # WGSL + SPIR-V shader accessors
 │   │   ├── ShadowPass.hpp/.cpp        # Directional depth pre-pass with Quadtree light culling
 │   │   ├── Skybox.hpp/.cpp            # Rayleigh/Mie + FBM volumetric cloud skybox
-│   │   ├── SpriteRenderer.hpp/.cpp    # Batched WebGPU 2D sprites & 3D HDR billboards
+│   │   ├── SpriteRenderer.hpp/.cpp    # Batched 2D sprites & 3D HDR billboards
 │   │   ├── Uniforms.hpp               # Uniform structs and DynamicUniformRing
-│   │   └── shaders/                   # Modular .wgsl PBR, compute, RT, outline, weather & post shaders
+│   │   └── shaders/                   # Modular .wgsl shaders + precompiled spirv/*.spv bundles
 │   ├── scene/                         # -> libbgl_scene.so
 │   │   ├── Animation.hpp/.cpp         # Keyframe sampler, skinning & morph targets
 │   │   ├── AssetManager.hpp/.cpp      # FNV-1a cache and PMR geometry allocation
@@ -260,16 +285,18 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   │   ├── FontAtlas.hpp/.cpp         # FreeType 2 alpha/SDF rasterizer & fallback atlas
 │   │   ├── FontLibrary.hpp/.cpp       # OS/workspace font discovery & alias resolver
 │   │   ├── TextShaper.hpp/.cpp        # HarfBuzz shaping, measurement & word wrapping
-│   │   └── TextRenderer.hpp/.cpp      # WebGPU batched text renderer
+│   │   └── TextRenderer.hpp/.cpp      # RHI batched text renderer
 │   ├── ui/                            # -> libbgl_ui.so
 │   │   ├── DebugOverlay.hpp/.cpp      # In-engine telemetry HUD overlay
-│   │   ├── ImmediateUI.hpp/.cpp       # Core SDF/text batching, PMR arena, fonts & hover animation
-│   │   ├── ImmediateUIGpu.cpp         # WebGPU shader/pipeline switching & submission
-│   │   ├── ImmediateUILayout.cpp      # Containers, panels, visual groups, ToggleBox & Option/OptionGroup
-│   │   ├── ImmediateUIModals.cpp      # MessageBox, LoadingScreen, LoadingBanner & FloatingBadge
-│   │   ├── ImmediateUIOverlays.cpp    # Dropdowns, scroll areas, progress bars, popups & UI facade
-│   │   ├── ImmediateUIWidgets.cpp     # Immediate-mode studio widgets with optional hover effects
-│   │   └── shaders/ui.wgsl            # 2D SDF, Gaussian drop shadow & frosted backdrop shader
+│   │   ├── UiTypes.hpp                # Generational UiId, node variants & styling descriptors
+│   │   ├── UiContext.hpp              # Retained-mode UI tree & copyable UiWidget handle
+│   │   ├── UiTree.cpp                 # Node pool, hierarchy mutations & value bindings
+│   │   ├── UiBuilder.cpp              # Widget factories, hover animations & draw emission
+│   │   ├── UiLayout.cpp               # Two-pass measure/arrange container & scroll layout
+│   │   ├── UiInput.cpp                # Hit-testing, focus, dragging & keyboard/mouse routing
+│   │   ├── UiOverlays.cpp             # Dropdown popups, HSV color picker, tooltips & modals
+│   │   ├── UiGpu.cpp                  # RHI shader/pipeline switching & SDF batch submission
+│   │   └── shaders/ui.wgsl            # 2D SDF, drop shadow & frosted backdrop shader (+ ui.spv)
 │   ├── audio/                         # -> libbgl_audio.so
 │   │   └── SoundEngine.hpp/.cpp       # Spatial 3D audio engine via miniaudio
 │   ├── engine/                        # -> libbgl_engine.so
@@ -284,7 +311,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 ├── include/bgl/                       # Public SDK headers (#include <bgl/bgl.hpp>)
 │   ├── bgl.hpp                        # Umbrella header
 │   ├── App.hpp / Engine.hpp           # Application lifecycle & engine facade
-│   ├── Entity.hpp / Gui.hpp           # Entity handle & immediate-mode UI
+│   ├── Entity.hpp / Gui.hpp           # Entity handle & retained-mode UI
 │   ├── Input.hpp / Settings.hpp       # Input polling & RenderSettings
 │   ├── Sprite.hpp                     # 2D Sprite, AnimatedSprite, SpriteClip & Billboard
 │   └── Types.hpp                      # Public Result<T>, Camera, CameraMode & GLM aliases
@@ -301,7 +328,8 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   ├── 01_hello_engine/main.cpp       # Minimal model load, orbit camera, and exposure slider
 │   ├── 02_entities_and_lights/main.cpp# Scene entities and orbiting point light
 │   └── 03_sprites_and_billboards/main.cpp # 2D animated sprites & 3D HDR billboards
-├── tests/                             # C++ GTest (334 tests across 51 suites) + Web Unit/E2E suites
+├── tests/                             # C++ GTest (347 tests across 52 suites) + Web Unit/E2E suites
+│   ├── test_rhi.cpp                   # RHI handles, SlotPool ABA safety, PMR encoder & Vulkan/WebGPU parity
 │   ├── test_main.cpp
 │   ├── test_types_math.cpp            # AABB, Ray, Plane, Frustum math, 96-byte Vertex layout
 │   ├── test_camera.cpp                # Orbit, Pan, Zoom, ScreenPointToRay, bookmarks
@@ -332,6 +360,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   └── test_browsers_e2e.py           # Playwright/Selenium Firefox & Chrome native WebGPU E2E checks
 ├── scripts/
 │   ├── check_layering.py              # Module dependency & public-SDK boundary checker
+│   ├── compile_shaders_spirv.mjs      # Offline WGSL (#include) -> SPIR-V compiler & spirv-val validator
 │   ├── doxygen_md_filter.py           # Doxygen GFM math & alert preprocessor
 │   ├── package_web.py                 # Minimal web app zip packager
 │   ├── run_ci_locally.sh              # Local CI mirror (format, build, test, smoke)
@@ -356,7 +385,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 
 ## Real-Time Rendering Pipeline
 
-Every frame records a multi-pass WebGPU command stream into the active `WGPUCommandEncoder`: a **Directional Shadow Depth Pre-Pass** (`2048×2048 Depth32Float`), an optional **Desktop Hybrid RT Pre-Pass** (1x G-Buffer + half-res/full-res RT Shadows and RTAO with temporal + À-Trous denoising), a **4x MSAA Split HDR Forward+ PBR Pass** (`Opaque` -> `Opaque Copy 5-Mip Chain` -> `Atmospheric Skybox` -> `RT Reflections` -> `Transparent & Transmission` + `Selection Outline`), the **`PostProcessPass` Suite** (`Depth Linearize` -> `Half-Res GTAO + Bilateral Blur` -> `5-Mip Bloom` -> `GPU Auto-Exposure` -> `Hi-Z SSR / Bokeh DoF / God Rays / Color Grading / Tonemapping` -> `FXAA 3.11`), and the final **2D SDF Studio UI & HarfBuzz Overlay**. Desktop builds can also switch into a **Progressive Compute Path Tracer**.
+Every frame records a backend-agnostic multi-pass GPU command stream into an `rhi::CommandEncoder` (replayed onto Vulkan 1.3 or WebGPU): a **Directional Shadow Depth Pre-Pass** (`2048×2048 Depth32Float`), an optional **Desktop Hybrid RT Pre-Pass** (1x G-Buffer + half-res/full-res RT Shadows and RTAO with temporal + À-Trous denoising), a **4x MSAA Split HDR Forward+ PBR Pass** (`Opaque` -> `Opaque Copy 5-Mip Chain` -> `Atmospheric Skybox` -> `RT Reflections` -> `Transparent & Transmission` + `Selection Outline`), the **`PostProcessPass` Suite** (`Depth Linearize` -> `Half-Res GTAO + Bilateral Blur` -> `5-Mip Bloom` -> `GPU Auto-Exposure` -> `Hi-Z SSR / Bokeh DoF / God Rays / Color Grading / Tonemapping` -> `FXAA 3.11`), and the final **2D SDF Studio UI & HarfBuzz Overlay**. Desktop builds can also switch into a **Progressive Compute Path Tracer**.
 
 ```mermaid
 flowchart LR
@@ -378,7 +407,7 @@ flowchart LR
 
     subgraph Pass3["3. Post-Processing & SDF UI"]
         Post["Depth Linearize + Half-Res GTAO\n5-Mip Bloom + Auto-Exposure\nHi-Z SSR + DoF + God Rays + FXAA"]
-        UI["ImmediateUI SDF Studio\n(Frosted Glass Backdrop)\n+ HarfBuzz Debug Overlay"]
+        UI["Retained UiContext SDF Studio\n(Frosted Glass Backdrop)\n+ HarfBuzz Debug Overlay"]
         Post --> UI
     end
 
@@ -409,7 +438,7 @@ flowchart LR
 
 ### 4. Environment Cubemap Reflections & Specular IBL (`[R]` / `--no-reflections`)
 - **GPU-Prefiltered 6-Face Roughness Cubemap (`PipelineIBL`):**
-  Generates a **$128 \times 128 \times 6$ `WGPUTextureViewDimension_Cube` (`RGBA16Float`) texture with 8 GGX mip levels** via compute shaders (`ggx_prefilter.wgsl`, `roughness` $\in [0, 1]$), alongside $L_2$ Spherical Harmonics diffuse irradiance and $128\times 128$ Split-Sum BRDF LUT (`brdf_lut.wgsl`). Custom `.hdr`/`.exr` equirectangular maps scale face size cleanly between $64\times 64$ and $256\times 256$.
+  Generates a **$128 \times 128 \times 6$ `rhi::TextureViewDimension::Cube` (`RGBA16Float`) texture with 8 GGX mip levels** via compute shaders (`ggx_prefilter.wgsl`, `roughness` $\in [0, 1]$), alongside $L_2$ Spherical Harmonics diffuse irradiance and $128\times 128$ Split-Sum BRDF LUT (`brdf_lut.wgsl`). Custom `.hdr`/`.exr` equirectangular maps scale face size cleanly between $64\times 64$ and $256\times 256$.
 - **Karis Split-Sum Specular & Clearcoat IBL:**
   Samples `textureSampleLevel(envCubemap, defaultSampler, R, roughness * maxMip)` along $\mathbf{R} = \text{reflect}(-\mathbf{V}, \mathbf{N})$ and applies the $128\times 128$ Split-Sum BRDF LUT plus clearcoat reflection weighting.
 
@@ -417,11 +446,11 @@ flowchart LR
 - **2-Level Binned-SAH BVH2 (`RayTracingScene`, `RayTracingSceneBvh.cpp`):**
   Builds compact 32-byte `RtBvhNode` bottom-level trees (`BLAS`) per unique `MeshPrimitive` in parallel across `ThreadPool` alongside a dirty-tracked scene-level `TLAS` (`RtInstance`, 176 bytes) supporting `EXT_mesh_gpu_instancing` and small-scale glTF transforms (`abs(det) >= 1e-24`).
 - **128-Slot Bindless Texture Arrays (`Context.cpp`, `rt_traversal.wgsl`):**
-  Queries `wgpu-native` bindless capabilities (`WGPUNativeFeature_TextureBindingArray`, non-uniform indexing, partially bound arrays) so secondary ray hits sample base-color textures from `@group(2)` `binding_array<texture_2d<f32>, 128>`, falling back seamlessly to material factor shading when bindless slots are unavailable.
+  Queries RHI bindless capabilities (Vulkan descriptor indexing / `wgpu-native` `TextureBindingArray` with non-uniform indexing and partially bound arrays) so secondary ray hits sample base-color textures from `@group(2)` `binding_array<texture_2d<f32>, 128>`, falling back seamlessly to material factor shading when bindless slots are unavailable.
 - **Hybrid RT Passes & Temporal / À-Trous Denoiser (`RayTracingPass`, `rt_denoise.wgsl`, `rt_denoise_hdr.wgsl`):**
   Renders a 1x `G-Buffer` (`rt_gbuffer.wgsl`), traces jittered soft sun + up to 3 punctual light shadows (`rt_shadows.wgsl` -> `@group(0) @binding(6)` in `pbr.wgsl`), 2-sample cosine RTAO (`rt_ao.wgsl` overriding GTAO in `PostProcessPass`), and 1-bounce GGX specular reflections (`rt_reflections_core.wgsl`, suppressing SSR and blending smoothly across `roughness` $\in [0.40, 0.65]$), stabilized via temporal reprojection, 3-step À-Trous spatial filtering, and bilateral half-res upsampling.
 - **Progressive Compute Path Tracer (`rt_pathtrace_core.wgsl`, `[Ctrl+P]`):**
-  Accumulates multi-bounce diffuse, GGX specular, and dielectric transmission paths in a linear fp32 `pathAccum` storage buffer (`1`–`6` bounces) using Next-Event Estimation (NEE) and Russian Roulette, automatically resetting accumulation on camera, light, or scene changes and reporting non-blocking `WGPUQuerySet` GPU timings in `DebugOverlay` and `"Desktop Ray Tracing"` Studio UI (`BGL_PLATFORM_WASM` safely retains raster/IBL/GTAO/SSR rendering).
+  Accumulates multi-bounce diffuse, GGX specular, and dielectric transmission paths in a linear fp32 `pathAccum` storage buffer (`1`–`6` bounces) using Next-Event Estimation (NEE) and Russian Roulette, automatically resetting accumulation on camera, light, or scene changes and reporting non-blocking `rhi::QuerySetHandle` GPU timings in `DebugOverlay` and `"Desktop Ray Tracing"` Studio UI (`BGL_PLATFORM_WASM` safely retains raster/IBL/GTAO/SSR rendering).
 
 ---
 
@@ -542,9 +571,11 @@ The executable resolves relative RPATHs to its shared libraries and WebGPU backe
 | Option | Argument | Description | Default |
 | :--- | :--- | :--- | :--- |
 | `-h`, `--help` | — | Display formatted help screen with arguments and controls | — |
-| `-v`, `--version` | — | Print engine version string | `1.2.0` |
+| `-v`, `--version` | — | Print engine version string | `1.4.0` |
 | `--formats` | — | Query compiled texture decoders and `libcurl` availability | — |
 | `-a`, `--asset` | `<path\|url>` | Load `.glb` or `.gltf` model from path or HTTP/HTTPS URL | Auto-detect |
+| `--backend` | `<auto\|vulkan\|webgpu>` | Select RHI backend at runtime (also configurable via `BGL_BACKEND`) | `auto` |
+| `--validation` | — | Enable backend GPU validation layers (Vulkan validation / WebGPU debug) | `Disabled` |
 | `-w`, `--width` | `<pixels>` | Initial window width | `1280` |
 | `-H`, `--height` | `<pixels>` | Initial window height | `720` |
 | `-l`, `--log-level` | `<level>` | Log level (`trace`, `debug`, `info`, `warn`, `error`) | `info` |
@@ -638,43 +669,48 @@ Produces `dist/bgl_web_app_minimal.zip` (~5.8 MB) with the web runtime and core 
 
 ## Test Suite Overview
 
-The repository includes **337 C++ GoogleTests across 51 suites**, a static module dependency check (`LayeringCheck`), a headless GPU smoke check (`NativeHeadlessSmokeTest`), **80 Node.js web unit tests**, a headless WebGPU/WASM pipeline check (`WebGPUPipelineTest`), ASan/UBSan sanitizer verification (both locally via CMake presets and in CI), and cross-browser Chrome/Firefox tests (`BrowserE2ETest`).
+The repository includes **342 C++ GoogleTests across 46 suites**, a static module dependency check (`LayeringCheck`), a headless GPU smoke check (`NativeHeadlessSmokeTest`), **80 Node.js web unit tests**, a headless WebGPU/WASM pipeline check (`WebGPUPipelineTest`), ASan/UBSan sanitizer verification (both locally via CMake presets and in CI), and cross-browser Chrome/Firefox tests (`BrowserE2ETest`).
 
 | Test Suite | Tests | Scope |
 | :--- | :---: | :--- |
-| `RenderingFeaturesTest` | 58 | Tangents & handedness, mipmaps & normal renormalization, shadow matrices, cubemap IBL, uniform packing, Forward+ clusters, POM, GTAO, lens flare, tonemappers, KTX2 targets, transmission attenuation, bloom, weather (`rain`/`snow`/`fog`/`smoke`), diurnal sun, gamepad response curves, `GpuCuller`/`GpuRayPicker`, `DebugOverlay`, `KHR_texture_transform`, split passes & headless WebGPU validation. |
+| `RenderingFeaturesTest` | 59 | Tangents & handedness, mipmaps & normal renormalization, shadow matrices, cubemap IBL, uniform packing, Forward+ clusters, POM, GTAO, lens flare, tonemappers, KTX2 targets, transmission attenuation, bloom, weather (`rain`/`snow`/`fog`/`smoke`), diurnal sun, gamepad response curves, `GpuCuller`/`GpuRayPicker`, `DebugOverlay`, `KHR_texture_transform`, split passes & headless RHI (WebGPU & Vulkan) validation. |
 | `TypesMathTest` | 24 | AABB/ray intersections, Hesse planes, WebGPU frustum extraction, 96-byte Vertex alignment, tangents, mipmap helpers, shadow matrices, cubemap mips, Arvo box transform, slerp/affine inversion, and degenerate geometry guards. |
-| `CommandLineTest` | 22 | Default config, `--help`, `--version`, `--formats`, resolution & non-positive dimension guards, symmetric toggles, `--flag=value` & `--`, flag-swallow protection, weather/time-of-day flags, LOD bias/heatmap, debug views, crash options, `--headless`, and `ApplicationConfig` slicing. |
+| `CommandLineTest` | 23 | Default config, `--help`, `--version`, `--formats`, `--backend`, `--validation`, resolution & non-positive dimension guards, symmetric toggles, `--flag=value` & `--`, flag-swallow protection, weather/time-of-day flags, LOD bias/heatmap, debug views, crash options, `--headless`, and `ApplicationConfig` slicing. |
+| `GltfLoaderTest` | 21 | `ToyCar.glb` parsing, KHR extensions, corrupted GLB rejection, oversized-accessor bounds, cycle/diamond-DAG guards, morph-target cap, hierarchy transforms, monotonic async progress & cancellation, 19-model presets, worker teardown safety, and optional 1 GB megacity stress test. |
 | `CameraTest` | 18 | Orbit, pan, zoom clamping, view/projection composition, `ScreenPointToRay` unprojection, pitch limits, aspect ratios, WASD/fly navigation, bounds framing, bookmarks, and glTF camera import. |
-| `GltfLoaderTest` | 21 | `ToyCar.glb` parsing, KHR extensions, corrupted GLB rejection, oversized-accessor bounds, cycle/diamond-DAG guards, morph-target cap, hierarchy transforms, un-animated TRS preservation, invalid stride/sparse bounds rejection, monotonic async progress & cancellation, 19-model presets, worker teardown safety, and optional 1 GB megacity stress test. |
 | `MemoryPoolTest` | 15 | Fixed-size block allocation, multi-block chaining, free-list reuse, destructor tracking, move semantics, LIFO safety, 64-byte alignment, and PMR `ScratchArena`. |
 | `RayPickerTest` | 14 | Möller-Trumbore ray-triangle hit/miss, backface/negative-t rejection, normal orthogonality, hierarchical transforms, and empty/multi-root scenes. |
 | `AnimationTest` | 14 | Step/Linear/Slerp/CubicSpline samplers, edge-case keyframes, TRS decoupling, hierarchy propagation, morph blending, time wrapping, and skeletal skin matrices. |
 | `QuadtreeTest` | 13 | 4-way XZ subdivision, loose bounds, `Refit()` relocation, `ContainsXZ`, Sponza culling ratios, Hi-Z `OcclusionBuffer` tile queries, and `LOD0`–`LOD3` bias scaling. |
 | `TextRenderingTest` | 11 | Embedded Liberation Mono integrity, FreeType alpha/SDF atlases, glyph rasterization, HarfBuzz shaping, UTF-8/CRLF/empty strings, multi-line layout, and tinting. |
-| `TextureDecoderTest` | 10 | Format capability queries, empty/corrupt payload rejection, magic-byte sniffing (`PNG`, `JPEG`, `WebP`, `KTX2`), `HDR`/`EXR` headers, PMR decoding, NPOT mip levels, uncompressed `VkFormat` KTX2 B/R swizzle + array rejection, and crafted PNG/HDR/WebP/KTX2/EXR overflow guards. |
-| `ThreadPoolTest` | 10 | Worker lifecycle, singleton identity, async futures, `ParallelFor` partitioning, empty/inverted bounds, nested deadlock guard, worker-exception propagation with post-error pool reuse, and stress scheduling. |
+| `RayTracingSceneTest` & `RayTracingPassTest` | 11 | WGSL ABI struct sizes (`RtVertex`/`RtBvhNode`/`RtInstance`/`RtMaterial`/`RtPassUniforms`), binned-SAH BLAS builder, scene BVH + unindexed geometry + non-uniform scale normals + CPU ray tracing, `UpdateTlas`, `EXT_mesh_gpu_instancing` multi-instance tracing, singular transform rejection, RT parameter clamping, shader reload filtering, and headless RHI hybrid & path-trace execution. |
+| `TextureDecoderTest` | 10 | Format capability queries, empty/corrupt payload rejection, magic-byte sniffing (`PNG`, `JPEG`, `WebP`, `KTX2`), `HDR`/`EXR` headers, PMR decoding, NPOT mip levels, and crafted PNG/HDR/WebP/KTX2/EXR overflow guards. |
+| `ThreadPoolTest` | 10 | Worker lifecycle, singleton identity, async futures, `ParallelFor` partitioning, empty/inverted bounds, nested deadlock guard, and exception propagation. |
 | `NetworkFetcherTest` & `MemoryTrackerTest` | 10 | URI scheme/sanitization/percent-decoding, SSRF & HTTPS-only filtering (including live loopback test server), `file://` host validation, relative & cross-scheme subresource containment, `FetchSync`/`FetchAsync`, and saturated GPU VRAM alloc/free counters. |
+| `RetainedUITest` & `RetainedUiSafetyTest` | 10 | Retained-mode `UiContext` / `UiWidget` tree lifecycle, generational handle safety, anchoring & drag clamping, two-pass container/grid/panel layout, sliders, toggles, dropdowns, HSV color pickers, hover effects, tooltips, multi-font batching, modals, loading banners, and pointer/safety bounds. |
 | `AssetManagerTest` | 8 | 64-bit FNV-1a hashing, texture cache insertion/deduplication/replacement, KTX2 handling, scratch arena reset, bit-avalanche, and missing path errors. |
+| `RhiTest` | 8 | `BackendType` parsing, generational `SlotPool` ABA safety, PMR `CommandEncoder` deduplication & reset, headless compute/clear parity across WebGPU & Vulkan, multi-pipeline bind-group layout switching, and `BGL_BACKEND` runtime selection. |
+| `SceneMeshTest` | 7 | `MeshPrimitive::GenerateLODs` dense/small/collapsed-area reduction, `ComputeTangents` (indexed, unindexed, degenerate UVs), `ApplyMorphTargets`, copy/move buffer ownership guards, and instanced `Scene::Update` bounds. |
 | `SoundEngineTest` | 7 | Audio lifecycle & initialization, missing-file error handling, `NaN`/non-finite spatial safety, repeated stop safety, and idempotent shutdown. |
 | `CrashHandlerTest` | 6 | POSIX signal handler install/uninstall, async-signal-safe formatting, boundary safety, and idempotent re-installation. |
-| `RayTracingSceneTest` & `RayTracingPassTest` | 10 | WGSL ABI struct sizes (`RtVertex`/`RtBvhNode`/`RtInstance`/`RtMaterial`/`RtPassUniforms`), binned-SAH BLAS builder, scene BVH + unindexed geometry + non-uniform scale normals + CPU ray tracing, `UpdateTlas`, `EXT_mesh_gpu_instancing` multi-instance tracing, singular transform rejection, RT parameter clamping, shader reload filtering, and headless WebGPU hybrid & path-trace execution. |
-| `SceneMeshTest` | 7 | `MeshPrimitive::GenerateLODs` dense/small/collapsed-area reduction, `ComputeTangents` (indexed, unindexed, degenerate UVs), `ApplyMorphTargets`, copy/move buffer ownership guards, and instanced `Scene::Update` bounds. |
-| `ImmediateUIAdvancedWidgetsTest` | 5 | SDF & backdrop blur flags, HSV conversion, sliders/collapsing headers/sparklines/scroll areas, `ColorEdit3` popup, and scrollable `Dropdown`/`ProgressBar`/`DrawLoadingBanner`. |
 | `GoldenImageTest` | 4 | Headless GLB golden geometry validation, fixed-checksum buffer determinism, FNV-1a content hashing, and instancing checks. |
 | `ShaderManagerTest` | 4 | WGSL `#include` & `#pragma once`, circular/missing include detection, entry-point checks, and hot-reload detection. |
 | Public SDK & Engine Suites | 20 | `InputState` (7), `EntityOps` (7), `RenderSettings` (2), `GuiPublicApi` (2), `EnginePublicApi` (1), and `EntityHandle` (1). |
-| UI Scoping, Modal, Hover & Font Suites | 13 | `ImmediateUIModalAndLoadingTest` (2), `ImmediateUIScopingAndDisabledTest` (3), `ImmediateUiSafetyTest` (2), `FontLibraryTest`, `TextShaperTest`, `TextRendererTest`, `ImmediateUIHoverAndTooltipTest`, `ImmediateUIMultiFontTest`, and `ImmediateUILayoutAndControlsTest`. |
 | Sprites & Billboards Suites | 6 | `SpriteTextureTest`, `SpriteClipAndAnimatorTest`, `AnimatedSpriteAndBillboardTest`, `BillboardBasisTest`, `SpriteRendererCpuTest`, and `EnginePublicSpriteApiTest`. |
-| Single-Test Targeted Suites | 7 | `GamepadTest`, `ImmediateUITest`, `PipelineDelegationTest`, `PostProcessPassTest`, `QuadtreeLodTest`, `ShaderManagerSecurityTest`, and `TextureDecoderHdrTest`. |
+| Font & Text Helper Suites | 3 | `FontLibraryTest`, `TextShaperTest`, and `TextRendererTest`. |
+| Single-Test Targeted Suites | 6 | `GamepadTest`, `PipelineDelegationTest`, `PostProcessPassTest`, `QuadtreeLodTest`, `ShaderManagerSecurityTest`, and `TextureDecoderHdrTest`. |
 
 ---
 
 ## Changelog & Release History
 
-See [**CHANGELOG.md**](CHANGELOG.md) for version notes from `v0.6.0` through **`v1.2.0`**:
+See [**CHANGELOG.md**](CHANGELOG.md) for version notes from `v0.6.0` through **`v1.4.0`**:
 
-- **[1.2.0](CHANGELOG.md#120---2026-11-22)**: End-to-end security, safety & compliance hardening across glTF/mesh/animation ingestion, texture decoders, async-signal-safe crash diagnostics, SSRF-filtered `NetworkFetcher`, WebGPU/BVH/WGSL bounds & context-loss guards, strict CSP without inline script attributes (`script-src-attr 'none'`), ELF/WASM stack-first hardening with `libwgpu_native.so` SHA256 verification, ASan+UBSan CI job, and **337 C++ GoogleTests + 80 Web unit tests**.
+- **[1.4.0](CHANGELOG.md#140---2026-12-05)**: Retained-mode 2D SDF UI tree (`UiContext` / generational `UiWidget` handles and persistent `bgl::gui::Widget` SDK across `apps/viewer/`, `samples/`, and tests), rebuilt hardened `web/dist/bgl_engine.wasm` (`8,948 bytes`, `54` exports), extended RHI `clang-tidy` CI coverage, polished English documentation, and **342 C++ GoogleTests across 46 suites + 80 Web unit tests**.
+
+- **[1.3.0](CHANGELOG.md#130---2026-11-29)**: Backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`, `libbgl_rhi.so`), runtime-selectable native **Vulkan 1.3** (`vulkan.hpp` + VMA + `StagedBindGroupState`) and modularized **WebGPU** (`wgpu-native`) backends (`--backend auto|vulkan|webgpu`), offline WGSL → SPIR-V compilation + `#embed` `.spv` bundles, buffer-offset hardening, and **348 C++ GoogleTests across 52 suites** (including WebGPU & Vulkan headless validation and Browser E2E).
+
+- **[1.2.0](CHANGELOG.md#120---2026-11-22)**: End-to-end security, safety & compliance hardening across glTF/mesh/animation ingestion, texture decoders, async-signal-safe crash diagnostics, SSRF-filtered `NetworkFetcher`, WebGPU/BVH/WGSL bounds & context-loss guards, strict CSP without inline script attributes (`script-src-attr 'none'`), ELF/WASM stack-first hardening with `libwgpu_native.so` SHA256 verification, ASan+UBSan CI job, and **334 C++ GoogleTests + 80 Web unit tests**.
 - **[1.1.0](CHANGELOG.md#110---2026-11-22)**: Public backend-free C++23 SDK (`include/bgl/`, `EngineCore`, `samples/01..03`), desktop compute-shader hybrid ray tracing & progressive path tracer (`RayTracingScene` + `RayTracingPass`), 2D sprites & 3D HDR billboards, cross-platform font discovery (`FontLibrary`) & frosted-glass modals, SDF studio UI & full post-processing suite (GTAO, Bloom, Auto-Exposure, SSR, DoF, God Rays, FXAA), security & overflow hardening, modular source/JS splits, 324 C++ GoogleTests + 74 Web unit tests, and Doxygen/GitHub Pages deployment.
 - **[1.0.0](CHANGELOG.md#100---2026-11-16)**: Production 1.0 release with RAII `Handle<>` WebGPU lifecycle, modularized `FastGltfLoader` / `PipelineManager` / `Application`, consolidated swapchain/attachment helpers, zero `clang-tidy`/compiler warnings, and cross-compiler/sanitizer/browser E2E parity.
 - **[0.9.18](CHANGELOG.md#0918---2026-11-16)**: Modular `.wgsl` shader pipeline with `#include`/`#pragma once` and hot-reload, split Opaque/Skybox/Transparent+Transmission HDR pass, `EXT_mesh_gpu_instancing`, `Quadtree::Refit()`, modular web client (`web/js/`), and Conan 2 dependency upgrades.

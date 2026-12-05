@@ -23,7 +23,6 @@ struct CliOptions : ApplicationConfig {
     bool listFormats{false};
     bool testCrash{false};
     int testCrashSignal{0}; ///< 0=SIGSEGV, 1=SIGABRT, 2=SIGFPE
-    bool headless{false};   ///< Headless CI smoke-test mode (renders 10 frames and exits)
     std::string logLevel{"info"};
 
     /** @brief Parses a span of command-line arguments into a validated `CliOptions` struct. */

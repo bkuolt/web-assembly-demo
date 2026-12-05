@@ -1,6 +1,6 @@
 /**
  * @file App.hpp
- * @brief Base class with lifecycle hooks (OnStart/OnUpdate/OnGui/...) and the BGL_RUN entry-point macro.
+ * @brief Base class with lifecycle hooks (OnStart/OnUpdate/...) and the BGL_RUN entry-point macro.
  */
 #ifndef BGL_PUBLIC_APP_HPP
 #define BGL_PUBLIC_APP_HPP
@@ -14,7 +14,8 @@ namespace bgl {
 
 /**
  * @class App
- * @brief Derive from this class, override the hooks you need and use BGL_RUN(MyApp).
+ * @brief Derive from this class, override the lifecycle hooks you need (build persistent `bgl::gui` widgets in
+ *        `OnStart()` and update dynamic widgets if needed in `OnUpdate()`), and use `BGL_RUN(MyApp)`.
  */
 class App {
 public:
@@ -26,7 +27,8 @@ public:
      */
     virtual EngineConfig Configure() { return {}; }
 
-    /** @brief Called once after the engine and WebGPU context are initialized. */
+    /** @brief Called once after the engine and RHI graphics context are initialized. Ideal for building `bgl::gui` UI.
+     */
     virtual void OnStart() {}
 
     /**
@@ -34,9 +36,6 @@ public:
      * @param deltaTime Frame delta time in seconds.
      */
     virtual void OnUpdate(float deltaTime) { (void)deltaTime; }
-
-    /** @brief Called once per frame inside the GUI bracket (`BeginGui()` / `EndGui()`). Use `bgl::gui::*` here. */
-    virtual void OnGui() {}
 
     /**
      * @brief Called whenever the application window is resized.

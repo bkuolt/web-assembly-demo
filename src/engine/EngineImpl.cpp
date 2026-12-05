@@ -19,7 +19,7 @@
 namespace bgl {
 
 void Engine::Impl::ApplySettings() {
-    const bool force = !settingsApplied_;
+    const bool force{!settingsApplied_};
     auto changed = [&](const auto& a, const auto& b) {
         if constexpr (std::is_floating_point_v<std::decay_t<decltype(a)>>) {
             if (!std::isfinite(a)) {
@@ -130,9 +130,7 @@ bool Engine::Impl::PollEvents() {
 
 #if defined(BGL_PLATFORM_NATIVE)
     engine::BeginInputFrame();
-    guiInput_.mousePressed = false;
-    guiInput_.mouseReleased = false;
-    guiInput_.wheelDelta = 0.0f;
+    guiInput_.BeginFrame();
 
     std::string pendingDropUri{};
 
@@ -140,42 +138,21 @@ bool Engine::Impl::PollEvents() {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             engine::FeedSdlEvent(event);
+            engine::FeedUiSdlEvent(event, guiInput_);
 
             if (event.type == SDL_QUIT) {
                 RequestClose();
                 return false;
             } else if (event.type == SDL_WINDOWEVENT) {
                 if (event.window.event == SDL_WINDOWEVENT_RESIZED) {
-                    const auto w = static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data1)));
-                    const auto h = static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data2)));
+                    const auto w{static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data1)))};
+                    const auto h{static_cast<uint32_t>(std::max(1, static_cast<int>(event.window.data2)))};
                     gpuContext_.Resize(w, h);
                     pipelineManager_.GetPostProcessPass().InvalidateBindGroup();
                     if (resizeCb_) {
                         resizeCb_(w, h);
                     }
-                } else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
-                    guiInput_.mouseDown = false;
                 }
-            } else if (event.type == SDL_MOUSEBUTTONDOWN) {
-                guiInput_.mouseX = static_cast<float>(event.button.x);
-                guiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    guiInput_.mouseDown = true;
-                    guiInput_.mousePressed = true;
-                }
-            } else if (event.type == SDL_MOUSEBUTTONUP) {
-                guiInput_.mouseX = static_cast<float>(event.button.x);
-                guiInput_.mouseY = static_cast<float>(event.button.y);
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    guiInput_.mouseDown = false;
-                    guiInput_.mouseReleased = true;
-                }
-            } else if (event.type == SDL_MOUSEMOTION) {
-                guiInput_.mouseX = static_cast<float>(event.motion.x);
-                guiInput_.mouseY = static_cast<float>(event.motion.y);
-            } else if (event.type == SDL_MOUSEWHEEL) {
-                const float sign = (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -1.0f : 1.0f;
-                guiInput_.wheelDelta += static_cast<float>(event.wheel.y) * sign;
             } else if (event.type == SDL_DROPFILE || event.type == SDL_DROPTEXT) {
                 char* droppedStr{event.drop.file};
                 if (droppedStr) {
@@ -192,9 +169,17 @@ bool Engine::Impl::PollEvents() {
                 dropCb_(pendingDropUri);
             }
             if (config_.loadDroppedFiles) {
-                if (auto loadRes = LoadSceneFromUri(pendingDropUri); !loadRes) {
+                if (auto loadRes{LoadSceneFromUri(pendingDropUri)}; !loadRes) {
                     BGL_LOG_ERROR("Failed to load dropped asset/URL '{}': {}", core::SanitizeForLog(pendingDropUri),
                                   core::SanitizeForLog(loadRes.error()));
+                    gui_.ShowMessageBox(ui::MessageBoxDesc{
+                        .title = "Drop Load Failed",
+                        .message = std::format("Failed to load '{}'",
+                                               core::NetworkFetcher::ExtractDisplayName(pendingDropUri)),
+                        .details = loadRes.error(),
+                        .type = ui::MessageBoxType::Error,
+                        .buttons = {"OK"},
+                    });
                 }
             }
         }
@@ -213,70 +198,112 @@ void Engine::Impl::Update(float deltaTime) {
 
     ApplySettings();
 
-    const float safeDt = std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0f, 0.25f) : 0.0f;
+    const float safeDt{std::isfinite(deltaTime) ? std::clamp(deltaTime, 0.0f, 0.25f) : 0.0f};
     lastDeltaTime_ = safeDt;
+
+    const uint32_t vpW{std::max<uint32_t>(1u, gpuContext_.GetWidth())};
+    const uint32_t vpH{std::max<uint32_t>(1u, gpuContext_.GetHeight())};
+    gui_.Update(safeDt, vpW, vpH, guiInput_);
+    guiWantsMouse_ = gui_.WantsMouse();
+#if defined(BGL_PLATFORM_NATIVE)
+    static bool sClipboardWired{false};
+    if (!sClipboardWired) {
+        sClipboardWired = true;
+        gui_.SetClipboardCallbacks(
+            []() -> std::string {
+                std::string out{};
+                if (char* clip{SDL_GetClipboardText()}) {
+                    out = clip;
+                    SDL_free(clip);
+                }
+                return out;
+            },
+            [](std::string_view text) {
+                const std::string copy{text};
+                SDL_SetClipboardText(copy.c_str());
+            });
+    }
+    const bool wantTextInput{gui_.HasFocusedTextInput()};
+    if (wantTextInput != SDL_IsTextInputActive()) {
+        if (wantTextInput) {
+            SDL_StartTextInput();
+        } else {
+            SDL_StopTextInput();
+        }
+    }
+    static ui::UiCursor sLastCursor{ui::UiCursor::Arrow};
+    static SDL_Cursor* sCursors[4]{nullptr, nullptr, nullptr, nullptr};
+    const ui::UiCursor desired{gui_.DesiredCursor()};
+    if (desired != sLastCursor) {
+        sLastCursor = desired;
+        const size_t idx{static_cast<size_t>(desired)};
+        if (idx < 4u) {
+            if (!sCursors[idx]) {
+                SDL_SystemCursor sys{SDL_SYSTEM_CURSOR_ARROW};
+                switch (desired) {
+                case ui::UiCursor::Hand:
+                    sys = SDL_SYSTEM_CURSOR_HAND;
+                    break;
+                case ui::UiCursor::IBeam:
+                    sys = SDL_SYSTEM_CURSOR_IBEAM;
+                    break;
+                case ui::UiCursor::ResizeNWSE:
+                    sys = SDL_SYSTEM_CURSOR_SIZENWSE;
+                    break;
+                case ui::UiCursor::Arrow:
+                default:
+                    sys = SDL_SYSTEM_CURSOR_ARROW;
+                    break;
+                }
+                sCursors[idx] = SDL_CreateSystemCursor(sys);
+            }
+            if (sCursors[idx]) {
+                SDL_SetCursor(sCursors[idx]);
+            }
+        }
+    }
+#endif
+    guiInput_.BeginFrame();
+
     if (config_.defaultCameraControls) {
-        const float dist = camera_.GetDistance();
+        const float dist{camera_.GetDistance()};
         if (!guiWantsMouse_) {
-            const glm::vec2 delta = Input::MouseDelta();
+            const glm::vec2 delta{Input::MouseDelta()};
             if (Input::IsMouseDown(MouseButton::Left) && (delta.x != 0.0f || delta.y != 0.0f)) {
                 camera_.Orbit(delta.x * 0.005f, -delta.y * 0.005f);
             } else if (Input::IsMouseDown(MouseButton::Right) && (delta.x != 0.0f || delta.y != 0.0f)) {
                 camera_.Pan(-delta.x * 0.0005f * dist, delta.y * 0.0005f * dist);
             }
-            if (const float wheel = Input::MouseWheel(); wheel != 0.0f) {
+            if (const float wheel{Input::MouseWheel()}; wheel != 0.0f) {
                 camera_.Zoom(wheel * dist * 0.12f);
             }
         }
 
-        const float moveSpeed = std::max(dist * 1.5f, 1.0f) * safeDt;
-        if (Input::IsKeyDown(Key::W) || Input::IsKeyDown(Key::Up)) {
-            camera_.MoveForward(moveSpeed);
-        }
-        if (Input::IsKeyDown(Key::S) || Input::IsKeyDown(Key::Down)) {
-            camera_.MoveForward(-moveSpeed);
-        }
-        if (Input::IsKeyDown(Key::A) || Input::IsKeyDown(Key::Left)) {
-            camera_.MoveRight(-moveSpeed);
-        }
-        if (Input::IsKeyDown(Key::D) || Input::IsKeyDown(Key::Right)) {
-            camera_.MoveRight(moveSpeed);
+        if (!gui_.WantsKeyboard()) {
+            const float moveSpeed{std::max(dist * 1.5f, 1.0f) * safeDt};
+            if (Input::IsKeyDown(Key::W) || Input::IsKeyDown(Key::Up)) {
+                camera_.MoveForward(moveSpeed);
+            }
+            if (Input::IsKeyDown(Key::S) || Input::IsKeyDown(Key::Down)) {
+                camera_.MoveForward(-moveSpeed);
+            }
+            if (Input::IsKeyDown(Key::A) || Input::IsKeyDown(Key::Left)) {
+                camera_.MoveRight(-moveSpeed);
+            }
+            if (Input::IsKeyDown(Key::D) || Input::IsKeyDown(Key::Right)) {
+                camera_.MoveRight(moveSpeed);
+            }
         }
     }
 
     UpdateSimulation(safeDt);
 }
 
-void Engine::Impl::BeginGui() {
-    if (guiFrameOpen_) {
-        return;
-    }
-    const uint32_t w = std::max<uint32_t>(1u, gpuContext_.GetWidth());
-    const uint32_t h = std::max<uint32_t>(1u, gpuContext_.GetHeight());
-    gui_.BeginFrame(guiInput_, w, h, lastDeltaTime_);
-    guiInput_.mousePressed = false;
-    guiInput_.mouseReleased = false;
-    guiInput_.wheelDelta = 0.0f;
-    engine::g_currentGui = &gui_;
-    engine::g_currentViewportWidth = w;
-    guiFrameOpen_ = true;
-}
-
-void Engine::Impl::EndGui() {
-    if (!guiFrameOpen_) {
-        return;
-    }
-    engine::g_currentGui = nullptr;
-    gui_.EndFrame();
-    guiWantsMouse_ = gui_.WantsMouse();
-    guiFrameOpen_ = false;
-}
-
 void Engine::Impl::OnPrepareOverlay() {
     gui_.SetBackdropTextureView(pipelineManager_.GetUiBackdropView());
 }
 
-void Engine::Impl::OnRenderOverlay(WGPURenderPassEncoder swapchainPass) {
+void Engine::Impl::OnRenderOverlay(rhi::RenderPassEncoder& swapchainPass) {
     gui_.Render(swapchainPass, gpuContext_.GetWidth(), gpuContext_.GetHeight());
 }
 
@@ -286,12 +313,12 @@ void Engine::Impl::RenderFrame() {
 }
 
 void Engine::Impl::Shutdown() {
-    if (guiFrameOpen_) {
-        engine::g_currentGui = nullptr;
-        guiFrameOpen_ = false;
-    }
-    if (engine::g_registeredEngineGui == &gui_) {
-        engine::g_registeredEngineGui = nullptr;
+    if (guiAnchor_) {
+        guiAnchor_->ui = nullptr;
+        if (engine::g_registeredGuiAnchor == guiAnchor_) {
+            engine::g_registeredGuiAnchor.reset();
+        }
+        guiAnchor_.reset();
     }
     gui_.Shutdown();
     EngineCore::Shutdown();

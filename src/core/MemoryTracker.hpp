@@ -1,6 +1,6 @@
 /**
  * @file MemoryTracker.hpp
- * @brief System RAM (resident set size) and WebGPU VRAM allocation telemetry tracker.
+ * @brief System RAM (resident set size) and RHI GPU VRAM allocation telemetry tracker.
  */
 #ifndef BGL_CORE_MEMORYTRACKER_HPP
 #define BGL_CORE_MEMORYTRACKER_HPP
@@ -30,7 +30,7 @@ struct MemoryTelemetry {
 
 /**
  * @class MemoryTracker
- * @brief Thread-safe telemetry tracker for process RAM and WebGPU VRAM resources.
+ * @brief Thread-safe telemetry tracker for process RAM and RHI GPU VRAM resources.
  */
 class MemoryTracker {
 public:
@@ -77,7 +77,7 @@ private:
     MemoryTracker() = default;
 
     static void SubtractSaturated(std::atomic<size_t>& target, size_t bytes) noexcept {
-        size_t expected = target.load(std::memory_order_relaxed);
+        size_t expected{target.load(std::memory_order_relaxed)};
         while (expected != 0) {
             const size_t desired = (expected >= bytes) ? (expected - bytes) : 0;
             if (target.compare_exchange_weak(expected, desired, std::memory_order_relaxed)) {

@@ -3,7 +3,7 @@ from conan.tools.cmake import cmake_layout, CMakeToolchain, CMakeDeps
 
 class BglEngineRecipe(ConanFile):
     name = "bgl_engine"
-    version = "1.2.0"
+    version = "1.4.0"
     package_type = "application"
     required_conan_version = ">=2.28"
     settings = "os", "arch", "compiler", "build_type"
@@ -43,6 +43,9 @@ class BglEngineRecipe(ConanFile):
             self.requires("miniaudio/0.11.25")
         self.requires("freetype/2.13.2")
         self.requires("harfbuzz/11.4.1")
+        if self.settings.os != "Emscripten":
+            self.requires("vulkan-headers/1.4.357.0")
+            self.requires("vulkan-memory-allocator/3.3.0")
         if self.options.with_testing:
             self.requires("gtest/1.17.0")
 
