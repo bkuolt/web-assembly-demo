@@ -25,6 +25,9 @@ struct DeviceConfig {
     uint32_t height{720};
     void* nativeWindowHandle{nullptr}; ///< `SDL_Window*` on desktop, or `nullptr` for headless offscreen rendering.
     bool enableValidation{false};      ///< Enables Khronos Vulkan validation layers when available.
+    bool vsync{true};                  ///< Enables vertical synchronization (`Fifo`) when supported.
+    bool preferSrgbSurface{true};      ///< Prefers hardware sRGB swapchain formats when available.
+    bool enableSurfaceCopySrc{false};  ///< Requests `CopySrc` usage on the presentation surface if supported.
 };
 
 /**
@@ -44,6 +47,14 @@ struct DeviceCapabilities {
     uint64_t maxStorageBufferBindingSize{128ULL * 1024ULL * 1024ULL};
     float timestampPeriodNs{1.0f};
     Format preferredSurfaceFormat{Format::BGRA8Unorm};
+    uint32_t maxTextureDimension2D{2048};
+    uint32_t maxComputeInvocationsPerWorkgroup{256};
+    uint32_t maxComputeWorkgroupSizeX{256};
+    uint32_t minUniformBufferOffsetAlignment{256};
+    uint32_t minStorageBufferOffsetAlignment{256};
+    uint32_t maxBindGroups{4};
+    uint32_t maxColorAttachments{4};
+    uint64_t maxBufferSize{256ULL * 1024ULL * 1024ULL};
 };
 
 /** @brief Buffer allocation parameters for `Device::CreateBuffer()`. */
@@ -306,6 +317,12 @@ struct DepthStencilState {
     float depthBiasClamp{0.0f};
 };
 
+/** @brief Pipeline-overridable WGSL constant (`@id(N) override name = ...`). */
+struct ShaderConstant {
+    std::string_view key{};
+    double value{0.0};
+};
+
 /** @brief Graphics pipeline creation parameters for `Device::CreateRenderPipeline()`. */
 struct RenderPipelineDesc {
     std::string_view label{};
@@ -321,6 +338,11 @@ struct RenderPipelineDesc {
     FrontFace frontFace{FrontFace::CCW};
     CullMode cullMode{CullMode::None};
     uint32_t sampleCount{1};
+    bool alphaToCoverageEnabled{false};
+    bool unclippedDepth{false};
+    IndexFormat stripIndexFormat{IndexFormat::Uint32};
+    std::span<const ShaderConstant> vertexConstants{};
+    std::span<const ShaderConstant> fragmentConstants{};
 };
 
 /** @brief Compute pipeline creation parameters for `Device::CreateComputePipeline()`. */
@@ -329,6 +351,7 @@ struct ComputePipelineDesc {
     PipelineLayoutHandle layout{};
     ShaderHandle shader{};
     std::string_view entryPoint{"cs_main"};
+    std::span<const ShaderConstant> computeConstants{};
 };
 
 /** @brief GPU timestamp/occlusion query pool descriptor for `Device::CreateQuerySet()`. */

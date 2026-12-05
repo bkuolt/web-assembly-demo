@@ -210,7 +210,7 @@ public:
 private:
     rhi::Device* device_{nullptr};
     rhi::BindGroupLayoutHandle bgl_{};
-    std::string_view label_{"DynamicUniformRing"};
+    std::string label_{"DynamicUniformRing"};
     BufferHandle buffer_{};
     BindGroupHandle bindGroup_{};
     size_t capacityDraws_{0};

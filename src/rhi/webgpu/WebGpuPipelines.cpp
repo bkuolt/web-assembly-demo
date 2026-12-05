@@ -195,7 +195,13 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
     bgDesc.entryCount = entries.size();
     bgDesc.entries = entries.empty() ? nullptr : entries.data();
 
+    wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
     WgpuBindGroup bg{wgpuDeviceCreateBindGroup(device_.Get(), &bgDesc)};
+    const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+    if (!scopeRes.ok) {
+        return std::unexpected(std::format("WebGPU CreateBindGroup validation error for '{}': {}", desc.label,
+                                           scopeRes.message));
+    }
     if (!bg) {
         return std::unexpected(std::format("WebGPU CreateBindGroup failed for '{}'", desc.label));
     }
@@ -238,6 +244,15 @@ core::Result<RenderPipelineHandle> WebGpuBackend::CreateRenderPipeline(const Ren
         vbLayouts[i].attributes = attrStorage[i].empty() ? nullptr : attrStorage[i].data();
     }
 
+    std::vector<WGPUConstantEntry> vsConstants;
+    vsConstants.reserve(desc.vertexConstants.size());
+    for (const auto& c : desc.vertexConstants) {
+        WGPUConstantEntry ce{WGPU_CONSTANT_ENTRY_INIT};
+        ce.key = ToWgpuStr(c.key);
+        ce.value = c.value;
+        vsConstants.push_back(ce);
+    }
+
     WGPURenderPipelineDescriptor rpDesc{WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT};
     rpDesc.label = ToWgpuStr(desc.label);
     rpDesc.layout = rawLayout;
@@ -245,14 +260,23 @@ core::Result<RenderPipelineHandle> WebGpuBackend::CreateRenderPipeline(const Ren
     rpDesc.vertex.entryPoint = ToWgpuStr(desc.vertexEntry);
     rpDesc.vertex.bufferCount = vbLayouts.size();
     rpDesc.vertex.buffers = vbLayouts.empty() ? nullptr : vbLayouts.data();
+    rpDesc.vertex.constantCount = vsConstants.size();
+    rpDesc.vertex.constants = vsConstants.empty() ? nullptr : vsConstants.data();
 
     rpDesc.primitive.topology = ToWgpuTopology(desc.topology);
+    if (desc.topology == Topology::TriangleStrip || desc.topology == Topology::LineStrip) {
+        rpDesc.primitive.stripIndexFormat =
+            (desc.stripIndexFormat == IndexFormat::Uint16) ? WGPUIndexFormat_Uint16 : WGPUIndexFormat_Uint32;
+    }
     rpDesc.primitive.frontFace = (desc.frontFace == FrontFace::CW) ? WGPUFrontFace_CW : WGPUFrontFace_CCW;
     rpDesc.primitive.cullMode = ToWgpuCullMode(desc.cullMode);
+    rpDesc.primitive.unclippedDepth = desc.unclippedDepth ? WGPU_TRUE : WGPU_FALSE;
 
     rpDesc.multisample.count = std::max(1u, desc.sampleCount);
     rpDesc.multisample.mask = ~uint32_t{0};
-    rpDesc.multisample.alphaToCoverageEnabled = WGPU_FALSE;
+    rpDesc.multisample.alphaToCoverageEnabled = desc.alphaToCoverageEnabled ? WGPU_TRUE : WGPU_FALSE;
+
+    std::vector<WGPUConstantEntry> fsConstants;
 
     WGPUDepthStencilState dsState{WGPU_DEPTH_STENCIL_STATE_INIT};
     if (desc.depthStencil.has_value()) {
@@ -305,14 +329,29 @@ core::Result<RenderPipelineHandle> WebGpuBackend::CreateRenderPipeline(const Ren
                 colorTargets[i].blend = &blendStates[i];
             }
         }
+        fsConstants.reserve(desc.fragmentConstants.size());
+        for (const auto& c : desc.fragmentConstants) {
+            WGPUConstantEntry ce{WGPU_CONSTANT_ENTRY_INIT};
+            ce.key = ToWgpuStr(c.key);
+            ce.value = c.value;
+            fsConstants.push_back(ce);
+        }
         fragState.module = fsMod->Get();
         fragState.entryPoint = ToWgpuStr(desc.fragmentEntry);
         fragState.targetCount = colorTargets.size();
         fragState.targets = colorTargets.empty() ? nullptr : colorTargets.data();
+        fragState.constantCount = fsConstants.size();
+        fragState.constants = fsConstants.empty() ? nullptr : fsConstants.data();
         rpDesc.fragment = &fragState;
     }
 
+    wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
     WgpuRenderPipeline rp{wgpuDeviceCreateRenderPipeline(device_.Get(), &rpDesc)};
+    const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+    if (!scopeRes.ok) {
+        return std::unexpected(std::format("WebGPU CreateRenderPipeline validation error for '{}': {}", desc.label,
+                                           scopeRes.message));
+    }
     if (!rp) {
         return std::unexpected(std::format("WebGPU CreateRenderPipeline failed for '{}'", desc.label));
     }
@@ -333,13 +372,30 @@ core::Result<ComputePipelineHandle> WebGpuBackend::CreateComputePipeline(const C
         rawLayout = pl->Get();
     }
 
+    std::vector<WGPUConstantEntry> csConstants;
+    csConstants.reserve(desc.computeConstants.size());
+    for (const auto& c : desc.computeConstants) {
+        WGPUConstantEntry ce{WGPU_CONSTANT_ENTRY_INIT};
+        ce.key = ToWgpuStr(c.key);
+        ce.value = c.value;
+        csConstants.push_back(ce);
+    }
+
     WGPUComputePipelineDescriptor cpDesc{WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT};
     cpDesc.label = ToWgpuStr(desc.label);
     cpDesc.layout = rawLayout;
     cpDesc.compute.module = sm->Get();
     cpDesc.compute.entryPoint = ToWgpuStr(desc.entryPoint);
+    cpDesc.compute.constantCount = csConstants.size();
+    cpDesc.compute.constants = csConstants.empty() ? nullptr : csConstants.data();
 
+    wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
     WgpuComputePipeline cp{wgpuDeviceCreateComputePipeline(device_.Get(), &cpDesc)};
+    const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+    if (!scopeRes.ok) {
+        return std::unexpected(std::format("WebGPU CreateComputePipeline validation error for '{}': {}", desc.label,
+                                           scopeRes.message));
+    }
     if (!cp) {
         return std::unexpected(std::format("WebGPU CreateComputePipeline failed for '{}'", desc.label));
     }

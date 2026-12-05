@@ -34,6 +34,8 @@ public:
     [[nodiscard]] virtual BackendType GetBackendType() const noexcept = 0;
     [[nodiscard]] virtual std::string_view GetAdapterName() const noexcept = 0;
     [[nodiscard]] virtual const DeviceCapabilities& GetCapabilities() const noexcept = 0;
+    [[nodiscard]] virtual bool IsDeviceLost() const noexcept { return false; }
+    [[nodiscard]] virtual uint64_t GetUncapturedErrorCount() const noexcept { return 0; }
 
     // Resource creation (returns raw Handle<Tag>, wrapped into Unique<H> by rhi::Device)
     [[nodiscard]] virtual core::Result<BufferHandle> CreateBuffer(const BufferDesc& desc) = 0;

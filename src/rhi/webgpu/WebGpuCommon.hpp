@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <atomic>
 #include <cstdint>
 #include <span>
 #include <string>
@@ -108,9 +109,19 @@ using WgpuCommandBuffer = WgpuObj<WGPUCommandBuffer, wgpuCommandBufferRelease>;
 [[nodiscard]] WGPUPrimitiveTopology ToWgpuTopology(Topology t) noexcept;
 [[nodiscard]] WGPUCullMode ToWgpuCullMode(CullMode c) noexcept;
 
+struct ScopedErrorResult {
+    bool ok{true};
+    std::string message{};
+};
+
+/// Pops a WebGPU validation error scope, polling until completion or maxPolls.
+[[nodiscard]] ScopedErrorResult PopValidationScopeBlocking(WGPUDevice device, uint32_t maxPolls = 1000);
+
 struct BufferRecord {
     WgpuBuffer buffer{};
     uint64_t size{0};
+    uint64_t gpuSize{0};
+    BufferUsage usage{BufferUsage::None};
 };
 
 struct TextureRecord {
@@ -132,6 +143,12 @@ public:
     [[nodiscard]] BackendType GetBackendType() const noexcept override { return BackendType::WebGpu; }
     [[nodiscard]] std::string_view GetAdapterName() const noexcept override { return adapterName_; }
     [[nodiscard]] const DeviceCapabilities& GetCapabilities() const noexcept override { return caps_; }
+    [[nodiscard]] bool IsDeviceLost() const noexcept override {
+        return health_ ? health_->deviceLost.load(std::memory_order_acquire) : false;
+    }
+    [[nodiscard]] uint64_t GetUncapturedErrorCount() const noexcept override {
+        return health_ ? health_->uncapturedErrors.load(std::memory_order_acquire) : 0;
+    }
 
     // Resource creation (implemented in WebGpuResources.cpp)
     [[nodiscard]] core::Result<BufferHandle> CreateBuffer(const BufferDesc& desc) override;
@@ -183,8 +200,17 @@ private:
     void ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPassRecord& rec);
     void ReplayComputePass(WGPUCommandEncoder enc, const cmd::ComputePassRecord& rec);
 
+    struct BackendHealth {
+        std::atomic<bool> deviceLost{false};
+        std::atomic<uint64_t> uncapturedErrors{0};
+    };
+
     uint32_t width_{1280};
     uint32_t height_{720};
+    bool vsync_{true};
+    bool enableSurfaceCopySrc_{false};
+    bool surfaceNeedsReconfigure_{false};
+    std::shared_ptr<BackendHealth> health_{std::make_shared<BackendHealth>()};
     std::string adapterName_{"WebGPU"};
     DeviceCapabilities caps_{};
     WGPUTextureFormat wgpuSurfaceFormat_{WGPUTextureFormat_BGRA8Unorm};

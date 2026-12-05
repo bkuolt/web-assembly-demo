@@ -105,9 +105,42 @@ struct DrawIndexed {
     uint32_t firstInstance{0};
 };
 
+/** @brief Sets the active viewport rectangle and depth range inside a render pass. */
+struct SetViewport {
+    float x{0.0f};
+    float y{0.0f};
+    float width{0.0f};
+    float height{0.0f};
+    float minDepth{0.0f};
+    float maxDepth{1.0f};
+};
+
+/** @brief Sets the constant blend color used by `BlendFactor::Constant`. */
+struct SetBlendConstant {
+    std::array<float, 4> color{0.0f, 0.0f, 0.0f, 0.0f};
+};
+
+/** @brief Sets the stencil reference value for stencil comparison/operations. */
+struct SetStencilReference {
+    uint32_t reference{0};
+};
+
+/** @brief Indirect non-indexed draw command reading `DrawIndirectArgs` from a GPU buffer. */
+struct DrawIndirect {
+    BufferHandle indirectBuffer{};
+    uint64_t indirectOffset{0};
+};
+
+/** @brief Indirect indexed draw command reading `DrawIndexedIndirectArgs` from a GPU buffer. */
+struct DrawIndexedIndirect {
+    BufferHandle indirectBuffer{};
+    uint64_t indirectOffset{0};
+};
+
 /** @brief Variant of all commands valid inside a `RenderPassRecord`. */
-using RenderCmd =
-    std::variant<SetRenderPipeline, SetBindGroup, SetVertexBuffer, SetIndexBuffer, SetScissorRect, Draw, DrawIndexed>;
+using RenderCmd = std::variant<SetRenderPipeline, SetBindGroup, SetVertexBuffer, SetIndexBuffer, SetScissorRect,
+                               SetViewport, SetBlendConstant, SetStencilReference, Draw, DrawIndexed, DrawIndirect,
+                               DrawIndexedIndirect>;
 
 /** @brief Binds a compute pipeline inside a compute pass. */
 struct SetComputePipeline {
@@ -121,8 +154,14 @@ struct Dispatch {
     uint32_t z{1};
 };
 
+/** @brief Indirect compute dispatch reading `{x, y, z}` workgroup counts from a GPU buffer. */
+struct DispatchIndirect {
+    BufferHandle indirectBuffer{};
+    uint64_t indirectOffset{0};
+};
+
 /** @brief Variant of all commands valid inside a `ComputePassRecord`. */
-using ComputeCmd = std::variant<SetComputePipeline, SetBindGroup, Dispatch>;
+using ComputeCmd = std::variant<SetComputePipeline, SetBindGroup, Dispatch, DispatchIndirect>;
 
 /** @brief Recorded graphics pass attachments and command stream in PMR memory. */
 struct RenderPassRecord {
@@ -176,9 +215,16 @@ struct ResolveQuerySet {
     uint64_t destinationOffset{0};
 };
 
+/** @brief Fills a GPU buffer range with zeroes. */
+struct ClearBuffer {
+    BufferHandle buffer{};
+    uint64_t offset{0};
+    uint64_t size{0};
+};
+
 /** @brief Variant of all top-level commands submitted to `IDeviceBackend::Submit()`. */
 using EncoderCommand = std::variant<RenderPassRecord, ComputePassRecord, CopyBufferToBuffer, CopyTextureToTexture,
-                                    CopyTextureToBuffer, ResolveQuerySet>;
+                                    CopyTextureToBuffer, ResolveQuerySet, ClearBuffer>;
 
 } // namespace cmd
 
@@ -277,6 +323,46 @@ public:
         });
     }
 
+    void SetViewport(float x, float y, float width, float height, float minDepth = 0.0f, float maxDepth = 1.0f) {
+        if (!record_ || width <= 0.0f || height <= 0.0f) {
+            return;
+        }
+        record_->commands.emplace_back(cmd::SetViewport{
+            .x = x,
+            .y = y,
+            .width = width,
+            .height = height,
+            .minDepth = minDepth,
+            .maxDepth = maxDepth,
+        });
+    }
+
+    void SetBlendConstant(const std::array<float, 4>& color) {
+        if (record_) {
+            record_->commands.emplace_back(cmd::SetBlendConstant{.color = color});
+        }
+    }
+
+    void SetStencilReference(uint32_t reference) {
+        if (record_) {
+            record_->commands.emplace_back(cmd::SetStencilReference{.reference = reference});
+        }
+    }
+
+    void DrawIndirect(BufferHandle indirectBuffer, uint64_t indirectOffset = 0) {
+        if (record_ && indirectBuffer.IsValid()) {
+            record_->commands.emplace_back(
+                cmd::DrawIndirect{.indirectBuffer = indirectBuffer, .indirectOffset = indirectOffset});
+        }
+    }
+
+    void DrawIndexedIndirect(BufferHandle indirectBuffer, uint64_t indirectOffset = 0) {
+        if (record_ && indirectBuffer.IsValid()) {
+            record_->commands.emplace_back(
+                cmd::DrawIndexedIndirect{.indirectBuffer = indirectBuffer, .indirectOffset = indirectOffset});
+        }
+    }
+
     void End() noexcept {
         record_ = nullptr;
         lastPipeline_ = RenderPipelineHandle{};
@@ -337,6 +423,13 @@ public:
             return;
         }
         record_->commands.emplace_back(cmd::Dispatch{.x = workgroupsX, .y = workgroupsY, .z = workgroupsZ});
+    }
+
+    void DispatchIndirect(BufferHandle indirectBuffer, uint64_t indirectOffset = 0) {
+        if (record_ && indirectBuffer.IsValid()) {
+            record_->commands.emplace_back(
+                cmd::DispatchIndirect{.indirectBuffer = indirectBuffer, .indirectOffset = indirectOffset});
+        }
     }
 
     void End() noexcept {
@@ -437,6 +530,12 @@ public:
             .destination = destination,
             .destinationOffset = destinationOffset,
         });
+    }
+
+    void ClearBuffer(BufferHandle buffer, uint64_t offset = 0, uint64_t size = kWholeSize) {
+        if (buffer.IsValid() && size > 0) {
+            commands_.emplace_back(cmd::ClearBuffer{.buffer = buffer, .offset = offset, .size = size});
+        }
     }
 
     [[nodiscard]] std::string_view GetLabel() const noexcept { return label_; }

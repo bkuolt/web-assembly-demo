@@ -501,6 +501,7 @@ if(BGL_BUILD_TESTING AND NOT EMSCRIPTEN)
         tests/test_command_line.cpp
         tests/test_rendering_features.cpp
         tests/test_golden_image.cpp
+        tests/test_wgsl_compilation.cpp
         tests/test_animation.cpp
         tests/test_thread_pool.cpp
         tests/test_audio_engine.cpp

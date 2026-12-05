@@ -307,6 +307,26 @@ void VulkanBackend::ReplayRenderPass(vk::CommandBuffer cmd, const cmd::RenderPas
                            cmd.drawIndexed(item.indexCount, item.instanceCount, item.firstIndex, item.baseVertex,
                                            item.firstInstance);
                        },
+                       [&](const cmd::SetViewport& item) {
+                           const vk::Viewport vp{item.x, item.y, item.width, item.height, item.minDepth, item.maxDepth};
+                           cmd.setViewport(0, 1, &vp);
+                       },
+                       [&](const cmd::SetBlendConstant& item) { cmd.setBlendConstants(item.color.data()); },
+                       [&](const cmd::SetStencilReference& item) {
+                           cmd.setStencilReference(vk::StencilFaceFlagBits::eFrontAndBack, item.reference);
+                       },
+                       [&](const cmd::DrawIndirect& item) {
+                           if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer) {
+                               bgState.Flush(cmd, vk::PipelineBindPoint::eGraphics, bindGroups_);
+                               cmd.drawIndirect(buf->buffer, item.indirectOffset, 1, 0);
+                           }
+                       },
+                       [&](const cmd::DrawIndexedIndirect& item) {
+                           if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer) {
+                               bgState.Flush(cmd, vk::PipelineBindPoint::eGraphics, bindGroups_);
+                               cmd.drawIndexedIndirect(buf->buffer, item.indirectOffset, 1, 0);
+                           }
+                       },
                    },
                    c);
     }
@@ -361,6 +381,13 @@ void VulkanBackend::ReplayComputePass(vk::CommandBuffer cmd, const cmd::ComputeP
                            bgState.Flush(cmd, vk::PipelineBindPoint::eCompute, bindGroups_);
                            cmd.dispatch(item.x, item.y, item.z);
                            cmd.pipelineBarrier2(&memDep);
+                       },
+                       [&](const cmd::DispatchIndirect& item) {
+                           if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer) {
+                               bgState.Flush(cmd, vk::PipelineBindPoint::eCompute, bindGroups_);
+                               cmd.dispatchIndirect(buf->buffer, item.indirectOffset);
+                               cmd.pipelineBarrier2(&memDep);
+                           }
                        },
                    },
                    c);
@@ -543,6 +570,13 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                         cmd.copyQueryPoolResults(qs->pool, cmdItem.firstQuery, cmdItem.queryCount, dst->buffer,
                                                  cmdItem.destinationOffset, sizeof(uint64_t),
                                                  vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
+                    }
+                },
+                [&](const cmd::ClearBuffer& cmdItem) {
+                    if (const auto* dst{buffers_.Get(cmdItem.buffer)};
+                        dst && dst->buffer && cmdItem.offset < dst->size) {
+                        const uint64_t sz{(cmdItem.size == kWholeSize) ? VK_WHOLE_SIZE : cmdItem.size};
+                        cmd.fillBuffer(dst->buffer, cmdItem.offset, sz, 0u);
                     }
                 },
             },

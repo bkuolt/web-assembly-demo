@@ -12,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <gtest/gtest.h>
 #include <span>
 #include <vector>
@@ -410,9 +411,8 @@ TEST(RhiTest, RuntimeAutoSelectionAndEnvOverride) {
         .nativeWindowHandle = nullptr,
     })};
     unsetenv("BGL_BACKEND");
-    if (wgpuRes) {
-        EXPECT_EQ(wgpuRes->GetBackendType(), rhi::BackendType::WebGpu);
-    }
+    ASSERT_TRUE(wgpuRes.has_value()) << wgpuRes.error();
+    EXPECT_EQ(wgpuRes->GetBackendType(), rhi::BackendType::WebGpu);
 
     setenv("BGL_BACKEND", "vulkan", 1);
     auto vkRes{rhi::Device::Create({
@@ -425,4 +425,240 @@ TEST(RhiTest, RuntimeAutoSelectionAndEnvOverride) {
     if (vkRes) {
         EXPECT_EQ(vkRes->GetBackendType(), rhi::BackendType::Vulkan);
     }
+}
+
+TEST(RhiTest, WebGpuCapabilitiesAndHealth) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = rhi::BackendType::WebGpu,
+        .width = 64,
+        .height = 64,
+        .enableValidation = true,
+    })};
+    ASSERT_TRUE(devRes.has_value()) << devRes.error();
+    rhi::Device dev{std::move(*devRes)};
+    EXPECT_GE(dev.Capabilities().maxTextureDimension2D, 2048u);
+    EXPECT_GE(dev.Capabilities().minUniformBufferOffsetAlignment, 32u);
+    EXPECT_FALSE(dev.IsDeviceLost());
+    EXPECT_EQ(dev.GetUncapturedErrorCount(), 0u);
+}
+
+TEST(RhiTest, WebGpuWriteBufferPartialAndAlignmentSafety) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = rhi::BackendType::WebGpu,
+        .width = 64,
+        .height = 64,
+        .enableValidation = true,
+    })};
+    ASSERT_TRUE(devRes.has_value()) << devRes.error();
+    rhi::Device dev{std::move(*devRes)};
+
+    const std::array<uint8_t, 12> initData{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+    auto bufRes{dev.CreateBuffer({
+        .label = "PartialWriteBuf",
+        .size = 12,
+        .usage = rhi::BufferUsage::CopyDst | rhi::BufferUsage::CopySrc,
+        .initialData = std::as_bytes(std::span{initData}),
+    })};
+    ASSERT_TRUE(bufRes.has_value()) << bufRes.error();
+    auto readBufRes{dev.CreateBuffer({
+        .label = "PartialReadBuf",
+        .size = 12,
+        .usage = rhi::BufferUsage::CopyDst | rhi::BufferUsage::MapRead,
+    })};
+    ASSERT_TRUE(readBufRes.has_value()) << readBufRes.error();
+
+    // Unaligned mid-buffer tail (3 bytes at offset 0 of a 12-byte buffer) must be rejected without corrupting byte 3.
+    const std::array<uint8_t, 3> badMid{99, 98, 97};
+    dev.WriteBufferBytes(bufRes->Get(), 0, std::as_bytes(std::span{badMid}));
+
+    // Unaligned offset (offset 2) must be rejected cleanly.
+    const std::array<uint8_t, 4> badOff{77, 76, 75, 74};
+    dev.WriteBufferBytes(bufRes->Get(), 2, std::as_bytes(std::span{badOff}));
+
+    rhi::CommandEncoder enc{"CopyPartial"};
+    enc.CopyBufferToBuffer(bufRes->Get(), 0, readBufRes->Get(), 0, 12);
+    dev.Submit(enc);
+    dev.WaitIdle();
+
+    std::array<uint8_t, 12> out{};
+    ASSERT_TRUE(dev.ReadBufferSync(readBufRes->Get(), 0, std::as_writable_bytes(std::span{out})).has_value());
+    EXPECT_EQ(out, initData);
+    EXPECT_EQ(dev.GetUncapturedErrorCount(), 0u);
+}
+
+TEST(RhiTest, WebGpuWriteTextureUnalignedRowPitch) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = rhi::BackendType::WebGpu,
+        .width = 64,
+        .height = 64,
+        .enableValidation = true,
+    })};
+    ASSERT_TRUE(devRes.has_value()) << devRes.error();
+    rhi::Device dev{std::move(*devRes)};
+
+    // 5x3 RGBA8 texture -> unaligned bytesPerRow = 20
+    auto texRes{dev.CreateTexture({
+        .label = "UnalignedTex5x3",
+        .size = {5, 3, 1},
+        .format = rhi::Format::RGBA8Unorm,
+        .usage = rhi::TextureUsage::CopyDst | rhi::TextureUsage::CopySrc,
+    })};
+    ASSERT_TRUE(texRes.has_value()) << texRes.error();
+
+    std::vector<uint8_t> pixels(5 * 3 * 4, 0);
+    for (uint32_t i{0}; i < 15; ++i) {
+        pixels[i * 4 + 0] = static_cast<uint8_t>(10 + i);
+        pixels[i * 4 + 1] = static_cast<uint8_t>(20 + i);
+        pixels[i * 4 + 2] = static_cast<uint8_t>(30 + i);
+        pixels[i * 4 + 3] = 255;
+    }
+    dev.WriteTexture({.texture = texRes->Get()}, std::as_bytes(std::span{pixels}),
+                     {.offset = 0, .bytesPerRow = 20, .rowsPerImage = 3}, {5, 3, 1});
+
+    auto readBufRes{dev.CreateBuffer({
+        .label = "TexReadback",
+        .size = 256 * 3,
+        .usage = rhi::BufferUsage::CopyDst | rhi::BufferUsage::MapRead,
+    })};
+    ASSERT_TRUE(readBufRes.has_value()) << readBufRes.error();
+
+    rhi::CommandEncoder enc{"CopyTex"};
+    enc.CopyTextureToBuffer({.texture = texRes->Get()},
+                            {.buffer = readBufRes->Get(), .layout = {.offset = 0, .bytesPerRow = 256, .rowsPerImage = 3}},
+                            {5, 3, 1});
+    dev.Submit(enc);
+    dev.WaitIdle();
+
+    std::vector<uint8_t> readback(256 * 3, 0);
+    ASSERT_TRUE(dev.ReadBufferSync(readBufRes->Get(), 0, std::as_writable_bytes(std::span{readback})).has_value());
+    for (uint32_t y{0}; y < 3; ++y) {
+        for (uint32_t x{0}; x < 5; ++x) {
+            const size_t srcIdx{(y * 5 + x) * 4};
+            const size_t dstIdx{y * 256 + x * 4};
+            EXPECT_EQ(readback[dstIdx + 0], pixels[srcIdx + 0]);
+            EXPECT_EQ(readback[dstIdx + 1], pixels[srcIdx + 1]);
+            EXPECT_EQ(readback[dstIdx + 2], pixels[srcIdx + 2]);
+            EXPECT_EQ(readback[dstIdx + 3], pixels[srcIdx + 3]);
+        }
+    }
+    EXPECT_EQ(dev.GetUncapturedErrorCount(), 0u);
+}
+
+TEST(RhiTest, WebGpuMapReadAsyncDestroyBeforeCallbackAndAlignment) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = rhi::BackendType::WebGpu,
+        .width = 64,
+        .height = 64,
+        .enableValidation = true,
+    })};
+    ASSERT_TRUE(devRes.has_value()) << devRes.error();
+    rhi::Device dev{std::move(*devRes)};
+
+    const std::array<uint32_t, 4> data{11, 22, 33, 44};
+    auto bufRes{dev.CreateBuffer({
+        .label = "AsyncLifetimeBuf",
+        .size = 16,
+        .usage = rhi::BufferUsage::MapRead | rhi::BufferUsage::CopyDst,
+        .initialData = std::as_bytes(std::span{data}),
+    })};
+    ASSERT_TRUE(bufRes.has_value()) << bufRes.error();
+
+    // Unaligned offset (4) must fail cleanly without validation crash.
+    bool badCalled{false};
+    bool badOk{true};
+    dev.MapReadAsync(bufRes->Get(), 4, 4, [&](bool ok, std::span<const std::byte>) {
+        badCalled = true;
+        badOk = ok;
+    });
+    EXPECT_TRUE(badCalled);
+    EXPECT_FALSE(badOk);
+
+    // Destroy immediately after MapReadAsync -> must not UAF!
+    bool goodCalled{false};
+    bool goodOk{false};
+    uint32_t firstVal{0};
+    dev.MapReadAsync(bufRes->Get(), 0, 16, [&](bool ok, std::span<const std::byte> bytes) {
+        goodCalled = true;
+        goodOk = ok;
+        if (ok && bytes.size() >= 4) {
+            std::memcpy(&firstVal, bytes.data(), 4);
+        }
+    });
+    bufRes->Reset();
+    dev.Poll(true);
+    EXPECT_TRUE(goodCalled);
+}
+
+TEST(RhiTest, WebGpuPipelineOverrideConstants) {
+    auto devRes{rhi::Device::Create({
+        .preferredBackend = rhi::BackendType::WebGpu,
+        .width = 64,
+        .height = 64,
+        .enableValidation = true,
+    })};
+    ASSERT_TRUE(devRes.has_value()) << devRes.error();
+    rhi::Device dev{std::move(*devRes)};
+
+    constexpr const char* kOverrideWgsl = R"(
+@id(0) override kScale: u32 = 1u;
+@group(0) @binding(0) var<storage, read_write> outBuf: array<u32>;
+@compute @workgroup_size(1)
+fn cs_main() {
+    outBuf[0] = 10u * kScale;
+}
+)";
+    auto shRes{dev.CreateShader({.label = "OverrideCs", .wgsl = kOverrideWgsl, .validate = true})};
+    ASSERT_TRUE(shRes.has_value()) << shRes.error();
+
+    const std::array<rhi::BindGroupLayoutEntry, 1> bglEntries{{
+        rhi::BindGroupLayoutEntry::StorageBuffer(0, rhi::ShaderStage::Compute, /*readOnly=*/false),
+    }};
+    auto bglRes{dev.CreateBindGroupLayout({.label = "OverrideBgl", .entries = bglEntries})};
+    ASSERT_TRUE(bglRes.has_value()) << bglRes.error();
+    const std::array<rhi::BindGroupLayoutHandle, 1> bgls{bglRes->Get()};
+    auto plRes{dev.CreatePipelineLayout({.label = "OverridePl", .bindGroupLayouts = bgls})};
+    ASSERT_TRUE(plRes.has_value()) << plRes.error();
+
+    const std::array<rhi::ShaderConstant, 1> constants{{{.key = "0", .value = 7.0}}};
+    auto cpRes{dev.CreateComputePipeline({
+        .label = "OverrideCp",
+        .layout = plRes->Get(),
+        .shader = shRes->Get(),
+        .entryPoint = "cs_main",
+        .computeConstants = constants,
+    })};
+    ASSERT_TRUE(cpRes.has_value()) << cpRes.error();
+
+    auto outBufRes{dev.CreateBuffer({
+        .label = "OverrideOut",
+        .size = 16,
+        .usage = rhi::BufferUsage::Storage | rhi::BufferUsage::CopySrc,
+    })};
+    ASSERT_TRUE(outBufRes.has_value()) << outBufRes.error();
+    auto readBufRes{dev.CreateBuffer({
+        .label = "OverrideRead",
+        .size = 16,
+        .usage = rhi::BufferUsage::CopyDst | rhi::BufferUsage::MapRead,
+    })};
+    ASSERT_TRUE(readBufRes.has_value()) << readBufRes.error();
+
+    const std::array<rhi::BindGroupEntry, 1> bgEntries{{{.binding = 0, .buffer = outBufRes->Get(), .size = 16}}};
+    auto bgRes{dev.CreateBindGroup({.label = "OverrideBg", .layout = bglRes->Get(), .entries = bgEntries})};
+    ASSERT_TRUE(bgRes.has_value()) << bgRes.error();
+
+    rhi::CommandEncoder enc{"OverrideEnc"};
+    {
+        auto cp{enc.BeginComputePass({.label = "OverridePass"})};
+        cp.SetPipeline(cpRes->Get());
+        cp.SetBindGroup(0, bgRes->Get());
+        cp.Dispatch(1, 1, 1);
+    }
+    enc.CopyBufferToBuffer(outBufRes->Get(), 0, readBufRes->Get(), 0, 16);
+    dev.Submit(enc);
+    dev.WaitIdle();
+
+    auto valRes{dev.ReadBufferSyncValue<uint32_t>(readBufRes->Get(), 0)};
+    ASSERT_TRUE(valRes.has_value()) << valRes.error();
+    EXPECT_EQ(*valRes, 70u);
+    EXPECT_EQ(dev.GetUncapturedErrorCount(), 0u);
 }

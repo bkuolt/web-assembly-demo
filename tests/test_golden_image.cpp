@@ -1,124 +1,125 @@
-/**
- * @file test_golden_image.cpp
- * @brief Headless rendering golden-image verification and deterministic frame test suite.
- */
-#include "core/NetworkFetcher.hpp"
-#include "scene/AssetManager.hpp"
-#include "scene/FastGltfLoader.hpp"
-#include "scene/Scene.hpp"
-#include "scene/TextureDecoder.hpp"
-#include <cmath>
-#include <filesystem>
-#include <glm/glm.hpp>
+#include "helpers/GpuReadbackTestHelper.hpp"
+#include "rhi/CommandList.hpp"
+#include "rhi/Descriptors.hpp"
+#include "rhi/Device.hpp"
+#include <array>
 #include <gtest/gtest.h>
 #include <vector>
 
-using namespace bgl;
+namespace {
 
-static std::string FindToyCarAsset() {
-    for (const auto& path : {"assets/ToyCar.glb", "../assets/ToyCar.glb", "../../assets/ToyCar.glb"}) {
-        if (std::filesystem::exists(path))
-            return path;
-    }
-    return "assets/ToyCar.glb";
+constexpr uint32_t kWidth{64};
+constexpr uint32_t kHeight{64};
+
+constexpr const char* kTriangleWgsl = R"(
+@vertex
+fn vs_main(@builtin(vertex_index) vid: u32) -> @builtin(position) vec4<f32> {
+    var pos = array<vec2<f32>, 3>(
+        vec2<f32>(0.0, 0.75),
+        vec2<f32>(-0.75, -0.75),
+        vec2<f32>(0.75, -0.75)
+    );
+    return vec4<f32>(pos[vid], 0.0, 1.0);
 }
 
-TEST(GoldenImageTest, HeadlessGlbAssetGoldenGeometryValidation) {
-    scene::AssetManager assetMgr;
-    scene::FastGltfLoader loader(assetMgr);
-
-    auto sceneRes = loader.LoadFromFile(FindToyCarAsset());
-    ASSERT_TRUE(sceneRes.has_value()) << "ToyCar.glb should load successfully";
-    auto scene = *sceneRes;
-    ASSERT_NE(scene, nullptr);
-
-    // Verify deterministic bounding box and spatial metrics
-    const core::AABB& aabb = scene->sceneAABB;
-    EXPECT_LE(aabb.minBound.x, aabb.maxBound.x);
-    EXPECT_LE(aabb.minBound.y, aabb.maxBound.y);
-    EXPECT_LE(aabb.minBound.z, aabb.maxBound.z);
-    EXPECT_NEAR(aabb.minBound.x, -0.035f, 0.01f);
-    EXPECT_NEAR(aabb.maxBound.x, 0.038f, 0.01f);
-    EXPECT_NEAR(aabb.maxBound.y, 0.013f, 0.01f);
-
-    // Golden verification of material count and textures
-    EXPECT_GE(scene->materials.size(), 3u);
-    EXPECT_GE(scene->cpuImages.size(), 2u);
-
-    // Verify shared mesh allocation
-    EXPECT_FALSE(scene->meshes.empty());
-    size_t totalSharedPrims = 0;
-    for (const auto& mesh : scene->meshes) {
-        if (mesh)
-            totalSharedPrims += mesh->primitives.size();
-    }
-    EXPECT_GT(totalSharedPrims, 0u);
+@fragment
+fn fs_main() -> @location(0) vec4<f32> {
+    return vec4<f32>(1.0, 0.0, 0.0, 1.0);
 }
+)";
 
-TEST(GoldenImageTest, HeadlessOffscreenBufferGoldenDeterminism) {
-    // Generate deterministic 64x64 synthetic render buffer simulating HDR tonemapped output
-    constexpr uint32_t kW = 64;
-    constexpr uint32_t kH = 64;
-    std::vector<uint32_t> frameBuffer(kW * kH);
+[[nodiscard]] bgl::core::Result<std::vector<uint8_t>> RenderGoldenTriangle(bgl::rhi::BackendType backend) {
+    auto devRes{bgl::tests::CreateHeadlessTestDevice(backend, true)};
+    if (!devRes) {
+        return std::unexpected(devRes.error());
+    }
+    bgl::rhi::Device dev{std::move(*devRes)};
 
-    for (uint32_t y = 0; y < kH; ++y) {
-        for (uint32_t x = 0; x < kW; ++x) {
-            float u = static_cast<float>(x) / static_cast<float>(kW);
-            float v = static_cast<float>(y) / static_cast<float>(kH);
-
-            // Khronos PBR Neutral style golden curve
-            float r = std::clamp(u * 1.2f, 0.0f, 1.0f);
-            float g = std::clamp(v * 1.1f, 0.0f, 1.0f);
-            float b = std::clamp((1.0f - u) * 0.9f, 0.0f, 1.0f);
-
-            uint8_t ru = static_cast<uint8_t>(r * 255.0f);
-            uint8_t gu = static_cast<uint8_t>(g * 255.0f);
-            uint8_t bu = static_cast<uint8_t>(b * 255.0f);
-            frameBuffer[y * kW + x] = (0xFFu << 24) | (bu << 16) | (gu << 8) | ru;
-        }
+    auto texRes{dev.CreateTexture({
+        .label = "GoldenTarget",
+        .size = {kWidth, kHeight, 1},
+        .format = bgl::rhi::Format::RGBA8Unorm,
+        .usage = bgl::rhi::TextureUsage::RenderAttachment | bgl::rhi::TextureUsage::CopySrc,
+    })};
+    if (!texRes) {
+        return std::unexpected(texRes.error());
+    }
+    auto viewRes{dev.CreateTextureView(texRes->Get())};
+    if (!viewRes) {
+        return std::unexpected(viewRes.error());
+    }
+    auto shaderRes{dev.CreateShader({.label = "GoldenTri", .wgsl = kTriangleWgsl, .validate = true})};
+    if (!shaderRes) {
+        return std::unexpected(shaderRes.error());
+    }
+    auto layoutRes{dev.CreatePipelineLayout({.label = "GoldenLayout"})};
+    if (!layoutRes) {
+        return std::unexpected(layoutRes.error());
+    }
+    const std::array<bgl::rhi::ColorTargetState, 1> targets{{{.format = bgl::rhi::Format::RGBA8Unorm}}};
+    auto pipeRes{dev.CreateRenderPipeline({
+        .label = "GoldenPipe",
+        .layout = layoutRes->Get(),
+        .vertexShader = shaderRes->Get(),
+        .vertexEntry = "vs_main",
+        .fragmentShader = shaderRes->Get(),
+        .fragmentEntry = "fs_main",
+        .colorTargets = targets,
+    })};
+    if (!pipeRes) {
+        return std::unexpected(pipeRes.error());
     }
 
-    // Verify non-zero and non-degenerate pixel payload
-    uint64_t frameChecksum = 0;
-    for (uint32_t px : frameBuffer) {
-        frameChecksum = (frameChecksum * 33) ^ px;
+    bgl::rhi::CommandEncoder enc{"GoldenEnc"};
+    const std::array<bgl::rhi::RenderPassColorAttachment, 1> colorAtt{{
+        {.view = viewRes->Get(),
+         .loadOp = bgl::rhi::LoadOp::Clear,
+         .storeOp = bgl::rhi::StoreOp::Store,
+         .clearValue = {0.0f, 0.0f, 1.0f, 1.0f}},
+    }};
+    {
+        auto rp{enc.BeginRenderPass({.label = "GoldenPass", .colorAttachments = colorAtt})};
+        rp.SetPipeline(pipeRes->Get());
+        rp.Draw(3, 1, 0, 0);
     }
-    EXPECT_NE(frameChecksum, 0u);
-    EXPECT_EQ(frameBuffer.front(), (0xFFu << 24) | (static_cast<uint32_t>(0.9f * 255.0f) << 16));
+    dev.Submit(enc);
+    dev.WaitIdle();
 
-    // Deterministic golden verification against precomputed reference hash
-    constexpr uint64_t kExpectedChecksum = 0xabff3006d207d800ULL;
-    EXPECT_EQ(frameChecksum, kExpectedChecksum);
+    return bgl::tests::ReadbackTextureRGBA8(dev, texRes->Get(), kWidth, kHeight);
 }
 
-TEST(GoldenImageTest, Fnv1aDeterministicContentHashing) {
-    const std::vector<uint8_t> sampleData = {0x89, 'P',  'N',  'G',  0x0D, 0x0A, 0x1A, 0x0A,
-                                             0x00, 0x00, 0x00, 0x0D, 'I',  'H',  'D',  'R'};
-    uint64_t h1 = scene::Fnv1a64(sampleData);
-    uint64_t h2 = scene::Fnv1a64(sampleData);
-    EXPECT_EQ(h1, h2);
-    EXPECT_NE(h1, 0u);
+TEST(GoldenImageTest, WebGpuGoldenTriangleReadback) {
+    auto pixelsRes{RenderGoldenTriangle(bgl::rhi::BackendType::WebGpu)};
+    ASSERT_TRUE(pixelsRes.has_value()) << pixelsRes.error();
+    const auto& px{*pixelsRes};
+    ASSERT_EQ(px.size(), kWidth * kHeight * 4u);
+
+    // Corner (0, 0) must be clear blue (0, 0, 255, 255)
+    EXPECT_EQ(px[0], 0);
+    EXPECT_EQ(px[1], 0);
+    EXPECT_EQ(px[2], 255);
+    EXPECT_EQ(px[3], 255);
+
+    // Center (32, 32) must be inside the red triangle (255, 0, 0, 255)
+    const size_t centerOff{(32u * kWidth + 32u) * 4u};
+    EXPECT_EQ(px[centerOff + 0], 255);
+    EXPECT_EQ(px[centerOff + 1], 0);
+    EXPECT_EQ(px[centerOff + 2], 0);
+    EXPECT_EQ(px[centerOff + 3], 255);
 }
 
-TEST(GoldenImageTest, SceneNodeGetPrimitivesReturnsSharedMeshPrimitives) {
-    scene::AssetManager assetMgr;
-    scene::FastGltfLoader loader(assetMgr);
+TEST(GoldenImageTest, WebGpuVsVulkanRenderParity) {
+    auto wgpuRes{RenderGoldenTriangle(bgl::rhi::BackendType::WebGpu)};
+    ASSERT_TRUE(wgpuRes.has_value()) << wgpuRes.error();
 
-    auto sceneRes = loader.LoadFromFile(FindToyCarAsset());
-    ASSERT_TRUE(sceneRes.has_value()) << "ToyCar.glb should load successfully";
-    auto scene = *sceneRes;
-    ASSERT_NE(scene, nullptr);
-
-    size_t nodePrimitivesCount = 0;
-    for (const auto& node : scene->allNodes) {
-        if (!node)
-            continue;
-        auto prims = node->GetPrimitives();
-        nodePrimitivesCount += prims.size();
-        for (const auto& prim : prims) {
-            EXPECT_GT(prim.vertices.size(), 0u);
-            EXPECT_LE(prim.boundingBox.minBound.x, prim.boundingBox.maxBound.x);
-        }
+    auto vkRes{RenderGoldenTriangle(bgl::rhi::BackendType::Vulkan)};
+    if (!vkRes) {
+        GTEST_SKIP() << "Vulkan backend unavailable in this environment: " << vkRes.error();
     }
-    EXPECT_GT(nodePrimitivesCount, 0u);
+
+    const auto metrics{bgl::tests::ComputeMaeAndPsnr(*wgpuRes, *vkRes)};
+    EXPECT_LE(metrics.mae, 3.0);
+    EXPECT_GE(metrics.psnrDb, 38.0);
 }
+
+} // namespace

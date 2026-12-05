@@ -47,6 +47,10 @@ public:
         return backend_ ? backend_->GetAdapterName() : std::string_view{"Uninitialized"};
     }
     [[nodiscard]] const DeviceCapabilities& Capabilities() const noexcept;
+    [[nodiscard]] bool IsDeviceLost() const noexcept { return backend_ ? backend_->IsDeviceLost() : false; }
+    [[nodiscard]] uint64_t GetUncapturedErrorCount() const noexcept {
+        return backend_ ? backend_->GetUncapturedErrorCount() : 0;
+    }
 
     // =========================================================================
     // RAII Resource Creation

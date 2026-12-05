@@ -36,7 +36,8 @@ core::Result<BufferHandle> WebGpuBackend::CreateBuffer(const BufferDesc& desc) {
         }
         wgpuBufferUnmap(buf.Get());
     }
-    return buffers_.Insert(BufferRecord{.buffer = std::move(buf), .size = alignedSize});
+    return buffers_.Insert(
+        BufferRecord{.buffer = std::move(buf), .size = rawSize, .gpuSize = alignedSize, .usage = desc.usage});
 }
 
 core::Result<TextureHandle> WebGpuBackend::CreateTexture(const TextureDesc& desc) {
@@ -147,25 +148,10 @@ core::Result<ShaderHandle> WebGpuBackend::CreateShader(const ShaderDesc& desc) {
     WgpuShaderModule mod{wgpuDeviceCreateShaderModule(device_.Get(), &smDesc)};
 
     if (desc.validate) {
-        auto* holder{new std::shared_ptr<PopScopeState>(popState)};
-        WGPUPopErrorScopeCallbackInfo popInfo{};
-        popInfo.mode = WGPUCallbackMode_AllowProcessEvents;
-        popInfo.userdata1 = holder;
-        popInfo.callback = [](WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView msg, void* ud1,
-                              void*) {
-            std::unique_ptr<std::shared_ptr<PopScopeState>> owned{static_cast<std::shared_ptr<PopScopeState>*>(ud1)};
-            const auto& st{*owned};
-            if (status == WGPUPopErrorScopeStatus_Success && type != WGPUErrorType_NoError) {
-                st->errorType = type;
-                st->message.assign(FromWgpuStr(msg));
-            }
-            st->done.store(true, std::memory_order_release);
-        };
-        wgpuDevicePopErrorScope(device_.Get(), popInfo);
-        wgpuDevicePoll(device_.Get(), WGPU_TRUE, nullptr);
-        if (popState->done.load(std::memory_order_acquire) && popState->errorType != WGPUErrorType_NoError) {
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        if (!scopeRes.ok) {
             return std::unexpected(
-                std::format("WGSL/SPIR-V validation error in '{}': {}", desc.label, popState->message));
+                std::format("WGSL/SPIR-V validation error in '{}': {}", desc.label, scopeRes.message));
         }
     }
 
@@ -188,28 +174,120 @@ core::Result<QuerySetHandle> WebGpuBackend::CreateQuerySet(const QuerySetDesc& d
     return querySets_.Insert(std::move(qs));
 }
 
+ScopedErrorResult PopValidationScopeBlocking(WGPUDevice device, uint32_t maxPolls) {
+    struct PopScopeState {
+        std::atomic<bool> done{false};
+        WGPUErrorType errorType{WGPUErrorType_NoError};
+        std::string message{};
+    };
+    auto state{std::make_shared<PopScopeState>()};
+    auto* holder{new std::shared_ptr<PopScopeState>(state)};
+    WGPUPopErrorScopeCallbackInfo popInfo{};
+    popInfo.mode = WGPUCallbackMode_AllowProcessEvents;
+    popInfo.userdata1 = holder;
+    popInfo.callback = [](WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView msg, void* ud1, void*) {
+        std::unique_ptr<std::shared_ptr<PopScopeState>> owned{static_cast<std::shared_ptr<PopScopeState>*>(ud1)};
+        const auto& st{*owned};
+        if (status == WGPUPopErrorScopeStatus_Success && type != WGPUErrorType_NoError) {
+            st->errorType = type;
+            st->message.assign(FromWgpuStr(msg));
+        }
+        st->done.store(true, std::memory_order_release);
+    };
+    wgpuDevicePopErrorScope(device, popInfo);
+    for (uint32_t i{0}; !state->done.load(std::memory_order_acquire) && i < maxPolls; ++i) {
+        wgpuDevicePoll(device, WGPU_TRUE, nullptr);
+    }
+    if (!state->done.load(std::memory_order_acquire)) {
+        return {.ok = false, .message = "PopErrorScope timed out"};
+    }
+    if (state->errorType != WGPUErrorType_NoError) {
+        return {.ok = false, .message = state->message};
+    }
+    return {.ok = true, .message = {}};
+}
+
 void WebGpuBackend::WriteBuffer(BufferHandle dst, uint64_t offset, std::span<const std::byte> data) noexcept {
     const auto* rec{buffers_.Get(dst)};
-    if (!rec || !rec->buffer || data.empty() || !queue_ || offset >= rec->size) {
+    if (!rec || !rec->buffer || data.empty() || !queue_) {
         return;
     }
-    const uint64_t writable{std::min<uint64_t>(data.size(), rec->size - offset)};
-    const uint64_t alignedLen{writable & ~uint64_t{3}};
+    if ((offset % 4ull) != 0ull) {
+        BGL_LOG_ERROR("WebGpuBackend::WriteBuffer rejected unaligned offset={} (size={})", offset, data.size());
+        return;
+    }
+    if (offset + data.size() > rec->size) {
+        BGL_LOG_ERROR("WebGpuBackend::WriteBuffer out-of-bounds: offset={} + size={} > bufferSize={}", offset,
+                      data.size(), rec->size);
+        return;
+    }
+    const uint64_t alignedLen{data.size() & ~uint64_t{3}};
     if (alignedLen > 0) {
         wgpuQueueWriteBuffer(queue_.Get(), rec->buffer.Get(), offset, data.data(), alignedLen);
     }
-    const size_t tail{static_cast<size_t>(writable - alignedLen)};
-    if (tail > 0 && alignedLen + 4ull <= rec->size - offset) {
+    const size_t tail{static_cast<size_t>(data.size() - alignedLen)};
+    if (tail > 0) {
+        if (offset + data.size() != rec->size || offset + alignedLen + 4ull > rec->gpuSize) {
+            BGL_LOG_ERROR("WebGpuBackend::WriteBuffer rejected unaligned mid-buffer tail (offset={}, size={}, buf={})",
+                          offset, data.size(), rec->size);
+            return;
+        }
         std::array<std::byte, 4> pad{};
         std::memcpy(pad.data(), data.data() + alignedLen, tail);
         wgpuQueueWriteBuffer(queue_.Get(), rec->buffer.Get(), offset + alignedLen, pad.data(), 4ull);
     }
 }
 
+namespace {
+
+struct BlockInfo {
+    uint32_t width{1};
+    uint32_t height{1};
+    uint32_t bytes{4};
+};
+
+[[nodiscard]] constexpr BlockInfo GetFormatBlockInfo(Format fmt) noexcept {
+    switch (fmt) {
+    case Format::R8Unorm:
+        return {1, 1, 1};
+    case Format::RG8Unorm:
+    case Format::R16Float:
+        return {1, 1, 2};
+    case Format::RGBA8Unorm:
+    case Format::RGBA8UnormSrgb:
+    case Format::BGRA8Unorm:
+    case Format::BGRA8UnormSrgb:
+    case Format::RG16Float:
+    case Format::R32Float:
+    case Format::R32Uint:
+        return {1, 1, 4};
+    case Format::RGBA16Float:
+    case Format::RG32Float:
+        return {1, 1, 8};
+    case Format::RGBA32Float:
+        return {1, 1, 16};
+    case Format::BC7RGBAUnorm:
+    case Format::BC7RGBAUnormSrgb:
+    case Format::ASTC4x4Unorm:
+    case Format::ASTC4x4UnormSrgb:
+    case Format::ETC2RGBA8Unorm:
+    case Format::ETC2RGBA8UnormSrgb:
+        return {4, 4, 16};
+    default:
+        return {1, 1, 4};
+    }
+}
+
+} // namespace
+
 void WebGpuBackend::WriteTexture(const TextureWriteInfo& dst, std::span<const std::byte> data,
                                  const TextureDataLayout& layout, const Extent3D& writeSize) noexcept {
     const auto* rec{textures_.Get(dst.texture)};
-    if (!rec || !rec->texture || data.empty() || !queue_) {
+    if (!rec || !rec->texture || data.empty() || !queue_ || writeSize.width == 0 || writeSize.height == 0 ||
+        writeSize.depthOrArrayLayers == 0) {
+        return;
+    }
+    if (layout.offset >= data.size()) {
         return;
     }
     WGPUTexelCopyTextureInfo dstInfo{WGPU_TEXEL_COPY_TEXTURE_INFO_INIT};
@@ -218,30 +296,75 @@ void WebGpuBackend::WriteTexture(const TextureWriteInfo& dst, std::span<const st
     dstInfo.origin = WGPUOrigin3D{dst.origin.x, dst.origin.y, dst.origin.z};
     dstInfo.aspect = ToWgpuAspect(dst.aspect);
 
-    WGPUTexelCopyBufferLayout bufLayout{WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT};
-    bufLayout.offset = layout.offset;
-    bufLayout.bytesPerRow = layout.bytesPerRow;
-    bufLayout.rowsPerImage = layout.rowsPerImage;
+    const BlockInfo blk{GetFormatBlockInfo(rec->format)};
+    const uint32_t rowBlocks{(writeSize.height + blk.height - 1u) / blk.height};
+    const uint32_t minRowBytes{((writeSize.width + blk.width - 1u) / blk.width) * blk.bytes};
+    const uint32_t srcRowBytes{(layout.bytesPerRow > 0u) ? layout.bytesPerRow : minRowBytes};
+    const uint32_t srcRowsPerImage{(layout.rowsPerImage > 0u) ? layout.rowsPerImage : rowBlocks};
 
     const WGPUExtent3D extent{writeSize.width, writeSize.height, writeSize.depthOrArrayLayers};
-    wgpuQueueWriteTexture(queue_.Get(), &dstInfo, data.data(), data.size(), &bufLayout, &extent);
+    if ((srcRowBytes % 256u) == 0u) {
+        WGPUTexelCopyBufferLayout bufLayout{WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT};
+        bufLayout.offset = layout.offset;
+        bufLayout.bytesPerRow = srcRowBytes;
+        bufLayout.rowsPerImage = srcRowsPerImage;
+        wgpuQueueWriteTexture(queue_.Get(), &dstInfo, data.data(), data.size(), &bufLayout, &extent);
+        return;
+    }
+
+    const uint32_t dstRowBytes{(srcRowBytes + 255u) & ~uint32_t{255}};
+    const uint32_t slices{writeSize.depthOrArrayLayers};
+    const size_t totalDstBytes{static_cast<size_t>(dstRowBytes) * srcRowsPerImage * slices};
+    std::vector<std::byte> staged(totalDstBytes, std::byte{0});
+
+    const std::byte* srcBase{data.data() + layout.offset};
+    const size_t availBytes{data.size() - static_cast<size_t>(layout.offset)};
+    for (uint32_t z{0}; z < slices; ++z) {
+        for (uint32_t y{0}; y < rowBlocks; ++y) {
+            const size_t srcOff{(static_cast<size_t>(z) * srcRowsPerImage + y) * srcRowBytes};
+            if (srcOff + minRowBytes > availBytes) {
+                break;
+            }
+            const size_t dstOff{(static_cast<size_t>(z) * srcRowsPerImage + y) * dstRowBytes};
+            std::memcpy(staged.data() + dstOff, srcBase + srcOff, minRowBytes);
+        }
+    }
+
+    WGPUTexelCopyBufferLayout bufLayout{WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT};
+    bufLayout.offset = 0;
+    bufLayout.bytesPerRow = dstRowBytes;
+    bufLayout.rowsPerImage = srcRowsPerImage;
+    wgpuQueueWriteTexture(queue_.Get(), &dstInfo, staged.data(), staged.size(), &bufLayout, &extent);
 }
 
 void WebGpuBackend::MapReadAsync(BufferHandle buffer, uint64_t offset, uint64_t size, ReadbackCallback callback) {
     auto* rec{buffers_.Get(buffer)};
-    if (!rec || !rec->buffer || offset >= rec->size) {
+    if (!rec || !rec->buffer || offset >= rec->size || !HasFlag(rec->usage, BufferUsage::MapRead)) {
         if (callback) {
             callback(false, {});
         }
         return;
     }
     const uint64_t readSize{(size == kWholeSize) ? (rec->size - offset) : std::min(size, rec->size - offset)};
+    if (readSize == 0 || (offset % 8ull) != 0ull || (readSize % 4ull) != 0ull) {
+        BGL_LOG_ERROR("WebGpuBackend::MapReadAsync invalid alignment/size (offset={}, readSize={})", offset, readSize);
+        if (callback) {
+            callback(false, {});
+        }
+        return;
+    }
     struct AsyncCtx {
         WGPUBuffer buf{nullptr};
         uint64_t offset{0};
         uint64_t size{0};
         ReadbackCallback cb{};
+        ~AsyncCtx() {
+            if (buf) {
+                wgpuBufferRelease(buf);
+            }
+        }
     };
+    wgpuBufferAddRef(rec->buffer.Get());
     auto* ctx{new AsyncCtx{.buf = rec->buffer.Get(), .offset = offset, .size = readSize, .cb = std::move(callback)}};
 
     WGPUBufferMapCallbackInfo cbInfo{};

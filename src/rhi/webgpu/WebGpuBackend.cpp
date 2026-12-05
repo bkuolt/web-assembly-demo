@@ -13,7 +13,7 @@ namespace bgl::rhi::wgpu_backend {
 
 namespace {
 
-[[nodiscard]] WGPUPresentMode SelectPresentMode(WGPUSurface surface, WGPUAdapter adapter) noexcept {
+[[nodiscard]] WGPUPresentMode SelectPresentMode(WGPUSurface surface, WGPUAdapter adapter, bool vsync) noexcept {
     WGPUPresentMode chosen{WGPUPresentMode_Fifo};
     if (!surface || !adapter) {
         return chosen;
@@ -21,13 +21,29 @@ namespace {
     WGPUSurfaceCapabilities caps{WGPU_SURFACE_CAPABILITIES_INIT};
     wgpuSurfaceGetCapabilities(surface, adapter, &caps);
     if (caps.presentModeCount > 0 && caps.presentModes != nullptr) {
-        for (size_t i{0}; i < caps.presentModeCount; ++i) {
-            if (caps.presentModes[i] == WGPUPresentMode_Immediate) {
-                chosen = WGPUPresentMode_Immediate;
-                break;
+        auto hasMode{[&](WGPUPresentMode m) {
+            for (size_t i{0}; i < caps.presentModeCount; ++i) {
+                if (caps.presentModes[i] == m) {
+                    return true;
+                }
             }
-            if (caps.presentModes[i] == WGPUPresentMode_Mailbox) {
+            return false;
+        }};
+        if (vsync) {
+            if (hasMode(WGPUPresentMode_Fifo)) {
+                chosen = WGPUPresentMode_Fifo;
+            } else if (hasMode(WGPUPresentMode_FifoRelaxed)) {
+                chosen = WGPUPresentMode_FifoRelaxed;
+            } else if (hasMode(WGPUPresentMode_Mailbox)) {
                 chosen = WGPUPresentMode_Mailbox;
+            }
+        } else {
+            if (hasMode(WGPUPresentMode_Mailbox)) {
+                chosen = WGPUPresentMode_Mailbox;
+            } else if (hasMode(WGPUPresentMode_Immediate)) {
+                chosen = WGPUPresentMode_Immediate;
+            } else if (hasMode(WGPUPresentMode_Fifo)) {
+                chosen = WGPUPresentMode_Fifo;
             }
         }
     }
@@ -166,8 +182,30 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     WGPUNativeLimits requiredNativeLimits{WGPU_NATIVE_LIMITS_INIT};
 
     if (wgpuAdapterGetLimits(adapter_.Get(), &supportedLimits) == WGPUStatus_Success) {
+        if (supportedLimits.maxTextureDimension2D != WGPU_LIMIT_U32_UNDEFINED &&
+            supportedLimits.maxTextureDimension2D >= 2048u) {
+            requiredLimits.maxTextureDimension2D = std::min(supportedLimits.maxTextureDimension2D, 8192u);
+            caps_.maxTextureDimension2D = requiredLimits.maxTextureDimension2D;
+        }
+        if (supportedLimits.maxComputeInvocationsPerWorkgroup != WGPU_LIMIT_U32_UNDEFINED &&
+            supportedLimits.maxComputeInvocationsPerWorkgroup >= 256u) {
+            requiredLimits.maxComputeInvocationsPerWorkgroup =
+                std::min(supportedLimits.maxComputeInvocationsPerWorkgroup, 1024u);
+            caps_.maxComputeInvocationsPerWorkgroup = requiredLimits.maxComputeInvocationsPerWorkgroup;
+        }
+        if (supportedLimits.maxComputeWorkgroupSizeX != WGPU_LIMIT_U32_UNDEFINED &&
+            supportedLimits.maxComputeWorkgroupSizeX >= 256u) {
+            requiredLimits.maxComputeWorkgroupSizeX = std::min(supportedLimits.maxComputeWorkgroupSizeX, 1024u);
+            caps_.maxComputeWorkgroupSizeX = requiredLimits.maxComputeWorkgroupSizeX;
+        }
         if (supportedLimits.maxBindGroups >= 4u) {
-            requiredLimits.maxBindGroups = 4u;
+            requiredLimits.maxBindGroups = std::min(supportedLimits.maxBindGroups, 8u);
+            caps_.maxBindGroups = requiredLimits.maxBindGroups;
+        }
+        if (supportedLimits.maxColorAttachments != WGPU_LIMIT_U32_UNDEFINED &&
+            supportedLimits.maxColorAttachments >= 4u) {
+            requiredLimits.maxColorAttachments = std::min(supportedLimits.maxColorAttachments, 8u);
+            caps_.maxColorAttachments = requiredLimits.maxColorAttachments;
         }
         if (supportedLimits.maxDynamicUniformBuffersPerPipelineLayout >= 2u) {
             requiredLimits.maxDynamicUniformBuffersPerPipelineLayout = 2u;
@@ -188,9 +226,15 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
         if (supportedLimits.maxBufferSize >= (256ull * 1024ull * 1024ull)) {
             requiredLimits.maxBufferSize =
                 std::min<uint64_t>(supportedLimits.maxBufferSize, 512ull * 1024ull * 1024ull);
+            caps_.maxBufferSize = requiredLimits.maxBufferSize;
         }
         if (supportedLimits.minUniformBufferOffsetAlignment <= 256u) {
             requiredLimits.minUniformBufferOffsetAlignment = 256u;
+            caps_.minUniformBufferOffsetAlignment = supportedLimits.minUniformBufferOffsetAlignment;
+        }
+        if (supportedLimits.minStorageBufferOffsetAlignment != WGPU_LIMIT_U32_UNDEFINED &&
+            supportedLimits.minStorageBufferOffsetAlignment <= 256u) {
+            caps_.minStorageBufferOffsetAlignment = supportedLimits.minStorageBufferOffsetAlignment;
         }
 
         if (hasBindlessBase &&
@@ -209,18 +253,29 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     }
     caps_.supportsDesktopRayTracing = (caps_.maxStorageBuffersPerShaderStage >= 7u);
 
+    vsync_ = config.vsync;
+    enableSurfaceCopySrc_ = config.enableSurfaceCopySrc;
+
     WGPUDeviceDescriptor devDesc{WGPU_DEVICE_DESCRIPTOR_INIT};
     devDesc.label = ToWgpuStr("BglRhiWebGpuDevice");
     devDesc.requiredFeatureCount = requestedFeatures.size();
     devDesc.requiredFeatures = requestedFeatures.empty() ? nullptr : requestedFeatures.data();
     devDesc.requiredLimits = &requiredLimits;
     devDesc.deviceLostCallbackInfo.mode = WGPUCallbackMode_AllowProcessEvents;
+    devDesc.deviceLostCallbackInfo.userdata1 = health_.get();
     devDesc.deviceLostCallbackInfo.callback = [](WGPUDevice const*, WGPUDeviceLostReason reason, WGPUStringView msg,
-                                                 void*, void*) {
+                                                 void* ud1, void*) {
+        if (reason != WGPUDeviceLostReason_Destroyed && ud1 != nullptr) {
+            static_cast<BackendHealth*>(ud1)->deviceLost.store(true, std::memory_order_release);
+        }
         BGL_LOG_ERROR("WebGPU device lost (reason={}): {}", static_cast<int>(reason), FromWgpuStr(msg, "none"));
     };
-    devDesc.uncapturedErrorCallbackInfo.callback = [](WGPUDevice const*, WGPUErrorType type, WGPUStringView msg, void*,
-                                                      void*) {
+    devDesc.uncapturedErrorCallbackInfo.userdata1 = health_.get();
+    devDesc.uncapturedErrorCallbackInfo.callback = [](WGPUDevice const*, WGPUErrorType type, WGPUStringView msg,
+                                                      void* ud1, void*) {
+        if (ud1 != nullptr) {
+            static_cast<BackendHealth*>(ud1)->uncapturedErrors.fetch_add(1, std::memory_order_relaxed);
+        }
         BGL_LOG_ERROR("WebGPU uncaptured error (type={}): {}", static_cast<int>(type), FromWgpuStr(msg, "unknown"));
     };
 
@@ -259,7 +314,28 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
         WGPUSurfaceCapabilities surfCaps{WGPU_SURFACE_CAPABILITIES_INIT};
         wgpuSurfaceGetCapabilities(surface_.Get(), adapter_.Get(), &surfCaps);
         if (surfCaps.formatCount > 0 && surfCaps.formats != nullptr) {
+            auto hasFmt{[&](WGPUTextureFormat f) {
+                for (size_t i{0}; i < surfCaps.formatCount; ++i) {
+                    if (surfCaps.formats[i] == f) {
+                        return true;
+                    }
+                }
+                return false;
+            }};
             wgpuSurfaceFormat_ = surfCaps.formats[0];
+            if (config.preferSrgbSurface) {
+                if (hasFmt(WGPUTextureFormat_BGRA8UnormSrgb)) {
+                    wgpuSurfaceFormat_ = WGPUTextureFormat_BGRA8UnormSrgb;
+                } else if (hasFmt(WGPUTextureFormat_RGBA8UnormSrgb)) {
+                    wgpuSurfaceFormat_ = WGPUTextureFormat_RGBA8UnormSrgb;
+                }
+            } else {
+                if (hasFmt(WGPUTextureFormat_BGRA8Unorm)) {
+                    wgpuSurfaceFormat_ = WGPUTextureFormat_BGRA8Unorm;
+                } else if (hasFmt(WGPUTextureFormat_RGBA8Unorm)) {
+                    wgpuSurfaceFormat_ = WGPUTextureFormat_RGBA8Unorm;
+                }
+            }
             caps_.preferredSurfaceFormat = FromWgpuFormat(wgpuSurfaceFormat_);
         }
         wgpuSurfaceCapabilitiesFreeMembers(surfCaps);
@@ -292,15 +368,25 @@ void WebGpuBackend::ConfigureSurface() {
     if (!surface_ || !adapter_ || !device_) {
         return;
     }
+    WGPUTextureUsage usage{WGPUTextureUsage_RenderAttachment};
+    if (enableSurfaceCopySrc_) {
+        WGPUSurfaceCapabilities surfCaps{WGPU_SURFACE_CAPABILITIES_INIT};
+        wgpuSurfaceGetCapabilities(surface_.Get(), adapter_.Get(), &surfCaps);
+        if ((surfCaps.usages & WGPUTextureUsage_CopySrc) != 0) {
+            usage |= WGPUTextureUsage_CopySrc;
+        }
+        wgpuSurfaceCapabilitiesFreeMembers(surfCaps);
+    }
     WGPUSurfaceConfiguration cfg{};
     cfg.device = device_.Get();
     cfg.format = wgpuSurfaceFormat_;
-    cfg.usage = WGPUTextureUsage_RenderAttachment;
+    cfg.usage = usage;
     cfg.width = width_;
     cfg.height = height_;
-    cfg.presentMode = SelectPresentMode(surface_.Get(), adapter_.Get());
+    cfg.presentMode = SelectPresentMode(surface_.Get(), adapter_.Get(), vsync_);
     cfg.alphaMode = WGPUCompositeAlphaMode_Auto;
     wgpuSurfaceConfigure(surface_.Get(), &cfg);
+    surfaceNeedsReconfigure_ = false;
 }
 
 void WebGpuBackend::ResizeSurface(uint32_t width, uint32_t height) {
@@ -318,15 +404,20 @@ TextureViewHandle WebGpuBackend::AcquireNextSurfaceView() {
     }
     DiscardActiveSurfaceView();
 
+    if (surfaceNeedsReconfigure_) {
+        ConfigureSurface();
+    }
     wgpuSurfaceGetCurrentTexture(surface_.Get(), &activeSurfaceTexture_);
     if (activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_Timeout ||
-        activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_Outdated) {
+        activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_Outdated ||
+        activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_Lost) {
         DiscardActiveSurfaceView();
         ConfigureSurface();
-        return TextureViewHandle{};
+        wgpuSurfaceGetCurrentTexture(surface_.Get(), &activeSurfaceTexture_);
     }
-    if (activeSurfaceTexture_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal &&
-        activeSurfaceTexture_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal) {
+    if (activeSurfaceTexture_.status == WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal) {
+        surfaceNeedsReconfigure_ = true;
+    } else if (activeSurfaceTexture_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal) {
         DiscardActiveSurfaceView();
         return TextureViewHandle{};
     }

@@ -539,12 +539,20 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& vi
             return !a.isTransparent;
         }
         if (!a.isTransparent) {
-            if (a.materialIndex != b.materialIndex && std::abs(a.distance - b.distance) < 0.2f) {
+            const int32_t bucketA{static_cast<int32_t>(std::floor(a.distance * 5.0f))};
+            const int32_t bucketB{static_cast<int32_t>(std::floor(b.distance * 5.0f))};
+            if (bucketA != bucketB) {
+                return bucketA < bucketB;
+            }
+            if (a.materialIndex != b.materialIndex) {
                 return a.materialIndex < b.materialIndex;
             }
             return a.distance < b.distance;
         }
-        return a.distance > b.distance;
+        if (a.distance != b.distance) {
+            return a.distance > b.distance;
+        }
+        return a.materialIndex < b.materialIndex;
     });
 
     auto firstTransIt =

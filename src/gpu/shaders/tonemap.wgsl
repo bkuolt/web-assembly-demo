@@ -353,14 +353,16 @@ fn fs_tonemap(in : VsOut) -> @location(0) vec4<f32> {
         mapped *= vign;
     }
 
-    // Animated triangular-PDF film grain + 8-bit dither
+    // Animated triangular-PDF film grain + 8-bit dither in sRGB space for parity across Unorm/UnormSrgb surfaces
     let noiseT = fract(fxUbo.screenParams.z * 11.73);
     let n1 = interleavedNoise(in.pos.xy + vec2<f32>(noiseT * 137.0, noiseT * 293.0));
     let n2 = interleavedNoise(in.pos.xy + vec2<f32>(noiseT * 71.0, noiseT * 419.0));
     let triNoise = (n1 + n2) - 1.0;
     let grainScale = (1.0 / 255.0) * 0.85 + fxUbo.gradingParams.w * 0.032;
-    mapped = clamp(mapped + vec3<f32>(triNoise * grainScale), vec3<f32>(0.0), vec3<f32>(1.0));
-
-    let outColor = select(linearToSrgb(mapped), mapped, ubo.isSrgbSurface == 1u);
+    let srgbDithered = clamp(linearToSrgb(clamp(mapped, vec3<f32>(0.0), vec3<f32>(1.0))) + vec3<f32>(triNoise * grainScale),
+                             vec3<f32>(0.0), vec3<f32>(1.0));
+    let linBack = select(srgbDithered / 12.92, pow((srgbDithered + 0.055) / 1.055, vec3<f32>(2.4)),
+                         srgbDithered > vec3<f32>(0.04045));
+    let outColor = select(srgbDithered, linBack, ubo.isSrgbSurface == 1u);
     return vec4<f32>(outColor, 1.0);
 }

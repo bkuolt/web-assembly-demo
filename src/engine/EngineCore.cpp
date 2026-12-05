@@ -25,7 +25,9 @@ namespace bgl::engine {
 
 EngineCore::EngineCore() = default;
 
-EngineCore::~EngineCore() = default;
+EngineCore::~EngineCore() {
+    Shutdown();
+}
 
 core::Result<void> EngineCore::Initialize(const EngineCoreConfig& config) {
     const uint32_t width{config.width};
