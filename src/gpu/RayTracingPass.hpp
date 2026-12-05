@@ -79,7 +79,7 @@ struct RtConfig {
 
 /**
  * @struct RtPassStats
- * @brief Telemetry metrics exposed to `DebugOverlay` and Studio UI.
+ * @brief Telemetry metrics exposed to the HUD panel and Studio UI.
  */
 struct RtPassStats {
     bool active{false};            ///< True when RT pass is initialized, enabled, and has valid BVH scene data.
