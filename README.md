@@ -314,8 +314,8 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   │   └── Entity*.hpp/.cpp           # bgl::Entity handle & scene-graph operations
 │   └── wasm/
 │       ├── WasmAllocator.hpp          # Freestanding 16B-aligned free-list heap over imported linear memory
-│       ├── WasmGltfScanner.hpp        # Zero-libc GLB v2 & glTF JSON header/array counter
-│       └── wasm_bridge.cpp            # Freestanding C++23 Emscripten C-ABI bridge (`bgl_engine.wasm`, 63 exports)
+│       ├── WasmGltfScanner.hpp        # Zero-libc GLB v2 & glTF JSON header/array/bounds parser
+│       └── wasm_bridge.cpp            # Freestanding C++23 Emscripten C-ABI bridge (`bgl_engine.wasm`, 64 exports)
 ├── include/bgl/                       # Public SDK headers (#include <bgl/bgl.hpp>)
 │   ├── bgl.hpp                        # Umbrella header
 │   ├── App.hpp / Engine.hpp           # Application lifecycle & engine facade
@@ -720,7 +720,7 @@ The repository includes **373 C++ GoogleTests across 52 suites**, a static modul
 
 See [**CHANGELOG.md**](CHANGELOG.md) for version notes from `v0.6.0` through **`v1.4.1`**:
 
-- **[1.4.1](CHANGELOG.md#141---2026-12-06)**: WebGPU & Vulkan RHI hardening (`WriteBuffer` tail safety, 256B `WriteTexture` pitch staging, ref-counted `MapReadAsync`, validation-gated error scopes, `DepthClipControl`), unified `SceneTraversal.hpp` with zero `const_cast` in `src/gpu/`, batched GPU mipchains, dynamic-offset `AabbRenderer`, refactored modular WASM/WebGPU port (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`, `build_wasm.sh`, `scene_tools.js`, `controls.js`, 63 exports, procedural skybox pass, XZ quadtree wireframe, Fly navigation, 3D ray-AABB picking, live AO/SSAO/Bloom/Flare/Reflection/Shadow/Mipmap toggles), and **373 C++ GoogleTests across 52 suites + 83 Web unit tests**.
+- **[1.4.1](CHANGELOG.md#141---2026-12-06)**: WebGPU & Vulkan RHI hardening (`WriteBuffer` tail safety, 256B `WriteTexture` pitch staging, ref-counted `MapReadAsync`, validation-gated error scopes, `DepthClipControl`), `bgl::rhi` WebGPU backend ported to `--use-port=emdawnwebgpu`, unified `SceneTraversal.hpp` with zero `const_cast` in `src/gpu/`, batched GPU mipchains, dynamic-offset `AabbRenderer`, refactored modular WASM/WebGPU port (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`, `build_wasm.sh`, `scene_tools.js`, `controls.js`, 64 exports with real C++ VEC3 bounds/ray-AABB picking, 2048 directional 3x3 PCF shadow pass, 6-face mipmapped cubemap IBL, procedural skybox pass, XZ quadtree wireframe, occlusion culling, Fly navigation), and **373 C++ GoogleTests across 52 suites + 83 Web unit tests**.
 - **[1.4.0](CHANGELOG.md#140---2026-12-05)**: Retained-mode 2D SDF UI tree (`UiContext` / generational `UiWidget` handles and persistent `bgl::gui::Widget` SDK across `apps/viewer/`, `samples/`, and tests), rebuilt hardened `web/dist/bgl_engine.wasm` (`8,948 bytes`, `54` exports), extended RHI `clang-tidy` CI coverage, polished English documentation, and **342 C++ GoogleTests across 46 suites + 80 Web unit tests**.
 
 - **[1.3.0](CHANGELOG.md#130---2026-11-29)**: Backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`, `libbgl_rhi.so`), runtime-selectable native **Vulkan 1.3** (`vulkan.hpp` + VMA + `StagedBindGroupState`) and modularized **WebGPU** (`wgpu-native`) backends (`--backend auto|vulkan|webgpu`), offline WGSL → SPIR-V compilation + `#embed` `.spv` bundles, buffer-offset hardening, and **348 C++ GoogleTests across 52 suites** (including WebGPU & Vulkan headless validation and Browser E2E).

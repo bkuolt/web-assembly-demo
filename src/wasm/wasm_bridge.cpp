@@ -17,6 +17,7 @@ namespace {
 using bgl::wasm_detail::ByteSpan;
 using bgl::wasm_detail::CountArrayElementsForKey;
 using bgl::wasm_detail::ExtractGltfJsonSlice;
+using bgl::wasm_detail::ExtractSceneVec3Bounds;
 using bgl::wasm_detail::WasmFree;
 using bgl::wasm_detail::WasmMalloc;
 
@@ -54,6 +55,22 @@ inline float FastCos(float x) noexcept {
     return FastSin(x + 1.57079632679489661923f);
 }
 
+inline float FastSqrt(float x) noexcept {
+    if (!IsFiniteF(x) || x <= 0.0f) {
+        return 0.0f;
+    }
+    float guess = x > 1.0f ? x * 0.5f : 1.0f;
+    for (int i = 0; i < 8; ++i) {
+        guess = 0.5f * (guess + x / guess);
+    }
+    return guess;
+}
+
+inline float FastTanHalfFov45() noexcept {
+    // tan(22.5 deg) = sqrt(2) - 1
+    return 0.4142135623730950488f;
+}
+
 struct CameraBookmark {
     float yaw{0.0f};
     float pitch{0.25f};
@@ -78,6 +95,11 @@ struct EngineState {
     int activeCamera{-1};
     int activeAnimation{-1};
     bool animationPlaying{true};
+    bool hasBounds{false};
+    float sceneMin[3]{-0.5f, -0.5f, -0.5f};
+    float sceneMax[3]{0.5f, 0.5f, 0.5f};
+    float sceneCenter[3]{0.0f, 0.0f, 0.0f};
+    float sceneRadius{1.0f};
 
     // Feature toggles (defaults aligned with web/js/core.js BglState)
     bool showBbox{true};
@@ -171,6 +193,33 @@ void bgl_reset_scene() {
     gState.selectedNode = -1;
     gState.activeCamera = -1;
     gState.activeAnimation = -1;
+    gState.hasBounds = false;
+    gState.sceneMin[0] = gState.sceneMin[1] = gState.sceneMin[2] = -0.5f;
+    gState.sceneMax[0] = gState.sceneMax[1] = gState.sceneMax[2] = 0.5f;
+    gState.sceneCenter[0] = gState.sceneCenter[1] = gState.sceneCenter[2] = 0.0f;
+    gState.sceneRadius = 1.0f;
+}
+
+void bgl_set_scene_bounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+    if (!IsFiniteF(minX) || !IsFiniteF(minY) || !IsFiniteF(minZ) || !IsFiniteF(maxX) || !IsFiniteF(maxY) ||
+        !IsFiniteF(maxZ) || minX > maxX || minY > maxY || minZ > maxZ) {
+        return;
+    }
+    gState.sceneMin[0] = minX;
+    gState.sceneMin[1] = minY;
+    gState.sceneMin[2] = minZ;
+    gState.sceneMax[0] = maxX;
+    gState.sceneMax[1] = maxY;
+    gState.sceneMax[2] = maxZ;
+    gState.sceneCenter[0] = 0.5f * (minX + maxX);
+    gState.sceneCenter[1] = 0.5f * (minY + maxY);
+    gState.sceneCenter[2] = 0.5f * (minZ + maxZ);
+    const float dx = maxX - minX;
+    const float dy = maxY - minY;
+    const float dz = maxZ - minZ;
+    const float r = 0.5f * FastSqrt(dx * dx + dy * dy + dz * dz);
+    gState.sceneRadius = r > 0.0001f ? r : 0.0001f;
+    gState.hasBounds = true;
 }
 
 int bgl_load_file_buffer(const char* /*name*/, const uint8_t* data, size_t len) {
@@ -185,6 +234,18 @@ int bgl_load_file_buffer(const char* /*name*/, const uint8_t* data, size_t len) 
     gState.selectedNode = -1;
     gState.activeCamera = -1;
     gState.activeAnimation = gState.animationCount > 0 ? 0 : -1;
+
+    float parsedMin[3]{0.0f, 0.0f, 0.0f};
+    float parsedMax[3]{0.0f, 0.0f, 0.0f};
+    bool hasBounds = false;
+    ExtractSceneVec3Bounds(json, parsedMin, parsedMax, hasBounds);
+    if (hasBounds) {
+        bgl_set_scene_bounds(parsedMin[0], parsedMin[1], parsedMin[2], parsedMax[0], parsedMax[1], parsedMax[2]);
+    } else {
+        gState.hasBounds = false;
+        gState.sceneCenter[0] = gState.sceneCenter[1] = gState.sceneCenter[2] = 0.0f;
+        gState.sceneRadius = 1.0f;
+    }
     return 1;
 }
 
@@ -207,13 +268,61 @@ int bgl_pick_node(float x, float y, float w, float h) {
         h <= 0.0f) {
         return -1;
     }
-    const float nx = (x / w) * 2.0f - 1.0f;
-    const float ny = 1.0f - (y / h) * 2.0f;
-    if (AbsF(nx) <= 0.85f && AbsF(ny) <= 0.85f) {
-        const int idx = gState.selectedNode >= 0 ? gState.selectedNode : 0;
-        return idx < gState.nodeCount ? idx : -1;
+    const float ndcX = (x / w) * 2.0f - 1.0f;
+    const float ndcY = 1.0f - (y / h) * 2.0f;
+    const float cy = FastCos(gState.camYaw);
+    const float sy = FastSin(gState.camYaw);
+    const float cp = FastCos(gState.camPitch);
+    const float sp = FastSin(gState.camPitch);
+
+    const float eye[3]{
+        gState.camTargetX + gState.camDistance * cp * sy,
+        gState.camTargetY + gState.camDistance * sp,
+        gState.camTargetZ + gState.camDistance * cp * cy,
+    };
+    const float fwd[3]{-cp * sy, -sp, -cp * cy};
+    const float right[3]{cy, 0.0f, -sy};
+    const float up[3]{
+        right[1] * fwd[2] - right[2] * fwd[1],
+        right[2] * fwd[0] - right[0] * fwd[2],
+        right[0] * fwd[1] - right[1] * fwd[0],
+    };
+    const float tanHalfFov = FastTanHalfFov45();
+    const float aspect = w / h;
+    float rayDir[3]{
+        fwd[0] + right[0] * (ndcX * aspect * tanHalfFov) + up[0] * (ndcY * tanHalfFov),
+        fwd[1] + right[1] * (ndcX * aspect * tanHalfFov) + up[1] * (ndcY * tanHalfFov),
+        fwd[2] + right[2] * (ndcX * aspect * tanHalfFov) + up[2] * (ndcY * tanHalfFov),
+    };
+    const float len = FastSqrt(rayDir[0] * rayDir[0] + rayDir[1] * rayDir[1] + rayDir[2] * rayDir[2]);
+    if (len < 1e-6f) {
+        return -1;
     }
-    return -1;
+    rayDir[0] /= len;
+    rayDir[1] /= len;
+    rayDir[2] /= len;
+
+    float tMin = 0.0f;
+    float tMax = 1e30f;
+    for (int i = 0; i < 3; ++i) {
+        const float inv = AbsF(rayDir[i]) > 1e-8f ? (1.0f / rayDir[i]) : 1e8f;
+        float t0 = (gState.sceneMin[i] - eye[i]) * inv;
+        float t1 = (gState.sceneMax[i] - eye[i]) * inv;
+        if (t0 > t1) {
+            const float tmp = t0;
+            t0 = t1;
+            t1 = tmp;
+        }
+        if (t0 > tMin)
+            tMin = t0;
+        if (t1 < tMax)
+            tMax = t1;
+        if (tMax < tMin) {
+            return -1;
+        }
+    }
+    const int idx = gState.selectedNode >= 0 ? gState.selectedNode : 0;
+    return idx < gState.nodeCount ? idx : -1;
 }
 
 int bgl_get_camera_count() {
@@ -401,14 +510,19 @@ void bgl_set_debug_view(int mode) {
 }
 
 void bgl_camera_focus_selection() {
-    gState.camDistance = 3.0f;
+    gState.camTargetX = gState.sceneCenter[0];
+    gState.camTargetY = gState.sceneCenter[1];
+    gState.camTargetZ = gState.sceneCenter[2];
+    const float r = gState.sceneRadius > 0.0001f ? gState.sceneRadius : 1.0f;
+    gState.camDistance = r * 1.4f;
 }
 
 void bgl_camera_frame_all() {
-    gState.camTargetX = 0.0f;
-    gState.camTargetY = 0.0f;
-    gState.camTargetZ = 0.0f;
-    gState.camDistance = 5.0f;
+    gState.camTargetX = gState.sceneCenter[0];
+    gState.camTargetY = gState.sceneCenter[1];
+    gState.camTargetZ = gState.sceneCenter[2];
+    const float r = gState.sceneRadius > 0.0001f ? gState.sceneRadius : 1.0f;
+    gState.camDistance = r * 2.2f;
 }
 
 void bgl_camera_set(float yaw, float pitch, float distance, float tx, float ty, float tz) {

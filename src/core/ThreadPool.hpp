@@ -56,6 +56,10 @@ public:
             });
 
         std::future<ReturnType> future = task->get_future();
+        if (workers_.empty()) {
+            (*task)();
+            return future;
+        }
         {
             std::unique_lock<std::mutex> lock(queueMutex_);
             if (stop_.load(std::memory_order_relaxed)) {

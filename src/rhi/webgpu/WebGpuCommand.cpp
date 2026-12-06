@@ -6,7 +6,7 @@
 #include "core/Log.hpp"
 #include "rhi/webgpu/WebGpuCommon.hpp"
 
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
 
 #include <variant>
 
@@ -147,9 +147,16 @@ void WebGpuBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
 }
 
 void WebGpuBackend::Poll(bool wait) noexcept {
+#if defined(BGL_PLATFORM_NATIVE)
     if (device_) {
         wgpuDevicePoll(device_.Get(), wait ? WGPU_TRUE : WGPU_FALSE, nullptr);
     }
+#else
+    (void)wait;
+    if (instance_) {
+        wgpuInstanceProcessEvents(instance_.Get());
+    }
+#endif
 }
 
 void WebGpuBackend::ReplayRenderPass(WGPUCommandEncoder enc, const cmd::RenderPassRecord& rec) {
@@ -350,4 +357,4 @@ void WebGpuBackend::ReplayComputePass(WGPUCommandEncoder enc, const cmd::Compute
 
 } // namespace bgl::rhi::wgpu_backend
 
-#endif // BGL_PLATFORM_NATIVE
+#endif // BGL_PLATFORM_NATIVE || BGL_PLATFORM_WASM

@@ -19,8 +19,13 @@
 
 namespace bgl::rhi {
 
+#if defined(__cpp_lib_move_only_function) && __cpp_lib_move_only_function >= 202110L
 /** @brief Move-only completion callback invoked with mapped buffer bytes on readback completion. */
 using ReadbackCallback = std::move_only_function<void(bool success, std::span<const std::byte> data)>;
+#else
+/** @brief Completion callback invoked with mapped buffer bytes on readback completion. */
+using ReadbackCallback = std::function<void(bool success, std::span<const std::byte> data)>;
+#endif
 
 /**
  * @class IDeviceBackend

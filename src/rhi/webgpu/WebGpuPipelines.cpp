@@ -5,7 +5,7 @@
  */
 #include "rhi/webgpu/WebGpuCommon.hpp"
 
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
 
 #include <format>
 
@@ -13,7 +13,9 @@ namespace bgl::rhi::wgpu_backend {
 
 core::Result<BindGroupLayoutHandle> WebGpuBackend::CreateBindGroupLayout(const BindGroupLayoutDesc& desc) {
     std::vector<WGPUBindGroupLayoutEntry> entries(desc.entries.size());
+#if defined(BGL_PLATFORM_NATIVE)
     std::vector<WGPUBindGroupLayoutEntryExtras> arrayExtras(desc.entries.size());
+#endif
 
     for (size_t i{0}; i < desc.entries.size(); ++i) {
         const auto& src{desc.entries[i]};
@@ -75,11 +77,15 @@ core::Result<BindGroupLayoutHandle> WebGpuBackend::CreateBindGroupLayout(const B
             dst.texture.viewDimension = ToWgpuViewDim(src.viewDimension);
             dst.texture.multisampled = src.multisampled ? WGPU_TRUE : WGPU_FALSE;
             if (src.descriptorCount > 1u) {
+#if defined(BGL_PLATFORM_NATIVE)
                 arrayExtras[i] = WGPUBindGroupLayoutEntryExtras{};
                 arrayExtras[i].chain.sType = static_cast<WGPUSType>(WGPUSType_BindGroupLayoutEntryExtras);
                 arrayExtras[i].count = src.descriptorCount;
                 dst.nextInChain = &arrayExtras[i].chain;
                 dst.bindingArraySize = src.descriptorCount;
+#else
+                return std::unexpected("Bindless texture arrays are only supported on native WebGPU");
+#endif
             }
         } else if (src.storageTextureAccess != StorageTextureAccess::Undefined) {
             switch (src.storageTextureAccess) {
@@ -142,8 +148,10 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
     }
 
     std::vector<WGPUBindGroupEntry> entries(desc.entries.size());
+#if defined(BGL_PLATFORM_NATIVE)
     std::vector<WGPUBindGroupEntryExtras> arrayExtras(desc.entries.size());
     std::vector<std::vector<WGPUTextureView>> viewArrays(desc.entries.size());
+#endif
 
     for (size_t i{0}; i < desc.entries.size(); ++i) {
         const auto& src{desc.entries[i]};
@@ -173,6 +181,7 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
             }
             dst.textureView = tv->Get();
         } else if (!src.textureViewArray.empty()) {
+#if defined(BGL_PLATFORM_NATIVE)
             viewArrays[i].reserve(src.textureViewArray.size());
             for (const auto& vh : src.textureViewArray) {
                 const auto* tv{textureViews_.Get(vh)};
@@ -186,6 +195,9 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
             arrayExtras[i].textureViews = viewArrays[i].data();
             arrayExtras[i].textureViewCount = viewArrays[i].size();
             dst.nextInChain = &arrayExtras[i].chain;
+#else
+            return std::unexpected("Bindless texture arrays are only supported on native WebGPU");
+#endif
         }
     }
 
@@ -200,7 +212,7 @@ core::Result<BindGroupHandle> WebGpuBackend::CreateBindGroup(const BindGroupDesc
     }
     WgpuBindGroup bg{wgpuDeviceCreateBindGroup(device_.Get(), &bgDesc)};
     if (enableValidation_) {
-        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(instance_.Get(), device_.Get())};
         if (!scopeRes.ok) {
             return std::unexpected(
                 std::format("WebGPU CreateBindGroup validation error for '{}': {}", desc.label, scopeRes.message));
@@ -354,7 +366,7 @@ core::Result<RenderPipelineHandle> WebGpuBackend::CreateRenderPipeline(const Ren
     }
     WgpuRenderPipeline rp{wgpuDeviceCreateRenderPipeline(device_.Get(), &rpDesc)};
     if (enableValidation_) {
-        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(instance_.Get(), device_.Get())};
         if (!scopeRes.ok) {
             return std::unexpected(
                 std::format("WebGPU CreateRenderPipeline validation error for '{}': {}", desc.label, scopeRes.message));
@@ -402,7 +414,7 @@ core::Result<ComputePipelineHandle> WebGpuBackend::CreateComputePipeline(const C
     }
     WgpuComputePipeline cp{wgpuDeviceCreateComputePipeline(device_.Get(), &cpDesc)};
     if (enableValidation_) {
-        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(instance_.Get(), device_.Get())};
         if (!scopeRes.ok) {
             return std::unexpected(std::format("WebGPU CreateComputePipeline validation error for '{}': {}", desc.label,
                                                scopeRes.message));
@@ -416,4 +428,4 @@ core::Result<ComputePipelineHandle> WebGpuBackend::CreateComputePipeline(const C
 
 } // namespace bgl::rhi::wgpu_backend
 
-#endif // BGL_PLATFORM_NATIVE
+#endif // BGL_PLATFORM_NATIVE || BGL_PLATFORM_WASM

@@ -287,7 +287,7 @@ Simulates standard W3C WebGPU device, command encoder, and WGSL pipelines:
 ```bash
 node tests/test_webgpu_path.js
 ```
-- Tests: Ingestion of `ToyCar.glb`, `Sponza.glb`, `RobotExpressive.glb`, and `Soldier.glb`, Cook-Torrance GGX functions, 7-slot PBR bind groups, normal-map mip renormalization (`mipmapNormalPipeline`), camera-dependent per-frame back-to-front `BLEND` draw ordering, `line-list` 3D AABB wireframe overlay (`bboxPipeline`), 4-byte index buffer alignment, 512-byte UBO layout, zero-allocation render loop, `bgl_engine.wasm` ABI checks, and GPU buffer/context teardown.
+- Tests: Ingestion of `ToyCar.glb`, `Sponza.glb`, `RobotExpressive.glb`, and `Soldier.glb`, Cook-Torrance GGX functions, 7-slot PBR bind groups, 2048x2048 directional 3x3 PCF shadow pass (`shadowPipeline`), mipmapped 6-face environment cubemap IBL (`envCubemap`), procedural skybox (`skyboxPipeline`), normal-map mip renormalization (`mipmapNormalPipeline`), camera-dependent per-frame back-to-front `BLEND` draw ordering, `line-list` 3D AABB + XZ quadtree wireframe overlay (`bboxPipeline`), 4-byte index buffer alignment, 512-byte UBO layout, zero-allocation render loop, `bgl_engine.wasm` (`64` exports, `17,118` bytes) ABI/ray-AABB checks, and GPU buffer/context teardown.
 
 ### 3. Multi-Browser End-to-End Test (`tests/test_browsers_e2e.py`)
 Controls real instances of **Google Chrome** (via Chrome DevTools Protocol) and **Mozilla Firefox** (via Marionette/geckodriver) over a local HTTP server:

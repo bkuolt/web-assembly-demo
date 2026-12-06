@@ -9,8 +9,9 @@
 #include "rhi/Backend.hpp"
 #include "rhi/SlotPool.hpp"
 
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
 
+#if defined(BGL_PLATFORM_NATIVE)
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_syswm.h>
 #undef None
@@ -20,6 +21,10 @@
 #undef Bool
 #include <webgpu/webgpu.h>
 #include <webgpu/wgpu.h>
+#else
+#include <emscripten/emscripten.h>
+#include <webgpu/webgpu.h>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -115,7 +120,8 @@ struct ScopedErrorResult {
 };
 
 /// Pops a WebGPU validation error scope, polling until completion or maxPolls.
-[[nodiscard]] ScopedErrorResult PopValidationScopeBlocking(WGPUDevice device, uint32_t maxPolls = 1000);
+[[nodiscard]] ScopedErrorResult PopValidationScopeBlocking(WGPUInstance instance, WGPUDevice device,
+                                                           uint32_t maxPolls = 1000);
 
 struct BufferRecord {
     WgpuBuffer buffer{};
@@ -241,5 +247,5 @@ private:
 
 } // namespace bgl::rhi::wgpu_backend
 
-#endif // BGL_PLATFORM_NATIVE
+#endif // BGL_PLATFORM_NATIVE || BGL_PLATFORM_WASM
 #endif // BGL_RHI_WEBGPU_WEBGPUCOMMON_HPP

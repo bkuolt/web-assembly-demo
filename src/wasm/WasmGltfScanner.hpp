@@ -169,6 +169,208 @@ struct ByteSpan {
     return {data + start, len - start};
 }
 
+/** @brief Parses an ASCII JSON number at `pos`, advancing `outPos`. Returns false on invalid syntax. */
+[[nodiscard]] inline bool ParseJsonFloat(ByteSpan json, size_t pos, float& outVal, size_t& outPos) noexcept {
+    pos = SkipWhitespace(json, pos);
+    if (pos >= json.len) {
+        return false;
+    }
+    bool neg = false;
+    if (json.ptr[pos] == '-') {
+        neg = true;
+        ++pos;
+    } else if (json.ptr[pos] == '+') {
+        ++pos;
+    }
+    if (pos >= json.len) {
+        return false;
+    }
+    double val = 0.0;
+    bool hasDigits = false;
+    while (pos < json.len && json.ptr[pos] >= '0' && json.ptr[pos] <= '9') {
+        hasDigits = true;
+        val = val * 10.0 + static_cast<double>(json.ptr[pos] - '0');
+        ++pos;
+    }
+    if (pos < json.len && json.ptr[pos] == '.') {
+        ++pos;
+        double frac = 0.1;
+        while (pos < json.len && json.ptr[pos] >= '0' && json.ptr[pos] <= '9') {
+            hasDigits = true;
+            val += static_cast<double>(json.ptr[pos] - '0') * frac;
+            frac *= 0.1;
+            ++pos;
+        }
+    }
+    if (!hasDigits) {
+        return false;
+    }
+    if (pos < json.len && (json.ptr[pos] == 'e' || json.ptr[pos] == 'E')) {
+        ++pos;
+        bool expNeg = false;
+        if (pos < json.len && json.ptr[pos] == '-') {
+            expNeg = true;
+            ++pos;
+        } else if (pos < json.len && json.ptr[pos] == '+') {
+            ++pos;
+        }
+        int exp = 0;
+        bool hasExpDigits = false;
+        while (pos < json.len && json.ptr[pos] >= '0' && json.ptr[pos] <= '9') {
+            hasExpDigits = true;
+            if (exp < 300) {
+                exp = exp * 10 + (json.ptr[pos] - '0');
+            }
+            ++pos;
+        }
+        if (hasExpDigits && exp > 0) {
+            double mul = 1.0;
+            for (int e = 0; e < exp && e < 38; ++e) {
+                mul *= 10.0;
+            }
+            val = expNeg ? (val / mul) : (val * mul);
+        }
+    }
+    outVal = static_cast<float>(neg ? -val : val);
+    outPos = pos;
+    return true;
+}
+
+/** @brief Parses `[x, y, z]` JSON array starting at `[`, storing 3 floats. */
+[[nodiscard]] inline bool ParseVec3ArrayAtBracket(ByteSpan json, size_t bracketPos, float out[3]) noexcept {
+    if (bracketPos >= json.len || json.ptr[bracketPos] != '[') {
+        return false;
+    }
+    size_t pos = bracketPos + 1u;
+    for (int i = 0; i < 3; ++i) {
+        if (!ParseJsonFloat(json, pos, out[i], pos)) {
+            return false;
+        }
+        pos = SkipWhitespace(json, pos);
+        if (i < 2) {
+            if (pos >= json.len || json.ptr[pos] != ',') {
+                return false;
+            }
+            ++pos;
+        }
+    }
+    pos = SkipWhitespace(json, pos);
+    return pos < json.len && json.ptr[pos] == ']';
+}
+
+/**
+ * @brief Scans root `"accessors"` for `"type":"VEC3"` entries with `"min"`/`"max"` arrays and computes scene AABB.
+ */
+inline void ExtractSceneVec3Bounds(ByteSpan json, float outMin[3], float outMax[3], bool& outHasBounds) noexcept {
+    outHasBounds = false;
+    size_t depth = 0u;
+    bool inString = false;
+    bool escaped = false;
+    bool inAccessors = false;
+    size_t objDepth = 0u;
+    bool hasMin = false;
+    bool hasMax = false;
+    bool isVec3 = false;
+    float curMin[3]{0.0f, 0.0f, 0.0f};
+    float curMax[3]{0.0f, 0.0f, 0.0f};
+
+    for (size_t i = 0; i < json.len; ++i) {
+        const uint8_t ch = json.ptr[i];
+        if (inString) {
+            if (escaped) {
+                escaped = false;
+            } else if (ch == '\\') {
+                escaped = true;
+            } else if (ch == '"') {
+                inString = false;
+            }
+            continue;
+        }
+        if (ch == '"') {
+            if (!inAccessors && depth == 1u && SpanStartsWith(json, i, "\"accessors\"", 11u)) {
+                size_t j = SkipWhitespace(json, i + 11u);
+                if (j < json.len && json.ptr[j] == ':') {
+                    j = SkipWhitespace(json, j + 1u);
+                    if (j < json.len && json.ptr[j] == '[') {
+                        inAccessors = true;
+                        i = j;
+                        depth = 2u;
+                        continue;
+                    }
+                }
+            } else if (inAccessors && depth == 3u && objDepth == 1u) {
+                if (SpanStartsWith(json, i, "\"type\"", 6u)) {
+                    size_t j = SkipWhitespace(json, i + 6u);
+                    if (j < json.len && json.ptr[j] == ':') {
+                        j = SkipWhitespace(json, j + 1u);
+                        if (SpanStartsWith(json, j, "\"VEC3\"", 6u)) {
+                            isVec3 = true;
+                        }
+                    }
+                } else if (SpanStartsWith(json, i, "\"min\"", 5u)) {
+                    size_t j = SkipWhitespace(json, i + 5u);
+                    if (j < json.len && json.ptr[j] == ':') {
+                        j = SkipWhitespace(json, j + 1u);
+                        hasMin = ParseVec3ArrayAtBracket(json, j, curMin);
+                    }
+                } else if (SpanStartsWith(json, i, "\"max\"", 5u)) {
+                    size_t j = SkipWhitespace(json, i + 5u);
+                    if (j < json.len && json.ptr[j] == ':') {
+                        j = SkipWhitespace(json, j + 1u);
+                        hasMax = ParseVec3ArrayAtBracket(json, j, curMax);
+                    }
+                }
+            }
+            inString = true;
+        } else if (ch == '{') {
+            ++depth;
+            if (inAccessors && depth == 3u) {
+                objDepth = 1u;
+                hasMin = false;
+                hasMax = false;
+                isVec3 = false;
+            } else if (inAccessors && objDepth > 0u) {
+                ++objDepth;
+            }
+        } else if (ch == '}') {
+            if (inAccessors && objDepth == 1u && depth == 3u) {
+                if (isVec3 && hasMin && hasMax && curMin[0] <= curMax[0] && curMin[1] <= curMax[1] &&
+                    curMin[2] <= curMax[2]) {
+                    if (!outHasBounds) {
+                        for (int k = 0; k < 3; ++k) {
+                            outMin[k] = curMin[k];
+                            outMax[k] = curMax[k];
+                        }
+                        outHasBounds = true;
+                    } else {
+                        for (int k = 0; k < 3; ++k) {
+                            if (curMin[k] < outMin[k])
+                                outMin[k] = curMin[k];
+                            if (curMax[k] > outMax[k])
+                                outMax[k] = curMax[k];
+                        }
+                    }
+                }
+                objDepth = 0u;
+            } else if (inAccessors && objDepth > 1u) {
+                --objDepth;
+            }
+            if (depth > 0u) {
+                --depth;
+            }
+        } else if (ch == '[') {
+            ++depth;
+        } else if (ch == ']') {
+            if (inAccessors && depth == 2u) {
+                break;
+            }
+            if (depth > 0u) {
+                --depth;
+            }
+        }
+    }
+}
+
 } // namespace bgl::wasm_detail
 
 #endif // BGL_WASM_GLTF_SCANNER_HPP

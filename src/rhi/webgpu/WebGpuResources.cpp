@@ -6,7 +6,7 @@
 #include "core/Log.hpp"
 #include "rhi/webgpu/WebGpuCommon.hpp"
 
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
 
 #include <atomic>
 #include <cstring>
@@ -133,22 +133,29 @@ core::Result<ShaderHandle> WebGpuBackend::CreateShader(const ShaderDesc& desc) {
     smDesc.label = ToWgpuStr(desc.label);
 
     WGPUShaderSourceWGSL wgslDesc{WGPU_SHADER_SOURCE_WGSL_INIT};
+#if defined(BGL_PLATFORM_NATIVE)
     WGPUShaderSourceSPIRV spvDesc{WGPU_SHADER_SOURCE_SPIRV_INIT};
+#endif
     if (!desc.wgsl.empty()) {
         wgslDesc.chain.sType = WGPUSType_ShaderSourceWGSL;
         wgslDesc.code = ToWgpuStr(desc.wgsl);
         smDesc.nextInChain = &wgslDesc.chain;
     } else {
+#if defined(BGL_PLATFORM_NATIVE)
         spvDesc.chain.sType = WGPUSType_ShaderSourceSPIRV;
         spvDesc.codeSize = static_cast<uint32_t>(desc.spirv.size());
         spvDesc.code = desc.spirv.data();
         smDesc.nextInChain = &spvDesc.chain;
+#else
+        return std::unexpected(
+            std::format("SPIR-V shaders are unsupported in browser WebGPU for '{}'; provide WGSL", desc.label));
+#endif
     }
 
     WgpuShaderModule mod{wgpuDeviceCreateShaderModule(device_.Get(), &smDesc)};
 
     if (desc.validate) {
-        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(device_.Get())};
+        const ScopedErrorResult scopeRes{PopValidationScopeBlocking(instance_.Get(), device_.Get())};
         if (!scopeRes.ok) {
             return std::unexpected(
                 std::format("WGSL/SPIR-V validation error in '{}': {}", desc.label, scopeRes.message));
@@ -174,7 +181,7 @@ core::Result<QuerySetHandle> WebGpuBackend::CreateQuerySet(const QuerySetDesc& d
     return querySets_.Insert(std::move(qs));
 }
 
-ScopedErrorResult PopValidationScopeBlocking(WGPUDevice device, uint32_t maxPolls) {
+ScopedErrorResult PopValidationScopeBlocking(WGPUInstance instance, WGPUDevice device, uint32_t maxPolls) {
     struct PopScopeState {
         std::atomic<bool> done{false};
         WGPUErrorType errorType{WGPUErrorType_NoError};
@@ -196,7 +203,13 @@ ScopedErrorResult PopValidationScopeBlocking(WGPUDevice device, uint32_t maxPoll
     };
     wgpuDevicePopErrorScope(device, popInfo);
     for (uint32_t i{0}; !state->done.load(std::memory_order_acquire) && i < maxPolls; ++i) {
+#if defined(BGL_PLATFORM_NATIVE)
+        (void)instance;
         wgpuDevicePoll(device, WGPU_TRUE, nullptr);
+#else
+        (void)device;
+        wgpuInstanceProcessEvents(instance);
+#endif
     }
     if (!state->done.load(std::memory_order_acquire)) {
         return {.ok = false, .message = "PopErrorScope timed out"};
@@ -402,7 +415,11 @@ core::Result<void> WebGpuBackend::ReadBufferSync(BufferHandle buffer, uint64_t o
         done = true;
     });
     for (int i{0}; !done && i < 2000; ++i) {
+#if defined(BGL_PLATFORM_NATIVE)
         wgpuDevicePoll(device_.Get(), WGPU_TRUE, nullptr);
+#else
+        wgpuInstanceProcessEvents(instance_.Get());
+#endif
     }
     if (!ok) {
         return std::unexpected("WebGPU ReadBufferSync failed");
@@ -456,4 +473,4 @@ void WebGpuBackend::DestroyQuerySet(QuerySetHandle h) noexcept {
 
 } // namespace bgl::rhi::wgpu_backend
 
-#endif // BGL_PLATFORM_NATIVE
+#endif // BGL_PLATFORM_NATIVE || BGL_PLATFORM_WASM

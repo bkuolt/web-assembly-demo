@@ -240,6 +240,7 @@
     dayNightSpeed: 1.0,
     isLodActive: true,
     isAutoLodActive: false,
+    isOcclusionActive: true,
     isFlyMode: false,
     isTurntableActive: false,
     lodBias: 1.0,

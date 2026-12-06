@@ -5,7 +5,7 @@
 #include "core/Log.hpp"
 #include "rhi/webgpu/WebGpuCommon.hpp"
 
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
 
 #include <atomic>
 #include <chrono>
@@ -64,6 +64,7 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     height_ = std::max(1u, config.height);
 
     WGPUInstanceDescriptor instanceDesc{WGPU_INSTANCE_DESCRIPTOR_INIT};
+#if defined(BGL_PLATFORM_NATIVE)
     WGPUInstanceFeatureName instFeat{WGPUInstanceFeatureName_ShaderSourceSPIRV};
     instanceDesc.requiredFeatureCount = 1;
     instanceDesc.requiredFeatures = &instFeat;
@@ -72,10 +73,21 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
         WGPUInstanceDescriptor fallbackDesc{WGPU_INSTANCE_DESCRIPTOR_INIT};
         instance_ = WgpuInstance{wgpuCreateInstance(&fallbackDesc)};
     }
+#else
+    WGPUInstanceFeatureName instFeat{WGPUInstanceFeatureName_TimedWaitAny};
+    instanceDesc.requiredFeatureCount = 1;
+    instanceDesc.requiredFeatures = &instFeat;
+    instance_ = WgpuInstance{wgpuCreateInstance(&instanceDesc)};
+    if (!instance_) {
+        WGPUInstanceDescriptor fallbackDesc{WGPU_INSTANCE_DESCRIPTOR_INIT};
+        instance_ = WgpuInstance{wgpuCreateInstance(&fallbackDesc)};
+    }
+#endif
     if (!instance_) {
         return std::unexpected("Failed to create WGPUInstance");
     }
 
+#if defined(BGL_PLATFORM_NATIVE)
     if (config.nativeWindowHandle != nullptr) {
         auto* sdlWindow{static_cast<SDL_Window*>(config.nativeWindowHandle)};
         SDL_SysWMinfo wmInfo{};
@@ -108,6 +120,13 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
             return std::unexpected("Failed to create WGPUSurface from native SDL2 window");
         }
     }
+#else
+    WGPUEmscriptenSurfaceSourceCanvasHTMLSelector canvasSel = WGPU_EMSCRIPTEN_SURFACE_SOURCE_CANVAS_HTML_SELECTOR_INIT;
+    canvasSel.selector = ToWgpuStr("#canvas");
+    WGPUSurfaceDescriptor surfDesc{WGPU_SURFACE_DESCRIPTOR_INIT};
+    surfDesc.nextInChain = reinterpret_cast<WGPUChainedStruct*>(&canvasSel);
+    surface_ = WgpuSurface{wgpuInstanceCreateSurface(instance_.Get(), &surfDesc)};
+#endif
 
     WGPURequestAdapterOptions adapterOpts{WGPU_REQUEST_ADAPTER_OPTIONS_INIT};
     adapterOpts.compatibleSurface = surface_.Get();
@@ -169,6 +188,10 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
         requestedFeatures.push_back(WGPUFeatureName_DepthClipControl);
         supportsDepthClipControl_ = true;
     }
+
+    WGPULimits supportedLimits{WGPU_LIMITS_INIT};
+    WGPULimits requiredLimits{WGPU_LIMITS_INIT};
+#if defined(BGL_PLATFORM_NATIVE)
     const auto subgroupFeat{static_cast<WGPUFeatureName>(WGPUNativeFeature_Subgroup)};
     if (wgpuAdapterHasFeature(adapter_.Get(), subgroupFeat)) {
         requestedFeatures.push_back(subgroupFeat);
@@ -183,12 +206,10 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
                                wgpuAdapterHasFeature(adapter_.Get(), nonUniformFeat) != 0u};
     const bool hasPartialBind{wgpuAdapterHasFeature(adapter_.Get(), partialArrayFeat) != 0u};
 
-    WGPULimits supportedLimits{WGPU_LIMITS_INIT};
     WGPUNativeLimits supportedNativeLimits{WGPU_NATIVE_LIMITS_INIT};
     supportedLimits.nextInChain = reinterpret_cast<WGPUChainedStruct*>(&supportedNativeLimits);
-
-    WGPULimits requiredLimits{WGPU_LIMITS_INIT};
     WGPUNativeLimits requiredNativeLimits{WGPU_NATIVE_LIMITS_INIT};
+#endif
 
     if (wgpuAdapterGetLimits(adapter_.Get(), &supportedLimits) == WGPUStatus_Success) {
         if (supportedLimits.maxTextureDimension2D != WGPU_LIMIT_U32_UNDEFINED &&
@@ -246,6 +267,7 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
             caps_.minStorageBufferOffsetAlignment = supportedLimits.minStorageBufferOffsetAlignment;
         }
 
+#if defined(BGL_PLATFORM_NATIVE)
         if (hasBindlessBase &&
             supportedNativeLimits.maxBindingArrayElementsPerShaderStage != WGPU_LIMIT_U32_UNDEFINED &&
             supportedNativeLimits.maxBindingArrayElementsPerShaderStage >= 128u) {
@@ -259,6 +281,7 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
             }
             caps_.supportsBindlessTextures = true;
         }
+#endif
     }
     caps_.supportsDesktopRayTracing = (caps_.maxStorageBuffersPerShaderStage >= 7u);
 
@@ -318,10 +341,12 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     }
     device_ = WgpuDevice{devReq.device};
     queue_ = WgpuQueue{wgpuDeviceGetQueue(device_.Get())};
+#if defined(BGL_PLATFORM_NATIVE)
     const float period{wgpuQueueGetTimestampPeriod(queue_.Get())};
     if (period > 0.0f) {
         caps_.timestampPeriodNs = period;
     }
+#endif
 
     if (surface_) {
         WGPUSurfaceCapabilities surfCaps{WGPU_SURFACE_CAPABILITIES_INIT};
@@ -464,12 +489,12 @@ void WebGpuBackend::DiscardActiveSurfaceView() noexcept {
 
 } // namespace bgl::rhi::wgpu_backend
 
-#endif // BGL_PLATFORM_NATIVE
+#endif // BGL_PLATFORM_NATIVE || BGL_PLATFORM_WASM
 
 namespace bgl::rhi {
 
 core::Result<std::shared_ptr<IDeviceBackend>> CreateWebGpuBackend(const DeviceConfig& config) {
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
     auto backend{std::make_shared<wgpu_backend::WebGpuBackend>()};
     if (auto res = backend->Initialize(config); !res) {
         return std::unexpected(res.error());
@@ -477,7 +502,7 @@ core::Result<std::shared_ptr<IDeviceBackend>> CreateWebGpuBackend(const DeviceCo
     return backend;
 #else
     (void)config;
-    return std::unexpected("WebGpuBackend native layer unavailable on this target");
+    return std::unexpected("WebGpuBackend unavailable on this target");
 #endif
 }
 

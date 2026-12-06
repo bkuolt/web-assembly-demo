@@ -416,13 +416,38 @@ void bgl_toggle_lod_heatmap() {
 }
 
 EMSCRIPTEN_KEEPALIVE
-void bgl_load_file_buffer(const char* name, const uint8_t* buffer, size_t size) {
+int bgl_init(int width, int height) {
+    if (g_pApp) {
+        return 1;
+    }
+    static bgl::app::Application app;
+    const auto safeW = static_cast<uint32_t>(width > 0 ? width : 1280);
+    const auto safeH = static_cast<uint32_t>(height > 0 ? height : 720);
+    if (auto res = app.Initialize(safeW, safeH); !res) {
+        return 0;
+    }
+    g_pApp = &app;
+    return 1;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void bgl_resize(int width, int height) {
+    if (g_pApp && width > 0 && height > 0) {
+        (void)width;
+        (void)height;
+    }
+}
+
+EMSCRIPTEN_KEEPALIVE
+int bgl_load_file_buffer(const char* name, const uint8_t* buffer, size_t size) {
     try {
         const std::string_view safeName = SafeCStringView(name, 1024u);
         if (g_pApp && !safeName.empty() && buffer && size > 0 && size <= bgl::core::NetworkFetcher::kMaxAssetFileSize) {
             g_pApp->OnFileDrop(safeName, std::span<const uint8_t>(buffer, size));
+            return 1;
         }
     } catch (...) {}
+    return 0;
 }
 
 EMSCRIPTEN_KEEPALIVE

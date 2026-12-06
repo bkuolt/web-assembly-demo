@@ -303,6 +303,9 @@ if(NOT EMSCRIPTEN)
         vulkan-headers::vulkan-headers
         GPUOpen::VulkanMemoryAllocator
     )
+else()
+    target_compile_options(bgl_rhi PUBLIC "--use-port=emdawnwebgpu")
+    target_link_options(bgl_rhi PUBLIC "--use-port=emdawnwebgpu")
 endif()
 add_library(bgl::rhi ALIAS bgl_rhi)
 

@@ -5,7 +5,7 @@
  */
 #include "rhi/webgpu/WebGpuCommon.hpp"
 
-#if defined(BGL_PLATFORM_NATIVE)
+#if defined(BGL_PLATFORM_NATIVE) || defined(BGL_PLATFORM_WASM)
 
 namespace bgl::rhi::wgpu_backend {
 
@@ -348,4 +348,4 @@ WGPUCullMode ToWgpuCullMode(CullMode c) noexcept {
 
 } // namespace bgl::rhi::wgpu_backend
 
-#endif // BGL_PLATFORM_NATIVE
+#endif // BGL_PLATFORM_NATIVE || BGL_PLATFORM_WASM

@@ -30,6 +30,11 @@ ThreadPool& ThreadPool::Instance() noexcept {
 }
 
 ThreadPool::ThreadPool(size_t numThreads) {
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+    // Single-threaded WebAssembly (no COOP/COEP headers needed) executes enqueued work inline cleanly.
+    (void)numThreads;
+    return;
+#else
     workers_.reserve(numThreads);
     for (size_t i = 0; i < numThreads; ++i) {
         workers_.emplace_back([this]() {
@@ -49,6 +54,7 @@ ThreadPool::ThreadPool(size_t numThreads) {
             }
         });
     }
+#endif
 }
 
 ThreadPool::~ThreadPool() {

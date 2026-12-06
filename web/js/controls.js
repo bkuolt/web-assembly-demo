@@ -148,6 +148,11 @@
     label: 'Quadtree Bounds', wasmFn: 'bgl_toggle_quadtree'
   });
 
+  const toggleOcclusion = () => toggleStateFlag({
+    stateKey: 'isOcclusionActive', btnId: 'btn-occlusion', uiKey: 'btnOcclusion',
+    label: 'Occlusion Culling', wasmFn: 'bgl_toggle_occlusion'
+  });
+
   const toggleSkybox = () => toggleStateFlag({
     stateKey: 'isSkyboxActive', btnId: 'btn-skybox', uiKey: 'btnSkybox',
     label: 'Skybox', wasmFn: 'bgl_toggle_skybox'
@@ -640,7 +645,7 @@
         case 'B': toggleBBox(); break;
         case 'Z': toggleBloom(); break;
         case 'Q': toggleQuadtree(); break;
-        case 'H': BglWasmBridge.call('bgl_toggle_occlusion'); break;
+        case 'H': toggleOcclusion(); break;
         case 'K': toggleSkybox(); break;
         case 'O':
         case 'F3': toggleHUD(); break;
@@ -856,6 +861,7 @@
     onAnimationSpeedSlider,
     toggleBBox,
     toggleQuadtree,
+    toggleOcclusion,
     toggleSkybox,
     toggleHUD,
     toggleHudMinimize,

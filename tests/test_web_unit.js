@@ -1904,6 +1904,26 @@ suite('Multi-Level Mesh & Shader LOD System and Diagnostic Debug Views', () => {
       ex.bgl_reset_scene();
       assert.strictEqual(ex.bgl_get_camera_count(), 0, 'bgl_reset_scene must clear stale camera count');
       assert.strictEqual(ex.bgl_get_selected_node(), -1);
+
+      // Real C++ WASM VEC3 bounds extraction + 3D ray-AABB picking + camera framing
+      const boundsGltf = new TextEncoder().encode(JSON.stringify({
+        asset: { version: '2.0' },
+        nodes: [{ name: 'BoxNode', mesh: 0 }, { name: 'ChildNode' }],
+        meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+        accessors: [{ type: 'VEC3', componentType: 5126, count: 8, min: [-1.5, -1.5, -1.5], max: [1.5, 1.5, 1.5] }]
+      }));
+      const bPtr = ex.malloc(boundsGltf.length);
+      new Uint8Array(mem.buffer, bPtr, boundsGltf.length).set(boundsGltf);
+      assert.strictEqual(ex.bgl_load_file_buffer(0, bPtr, boundsGltf.length), 1);
+      ex.free(bPtr);
+      ex.bgl_camera_frame_all();
+      assert(ex.bgl_get_camera_distance() > 4.0, 'bgl_camera_frame_all must size distance from extracted VEC3 radius');
+      ex.bgl_camera_set(0.0, 0.0, 5.0, 0.0, 0.0, 0.0);
+      assert.strictEqual(ex.bgl_pick_node(640, 360, 1280, 720), 0, 'WASM 3D ray-AABB center pick must hit box');
+      assert.strictEqual(ex.bgl_pick_node(10, 10, 1280, 720), -1, 'WASM 3D ray-AABB sky corner pick must miss (-1)');
+      const occBefore = BglState.isOcclusionActive;
+      assert.strictEqual(BglControls.toggleOcclusion(), !occBefore, 'toggleOcclusion must flip isOcclusionActive');
+      BglControls.toggleOcclusion();
     } finally {
       BglState.wasmExports = prevExports;
       BglState.isHudActive = prevHud;

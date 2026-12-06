@@ -39,6 +39,16 @@ struct Uniforms {
 
 @group(1) @binding(0) var<storage, read> jointMatrices : array<mat4x4<f32>>;
 
+struct EnvUniforms {
+    lightViewProj : mat4x4<f32>,
+    shadowParams : vec4<f32>, // x=shadowEnabled, y=invShadowSize (1/2048), z=bias, w=normalBias
+};
+
+@group(2) @binding(0) var<uniform> envUbo : EnvUniforms;
+@group(2) @binding(1) var shadowMap : texture_depth_2d;
+@group(2) @binding(2) var shadowSampler : sampler_comparison;
+@group(2) @binding(3) var envCubemap : texture_cube<f32>;
+
 struct VertexInput {
     @location(0) position : vec3<f32>,
     @location(1) normal : vec3<f32>,
@@ -362,6 +372,34 @@ fn tonemapKhronosPbrNeutral(color : vec3<f32>) -> vec3<f32> {
     c = c * (newPeak / peak);
     let g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
     return mix(c, vec3<f32>(newPeak), g);
+}
+
+fn sampleDirectionalShadow3x3(worldPos : vec3<f32>, geomNormal : vec3<f32>, L0 : vec3<f32>) -> f32 {
+    if (envUbo.shadowParams.x < 0.5) {
+        return 1.0;
+    }
+    let NdotL = clamp(dot(geomNormal, L0), 0.0, 1.0);
+    let normalOff = envUbo.shadowParams.w * (1.0 - NdotL * 0.65);
+    let biasedPos = worldPos + geomNormal * normalOff;
+    let lightClip = envUbo.lightViewProj * vec4<f32>(biasedPos, 1.0);
+    if (abs(lightClip.w) < 1e-6) {
+        return 1.0;
+    }
+    let ndc = lightClip.xyz / lightClip.w;
+    let shadowUv = vec2<f32>(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
+    let texel = envUbo.shadowParams.y;
+    let bias = max(envUbo.shadowParams.z * (1.0 - NdotL), envUbo.shadowParams.z * 0.25);
+    let cmpDepth = clamp(ndc.z - bias, 0.0, 1.0);
+    var sum = 0.0;
+    for (var dy : i32 = -1; dy <= 1; dy = dy + 1) {
+        for (var dx : i32 = -1; dx <= 1; dx = dx + 1) {
+            let off = vec2<f32>(f32(dx), f32(dy)) * texel;
+            sum = sum + textureSampleCompareLevel(shadowMap, shadowSampler, shadowUv + off, cmpDepth);
+        }
+    }
+    let inBounds = shadowUv.x > 0.001 && shadowUv.x < 0.999 && shadowUv.y > 0.001 && shadowUv.y < 0.999 && ndc.z > 0.0 && ndc.z < 1.0;
+    let shadowed = mix(0.18, 1.0, sum / 9.0);
+    return select(1.0, shadowed, inBounds);
 }
 
 // ============================================================================
@@ -862,7 +900,8 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let NdotL0 = max(dot(N, L0), 0.0);
     let geomNdotL0 = max(dot(geomNormal, L0), 0.0);
     let horizon0 = clamp(geomNdotL0 * 3.0, 0.0, 1.0);
-    let light0Shadow = pomShadow * horizon0;
+    let dirShadow = sampleDirectionalShadow3x3(in.worldPos, geomNormal, L0);
+    let light0Shadow = pomShadow * horizon0 * dirShadow;
 
     if (NdotL0 > 0.0 && light0Shadow > 0.001) {
         let H0 = safeNormalize(L0 + V, N);
@@ -923,12 +962,14 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let kD_env = (vec3<f32>(1.0) - F_env) * (1.0 - metallic);
     let ambientDiffuse = kD_env * diffuseColor * irradiance;
 
-    // Specular Reflection (Roughness-dependent environmental reflection modulated by cavity factor)
+    // Specular Reflection (Mipmapped 6-Face Cubemap IBL blended with Diurnal Response)
     let R = reflect(-V, N);
+    let mipLod = clamp(roughness * 4.0, 0.0, 4.0);
+    let cubeSample = srgbToLinear(textureSampleLevel(envCubemap, defaultSampler, R, mipLod).rgb) * diurnalAmbientScale;
     let refHemi = R.y * 0.5 + 0.5;
     let groundReflect = vec3<f32>(0.10, 0.09, 0.08) * diurnalAmbientScale;
     let skyReflect = vec3<f32>(0.55, 0.70, 0.95) * diurnalAmbientScale;
-    let envReflectCol = mix(groundReflect, skyReflect, refHemi);
+    let envReflectCol = mix(mix(groundReflect, skyReflect, refHemi), cubeSample, 0.85);
     let roughnessAttenuation = 1.0 - roughness * 0.6;
     let reflectionMult = clamp(ubo.uvRotations1.z, 0.0, 1.0);
     let ambientSpecular = envReflectCol * F_env * roughnessAttenuation * cavityFactor * reflectionMult;
@@ -984,5 +1025,55 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
 }
 `;
 
-  globalThis.BglWebGpuShaders = { pbrWgsl };
+  const shadowWgsl = `
+struct ShadowUniforms {
+    viewProj : mat4x4<f32>,
+    model : mat4x4<f32>,
+};
+
+struct ShadowEnvUniforms {
+    lightViewProj : mat4x4<f32>,
+    shadowParams : vec4<f32>,
+};
+
+@group(0) @binding(0) var<uniform> ubo : ShadowUniforms;
+@group(1) @binding(0) var<storage, read> jointMatrices : array<mat4x4<f32>>;
+@group(2) @binding(0) var<uniform> envUbo : ShadowEnvUniforms;
+
+struct ShadowVertexInput {
+    @location(0) position : vec3<f32>,
+};
+
+struct ShadowSkinnedInput {
+    @location(0) position : vec3<f32>,
+    @location(4) joints : vec4<u32>,
+    @location(5) weights : vec4<f32>,
+};
+
+@vertex
+fn vs_shadow(in : ShadowVertexInput) -> @builtin(position) vec4<f32> {
+    return envUbo.lightViewProj * (ubo.model * vec4<f32>(in.position, 1.0));
+}
+
+@vertex
+fn vs_shadow_skinned(in : ShadowSkinnedInput) -> @builtin(position) vec4<f32> {
+    var localPos = in.position;
+    let weightSum = in.weights.x + in.weights.y + in.weights.z + in.weights.w;
+    if (weightSum > 0.0001) {
+        let numJoints = arrayLength(&jointMatrices);
+        let i0 = min(in.joints.x, numJoints - 1u);
+        let i1 = min(in.joints.y, numJoints - 1u);
+        let i2 = min(in.joints.z, numJoints - 1u);
+        let i3 = min(in.joints.w, numJoints - 1u);
+        let skinMat = in.weights.x * jointMatrices[i0] +
+                      in.weights.y * jointMatrices[i1] +
+                      in.weights.z * jointMatrices[i2] +
+                      in.weights.w * jointMatrices[i3];
+        localPos = (skinMat * vec4<f32>(in.position, 1.0)).xyz;
+    }
+    return envUbo.lightViewProj * (ubo.model * vec4<f32>(localPos, 1.0));
+}
+`;
+
+  globalThis.BglWebGpuShaders = { pbrWgsl, shadowWgsl };
 })();

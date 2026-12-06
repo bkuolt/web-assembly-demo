@@ -43,9 +43,9 @@ def find_free_port():
         return s.getsockname()[1]
 
 
-def start_server():
+def start_server(directory=REPO_ROOT):
     """Start a background HTTP server bound to 127.0.0.1 on an ephemeral port."""
-    handler = functools.partial(QuietHandler, directory=str(REPO_ROOT))
+    handler = functools.partial(QuietHandler, directory=str(directory))
     httpd = ReusableTCPServer(('127.0.0.1', 0), handler)
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -201,9 +201,9 @@ def test_firefox(port):
         terminate_process(gd_proc)
 
 
-async def test_chrome(port):
+async def test_chrome(port, url_path='/web/index.html', label='2. Testing Real Google Chrome (Hardware-Accelerated Native WebGPU PBR)'):
     print('================================================================================')
-    print(' 2. Testing Real Google Chrome (Hardware-Accelerated Native WebGPU PBR)')
+    print(f' {label}')
     print('================================================================================')
     chrome_bin = shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
     if chrome_bin is None:
@@ -218,7 +218,7 @@ async def test_chrome(port):
             chrome_bin, '--headless=new', f'--remote-debugging-port={cdp_port}',
             '--no-sandbox', '--disable-dev-shm-usage',
             '--enable-unsafe-webgpu', '--use-angle=vulkan', '--enable-features=Vulkan',
-            f'http://127.0.0.1:{port}/web/index.html'
+            f'http://127.0.0.1:{port}{url_path}'
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -258,15 +258,25 @@ async def test_chrome(port):
                         if (bboxBtn) bboxBtn.click();
                         const quadBtn = document.getElementById('btn-quadtree');
                         const skyBtn = document.getElementById('btn-skybox');
+                        const shadBtn = document.getElementById('btn-shadows');
+                        const reflBtn = document.getElementById('btn-reflections');
+                        const occBtn = document.getElementById('btn-occlusion');
                         if (quadBtn) quadBtn.click();
                         if (skyBtn) skyBtn.click();
+                        if (shadBtn) shadBtn.click();
+                        if (reflBtn) reflBtn.click();
+                        if (occBtn) occBtn.click();
                         if (active) active.draw();
+                        if (occBtn) occBtn.click();
+                        if (reflBtn) reflBtn.click();
+                        if (shadBtn) shadBtn.click();
                         if (skyBtn) skyBtn.click();
                         if (quadBtn) quadBtn.click();
                         return {
                             backend: window.BglState ? window.BglState.backend : null,
-                            wasmLoaded: !!(window.BglState && window.BglState.wasmExports && typeof window.BglState.wasmExports.bgl_reset_scene === 'function'),
+                            wasmLoaded: !!(window.BglState && window.BglState.wasmExports && typeof window.BglState.wasmExports.bgl_set_scene_bounds === 'function'),
                             activeRendererName: active === window.BglWebGpuRenderer ? 'WebGPU' : 'None',
+                            hasShadowPipeline: !!(active && active.shadowPipeline && active.envCubemapView),
                             primitivesCount: active ? active.primitives.length : 0,
                             currentModel: window.BglState ? window.BglState.currentModelName : null,
                             delegatedToggleWorked: bboxBefore !== null && bboxAfter === !bboxBefore,
@@ -294,6 +304,7 @@ async def test_chrome(port):
             assert data['backend'] == 'webgpu', f"Expected webgpu backend in Chrome, got {data['backend']}"
             assert data['wasmLoaded'] is True, "Expected bgl_engine.wasm to be loaded and initialized in Chrome"
             assert data['activeRendererName'] == 'WebGPU', f"Expected WebGPU renderer, got {data['activeRendererName']}"
+            assert data['hasShadowPipeline'] is True, "Expected 2048 shadowPipeline and 6-face envCubemapView in Chrome"
             assert data['primitivesCount'] == 3, f"Expected 3 primitives for ToyCar, got {data['primitivesCount']}"
             assert data['currentModel'] == 'ToyCar.glb', f"Expected ToyCar.glb, got {data['currentModel']}"
             assert data['delegatedToggleWorked'] is True, "Delegated data-action toggle failed under CSP in Chrome"
@@ -305,12 +316,29 @@ async def test_chrome(port):
 
 
 def main():
+    import tempfile
     httpd, port = start_server()
     print(f'Local test server started on http://127.0.0.1:{port}')
     try:
         ff_ok = test_firefox(port)
         ch_ok = asyncio.run(test_chrome(port))
-        if ff_ok and ch_ok:
+        sub_ok = True
+        stage_script = REPO_ROOT / 'scripts' / 'stage_pages.sh'
+        if stage_script.exists():
+            with tempfile.TemporaryDirectory() as tmpdir:
+                site_dir = Path(tmpdir) / 'web-assembly-demo'
+                subprocess.run(['bash', str(stage_script), str(site_dir)], cwd=str(REPO_ROOT), check=True, stdout=subprocess.DEVNULL)
+                sub_httpd, sub_port = start_server(tmpdir)
+                try:
+                    sub_ok = asyncio.run(test_chrome(
+                        sub_port,
+                        url_path='/web-assembly-demo/index.html',
+                        label='3. Testing Staged GitHub Pages Subpath (/web-assembly-demo/) in Chrome'
+                    ))
+                finally:
+                    sub_httpd.shutdown()
+                    sub_httpd.server_close()
+        if ff_ok and ch_ok and sub_ok:
             print('================================================================================')
             print(' ALL BROWSER E2E TESTS PASSED')
             print('================================================================================')

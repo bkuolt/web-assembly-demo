@@ -51,23 +51,28 @@ class MockGPUDevice {
   }
 
   createShaderModule(desc) {
-    assert(desc.code && desc.code.includes('@vertex') && desc.code.includes('@fragment'), 'Shader must contain WGSL vertex and fragment stages');
-    assert(desc.code.includes('distributionGGX') && desc.code.includes('visibilitySmithGGX'), 'Shader must include Cook-Torrance GGX functions');
-    assert(desc.code.includes('parallaxOcclusionMapping') && desc.code.includes('computeParallaxShadow'), 'Shader must include POM and parallax self-shadowing');
-    assert(desc.code.includes('getSurfaceHeight'), 'Shader must include getSurfaceHeight for height-based bump mapping');
-    const fsStart = desc.code.indexOf('fn fs_main(');
-    assert(fsStart >= 0, 'Shader must declare fs_main');
-    const fsBody = desc.code.slice(fsStart);
-    assert(!/(?<![.\w])uv(?![.\w])/.test(fsBody), 'fs_main must not reference undeclared bare identifier uv');
-    assert(!fsBody.includes('baseColor.a < 0.01'), 'fs_main must not discard opaque materials below alpha 0.01');
+    assert(desc.code && desc.code.includes('@vertex'), 'Shader must contain a WGSL vertex stage');
+    if (desc.code.includes('fn fs_main(')) {
+      assert(desc.code.includes('@fragment'), 'Main shader must contain @fragment');
+      assert(desc.code.includes('distributionGGX') && desc.code.includes('visibilitySmithGGX'), 'Shader must include Cook-Torrance GGX functions');
+      assert(desc.code.includes('parallaxOcclusionMapping') && desc.code.includes('computeParallaxShadow'), 'Shader must include POM and parallax self-shadowing');
+      assert(desc.code.includes('getSurfaceHeight'), 'Shader must include getSurfaceHeight for height-based bump mapping');
+      assert(desc.code.includes('sampleDirectionalShadow3x3') && desc.code.includes('envCubemap'), 'Main shader must include 3x3 PCF shadow sampling and cubemap IBL');
+      const fsStart = desc.code.indexOf('fn fs_main(');
+      const fsBody = desc.code.slice(fsStart);
+      assert(!/(?<![.\w])uv(?![.\w])/.test(fsBody), 'fs_main must not reference undeclared bare identifier uv');
+      assert(!fsBody.includes('baseColor.a < 0.01'), 'fs_main must not discard opaque materials below alpha 0.01');
+    } else {
+      assert(desc.code.includes('fn vs_shadow(') && desc.code.includes('fn vs_shadow_skinned('), 'Shadow shader must declare rigid and skinned shadow vertex entry points');
+    }
     return { id: Math.random(), code: desc.code };
   }
 
   createRenderPipeline(desc) {
-    const validVs = ['vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox', 'vs_skybox'];
+    const validVs = ['vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox', 'vs_skybox', 'vs_shadow', 'vs_shadow_skinned'];
     const validFs = ['fs_main', 'fs_mip', 'fs_mip_normal', 'fs_bbox', 'fs_skybox'];
     assert(desc.vertex && validVs.includes(desc.vertex.entryPoint), `Invalid vertex entry point: ${desc.vertex && desc.vertex.entryPoint}`);
-    assert(desc.fragment && validFs.includes(desc.fragment.entryPoint), `Invalid fragment entry point: ${desc.fragment && desc.fragment.entryPoint}`);
+    assert(!desc.fragment || validFs.includes(desc.fragment.entryPoint), `Invalid fragment entry point: ${desc.fragment && desc.fragment.entryPoint}`);
     return { id: Math.random(), desc };
   }
 
