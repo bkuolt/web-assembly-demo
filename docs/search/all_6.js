@@ -12,6 +12,6 @@ var searchData=
   ['6_206_202026_2010_2022_9',['[0.6.6] - 2026-10-22',['../md_CHANGELOG.html#autotoc_md066---2026-10-22',1,'']]],
   ['6_207_202026_2010_2022_10',['[0.6.7] - 2026-10-22',['../md_CHANGELOG.html#autotoc_md067---2026-10-22',1,'']]],
   ['6_208_202026_2010_2022_11',['[0.6.8] - 2026-10-22',['../md_CHANGELOG.html#autotoc_md068---2026-10-22',1,'']]],
-  ['6_20bgl_5fengine_20src_20engine_20bgl_5faudio_20src_20audio_12',['6. &lt;span class=&quot;tt&quot;&gt;bgl_engine&lt;/span&gt; (&lt;span class=&quot;tt&quot;&gt;src/engine/&lt;/span&gt;) &amp;amp; &lt;span class=&quot;tt&quot;&gt;bgl_audio&lt;/span&gt; (&lt;span class=&quot;tt&quot;&gt;src/audio/&lt;/span&gt;)',['../md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md6-bgl_engine-srcengine--bgl_audio-srcaudio',1,'']]],
+  ['6_20bgl_5fengine_20src_20engine_20bgl_5faudio_20src_20audio_12',['6. &lt;span class=&quot;tt&quot;&gt;bgl_engine&lt;/span&gt; (&lt;span class=&quot;tt&quot;&gt;src/engine/&lt;/span&gt;) &amp;amp; &lt;span class=&quot;tt&quot;&gt;bgl_audio&lt;/span&gt; (&lt;span class=&quot;tt&quot;&gt;src/audio/&lt;/span&gt;)',['../md_docs_2ROADMAP.html#autotoc_md6-bgl_engine-srcengine--bgl_audio-srcaudio',1,'']]],
   ['64_20bit_20rhi_20handles_20raii_20ownership_13',['ADR 0001: Generational 64-Bit RHI Handles &amp;amp; RAII Ownership',['../md_docs_2ADR_20001-rhi-generational-handles.html',1,'']]]
 ];

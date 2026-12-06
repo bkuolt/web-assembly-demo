@@ -1,3 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structbgl_1_1rhi_1_1cmd_1_1CopyTextureToBuffer.html" title="Texture&#45;to&#45;buffer readback copy command." alt="" coords="5,5,197,50"/>
+<area shape="rect" id="Node000000" href="$structbgl_1_1rhi_1_1cmd_1_1ClearBuffer.html" title="Fills a GPU buffer range with zeroes." alt="" coords="5,5,189,33"/>
 </map>

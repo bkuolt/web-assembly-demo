@@ -13,7 +13,7 @@ var searchData=
   ['updateloadingprogress_10',['UpdateLoadingProgress',['../classbgl_1_1ui_1_1UiContext.html#a11f8a56c48c0eb36963ae9df730f5f10',1,'bgl::ui::UiContext::UpdateLoadingProgress()'],['../namespacebgl_1_1gui.html#a42862cf482ada87a759de54fd3a47deb',1,'bgl::gui::UpdateLoadingProgress()']]],
   ['updatelocaltransform_11',['UpdateLocalTransform',['../classbgl_1_1scene_1_1SceneNode.html#abb7a45e99f3173402de1c93da7d3eb09',1,'bgl::scene::SceneNode']]],
   ['updatertconfig_12',['UpdateRtConfig',['../classbgl_1_1gpu_1_1PipelineManager.html#a42f8e8d1543f075d599f3f198b104899',1,'bgl::gpu::PipelineManager']]],
-  ['updatescenelightinguniforms_13',['UpdateSceneLightingUniforms',['../classbgl_1_1gpu_1_1PipelineManager.html#a17d9221a28f58fc7a5f5fbf085863f1a',1,'bgl::gpu::PipelineManager']]],
+  ['updatescenelightinguniforms_13',['UpdateSceneLightingUniforms',['../classbgl_1_1gpu_1_1PipelineManager.html#aa7142fe3d8ca960806d1e3d5d08a2dbe',1,'bgl::gpu::PipelineManager']]],
   ['updateselectionfloatingbadge_14',['UpdateSelectionFloatingBadge',['../classbgl_1_1app_1_1Application.html#a84b066e0bed1bae9e13032f47cceec9f',1,'bgl::app::Application']]],
   ['updatesimulation_15',['UpdateSimulation',['../classbgl_1_1engine_1_1EngineCore.html#aa5ff04b6788930bb685a44772032e74c',1,'bgl::engine::EngineCore']]],
   ['updateslidertextcaches_16',['UpdateSliderTextCaches',['../classbgl_1_1ui_1_1UiContext.html#a73f1e4a8e0b4bf51e1bad3e791521451',1,'bgl::ui::UiContext']]],

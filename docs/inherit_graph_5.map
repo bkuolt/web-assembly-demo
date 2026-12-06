@@ -1,3 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structbgl_1_1app_1_1AsyncLoadState.html" title=" " alt="" coords="5,5,191,33"/>
+<area shape="rect" id="Node000000" href="$structbgl_1_1app_1_1ApplicationConfig.html" title="Startup window geometry, RHI backend, asset URI, and initial rendering/atmosphere settings for Applic..." alt="" coords="5,5,201,33"/>
+<area shape="rect" id="Node000001" href="$structbgl_1_1app_1_1CliOptions.html" title="Parsed bgl_viewer startup configuration extended with CLI execution flags." alt="" coords="249,5,397,33"/>
+<area shape="poly" id="edge4_Node000000_Node000001" title=" " alt="" coords="216,17,251,19,245,19,216,22"/>
 </map>

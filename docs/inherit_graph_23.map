@@ -1,3 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html" title="RAII scope allowing loopback HTTP(S) (127.0.0.1 / localhost) fetches for local tests." alt="" coords="5,5,261,50"/>
+<area shape="rect" id="Node000000" href="$classbgl_1_1core_1_1NetworkFetcher.html" title="Thread&#45;safe URI resolver and synchronous/asynchronous asset downloader for glTF/GLB models,..." alt="" coords="5,5,194,33"/>
 </map>

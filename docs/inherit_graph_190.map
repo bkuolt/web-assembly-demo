@@ -1,3 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$classbgl_1_1rhi_1_1RenderPassEncoder.html" title="Lightweight, move&#45;only inline recorder for draw commands inside a render pass." alt="" coords="5,5,207,33"/>
+<area shape="rect" id="Node000000" href="$structbgl_1_1rhi_1_1RenderPassColorAttachment.html" title="Color attachment configuration for a RenderPassDesc." alt="" coords="5,5,189,50"/>
 </map>

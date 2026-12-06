@@ -36,7 +36,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.5.0</span>
    </div>
    <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
@@ -108,6 +108,32 @@ $(function(){initNavTree('md_CHANGELOG.html','',''); });
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="unreleased"></a>
 [Unreleased]</h1>
+<hr  />
+<h1 class="doxsection"><a class="anchor" id="autotoc_md150---2026-12-06"></a>
+[1.5.0] - 2026-12-06</h1>
+<h2 class="doxsection"><a class="anchor" id="runtime-hardening-subsystem-modularization--documentation-consolidation"></a>
+Runtime Hardening, Subsystem Modularization &amp; Documentation Consolidation</h2>
+<ul>
+<li><b>UI &amp; Engine Lifetime Safety (<span class="tt">src/ui/</span>, <span class="tt">src/engine/</span>, <span class="tt">apps/viewer/</span>):</b><ul>
+<li>Eliminated retained-UI callback re-entrancy and slot-vector invalidation hazards in <span class="tt">UiInput::SyncBindings</span> and <span class="tt">UiInput::HandleNodePointer</span> by snapshotting node IDs and copying bound values/callbacks before invocation.</li>
+<li>Replaced function-local <span class="tt">static</span> SDL cursor/clipboard state in <span class="tt">Engine::Impl</span> and <span class="tt">Application</span> with instance members and deterministic <span class="tt">SDL_FreeCursor</span> teardown on shutdown.</li>
+</ul>
+</li>
+<li><b>RHI &amp; Shader Safety (<span class="tt">src/rhi/</span>, <span class="tt">web/js/shaders.js</span>):</b><ul>
+<li>Fixed Vulkan <span class="tt">CopyTextureToBuffer</span> row-length scaling for 4x4 block-compressed textures and <span class="tt">Tex3D</span> depth extents, gated <span class="tt">SetBlendConstant</span>/<span class="tt">SetStencilReference</span> safely, freed allocated descriptor sets on <span class="tt">CreateBindGroup</span> error paths, and removed dead allocation code in <span class="tt"><a class="el" href="WebGpuResources_8cpp.html" title="Buffer, texture, view, sampler, WGSL/SPIR-V shader, and query set allocation, queue uploads,...">WebGpuResources.cpp</a></span>.</li>
+<li>Fixed degenerate zero-vector fallback normals in <span class="tt">getTBN</span> inside <span class="tt">web/js/shaders.js</span> and added <span class="tt">scripts/check_shader_sync.py</span> to verify alignment between native <span class="tt">pbr.wgsl</span> / <span class="tt">uniforms.wgsl</span> and web WGSL shaders.</li>
+</ul>
+</li>
+<li><b>Subsystem Modularization (<span class="tt">src/ui/</span>, <span class="tt">src/gpu/</span>, <span class="tt">src/engine/</span>, <span class="tt">apps/viewer/</span>):</b><ul>
+<li>Split <span class="tt">UiContext::EmitNodeSelf</span> into per-widget helpers and centralized box-style resolution (<span class="tt">ResolvedBoxStyle</span>); deduplicated ~40 <span class="tt"><a class="el" href="classbgl_1_1gui_1_1Widget.html" title="Lightweight copyable generational handle referencing a persistent retained UI widget.">bgl::gui::Widget</a></span> wrappers via <span class="tt">detail::GuiAccess::WithWidget</span> / <span class="tt">QueryWidget</span>.</li>
+<li>Introduced <span class="tt">gpu::FrameView</span> to replace 12-parameter camera/viewport lists across <span class="tt">PipelineManager</span> render and preparation paths, extracted shared <span class="tt">CollectNodeInstanceTransforms</span> into <span class="tt"><a class="el" href="DrawHelpers_8hpp.html" title="Shared helpers for populating per-draw uniforms, GPU skinning SSBOs, and morph weights across passes.">DrawHelpers.hpp</a></span>, and split <span class="tt">Application::Update</span> and <span class="tt">Application::BuildSettingsUI</span> into focused section builders.</li>
+</ul>
+</li>
+<li><b>Build, Tests &amp; Documentation Consolidation:</b><ul>
+<li>Added <span class="tt">BGL_SOURCE_DIR</span> working-directory auto-resolution in <span class="tt">tests/test_main.cpp</span>, consolidated docs (<span class="tt"><a class="el" href="ROADMAP_8md.html">docs/ROADMAP.md</a></span>, updated <span class="tt">README.md</span>, <span class="tt"><a class="el" href="AGENT__INSTRUCTIONS_8md.html">AGENT_INSTRUCTIONS.md</a></span>, <span class="tt"><a class="el" href="ARCHITECTURE_8md.html">docs/ARCHITECTURE.md</a></span>, <span class="tt"><a class="el" href="WGSL__SHADER__CONTRACTS_8md.html">docs/WGSL_SHADER_CONTRACTS.md</a></span>, <span class="tt"><a class="el" href="web_2README_8md.html">web/README.md</a></span>), and verified <span class="tt">373/373</span> C++ unit tests, <span class="tt">83/83</span> Web unit tests, WebGPU E2E pipeline tests, <span class="tt">check_layering.py</span>, <span class="tt">check_shader_sync.py</span>, <span class="tt">clang-format</span>, and <span class="tt">doxygen</span> (<span class="tt">0</span> warnings).</li>
+</ul>
+</li>
+</ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md141---2026-12-06"></a>
 [1.4.1] - 2026-12-06</h1>
@@ -385,7 +411,7 @@ Modular WGSL Shader Pipeline, Transparent/Transmission Pass, Hardware GPU Instan
 </li>
 <li><b>Static Analysis, Documentation &amp; Dependency Maintenance (<span class="tt">src/</span>, <span class="tt">docs/</span>, <span class="tt">scripts/</span>, <span class="tt">conanfile.py</span>, <span class="tt">Taskfile.yml</span>):</b><ul>
 <li>Resolved all <span class="tt">clang-tidy</span> findings across all 36 C++23 source units (<span class="tt">ZERO_USER_WARNINGS</span>) and <span class="tt"><a class="el" href="wasm__bridge_8cpp.html" title="Standalone C++23 WebAssembly engine bridge compiled via Emscripten to web/dist/bgl_engine....">src/wasm/wasm_bridge.cpp</a></span>, checked hot-reload <span class="tt">Result&lt;void&gt;</span> handling, replaced empty catch blocks in <span class="tt"><a class="el" href="CommandLine_8cpp.html" title="Table-driven command-line parser and help/format output for bgl_viewer.">CommandLine.cpp</a></span> with <span class="tt">std::from_chars</span>, and enforced <span class="tt">clang-format</span> compliance across <span class="tt">src/</span> and <span class="tt">tests/</span>.</li>
-<li>Standardized all documentation in English (including <span class="tt"><a class="el" href="FEATURE__AND__PHYSICS__REPORT_8md.html">docs/FEATURE_AND_PHYSICS_REPORT.md</a></span>, <span class="tt">README.md</span>, <span class="tt"><a class="el" href="AGENT__INSTRUCTIONS_8md.html">AGENT_INSTRUCTIONS.md</a></span>) and updated <span class="tt">Taskfile.yml</span>, <span class="tt">CMakePresets.json</span>, <span class="tt">scripts/run_ci_locally.sh</span>, and Conan dependencies (<span class="tt">glm/1.0.3</span>, <span class="tt">spdlog/1.15.3</span>, <span class="tt">libpng/1.6.59</span>, <span class="tt">libjpeg-turbo/3.2.0</span>, <span class="tt">libwebp/1.6.0</span>, <span class="tt">ktx/4.4.2</span>, <span class="tt">harfbuzz/11.4.1</span>, <span class="tt">gtest/1.17.0</span>).</li>
+<li>Standardized all documentation in English (including <span class="tt">docs/FEATURE_AND_PHYSICS_REPORT.md</span>, <span class="tt">README.md</span>, <span class="tt"><a class="el" href="AGENT__INSTRUCTIONS_8md.html">AGENT_INSTRUCTIONS.md</a></span>) and updated <span class="tt">Taskfile.yml</span>, <span class="tt">CMakePresets.json</span>, <span class="tt">scripts/run_ci_locally.sh</span>, and Conan dependencies (<span class="tt">glm/1.0.3</span>, <span class="tt">spdlog/1.15.3</span>, <span class="tt">libpng/1.6.59</span>, <span class="tt">libjpeg-turbo/3.2.0</span>, <span class="tt">libwebp/1.6.0</span>, <span class="tt">ktx/4.4.2</span>, <span class="tt">harfbuzz/11.4.1</span>, <span class="tt">gtest/1.17.0</span>).</li>
 </ul>
 </li>
 </ul>

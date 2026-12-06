@@ -1,7 +1,7 @@
 <map id="bgl::engine::EngineCore" name="bgl::engine::EngineCore">
-<area shape="rect" id="Node000001" title="Window + GPU + scene + render&#45;sequence runtime shared by the viewer and the public bgl::Engine." alt="" coords="88,5,300,882"/>
-<area shape="rect" id="Node000002" href="$structbgl_1_1Engine_1_1Impl.html" title=" " alt="" coords="5,1287,161,1694"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="147,894,107,1288,102,1287,146,899"/>
-<area shape="rect" id="Node000003" href="$classbgl_1_1app_1_1Application.html" title="Main engine application runtime coordinating rendering, physics, audio, and inputs." alt="" coords="186,930,424,2052"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="242,894,248,930,243,930,242,899"/>
+<area shape="rect" id="Node000001" title="Window + GPU + scene + render&#45;sequence runtime shared by the viewer and the public bgl::Engine." alt="" coords="87,5,299,882"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1Engine_1_1Impl.html" title=" " alt="" coords="5,1298,161,1772"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="148,894,110,1299,104,1298,147,899"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1app_1_1Application.html" title="Main engine application runtime coordinating rendering, physics, audio, and inputs." alt="" coords="185,930,419,2141"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="238,894,244,930,239,930,238,899"/>
 </map>

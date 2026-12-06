@@ -36,7 +36,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.5.0</span>
    </div>
    <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
@@ -126,6 +126,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic RHI slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.  <a href="classbgl_1_1gpu_1_1DynamicInstanceBuffer.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DynamicUniformRing" id="r_DynamicUniformRing"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">DynamicUniformRing</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persistent, dynamically-resizable GPU ring buffer for 256-byte aligned per-draw uniforms.  <a href="classbgl_1_1gpu_1_1DynamicUniformRing.html#details">More...</a><br /></td></tr>
+<tr class="memitem:FrameView" id="r_FrameView"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1FrameView.html">FrameView</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bundled camera, projection, and viewport state for scene render passes.  <a href="structbgl_1_1gpu_1_1FrameView.html#details">More...</a><br /></td></tr>
 <tr class="memitem:GpuBoundingBox" id="r_GpuBoundingBox"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1GpuBoundingBox.html">GpuBoundingBox</a></td></tr>
 <tr class="memitem:GpuCuller" id="r_GpuCuller"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1GpuCuller.html">GpuCuller</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates view frustum and spatial bounding tests in parallel on the GPU via compute shaders.  <a href="classbgl_1_1gpu_1_1GpuCuller.html#details">More...</a><br /></td></tr>
@@ -137,6 +139,7 @@ Classes</h2></td></tr>
 <tr class="memitem:GpuRayPickUniforms" id="r_GpuRayPickUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1GpuRayPickUniforms.html">GpuRayPickUniforms</a></td></tr>
 <tr class="memitem:Handle" id="r_Handle"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move-only RAII wrapper parameterized by a custom release function <span class="tt">Deleter</span>.  <a href="classbgl_1_1gpu_1_1Handle.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InstanceSlice" id="r_InstanceSlice"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1InstanceSlice.html">InstanceSlice</a></td></tr>
 <tr class="memitem:MaterialUniforms" id="r_MaterialUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1MaterialUniforms.html">MaterialUniforms</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Static per-material uniform block uploaded once during scene preparation.  <a href="structbgl_1_1gpu_1_1MaterialUniforms.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PerDrawUniforms" id="r_PerDrawUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PerDrawUniforms.html">PerDrawUniforms</a></td></tr>
@@ -269,6 +272,10 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a283c39d71643d299b6377f1a02225c8b" id="r_a283c39d71643d299b6377f1a02225c8b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1gpu_1_1InstanceSlice.html">InstanceSlice</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a283c39d71643d299b6377f1a02225c8b">CollectNodeInstanceTransforms</a> (const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *node, std::vector&lt; glm::mat4 &gt; &amp;outTransforms)</td></tr>
+<tr class="memitem:aaa460308ee6258b6cf6c38251010934d" id="r_aaa460308ee6258b6cf6c38251010934d"><td class="memTemplParams" colspan="2">template&lt;typename CacheMap&gt; </td></tr>
+<tr class="memitem:aaa460308ee6258b6cf6c38251010934d template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1gpu_1_1InstanceSlice.html">InstanceSlice</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa460308ee6258b6cf6c38251010934d">CollectNodeInstanceTransforms</a> (const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *node, std::vector&lt; glm::mat4 &gt; &amp;outTransforms, CacheMap *nodeCache)</td></tr>
+<tr class="memdesc:aaa460308ee6258b6cf6c38251010934d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends a node's hardware-instanced transforms to <span class="tt">outTransforms</span> (caching per-node slice offsets when <span class="tt">nodeCache</span> is provided) and returns <span class="tt">{instanceStart, instanceCount}</span> for vertex-stream indexing.  <br /></td></tr>
 <tr class="memitem:a0b1cbc75f2b5daf9115b6c234fc2aa00" id="r_a0b1cbc75f2b5daf9115b6c234fc2aa00"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b1cbc75f2b5daf9115b6c234fc2aa00">FillVertexAndInstanceLayouts</a> (<a class="el" href="structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html">VertexAndInstanceLayoutStorage</a> &amp;storage) noexcept</td></tr>
 <tr class="memdesc:a0b1cbc75f2b5daf9115b6c234fc2aa00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates Slot 0 (per-vertex <a class="el" href="structbgl_1_1core_1_1Vertex.html" title="3D PBR standard vertex layout aligned to 96 bytes (including JOINTS_0 and WEIGHTS_0 for glTF 2....">core::Vertex</a>, <span class="tt">@location</span> 0..5) and Slot 1 (per-instance mat4, <span class="tt">@location</span> 6..9).  <br /></td></tr>
 <tr class="memitem:a1423cc256a9ee15a8e7206fce9ec32a8" id="r_a1423cc256a9ee15a8e7206fce9ec32a8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1423cc256a9ee15a8e7206fce9ec32a8">PopulatePerDrawMorphAndSkin</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, const <a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html">scene::MeshPrimitive</a> &amp;prim, const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *node, const glm::mat4 &amp;worldMat, const glm::mat4 &amp;viewProj, const glm::mat4 &amp;lightViewProj, uint32_t baseDrawFlags, float lodTransition, std::span&lt; const <a class="el" href="structbgl_1_1scene_1_1Skin.html">scene::Skin</a> &gt; skins, std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> &gt; &gt; allNodes, uint64_t skinFrameId, <a class="el" href="namespacebgl_1_1rhi.html#aefbd6abb78cbe6c1d3dce8700b19f81e">rhi::BindGroupHandle</a> dummySkinBg, <a class="el" href="structbgl_1_1gpu_1_1PreparedDrawBindings.html">PreparedDrawBindings</a> &amp;out) noexcept</td></tr>
@@ -774,6 +781,73 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a283c39d71643d299b6377f1a02225c8b" name="a283c39d71643d299b6377f1a02225c8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a283c39d71643d299b6377f1a02225c8b">&#9670;&#160;</a></span>CollectNodeInstanceTransforms() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structbgl_1_1gpu_1_1InstanceSlice.html">InstanceSlice</a> bgl::gpu::CollectNodeInstanceTransforms </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; glm::mat4 &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>outTransforms</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaa460308ee6258b6cf6c38251010934d" name="aaa460308ee6258b6cf6c38251010934d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa460308ee6258b6cf6c38251010934d">&#9670;&#160;</a></span>CollectNodeInstanceTransforms() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename CacheMap&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structbgl_1_1gpu_1_1InstanceSlice.html">InstanceSlice</a> bgl::gpu::CollectNodeInstanceTransforms </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; glm::mat4 &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>outTransforms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CacheMap *</td>          <td class="paramname"><span class="paramname"><em>nodeCache</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Appends a node's hardware-instanced transforms to <span class="tt">outTransforms</span> (caching per-node slice offsets when <span class="tt">nodeCache</span> is provided) and returns <span class="tt">{instanceStart, instanceCount}</span> for vertex-stream indexing. </p>
+
+</div>
+</div>
 <a id="a0b1cbc75f2b5daf9115b6c234fc2aa00" name="a0b1cbc75f2b5daf9115b6c234fc2aa00"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0b1cbc75f2b5daf9115b6c234fc2aa00">&#9670;&#160;</a></span>FillVertexAndInstanceLayouts()</h2>
 

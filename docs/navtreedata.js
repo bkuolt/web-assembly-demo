@@ -25,7 +25,7 @@
 var NAVTREE =
 [
   [ "bgl Engine", "index.html", [
-    [ "bgl Engine (v1.4.1)", "index.html", "index" ],
+    [ "bgl Engine (v1.5.0)", "index.html", "index" ],
     [ "bgl Engine Architecture", "md_docs_2ARCHITECTURE.html", [
       [ "Module Layers", "md_docs_2ARCHITECTURE.html#module-layers", null ],
       [ "Layering Rules", "md_docs_2ARCHITECTURE.html#layering-rules", null ],
@@ -48,31 +48,34 @@ var NAVTREE =
       [ "3. Auxiliary Pass Contracts", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md3-auxiliary-pass-contracts", null ],
       [ "4. Color-Space &amp; Depth Conventions", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md4-color-space--depth-conventions", null ]
     ] ],
-    [ "bgl-Engine AAA Feature Roadmap &amp; Module Architecture Report", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html", [
-      [ "1. Application Layer (<span class=\"tt\">apps/viewer/</span> &amp; <span class=\"tt\">web/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md1-application-layer-appsviewer--web", [
-        [ "1.1 Live Material &amp; Post-FX Inspector", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md11-live-material--post-fx-inspector", null ],
-        [ "1.2 GPU Pass Profiler &amp; Diagnostic Views", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md12-gpu-pass-profiler--diagnostic-views", null ],
-        [ "1.3 High-Resolution Offscreen Capture &amp; Material Variants", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md13-high-resolution-offscreen-capture--material-variants", null ]
+    [ "bgl-Engine AAA Feature Roadmap &amp; Module Architecture Report", "md_docs_2ROADMAP.html", [
+      [ "1. Application Layer (<span class=\"tt\">apps/viewer/</span> &amp; <span class=\"tt\">web/</span>)", "md_docs_2ROADMAP.html#autotoc_md1-application-layer-appsviewer--web", [
+        [ "1.1 Live Material &amp; Post-FX Inspector", "md_docs_2ROADMAP.html#autotoc_md11-live-material--post-fx-inspector", null ],
+        [ "1.2 GPU Pass Profiler &amp; Diagnostic Views", "md_docs_2ROADMAP.html#autotoc_md12-gpu-pass-profiler--diagnostic-views", null ],
+        [ "1.3 High-Resolution Offscreen Capture &amp; Material Variants", "md_docs_2ROADMAP.html#autotoc_md13-high-resolution-offscreen-capture--material-variants", null ]
       ] ],
-      [ "2. <span class=\"tt\">bgl_rhi</span> Module (<span class=\"tt\">src/rhi/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md2-bgl_rhi-module-srcrhi", null ],
-      [ "3. <span class=\"tt\">bgl_gpu</span> Module (<span class=\"tt\">src/gpu/</span> &amp; <span class=\"tt\">src/gpu/shaders/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md3-bgl_gpu-module-srcgpu--srcgpushaders", [
-        [ "3.1 4-Cascade Shadow Maps (Texel-Snapped CSM)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md31-4-cascade-shadow-maps-texel-snapped-csm", null ],
-        [ "3.2 Temporal Anti-Aliasing (TAA) &amp; Motion Vectors", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md32-temporal-anti-aliasing-taa--motion-vectors", null ],
-        [ "3.3 256-Bin Luminance Histogram Auto-Exposure", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md33-256-bin-luminance-histogram-auto-exposure", null ],
-        [ "3.4 Roughness-Aware Hi-Z SSR &amp; Ambient-Only GTAO", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md34-roughness-aware-hi-z-ssr--ambient-only-gtao", null ],
-        [ "3.5 GPU-Driven Indirect Culling &amp; Compute Skinning", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md35-gpu-driven-indirect-culling--compute-skinning", null ]
+      [ "2. <span class=\"tt\">bgl_rhi</span> Module (<span class=\"tt\">src/rhi/</span>)", "md_docs_2ROADMAP.html#autotoc_md2-bgl_rhi-module-srcrhi", null ],
+      [ "3. <span class=\"tt\">bgl_gpu</span> Module (<span class=\"tt\">src/gpu/</span> &amp; <span class=\"tt\">src/gpu/shaders/</span>)", "md_docs_2ROADMAP.html#autotoc_md3-bgl_gpu-module-srcgpu--srcgpushaders", [
+        [ "3.1 4-Cascade Shadow Maps (Texel-Snapped CSM)", "md_docs_2ROADMAP.html#autotoc_md31-4-cascade-shadow-maps-texel-snapped-csm", null ],
+        [ "3.2 Temporal Anti-Aliasing (TAA) &amp; Motion Vectors", "md_docs_2ROADMAP.html#autotoc_md32-temporal-anti-aliasing-taa--motion-vectors", null ],
+        [ "3.3 256-Bin Luminance Histogram Auto-Exposure", "md_docs_2ROADMAP.html#autotoc_md33-256-bin-luminance-histogram-auto-exposure", null ],
+        [ "3.4 Roughness-Aware Hi-Z SSR &amp; Ambient-Only GTAO", "md_docs_2ROADMAP.html#autotoc_md34-roughness-aware-hi-z-ssr--ambient-only-gtao", null ],
+        [ "3.5 GPU-Driven Indirect Culling &amp; Compute Skinning", "md_docs_2ROADMAP.html#autotoc_md35-gpu-driven-indirect-culling--compute-skinning", null ]
       ] ],
-      [ "4. <span class=\"tt\">bgl_scene</span> Module (<span class=\"tt\">src/scene/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md4-bgl_scene-module-srcscene", null ],
-      [ "5. <span class=\"tt\">bgl_ui</span> Module (<span class=\"tt\">src/ui/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md5-bgl_ui-module-srcui", null ],
-      [ "6. <span class=\"tt\">bgl_engine</span> (<span class=\"tt\">src/engine/</span>) &amp; <span class=\"tt\">bgl_audio</span> (<span class=\"tt\">src/audio/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md6-bgl_engine-srcengine--bgl_audio-srcaudio", null ],
-      [ "7. Browser WebGPU (<span class=\"tt\">web/js/</span>) &amp; WebAssembly (<span class=\"tt\">src/wasm/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md7-browser-webgpu-webjs--webassembly-srcwasm", null ],
-      [ "8. Testing &amp; CI (<span class=\"tt\">tests/</span>, <span class=\"tt\">.github/workflows/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md8-testing--ci-tests-githubworkflows", null ]
+      [ "4. <span class=\"tt\">bgl_scene</span> Module (<span class=\"tt\">src/scene/</span>)", "md_docs_2ROADMAP.html#autotoc_md4-bgl_scene-module-srcscene", null ],
+      [ "5. <span class=\"tt\">bgl_ui</span> Module (<span class=\"tt\">src/ui/</span>)", "md_docs_2ROADMAP.html#autotoc_md5-bgl_ui-module-srcui", null ],
+      [ "6. <span class=\"tt\">bgl_engine</span> (<span class=\"tt\">src/engine/</span>) &amp; <span class=\"tt\">bgl_audio</span> (<span class=\"tt\">src/audio/</span>)", "md_docs_2ROADMAP.html#autotoc_md6-bgl_engine-srcengine--bgl_audio-srcaudio", null ],
+      [ "7. Browser WebGPU (<span class=\"tt\">web/js/</span>) &amp; WebAssembly (<span class=\"tt\">src/wasm/</span>)", "md_docs_2ROADMAP.html#autotoc_md7-browser-webgpu-webjs--webassembly-srcwasm", null ],
+      [ "8. Testing &amp; CI (<span class=\"tt\">tests/</span>, <span class=\"tt\">.github/workflows/</span>)", "md_docs_2ROADMAP.html#autotoc_md8-testing--ci-tests-githubworkflows", null ]
     ] ],
     [ "ADR 0001: Generational 64-Bit RHI Handles &amp; RAII Ownership", "md_docs_2ADR_20001-rhi-generational-handles.html", null ],
     [ "ADR 0002: Linear HDR Working Space &amp; sRGB Surface Parity", "md_docs_2ADR_20002-color-space-and-depth-conventions.html", null ],
     [ "ADR 0003: WASM &amp; Native WebGPU Unification via <span class=\"tt\">emdawnwebgpu</span>", "md_docs_2ADR_20003-wasm-emdawnwebgpu-unification.html", null ],
     [ "Changelog", "md_CHANGELOG.html", [
       [ "[Unreleased]", "md_CHANGELOG.html#unreleased", null ],
+      [ "[1.5.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md150---2026-12-06", [
+        [ "Runtime Hardening, Subsystem Modularization &amp; Documentation Consolidation", "md_CHANGELOG.html#runtime-hardening-subsystem-modularization--documentation-consolidation", null ]
+      ] ],
       [ "[1.4.1] - 2026-12-06", "md_CHANGELOG.html#autotoc_md141---2026-12-06", [
         [ "WebGPU &amp; Vulkan RHI Hardening, Unified Scene Traversal, Browser WebGPU Fixes &amp; Parity Verification", "md_CHANGELOG.html#webgpu--vulkan-rhi-hardening-unified-scene-traversal-browser-webgpu-fixes--parity-verification", null ]
       ] ],
@@ -233,47 +236,6 @@ var NAVTREE =
       [ "4. Interactive Controls &amp; Hotkeys", "md_AGENT__INSTRUCTIONS.html#autotoc_md4-interactive-controls--hotkeys", null ],
       [ "5. Web Client Runtime Architecture (<span class=\"tt\">web/js/</span>, <span class=\"tt\">web/app.js</span>)", "md_AGENT__INSTRUCTIONS.html#autotoc_md5-web-client-runtime-architecture-webjs-webappjs", null ]
     ] ],
-    [ "Feature Roadmap &amp; Physics Integration Analysis for <span class=\"tt\">bgl-Engine</span>", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html", [
-      [ "Table of Contents", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#table-of-contents-1", null ],
-      [ "Part I — High-Impact New Features &amp; Architectural Upgrades", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#part-i--high-impact-new-features--architectural-upgrades", [
-        [ "A. Architecture Convergence &amp; Completing Partially Wired Core Subsystems (Priority 1)", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#a-architecture-convergence--completing-partially-wired-core-subsystems-priority-1", [
-          [ "A1. True C++23 -&gt; WASM/WebGPU Convergence Replacing the Dual-Engine Split", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#a1-true-c23---wasmwebgpu-convergence-replacing-the-dual-engine-split", null ],
-          [ "A2. GPU-Driven <span class=\"tt\">DrawIndexedIndirect</span>, Wired <span class=\"tt\">GpuCuller</span>/<span class=\"tt\">GpuRayPicker</span> &amp; <span class=\"tt\">ScratchArena</span>", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#a2-gpu-driven-drawindexedindirect-wired-gpucullergpuraypicker--scratcharena", null ],
-          [ "A3. Split-Pass <span class=\"tt\">AlphaMode::Blend</span> &amp; <span class=\"tt\">opaqueColorCopyTexture_</span> (Core Implemented)", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#a3-split-pass-alphamodeblend--opaquecolorcopytexture_-core-implemented", null ]
-        ] ],
-        [ "B. Graphics &amp; Rendering Pipeline Upgrades", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#b-graphics--rendering-pipeline-upgrades", [
-          [ "B1. True Depth/Normal GTAO + Dual-Kawase/Mip HDR Bloom + SSR", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#b1-true-depthnormal-gtao--dual-kawasemip-hdr-bloom--ssr", null ],
-          [ "B2. Cascaded Shadow Maps (CSM) + Spot/Point Light Shadow Atlas + PCSS", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#b2-cascaded-shadow-maps-csm--spotpoint-light-shadow-atlas--pcss", null ],
-          [ "B3. Full Reverse-Z (<span class=\"tt\">[1, 0]</span>) &amp; Temporal Anti-Aliasing (TAA) / SMAA", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#b3-full-reverse-z-1-0--temporal-anti-aliasing-taa--smaa", null ],
-          [ "B4. GPU Compute Particle System &amp; Froxel Volumetric Fog", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#b4-gpu-compute-particle-system--froxel-volumetric-fog", null ]
-        ] ],
-        [ "C. Asset Pipeline, Geometry, glTF Completeness &amp; Spatial/Animation", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#c-asset-pipeline-geometry-gltf-completeness--spatialanimation", [
-          [ "C1. Closing Verified glTF 2.0/2.1, Material &amp; Texture Decoder Gaps", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#c1-closing-verified-gltf-2021-material--texture-decoder-gaps", null ],
-          [ "C2. Quadric Error Metric (QEM) Simplifier &amp; Compute Morph Baking (&gt;8 Targets)", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#c2-quadric-error-metric-qem-simplifier--compute-morph-baking-8-targets", null ],
-          [ "C3. Dynamic 3D BVH + 2-Pass GPU Hi-Z Occlusion Culling", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#c3-dynamic-3d-bvh--2-pass-gpu-hi-z-occlusion-culling", null ],
-          [ "C4. Animation Crossfade Blending, State Machine &amp; Inverse Kinematics (IK)", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#c4-animation-crossfade-blending-state-machine--inverse-kinematics-ik", null ]
-        ] ],
-        [ "D. Editor UX, Interaction, Audio &amp; Developer Tooling", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#d-editor-ux-interaction-audio--developer-tooling", [
-          [ "D1. Expanding <span class=\"tt\">ImmediateUI</span>, 3D Transform Gizmos, Scene Inspector &amp; GLB Export", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#d1-expanding-immediateui-3d-transform-gizmos-scene-inspector--glb-export", null ],
-          [ "D2. Modular WGSL Pipeline, Live Hot-Reload (Implemented) &amp; Render-Pass Inspector", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#d2-modular-wgsl-pipeline-live-hot-reload-implemented--render-pass-inspector", null ],
-          [ "D3. Embedded <span class=\"tt\">KHR_audio</span> Memory Decoding &amp; WebAudio Backend", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#d3-embedded-khr_audio-memory-decoding--webaudio-backend", null ]
-        ] ],
-        [ "E. Quality Assurance, Profiling &amp; CI/CD", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#e-quality-assurance-profiling--cicd", [
-          [ "E1. Real Headless GPU Golden Images, Timestamp Queries &amp; Full Engine WASM CI", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#e1-real-headless-gpu-golden-images-timestamp-queries--full-engine-wasm-ci", null ]
-        ] ]
-      ] ],
-      [ "Part II — Physics Engine: Feasibility &amp; Integration Blueprint", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#part-ii--physics-engine-feasibility--integration-blueprint", [
-        [ "1. Executive Assessment: Should a Physics Engine Be Added?", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md1-executive-assessment-should-a-physics-engine-be-added", null ],
-        [ "2. Selecting the Right Physics Engine", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md2-selecting-the-right-physics-engine", null ],
-        [ "3. Integration Architecture in <span class=\"tt\">bgl-Engine</span>", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md3-integration-architecture-in-bgl-engine", [
-          [ "3.1 Build, Conan &amp; Module Dependencies (<span class=\"tt\">libbgl_physics</span>)", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md31-build-conan--module-dependencies-libbgl_physics", null ],
-          [ "3.2 <span class=\"tt\">bgl::physics</span> Interface, <span class=\"tt\">ThreadPool</span> &amp; Arena Integration", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md32-bglphysics-interface-threadpool--arena-integration", null ],
-          [ "3.3 Fixed-Timestep Accumulator in Frame Loop", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md33-fixed-timestep-accumulator-in-frame-loop", null ],
-          [ "3.4 Data Synchronization Across <span class=\"tt\">Scene</span>, <span class=\"tt\">Camera</span>, <span class=\"tt\">AabbRenderer</span> &amp; <span class=\"tt\">SoundEngine</span>", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#autotoc_md34-data-synchronization-across-scene-camera-aabbrenderer--soundengine", null ]
-        ] ]
-      ] ],
-      [ "Part III — Prioritized Implementation Roadmap (Waves 1–4)", "md_docs_2FEATURE__AND__PHYSICS__REPORT.html#part-iii--prioritized-implementation-roadmap-waves-14", null ]
-    ] ],
     [ "Topics", "topics.html", "topics" ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -315,49 +277,50 @@ var NAVTREEINDEX =
 [
 "AabbRenderer_8cpp.html",
 "classSpritesAndBillboardsSample.html#a532f6667961e6d0eecc2191d415b9399",
-"classbgl_1_1app_1_1Application.html#a41aa2cbfb2841bcdc1c07a0c1d41e2ca",
-"classbgl_1_1app_1_1Application.html#af071449ccf1c4f82846171707e5caebd",
-"classbgl_1_1core_1_1MemoryPool.html",
-"classbgl_1_1engine_1_1EngineCore.html#a25cb528fbc09c449017b9fb2cb4a8525",
-"classbgl_1_1gpu_1_1AabbRenderer.html#a5dbca9857589966275b955515f520467",
-"classbgl_1_1gpu_1_1GpuCuller.html#a20095a3148821f566ffc2aee9f7de6d6",
-"classbgl_1_1gpu_1_1PipelineManager.html#a1ffe1e30c36c30135f357cf63a190f4a",
-"classbgl_1_1gpu_1_1PipelineManager.html#a761ee9fb1826fbeaa8403ab969148439",
-"classbgl_1_1gpu_1_1PipelineManager.html#ad751882ba8a12fe2d80121885724cbc7",
-"classbgl_1_1gpu_1_1PostProcessPass.html#a8793121657cbac15e3cda42d42add225",
-"classbgl_1_1gpu_1_1RayTracingPass.html#a2aef8148d4e79ce3bcdc1d67e9fa3fb6",
-"classbgl_1_1gpu_1_1RayTracingPass.html#af6efcad255103d5af265690065142ccc",
-"classbgl_1_1gpu_1_1ShadowPass.html#af2ebf671f6ca6e50a60d3eefec46ca67",
-"classbgl_1_1gui_1_1Widget.html#a5baec57e8ad7fe96db0a81df884a3244",
-"classbgl_1_1rhi_1_1Device.html#a9f15d1d0a7d0b6514b581845d379b1c0",
-"classbgl_1_1scene_1_1AssetManager.html#a9a573ac07306c6b9da4eb89c434524bd",
-"classbgl_1_1ui_1_1UiContext.html#a0e44c6cb6c8448709bd5378f2eb8aad1",
-"classbgl_1_1ui_1_1UiContext.html#a904668ba32684a849be313d14c51fcbe",
-"classbgl_1_1ui_1_1UiWidget.html#a61177ad06fae57a774e136d2755e3e33",
-"classbgl_1_1ui_1_1font_1_1FontAtlas.html#ada6ffd33185bec7364379cfb977f1527",
-"md_CHANGELOG.html#atmospheric-weather-simulation-rain-snow-fog-smoke-dynamic-daynight-cycle--sponza-webgpu-texturing",
-"namespacebgl.html#a84bfcdfd23de36e04bfb948d1ac61172",
-"namespacebgl_1_1gui.html#ac1818542dcf1358dd1c334bdf573f441",
-"namespacebgl_1_1scene.html#ad679fbe8aa4dd201e5b0fa1864f9882fabc050383dcd36a2e1f9481e562332cfa",
-"structbgl_1_1Engine_1_1Impl.html#ad60949a61eee95f801d83c9135bd249f",
-"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#adfe954de4996ae7c98a5003cb054f89e",
-"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html#a2397e305330970ef57be7c75dbfb2ea0",
-"structbgl_1_1gpu_1_1MaterialUniforms.html#a2a7025bb347834264f32f9c6c007a372",
-"structbgl_1_1gpu_1_1RtCpuHit.html#a21413c97e81961245b8dbc1c9b939181",
-"structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a3197a3b97b2af7545e7ed8be69704d62",
-"structbgl_1_1gui_1_1MessageBoxDesc.html#a390a909729ab8dba12db8d805f107a57",
-"structbgl_1_1gui_1_1TreeNodeDesc.html#a74e77b91f23a308241af721981414b7a",
-"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1157d957519ae25fd3808551a85e5197",
-"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html",
-"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html#a7b9259a56f4038bfdef9bfdd6fe348ca",
-"structbgl_1_1scene_1_1MeshPrimitive.html#a47548a025c1b3e245e1ed3d6ddc6f5ff",
-"structbgl_1_1scene_1_1TextureGpuResource.html#a544d00a3b03ea719b51670b453e31c05",
-"structbgl_1_1ui_1_1ContextMenuState.html#a4fca8581be19ff20a32b4a601561d225",
-"structbgl_1_1ui_1_1OptionDesc.html#a881df0fe6e27de1c6f6ab58becd76d8a",
-"structbgl_1_1ui_1_1SliderData.html#a4d5c38b2b185a9df89c12dc5bba9607b",
-"structbgl_1_1ui_1_1TreeNodeData.html",
-"structbgl_1_1ui_1_1UiInputState.html#a47265ac4deb515e7f330749377c854b4",
-"structbgl_1_1ui_1_1WidgetStyle.html#ae0e8028274fb058aa0a721107abacc29"
+"classbgl_1_1app_1_1Application.html#a3b17dcfeb9a69a97a363f490bc69adfb",
+"classbgl_1_1app_1_1Application.html#ae75c9165ea8ff4e67cc778998304ba51",
+"classbgl_1_1core_1_1Gamepad.html#a224cf08b1f21168ae4f4d613d1d1010d",
+"classbgl_1_1engine_1_1EngineCore.html#a07329cd7da0f1bc3f75380c19bdb1170",
+"classbgl_1_1engine_1_1InputState.html#ae578de108322d8d41331f1cd2c9b6351",
+"classbgl_1_1gpu_1_1DynamicUniformRing.html#a366bfc19cfc8ab6f17b5f80b6c5ec89b",
+"classbgl_1_1gpu_1_1PipelineManager.html#a19c6e4abb06468b7ecfac61c31e5eb62",
+"classbgl_1_1gpu_1_1PipelineManager.html#a6d318ec4f2429056e0306c49e4a114b2",
+"classbgl_1_1gpu_1_1PipelineManager.html#acf147b2f24e3d33191396a54cf6b3daa",
+"classbgl_1_1gpu_1_1PostProcessPass.html#a6f82a5ef20a0bcf57b40979224aa7640",
+"classbgl_1_1gpu_1_1RayTracingPass.html#a093965ee2bbd24c36515cf80f54fa81a",
+"classbgl_1_1gpu_1_1RayTracingPass.html#ae5cf715efbf0baf838245c7ba7843d5a",
+"classbgl_1_1gpu_1_1ShadowPass.html#ab6cfc4c1fb9c70d9fc276e63cc4f410f",
+"classbgl_1_1gui_1_1Widget.html#a37d174020bc8adf6cf1438b4bc7d5d0f",
+"classbgl_1_1rhi_1_1Device.html#a5a68ae7fcad6fbed021babc470cb84d8",
+"classbgl_1_1rhi_1_1Unique.html#ae33342a895b8a970611b1e431e1b1a28",
+"classbgl_1_1ui_1_1UiContext.html#a00e87de02d798bc98cd095967ba15497",
+"classbgl_1_1ui_1_1UiContext.html#a7d0fee8d48efdb9df4552695b6d961b0",
+"classbgl_1_1ui_1_1UiWidget.html#a20816cc1cf3b671a63fa7bc81a30e14f",
+"classbgl_1_1ui_1_1font_1_1FontAtlas.html#a7fc1a3f6b0589cb7cb078714912bc617",
+"index.html#desktop-controls",
+"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8af1851d5600eae616ee802a31ac74701b",
+"namespacebgl_1_1gui.html#a96555bba14202b9666300e0b299a3cb4",
+"namespacebgl_1_1scene.html#a519eed57bd9243bd5a9b632376becc12",
+"structbgl_1_1Engine_1_1Impl.html#a719278433e276e0008a13178f878afb2",
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7afa0ee67e912549daf93ef12bfd52c4",
+"structbgl_1_1core_1_1GamepadState.html#ae05ec4f5615c510c0f7686ddd48daf1e",
+"structbgl_1_1gpu_1_1GpuBoundingBox.html",
+"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a576a48fd023c7493343dadc746e34513",
+"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html#a7ceb73d1589c5c4f7299651cc1ea9028",
+"structbgl_1_1gui_1_1GroupDesc.html#a50a8359d66a16299b6c2a6da20b484bd",
+"structbgl_1_1gui_1_1TextInputDesc.html#af316f070944a216eb9da80d599522996",
+"structbgl_1_1rhi_1_1BlendState.html#a9d95ba8d623aca95445ae77056b1118c",
+"structbgl_1_1rhi_1_1RenderPipelineDesc.html#a423a18a858c0aa8065f36945735cb327",
+"structbgl_1_1rhi_1_1cmd_1_1Overloaded.html",
+"structbgl_1_1scene_1_1Material.html#a9808cc31308bdfd4774a2735bfbe7baf",
+"structbgl_1_1scene_1_1Skin.html#a1fabd85f7d1468738b644aa8cf3d6ae1",
+"structbgl_1_1ui_1_1ContainerData.html",
+"structbgl_1_1ui_1_1LoadingScreenDesc.html#a200db8bfb74699456a79ba7056a7bd43",
+"structbgl_1_1ui_1_1ProgressDesc.html#a0da96b790d4bf57b139704d8b37965e8",
+"structbgl_1_1ui_1_1TextStyle.html#a7649cd153deafd298a8b0daa818935d0",
+"structbgl_1_1ui_1_1UiContext_1_1QueuedToast.html#a4280dcee73b4468c2c17e371733f3be3",
+"structbgl_1_1ui_1_1UiVertex.html#ad36f23c1c3a8f2d0323710d8291adc51",
+"wasm__bridge_8cpp.html#a6c4e97d673859dc03fa2ed769a2cef13"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

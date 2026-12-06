@@ -36,7 +36,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.5.0</span>
    </div>
    <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
@@ -121,6 +121,7 @@ Collaboration diagram for bgl::app::Application:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:AsyncLoadTask" id="r_AsyncLoadTask"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1AsyncLoadTask.html">AsyncLoadTask</a></td></tr>
+<tr class="memitem:FrameInputActions" id="r_FrameInputActions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1FrameInputActions.html">FrameInputActions</a></td></tr>
 <tr class="memitem:HudTelemetryStats" id="r_HudTelemetryStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html">HudTelemetryStats</a></td></tr>
 <tr class="memitem:SceneNodeButtonEntry" id="r_SceneNodeButtonEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1SceneNodeButtonEntry.html">SceneNodeButtonEntry</a></td></tr>
 </table><table class="memberdecls">
@@ -341,16 +342,28 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:aee21de0729da82b48fb8946b7f02042c" id="r_aee21de0729da82b48fb8946b7f02042c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee21de0729da82b48fb8946b7f02042c">ApplyGamepadInput</a> (float clampedDelta)</td></tr>
+<tr class="memitem:a07f2d461233081d8d7cdb4bb3473df76" id="r_a07f2d461233081d8d7cdb4bb3473df76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07f2d461233081d8d7cdb4bb3473df76">BuildAtmosphereTab</a> ()</td></tr>
+<tr class="memitem:a3c369bb00a07289fb771550f04b92c91" id="r_a3c369bb00a07289fb771550f04b92c91"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c369bb00a07289fb771550f04b92c91">BuildCameraSceneTab</a> ()</td></tr>
+<tr class="memitem:a3645590c1580ad3f5aa2f821019aa96e" id="r_a3645590c1580ad3f5aa2f821019aa96e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3645590c1580ad3f5aa2f821019aa96e">BuildHudAndTelemetrySection</a> ()</td></tr>
+<tr class="memitem:ae1b109715be47b84b8ea97fbdc229595" id="r_ae1b109715be47b84b8ea97fbdc229595"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1b109715be47b84b8ea97fbdc229595">BuildModelSelectorSection</a> ()</td></tr>
+<tr class="memitem:a42203525c7f401fe2b3fae925b0bcd01" id="r_a42203525c7f401fe2b3fae925b0bcd01"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42203525c7f401fe2b3fae925b0bcd01">BuildPostProcessTab</a> ()</td></tr>
+<tr class="memitem:aa898c04b91a0bd4e0b0b0d8c2675be67" id="r_aa898c04b91a0bd4e0b0b0d8c2675be67"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa898c04b91a0bd4e0b0b0d8c2675be67">BuildRayTracingTab</a> ()</td></tr>
 <tr class="memitem:a68ae8803a5c5cef7124f0faec487d068" id="r_a68ae8803a5c5cef7124f0faec487d068"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68ae8803a5c5cef7124f0faec487d068">BuildSettingsUI</a> ()</td></tr>
+<tr class="memitem:adb8b963a678d7c8cdf784da91a0fb15c" id="r_adb8b963a678d7c8cdf784da91a0fb15c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb8b963a678d7c8cdf784da91a0fb15c">BuildThemeTab</a> ()</td></tr>
 <tr class="memitem:a85789fa51dc9fa505575c1539fab1442" id="r_a85789fa51dc9fa505575c1539fab1442"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85789fa51dc9fa505575c1539fab1442">CancelPendingSceneLoads</a> () noexcept</td></tr>
+<tr class="memitem:aba0a88ea410652765ea72e2989efb625" id="r_aba0a88ea410652765ea72e2989efb625"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba0a88ea410652765ea72e2989efb625">CollectHudTelemetry</a> (float safeDt)</td></tr>
 <tr class="memitem:a9e18f07524a12ed2501dfc330174d942" id="r_a9e18f07524a12ed2501dfc330174d942"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e18f07524a12ed2501dfc330174d942">NotifyError</a> (std::string_view title, std::string_view message, std::string_view details={}, std::function&lt; void()&gt; retryFn={})</td></tr>
 <tr class="memitem:a4ffd5e9e302b597fb57c9787c9373d5d" id="r_a4ffd5e9e302b597fb57c9787c9373d5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ffd5e9e302b597fb57c9787c9373d5d">PollAsyncSceneLoad</a> (float deltaTime)</td></tr>
+<tr class="memitem:af40ec70085aba2a6b818079ddd23bbd5" id="r_af40ec70085aba2a6b818079ddd23bbd5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1app_1_1Application_1_1FrameInputActions.html">FrameInputActions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af40ec70085aba2a6b818079ddd23bbd5">PumpNativeEvents</a> (float clampedDelta)</td></tr>
 <tr class="memitem:a13efa097468304cea29abc315c4fecd9" id="r_a13efa097468304cea29abc315c4fecd9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13efa097468304cea29abc315c4fecd9">RebuildSceneHierarchyUI</a> ()</td></tr>
 <tr class="memitem:a1922ae02e9597960e089cb83fcca264e" id="r_a1922ae02e9597960e089cb83fcca264e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1922ae02e9597960e089cb83fcca264e">RetireActiveLoadAsync</a> () noexcept</td></tr>
+<tr class="memitem:a84c82770c556377cb3ebc55a5d452ea2" id="r_a84c82770c556377cb3ebc55a5d452ea2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c82770c556377cb3ebc55a5d452ea2">SampleFpsHistory</a> (float safeDt, float clampedDelta)</td></tr>
 <tr class="memitem:aa32821e6b308de23171aeff5c22fe892" id="r_aa32821e6b308de23171aeff5c22fe892"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa32821e6b308de23171aeff5c22fe892">SetLoadingFailedState</a> (std::string_view titleName, std::string_view errorMsg, bool revertSelection)</td></tr>
 <tr class="memitem:aed085a4879e73cd09b5681f8aa27834e" id="r_aed085a4879e73cd09b5681f8aa27834e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed085a4879e73cd09b5681f8aa27834e">SetLoadingSucceededState</a> ()</td></tr>
 <tr class="memitem:a5a8f05fc961656742b3ceb7e5b6f2b14" id="r_a5a8f05fc961656742b3ceb7e5b6f2b14"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a8f05fc961656742b3ceb7e5b6f2b14">ShutdownImpl</a> ()</td></tr>
 <tr class="memitem:aa7e286e02ed5380f8da34fbf3270d29f" id="r_aa7e286e02ed5380f8da34fbf3270d29f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e286e02ed5380f8da34fbf3270d29f">SyncModelSelectionFromUri</a> (std::string_view sourceUri)</td></tr>
+<tr class="memitem:a35c4edf87ea72fad4bf43d74ff6787bc" id="r_a35c4edf87ea72fad4bf43d74ff6787bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35c4edf87ea72fad4bf43d74ff6787bc">SyncNativeCursorAndTextInput</a> ()</td></tr>
 <tr class="memitem:a3db1573645e4b2fe52d4378745060746" id="r_a3db1573645e4b2fe52d4378745060746"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3db1573645e4b2fe52d4378745060746">SyncSettingsUI</a> ()</td></tr>
 <tr class="memitem:a84b066e0bed1bae9e13032f47cceec9f" id="r_a84b066e0bed1bae9e13032f47cceec9f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84b066e0bed1bae9e13032f47cceec9f">UpdateSelectionFloatingBadge</a> (uint32_t vpW, uint32_t vpH)</td></tr>
 </table><table class="memberdecls">
@@ -582,6 +595,181 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="aee21de0729da82b48fb8946b7f02042c" name="aee21de0729da82b48fb8946b7f02042c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee21de0729da82b48fb8946b7f02042c">&#9670;&#160;</a></span>ApplyGamepadInput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::ApplyGamepadInput </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>clampedDelta</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a07f2d461233081d8d7cdb4bb3473df76" name="a07f2d461233081d8d7cdb4bb3473df76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07f2d461233081d8d7cdb4bb3473df76">&#9670;&#160;</a></span>BuildAtmosphereTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildAtmosphereTab </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3c369bb00a07289fb771550f04b92c91" name="a3c369bb00a07289fb771550f04b92c91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c369bb00a07289fb771550f04b92c91">&#9670;&#160;</a></span>BuildCameraSceneTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildCameraSceneTab </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3645590c1580ad3f5aa2f821019aa96e" name="a3645590c1580ad3f5aa2f821019aa96e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3645590c1580ad3f5aa2f821019aa96e">&#9670;&#160;</a></span>BuildHudAndTelemetrySection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildHudAndTelemetrySection </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae1b109715be47b84b8ea97fbdc229595" name="ae1b109715be47b84b8ea97fbdc229595"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1b109715be47b84b8ea97fbdc229595">&#9670;&#160;</a></span>BuildModelSelectorSection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildModelSelectorSection </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a42203525c7f401fe2b3fae925b0bcd01" name="a42203525c7f401fe2b3fae925b0bcd01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42203525c7f401fe2b3fae925b0bcd01">&#9670;&#160;</a></span>BuildPostProcessTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildPostProcessTab </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa898c04b91a0bd4e0b0b0d8c2675be67" name="aa898c04b91a0bd4e0b0b0d8c2675be67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa898c04b91a0bd4e0b0b0d8c2675be67">&#9670;&#160;</a></span>BuildRayTracingTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildRayTracingTab </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a68ae8803a5c5cef7124f0faec487d068" name="a68ae8803a5c5cef7124f0faec487d068"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a68ae8803a5c5cef7124f0faec487d068">&#9670;&#160;</a></span>BuildSettingsUI()</h2>
 
@@ -593,6 +781,31 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">void bgl::app::Application::BuildSettingsUI </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adb8b963a678d7c8cdf784da91a0fb15c" name="adb8b963a678d7c8cdf784da91a0fb15c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb8b963a678d7c8cdf784da91a0fb15c">&#9670;&#160;</a></span>BuildThemeTab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildThemeTab </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -626,6 +839,31 @@ Additional Inherited Members</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aba0a88ea410652765ea72e2989efb625" name="aba0a88ea410652765ea72e2989efb625"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba0a88ea410652765ea72e2989efb625">&#9670;&#160;</a></span>CollectHudTelemetry()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::CollectHudTelemetry </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>safeDt</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1575,6 +1813,31 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="af40ec70085aba2a6b818079ddd23bbd5" name="af40ec70085aba2a6b818079ddd23bbd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af40ec70085aba2a6b818079ddd23bbd5">&#9670;&#160;</a></span>PumpNativeEvents()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structbgl_1_1app_1_1Application_1_1FrameInputActions.html">Application::FrameInputActions</a> bgl::app::Application::PumpNativeEvents </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>clampedDelta</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a13efa097468304cea29abc315c4fecd9" name="a13efa097468304cea29abc315c4fecd9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a13efa097468304cea29abc315c4fecd9">&#9670;&#160;</a></span>RebuildSceneHierarchyUI()</h2>
 
@@ -1676,6 +1939,35 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Rotates the active IBL environment and skybox by radians. </p>
+
+</div>
+</div>
+<a id="a84c82770c556377cb3ebc55a5d452ea2" name="a84c82770c556377cb3ebc55a5d452ea2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84c82770c556377cb3ebc55a5d452ea2">&#9670;&#160;</a></span>SampleFpsHistory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::SampleFpsHistory </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>safeDt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>clampedDelta</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -2171,6 +2463,31 @@ Additional Inherited Members</h2></td></tr>
           <td class="memname">void bgl::app::Application::SyncModelSelectionFromUri </td>
           <td>(</td>
           <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>sourceUri</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a35c4edf87ea72fad4bf43d74ff6787bc" name="a35c4edf87ea72fad4bf43d74ff6787bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35c4edf87ea72fad4bf43d74ff6787bc">&#9670;&#160;</a></span>SyncNativeCursorAndTextInput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::SyncNativeCursorAndTextInput </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

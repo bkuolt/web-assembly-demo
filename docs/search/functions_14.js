@@ -8,12 +8,13 @@ var searchData=
   ['widget_5',['Widget',['../classbgl_1_1gui_1_1Widget.html#abc7f156a3467584f276c76708990d14a',1,'bgl::gui::Widget::Widget()=default'],['../classbgl_1_1gui_1_1Widget.html#a9030b2c3301553fad8c3f8380f2aabbd',1,'bgl::gui::Widget::Widget(std::weak_ptr&lt; detail::GuiAnchor &gt; anchor, uint64_t id) noexcept']]],
   ['width_6',['Width',['../classbgl_1_1Engine.html#a572fdccf6edb09fc05d5b99216ac688d',1,'bgl::Engine']]],
   ['withalpha_7',['WithAlpha',['../namespacebgl_1_1ui.html#a7fbd6d38929d2fddc716f249d3efe998',1,'bgl::ui']]],
-  ['wrap_8',['Wrap',['../classbgl_1_1ui_1_1UiContext.html#a8eb37286909c929505262c1500374d90',1,'bgl::ui::UiContext']]],
-  ['wraptext_9',['WrapText',['../classbgl_1_1ui_1_1font_1_1TextShaper.html#a91991ca3fcc438b9186d856036520fd2',1,'bgl::ui::font::TextShaper']]],
-  ['writeatrousuniformblock_10',['WriteAtrousUniformBlock',['../classbgl_1_1gpu_1_1RayTracingPass.html#aba87480f4c1cba39e80752a7b03f7d43',1,'bgl::gpu::RayTracingPass']]],
-  ['writebuffer_11',['WriteBuffer',['../classbgl_1_1rhi_1_1IDeviceBackend.html#ac0d1b8892aa343978d077eb77b9238b3',1,'bgl::rhi::IDeviceBackend::WriteBuffer()'],['../classbgl_1_1rhi_1_1Device.html#a8954e0ab07c3d812b110edcc7d03ddbe',1,'bgl::rhi::Device::WriteBuffer(BufferHandle dst, std::span&lt; const T &gt; items, uint64_t byteOffset=0) noexcept']]],
-  ['writebufferbytes_12',['WriteBufferBytes',['../classbgl_1_1rhi_1_1Device.html#aba11db0ef3eaee0b1b99bbad099c792f',1,'bgl::rhi::Device']]],
-  ['writebuffervalue_13',['WriteBufferValue',['../classbgl_1_1rhi_1_1Device.html#a1af718df244376115ceedff4e0ba33d7',1,'bgl::rhi::Device']]],
-  ['writetexture_14',['WriteTexture',['../classbgl_1_1rhi_1_1IDeviceBackend.html#a76cba0b877f2fe18bd591c2d9fc7a83b',1,'bgl::rhi::IDeviceBackend::WriteTexture()'],['../classbgl_1_1rhi_1_1Device.html#ad288e57816c0cd6ed27d3a4666f73ca0',1,'bgl::rhi::Device::WriteTexture()']]],
-  ['writeuniformslot_15',['WriteUniformSlot',['../classbgl_1_1gpu_1_1RayTracingPass.html#a2131cab41a116c5bda6f224b42da59d2',1,'bgl::gpu::RayTracingPass']]]
+  ['withwidget_8',['WithWidget',['../structbgl_1_1gui_1_1detail_1_1GuiAccess.html#a1d14a71362ae62621bfd2c4bc57ea5a2',1,'bgl::gui::detail::GuiAccess']]],
+  ['wrap_9',['Wrap',['../classbgl_1_1ui_1_1UiContext.html#a8eb37286909c929505262c1500374d90',1,'bgl::ui::UiContext']]],
+  ['wraptext_10',['WrapText',['../classbgl_1_1ui_1_1font_1_1TextShaper.html#a91991ca3fcc438b9186d856036520fd2',1,'bgl::ui::font::TextShaper']]],
+  ['writeatrousuniformblock_11',['WriteAtrousUniformBlock',['../classbgl_1_1gpu_1_1RayTracingPass.html#aba87480f4c1cba39e80752a7b03f7d43',1,'bgl::gpu::RayTracingPass']]],
+  ['writebuffer_12',['WriteBuffer',['../classbgl_1_1rhi_1_1IDeviceBackend.html#ac0d1b8892aa343978d077eb77b9238b3',1,'bgl::rhi::IDeviceBackend::WriteBuffer()'],['../classbgl_1_1rhi_1_1Device.html#a8954e0ab07c3d812b110edcc7d03ddbe',1,'bgl::rhi::Device::WriteBuffer(BufferHandle dst, std::span&lt; const T &gt; items, uint64_t byteOffset=0) noexcept']]],
+  ['writebufferbytes_13',['WriteBufferBytes',['../classbgl_1_1rhi_1_1Device.html#aba11db0ef3eaee0b1b99bbad099c792f',1,'bgl::rhi::Device']]],
+  ['writebuffervalue_14',['WriteBufferValue',['../classbgl_1_1rhi_1_1Device.html#a1af718df244376115ceedff4e0ba33d7',1,'bgl::rhi::Device']]],
+  ['writetexture_15',['WriteTexture',['../classbgl_1_1rhi_1_1IDeviceBackend.html#a76cba0b877f2fe18bd591c2d9fc7a83b',1,'bgl::rhi::IDeviceBackend::WriteTexture()'],['../classbgl_1_1rhi_1_1Device.html#ad288e57816c0cd6ed27d3a4666f73ca0',1,'bgl::rhi::Device::WriteTexture()']]],
+  ['writeuniformslot_16',['WriteUniformSlot',['../classbgl_1_1gpu_1_1RayTracingPass.html#a2131cab41a116c5bda6f224b42da59d2',1,'bgl::gpu::RayTracingPass']]]
 ];

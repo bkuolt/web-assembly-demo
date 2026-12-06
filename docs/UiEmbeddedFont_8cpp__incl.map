@@ -1,9 +1,0 @@
-<map id="src/ui/font/UiEmbeddedFont.cpp" name="src/ui/font/UiEmbeddedFont.cpp">
-<area shape="rect" id="Node000001" title="Embedded Liberation Mono Regular TrueType Font binary data." alt="" coords="5,5,234,33"/>
-<area shape="rect" id="Node000002" href="$UiEmbeddedFont_8hpp.html" title="Built&#45;in TrueType font data for zero&#45;dependency standalone text rendering." alt="" coords="16,81,223,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,31,122,66,117,65,118,36"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="46,157,111,184"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="114,108,95,145,91,141,110,111"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="135,157,187,184"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="128,107,149,143,143,143,126,112"/>
-</map>

@@ -1,3 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$classbgl_1_1core_1_1SpriteAnimator.html" title="Clip&#45;based timeline controller shared by AnimatedSprite and AnimatedBillboard." alt="" coords="5,5,189,33"/>
+<area shape="rect" id="Node000000" href="$structbgl_1_1core_1_1Sprite.html" title="2D screen&#45;space quad sprite rendered in the crisp swapchain pass." alt="" coords="5,5,129,33"/>
+<area shape="rect" id="Node000001" href="$classbgl_1_1core_1_1AnimatedSprite.html" title="Sprite bundled with a SpriteAnimator that automatically updates UVs per frame." alt="" coords="177,5,363,33"/>
+<area shape="poly" id="edge6_Node000000_Node000001" title=" " alt="" coords="144,17,179,19,174,19,144,22"/>
 </map>

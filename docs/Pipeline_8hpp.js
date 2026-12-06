@@ -1,6 +1,7 @@
 var Pipeline_8hpp =
 [
     [ "bgl::gpu::PipelineManager::DrawDispatchItem", "structbgl_1_1gpu_1_1PipelineManager_1_1DrawDispatchItem.html", "structbgl_1_1gpu_1_1PipelineManager_1_1DrawDispatchItem" ],
+    [ "bgl::gpu::FrameView", "structbgl_1_1gpu_1_1FrameView.html", "structbgl_1_1gpu_1_1FrameView" ],
     [ "bgl::gpu::PipelineManager", "classbgl_1_1gpu_1_1PipelineManager.html", "classbgl_1_1gpu_1_1PipelineManager" ],
     [ "bgl::gpu::PipelineManager::RenderItem", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem" ],
     [ "bgl::gpu::DebugViewMode", "namespacebgl_1_1gpu.html#a0842198743fc3d049a0dd160e851695b", [

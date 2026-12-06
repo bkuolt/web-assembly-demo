@@ -1,3 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structbgl_1_1rhi_1_1RenderPassDesc.html" title="Graphics render pass descriptor passed to CommandEncoder::BeginRenderPass()." alt="" coords="5,5,187,33"/>
+<area shape="rect" id="Node000000" href="$structbgl_1_1rhi_1_1QuerySetDesc.html" title="GPU timestamp/occlusion query pool descriptor for Device::CreateQuerySet()." alt="" coords="5,5,172,33"/>
 </map>

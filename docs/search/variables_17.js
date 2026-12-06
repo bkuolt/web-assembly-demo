@@ -16,7 +16,7 @@ var searchData=
   ['weights_13',['weights',['../structbgl_1_1core_1_1Vertex.html#a8292a30e22b2ab9eb748aec548c6d63d',1,'bgl::core::Vertex']]],
   ['wgsl_14',['wgsl',['../structbgl_1_1rhi_1_1ShaderDesc.html#a10a42a84cf44ee8b5b78c208a56232b4',1,'bgl::rhi::ShaderDesc']]],
   ['wheel_5f_15',['wheel_',['../classbgl_1_1engine_1_1InputState.html#aca51c92e9e8d66c82fca4cb16d92fbe8',1,'bgl::engine::InputState']]],
-  ['wheeldelta_16',['wheelDelta',['../structbgl_1_1ui_1_1UiInputState.html#a7245125f4e61d2b6a414560bc81d0516',1,'bgl::ui::UiInputState']]],
+  ['wheeldelta_16',['wheelDelta',['../structbgl_1_1ui_1_1UiInputState.html#a7245125f4e61d2b6a414560bc81d0516',1,'bgl::ui::UiInputState::wheelDelta'],['../structbgl_1_1app_1_1Application_1_1FrameInputActions.html#af8e2ff3a081e46072482a3bc0ecf0a8a',1,'bgl::app::Application::FrameInputActions::wheelDelta']]],
   ['whitepixeluv_5f_17',['whitePixelUV_',['../classbgl_1_1ui_1_1font_1_1FontAtlas.html#adb02a03c411ea87ebd5f583cb53530ff',1,'bgl::ui::font::FontAtlas']]],
   ['widgetactive_18',['widgetActive',['../structbgl_1_1ui_1_1UiStyle.html#a0163bceceef673b71683954865e8bbb6',1,'bgl::ui::UiStyle']]],
   ['widgetbg_19',['widgetBg',['../structbgl_1_1ui_1_1UiStyle.html#af8ff49ad6a2fc3c17b414431037ce772',1,'bgl::ui::UiStyle']]],

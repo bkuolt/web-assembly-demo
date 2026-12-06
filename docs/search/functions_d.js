@@ -37,7 +37,7 @@ var searchData=
   ['preparebloomandbackdroppasses_34',['PrepareBloomAndBackdropPasses',['../classbgl_1_1gpu_1_1PostProcessPass.html#aca5885d9fb0634c01ce0aab84f5265f4',1,'bgl::gpu::PostProcessPass']]],
   ['preparedepthandgtaopasses_35',['PrepareDepthAndGtaoPasses',['../classbgl_1_1gpu_1_1PostProcessPass.html#a9f6afd5add9d766af3a355de7cdddb63',1,'bgl::gpu::PostProcessPass']]],
   ['prepareframe_36',['PrepareFrame',['../classbgl_1_1gpu_1_1Context.html#a97a1f757c85adfc9c37d66908d05b6b6',1,'bgl::gpu::Context']]],
-  ['prepareframescene_37',['PrepareFrameScene',['../classbgl_1_1gpu_1_1PipelineManager.html#a6f6da792756c70e6c60197074cc9ce08',1,'bgl::gpu::PipelineManager']]],
+  ['prepareframescene_37',['PrepareFrameScene',['../classbgl_1_1gpu_1_1PipelineManager.html#a7281e6187adaab089be0895f9128b1a3',1,'bgl::gpu::PipelineManager']]],
   ['preparefxaatonemappass_38',['PrepareFxaaTonemapPass',['../classbgl_1_1gpu_1_1PostProcessPass.html#ad197c18d5deb54585025802471e455d6',1,'bgl::gpu::PostProcessPass']]],
   ['preparepostprocesspass_39',['PreparePostProcessPass',['../classbgl_1_1gpu_1_1PipelineManager.html#a4d8f375aac5643e934807dbdc3a07030',1,'bgl::gpu::PipelineManager']]],
   ['preparescene_40',['PrepareScene',['../classbgl_1_1gpu_1_1PipelineManager.html#ae301b7bd651b7cc34f4eea54282f95e4',1,'bgl::gpu::PipelineManager']]],
@@ -59,5 +59,6 @@ var searchData=
   ['processmodalinput_56',['ProcessModalInput',['../classbgl_1_1ui_1_1UiContext.html#ae0662bee0d3711b3912cedb9950f053d',1,'bgl::ui::UiContext']]],
   ['processtoastinput_57',['ProcessToastInput',['../classbgl_1_1ui_1_1UiContext.html#a5a7fca01267e30ee467c4b2b92ff62de',1,'bgl::ui::UiContext']]],
   ['projectaabb_58',['ProjectAABB',['../classbgl_1_1scene_1_1OcclusionBuffer.html#add45908e75de6254caa7c54d83ec0b93',1,'bgl::scene::OcclusionBuffer']]],
-  ['pruneexpiredtextures_59',['PruneExpiredTextures',['../classbgl_1_1gpu_1_1SpriteRenderer.html#a4d6d3c2ca7c6f8fa9eda04367435cc4b',1,'bgl::gpu::SpriteRenderer']]]
+  ['pruneexpiredtextures_59',['PruneExpiredTextures',['../classbgl_1_1gpu_1_1SpriteRenderer.html#a4d6d3c2ca7c6f8fa9eda04367435cc4b',1,'bgl::gpu::SpriteRenderer']]],
+  ['pumpnativeevents_60',['PumpNativeEvents',['../classbgl_1_1app_1_1Application.html#af40ec70085aba2a6b818079ddd23bbd5',1,'bgl::app::Application']]]
 ];

@@ -36,7 +36,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.5.0</span>
    </div>
    <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
@@ -232,6 +232,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:adbe6c0e8588961e7c12ac5138925d087" id="r_adbe6c0e8588961e7c12ac5138925d087"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbe6c0e8588961e7c12ac5138925d087">EmitCachedText</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, const <a class="el" href="structbgl_1_1ui_1_1CachedText.html">CachedText</a> &amp;cache, float x, float y, const glm::vec4 &amp;color, bool dimmed=false, const glm::vec4 &amp;outlineColor=glm::vec4{0.0f}, float outlineWidth=0.0f)</td></tr>
 <tr class="memitem:ac7d122d48e0f9ad40b7a0bfd416b4386" id="r_ac7d122d48e0f9ad40b7a0bfd416b4386"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7d122d48e0f9ad40b7a0bfd416b4386">EmitColorPickerPopup</a> ()</td></tr>
 <tr class="memitem:a0b608afa846b95c8da9f3e921a12c294" id="r_a0b608afa846b95c8da9f3e921a12c294"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b608afa846b95c8da9f3e921a12c294">EmitContextMenu</a> ()</td></tr>
+<tr class="memitem:a3213df4c254dfb8f1632a431ffe80525" id="r_a3213df4c254dfb8f1632a431ffe80525"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3213df4c254dfb8f1632a431ffe80525">EmitDialogNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
 <tr class="memitem:a7dd67f88bb72b4dfd7da7ee5f9d277ec" id="r_a7dd67f88bb72b4dfd7da7ee5f9d277ec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7dd67f88bb72b4dfd7da7ee5f9d277ec">EmitDropdownPopup</a> ()</td></tr>
 <tr class="memitem:a88dfe2dd5b964912be7415d789f21f10" id="r_a88dfe2dd5b964912be7415d789f21f10"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88dfe2dd5b964912be7415d789f21f10">EmitFocusRing</a> ()</td></tr>
 <tr class="memitem:a7095984ed860ade1c02909869471aba2" id="r_a7095984ed860ade1c02909869471aba2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7095984ed860ade1c02909869471aba2">EmitHoverHighlight</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, const <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &amp;rect, float hoverMix, float radius) const</td></tr>
@@ -242,15 +243,25 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a48383b0fd7c91c2643141b30bcbb4997" id="r_a48383b0fd7c91c2643141b30bcbb4997"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48383b0fd7c91c2643141b30bcbb4997">EmitModalOverlay</a> ()</td></tr>
 <tr class="memitem:ac37176397bce2a23a269fe512bf99437" id="r_ac37176397bce2a23a269fe512bf99437"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac37176397bce2a23a269fe512bf99437">EmitNodeSelf</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node)</td></tr>
 <tr class="memitem:a1dca2ec1b81d91b5b79c68ec3acfa113" id="r_a1dca2ec1b81d91b5b79c68ec3acfa113"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dca2ec1b81d91b5b79c68ec3acfa113">EmitNodeTree</a> (<a class="el" href="structbgl_1_1ui_1_1UiId.html">UiId</a> id, bool hasClip, const <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &amp;clipRect)</td></tr>
+<tr class="memitem:ac672451ee3c868a40ad693426b2d95c4" id="r_ac672451ee3c868a40ad693426b2d95c4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac672451ee3c868a40ad693426b2d95c4">EmitOptionGroupNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
 <tr class="memitem:a548f90915837c462a2253fa5703cc14f" id="r_a548f90915837c462a2253fa5703cc14f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a548f90915837c462a2253fa5703cc14f">EmitPanelCard</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, const <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &amp;rect, float radius, const glm::vec4 &amp;bg, const glm::vec4 &amp;border, bool frosted=true, float borderWidth=1.0f) const</td></tr>
+<tr class="memitem:ae541638c33aaaa835e42cad7e4e119e8" id="r_ae541638c33aaaa835e42cad7e4e119e8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae541638c33aaaa835e42cad7e4e119e8">EmitPanelNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, float glow, bool dimmed)</td></tr>
+<tr class="memitem:a2951db40b78ee9074f908c1e0da6b2e0" id="r_a2951db40b78ee9074f908c1e0da6b2e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2951db40b78ee9074f908c1e0da6b2e0">EmitProgressNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
 <tr class="memitem:a566b3b0b72d3d231a61cab9b822af912" id="r_a566b3b0b72d3d231a61cab9b822af912"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a566b3b0b72d3d231a61cab9b822af912">EmitProgressTrack</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, const <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &amp;trackRect, float fraction, const glm::vec4 &amp;accentColor, float alpha=1.0f, float hoverMix=0.0f) const</td></tr>
 <tr class="memitem:a48b5ae417149a41b567bf75e75a1b955" id="r_a48b5ae417149a41b567bf75e75a1b955"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48b5ae417149a41b567bf75e75a1b955">EmitQuad</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, float x, float y, float w, float h, const glm::vec2 &amp;uvMin, const glm::vec2 &amp;uvMax, const glm::vec4 &amp;color, float isSdf, const glm::vec4 &amp;sdfRect=glm::vec4{0.0f}, const glm::vec4 &amp;auxColor=glm::vec4{0.0f}) const</td></tr>
 <tr class="memitem:ae51f425655642f0d306ce4ffde9d6f77" id="r_ae51f425655642f0d306ce4ffde9d6f77"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae51f425655642f0d306ce4ffde9d6f77">EmitRect</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, float x, float y, float w, float h, const glm::vec4 &amp;color) const</td></tr>
 <tr class="memitem:a897dc598d92dbc1f85e36699c3fdfb65" id="r_a897dc598d92dbc1f85e36699c3fdfb65"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a897dc598d92dbc1f85e36699c3fdfb65">EmitRoundedBox</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, float x, float y, float w, float h, float radius, const glm::vec4 &amp;fill, const glm::vec4 &amp;border, float borderWidth=1.0f, bool frostedGlass=false) const</td></tr>
 <tr class="memitem:aedd6a5830a0f3f1e03ba4e75b146e939" id="r_aedd6a5830a0f3f1e03ba4e75b146e939"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedd6a5830a0f3f1e03ba4e75b146e939">EmitShadowBox</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, float x, float y, float w, float h, float radius, float blurRadius, const glm::vec4 &amp;shadowColor) const</td></tr>
+<tr class="memitem:a01b2874ca81cdbe3130f2d6b9f2f1b93" id="r_a01b2874ca81cdbe3130f2d6b9f2f1b93"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01b2874ca81cdbe3130f2d6b9f2f1b93">EmitSparklineNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
+<tr class="memitem:aa5459d13c62e25623cd6ad169b6697ef" id="r_aa5459d13c62e25623cd6ad169b6697ef"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5459d13c62e25623cd6ad169b6697ef">EmitTabBarNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
 <tr class="memitem:ab7649bd1dcd480f8327262457f17d8e3" id="r_ab7649bd1dcd480f8327262457f17d8e3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7649bd1dcd480f8327262457f17d8e3">EmitTextImmediate</a> (std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt; &amp;verts, std::vector&lt; uint32_t &gt; &amp;idxs, std::string_view text, float x, float y, const glm::vec4 &amp;color, float scale)</td></tr>
+<tr class="memitem:a4f0b0e409d83cd2958e5aa317109176e" id="r_a4f0b0e409d83cd2958e5aa317109176e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f0b0e409d83cd2958e5aa317109176e">EmitTextInputNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, float glow, bool dimmed)</td></tr>
 <tr class="memitem:a06c23e18143982821d7e204c2774a4d0" id="r_a06c23e18143982821d7e204c2774a4d0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06c23e18143982821d7e204c2774a4d0">EmitToastOverlays</a> ()</td></tr>
+<tr class="memitem:a6e381eefd23991679d09c2ef2351a37c" id="r_a6e381eefd23991679d09c2ef2351a37c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e381eefd23991679d09c2ef2351a37c">EmitToggleNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, float glow, bool dimmed)</td></tr>
 <tr class="memitem:a664151be4051752a657f0d661fd8e2c5" id="r_a664151be4051752a657f0d661fd8e2c5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a664151be4051752a657f0d661fd8e2c5">EmitTooltipOverlay</a> ()</td></tr>
+<tr class="memitem:a8af63530b0c33082a062b5651c7ab024" id="r_a8af63530b0c33082a062b5651c7ab024"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8af63530b0c33082a062b5651c7ab024">EmitTreeNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
+<tr class="memitem:a00e87de02d798bc98cd095967ba15497" id="r_a00e87de02d798bc98cd095967ba15497"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00e87de02d798bc98cd095967ba15497">EmitVec3EditNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
+<tr class="memitem:af3a8fa384a6bb4bd0e156101eca71c6f" id="r_af3a8fa384a6bb4bd0e156101eca71c6f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3a8fa384a6bb4bd0e156101eca71c6f">EmitWindowNode</a> (const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, bool dimmed)</td></tr>
 <tr class="memitem:a1376a451dd6236f1af2acc2315755f61" id="r_a1376a451dd6236f1af2acc2315755f61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1376a451dd6236f1af2acc2315755f61">EnsureDefaultFontSlot</a> ()</td></tr>
 <tr class="memitem:ab6477dcdb90693f9948a198858793b99" id="r_ab6477dcdb90693f9948a198858793b99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6477dcdb90693f9948a198858793b99">EnsureGpuBuffers</a> (size_t vertexCount, size_t indexCount)</td></tr>
 <tr class="memitem:a904668ba32684a849be313d14c51fcbe" id="r_a904668ba32684a849be313d14c51fcbe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a904668ba32684a849be313d14c51fcbe">EnsureNodeTextCaches</a> (<a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;node, float maxTextWidth)</td></tr>
@@ -1326,6 +1337,35 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a3213df4c254dfb8f1632a431ffe80525" name="a3213df4c254dfb8f1632a431ffe80525"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3213df4c254dfb8f1632a431ffe80525">&#9670;&#160;</a></span>EmitDialogNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitDialogNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7dd67f88bb72b4dfd7da7ee5f9d277ec" name="a7dd67f88bb72b4dfd7da7ee5f9d277ec"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7dd67f88bb72b4dfd7da7ee5f9d277ec">&#9670;&#160;</a></span>EmitDropdownPopup()</h2>
 
@@ -1662,6 +1702,35 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="ac672451ee3c868a40ad693426b2d95c4" name="ac672451ee3c868a40ad693426b2d95c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac672451ee3c868a40ad693426b2d95c4">&#9670;&#160;</a></span>EmitOptionGroupNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitOptionGroupNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a548f90915837c462a2253fa5703cc14f" name="a548f90915837c462a2253fa5703cc14f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a548f90915837c462a2253fa5703cc14f">&#9670;&#160;</a></span>EmitPanelCard()</h2>
 
@@ -1710,6 +1779,69 @@ Friends</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>borderWidth</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.0f</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae541638c33aaaa835e42cad7e4e119e8" name="ae541638c33aaaa835e42cad7e4e119e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae541638c33aaaa835e42cad7e4e119e8">&#9670;&#160;</a></span>EmitPanelNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitPanelNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>glow</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2951db40b78ee9074f908c1e0da6b2e0" name="a2951db40b78ee9074f908c1e0da6b2e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2951db40b78ee9074f908c1e0da6b2e0">&#9670;&#160;</a></span>EmitProgressNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitProgressNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2046,6 +2178,64 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a01b2874ca81cdbe3130f2d6b9f2f1b93" name="a01b2874ca81cdbe3130f2d6b9f2f1b93"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01b2874ca81cdbe3130f2d6b9f2f1b93">&#9670;&#160;</a></span>EmitSparklineNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitSparklineNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa5459d13c62e25623cd6ad169b6697ef" name="aa5459d13c62e25623cd6ad169b6697ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5459d13c62e25623cd6ad169b6697ef">&#9670;&#160;</a></span>EmitTabBarNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitTabBarNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab7649bd1dcd480f8327262457f17d8e3" name="ab7649bd1dcd480f8327262457f17d8e3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab7649bd1dcd480f8327262457f17d8e3">&#9670;&#160;</a></span>EmitTextImmediate()</h2>
 
@@ -2100,6 +2290,40 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a4f0b0e409d83cd2958e5aa317109176e" name="a4f0b0e409d83cd2958e5aa317109176e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f0b0e409d83cd2958e5aa317109176e">&#9670;&#160;</a></span>EmitTextInputNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitTextInputNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>glow</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a06c23e18143982821d7e204c2774a4d0" name="a06c23e18143982821d7e204c2774a4d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a06c23e18143982821d7e204c2774a4d0">&#9670;&#160;</a></span>EmitToastOverlays()</h2>
 
@@ -2125,6 +2349,40 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a6e381eefd23991679d09c2ef2351a37c" name="a6e381eefd23991679d09c2ef2351a37c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e381eefd23991679d09c2ef2351a37c">&#9670;&#160;</a></span>EmitToggleNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitToggleNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>glow</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a664151be4051752a657f0d661fd8e2c5" name="a664151be4051752a657f0d661fd8e2c5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a664151be4051752a657f0d661fd8e2c5">&#9670;&#160;</a></span>EmitTooltipOverlay()</h2>
 
@@ -2139,6 +2397,93 @@ Friends</h2></td></tr>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8af63530b0c33082a062b5651c7ab024" name="a8af63530b0c33082a062b5651c7ab024"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8af63530b0c33082a062b5651c7ab024">&#9670;&#160;</a></span>EmitTreeNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitTreeNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a00e87de02d798bc98cd095967ba15497" name="a00e87de02d798bc98cd095967ba15497"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00e87de02d798bc98cd095967ba15497">&#9670;&#160;</a></span>EmitVec3EditNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitVec3EditNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af3a8fa384a6bb4bd0e156101eca71c6f" name="af3a8fa384a6bb4bd0e156101eca71c6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3a8fa384a6bb4bd0e156101eca71c6f">&#9670;&#160;</a></span>EmitWindowNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiContext::EmitWindowNode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1ui_1_1UiNode.html">UiNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dimmed</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
