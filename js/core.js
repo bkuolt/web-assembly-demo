@@ -240,6 +240,8 @@
     dayNightSpeed: 1.0,
     isLodActive: true,
     isAutoLodActive: false,
+    isFlyMode: false,
+    isTurntableActive: false,
     lodBias: 1.0,
     debugViewMode: 0,
   };
@@ -618,7 +620,7 @@
      * @returns {{ ok: boolean, url?: string, reason?: string }}
      */
     validateAssetUrl(rawUrl, opts = {}) {
-      const { allowData = false, allowCustomHttps = false } = opts || {};
+      const { allowData = false, allowCustomHttps = false, baseUrl = null } = opts || {};
       if (typeof rawUrl !== 'string') {
         return { ok: false, reason: 'URL must be a string' };
       }
@@ -641,14 +643,17 @@
       }
 
       const loc = globalThis.location || (typeof window !== 'undefined' ? window.location : null);
-      const baseHref = (loc && loc.href)
+      const appHref = (loc && loc.href)
         ? loc.href
         : (loc && loc.protocol && loc.host ? `${loc.protocol}//${loc.host}${loc.pathname || '/'}` : 'https://localhost/web/index.html');
+      const resolveBase = baseUrl || appHref;
 
       let parsed;
       let baseParsed;
+      let appParsed;
       try {
-        baseParsed = new URL(baseHref);
+        appParsed = new URL(appHref);
+        baseParsed = new URL(resolveBase, appParsed);
         parsed = new URL(url, baseParsed);
       } catch (_) {
         return { ok: false, reason: 'Malformed URL' };
@@ -663,12 +668,12 @@
         return { ok: false, reason: `Insecure scheme '${parsed.protocol}' is not allowed` };
       }
 
-      const sameOrigin = parsed.origin === baseParsed.origin;
+      const sameOrigin = parsed.origin === appParsed.origin;
       if (sameOrigin) {
         if (/(?:^|[\\/])\.\.(?:[\\/]|$)/.test(url) || /(?:%2e){2}/i.test(url)) {
           return { ok: false, reason: 'Path traversal sequence prohibited' };
         }
-        const baseDir = baseParsed.pathname.replace(/[^/]*$/, '');
+        const baseDir = appParsed.pathname.replace(/[^/]*$/, '');
         if (baseDir !== '/' && !parsed.pathname.startsWith(baseDir)) {
           return { ok: false, reason: 'Resolved path escapes application directory' };
         }
@@ -1049,6 +1054,9 @@
      */
     sendBufferToWasm(name, arrayBuffer) {
       const exp = BglState.wasmExports;
+      if (exp && typeof exp.bgl_reset_scene === 'function') {
+        exp.bgl_reset_scene();
+      }
       if (!exp || typeof exp.malloc !== 'function' || typeof exp.free !== 'function' ||
           typeof exp.bgl_load_file_buffer !== 'function' || !BglState.wasmMemory || !BglState.wasmMemory.buffer) {
         return false;

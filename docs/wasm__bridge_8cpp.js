@@ -21,6 +21,7 @@ var wasm__bridge_8cpp =
     [ "bgl_init", "wasm__bridge_8cpp.html#a52366d0bc0e8d5ad71e764d4c16bc332", null ],
     [ "bgl_load_file_buffer", "wasm__bridge_8cpp.html#ac41cd3bb1cb56827c2b674e5b9f7302d", null ],
     [ "bgl_pick_node", "wasm__bridge_8cpp.html#ad3795a8492c25a6556aa41676d83a1ab", null ],
+    [ "bgl_reset_scene", "wasm__bridge_8cpp.html#ad39d6fafa005dc447854ae28d3b5dd56", null ],
     [ "bgl_resize", "wasm__bridge_8cpp.html#a2b7844a676ded0cc6506fb23122fde68", null ],
     [ "bgl_select_camera", "wasm__bridge_8cpp.html#a72814dac017386a46832ccaefce89dec", null ],
     [ "bgl_select_node", "wasm__bridge_8cpp.html#ac6a7fa0f271a51816b9633f01ba72362", null ],

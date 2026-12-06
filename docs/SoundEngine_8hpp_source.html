@@ -101,7 +101,7 @@ $(function(){initNavTree('SoundEngine_8hpp_source.html','',''); });
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;glm/glm.hpp&gt;</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#if defined(BGL_ENABLE_AUDIO)</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#if defined(BGL_ENABLE_AUDIO) &amp;&amp; !defined(BGL_PLATFORM_WASM)</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;miniaudio.h&gt;</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;string&gt;</span></div>
@@ -147,7 +147,7 @@ $(function(){initNavTree('SoundEngine_8hpp_source.html','',''); });
 </div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno"><a class="line" href="classbgl_1_1audio_1_1SoundEngine.html#ac0c8434e2b50124cb7278e6a1c6332c9">   85</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classbgl_1_1audio_1_1SoundEngine.html#ac0c8434e2b50124cb7278e6a1c6332c9">initialized_</a>{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">#if defined(BGL_ENABLE_AUDIO)</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">#if defined(BGL_ENABLE_AUDIO) &amp;&amp; !defined(BGL_PLATFORM_WASM)</span></div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno"><a class="line" href="classbgl_1_1audio_1_1SoundEngine.html#a95767a0ca134048337bf925f44625879">   87</a></span>    ma_engine <a class="code hl_variable" href="classbgl_1_1audio_1_1SoundEngine.html#a95767a0ca134048337bf925f44625879">engine_</a>{};</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno"><a class="line" href="classbgl_1_1audio_1_1SoundEngine.html#a702e6f6edaccceeb71c043e208d4af90">   88</a></span>    std::unordered_map&lt;std::string, std::unique_ptr&lt;ma_sound&gt;, <a class="code hl_struct" href="structbgl_1_1audio_1_1SoundEngine_1_1TransparentStringHash.html">TransparentStringHash</a>, std::equal_to&lt;&gt;&gt; <a class="code hl_variable" href="classbgl_1_1audio_1_1SoundEngine.html#a702e6f6edaccceeb71c043e208d4af90">activeSounds_</a>{};</div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">#endif</span></div>

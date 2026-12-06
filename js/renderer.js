@@ -410,6 +410,38 @@
           primitive: { topology: 'triangle-list' }
         });
 
+        this.skyboxBindGroupLayout = this.device.createBindGroupLayout({
+          entries: [
+            { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }
+          ]
+        });
+        this.skyboxPipelineLayout = this.device.createPipelineLayout({
+          bindGroupLayouts: [this.skyboxBindGroupLayout]
+        });
+        this.skyboxPipeline = this.device.createRenderPipeline({
+          layout: this.skyboxPipelineLayout,
+          vertex: { module: shaderModule, entryPoint: 'vs_skybox' },
+          fragment: { module: shaderModule, entryPoint: 'fs_skybox', targets: [{ format: this.format }] },
+          primitive: { topology: 'triangle-list' },
+          depthStencil: {
+            format: 'depth24plus',
+            depthWriteEnabled: false,
+            depthCompare: 'less-equal'
+          }
+        });
+        this.skyboxUniformBuffer = this.device.createBuffer({
+          size: 512,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        this.skyboxBindGroup = this.device.createBindGroup({
+          layout: this.skyboxBindGroupLayout,
+          entries: [{ binding: 0, resource: { buffer: this.skyboxUniformBuffer } }]
+        });
+        this._scratchSkyUboBuffer = new ArrayBuffer(512);
+        this._scratchSkyUboF32 = new Float32Array(this._scratchSkyUboBuffer, 0, 128);
+        this._scratchSkyUboU32 = new Uint32Array(this._scratchSkyUboBuffer, 288, 4);
+        this._scratchSkyInvVP = this.mat4.create();
+
         this.bboxBindGroupLayout = this.device.createBindGroupLayout({
           entries: [
             { binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform' } }
@@ -806,6 +838,7 @@
       this.animationTime = 0.0;
       this._hierarchyVersion = 0;
       this.modelBounds = null;
+      this.baseAssetUrl = null;
     },
 
     clearResources() {
@@ -847,6 +880,16 @@
       this.mipmapNormalPipeline = null;
       if (this.bboxUniformBuffer && this.bboxUniformBuffer.destroy) this.bboxUniformBuffer.destroy();
       if (this.bboxVertexBuffer && this.bboxVertexBuffer.destroy) this.bboxVertexBuffer.destroy();
+      if (this.skyboxUniformBuffer && this.skyboxUniformBuffer.destroy) this.skyboxUniformBuffer.destroy();
+      this.skyboxBindGroupLayout = null;
+      this.skyboxPipelineLayout = null;
+      this.skyboxPipeline = null;
+      this.skyboxUniformBuffer = null;
+      this.skyboxBindGroup = null;
+      this._scratchSkyUboBuffer = null;
+      this._scratchSkyUboF32 = null;
+      this._scratchSkyUboU32 = null;
+      this._scratchSkyInvVP = null;
       this.bboxBindGroupLayout = null;
       this.bboxPipelineLayout = null;
       this.bboxPipeline = null;
@@ -914,13 +957,16 @@
       return embeddedBuffers;
     },
 
-    loadModel(gltf, arrayBuffer, modelName) {
+    loadModel(gltf, arrayBuffer, modelName, opts = null) {
       if (!this.isActive || !this.device) return;
       const loadGen = (this._loadGeneration = (this._loadGeneration || 0) + 1);
 
       // Release previous model GPU resources to prevent VRAM memory leak or stale bounds
       this.clearModelResources();
       if (!gltf || typeof gltf !== 'object') return;
+      const loadOpts = (typeof opts === 'string') ? { baseUrl: opts } : (opts || {});
+      this.baseAssetUrl = loadOpts.baseUrl || null;
+      const externalBuffers = (loadOpts && loadOpts.externalBuffers) ? loadOpts.externalBuffers : {};
 
       const MAX_BUFFER_BYTES = 128 * 1024 * 1024;
       let binBuffer = null;
@@ -969,9 +1015,10 @@
         if (bufferIdx === 0) {
           if (binBuffer) src = binBuffer;
           else if (embeddedBuffers[0]) src = embeddedBuffers[0];
+          else if (externalBuffers[0]) src = externalBuffers[0];
           else if (!hasExternalFirstBufUri) src = arrayBuffer;
         } else {
-          src = embeddedBuffers[bufferIdx] || null;
+          src = embeddedBuffers[bufferIdx] || externalBuffers[bufferIdx] || null;
         }
         if (!src || offset > src.byteLength || length > src.byteLength - offset) {
           BglLogger.warn('glTF', `BufferView ${viewIdx} out of bounds: offset ${offset} + length ${length} > ${src ? src.byteLength : 0}`);
@@ -1713,7 +1760,11 @@
                   }
                 } else if (typeof imgObj.uri === 'string') {
                   const uriCheck = (globalThis.BglNetwork && globalThis.BglNetwork.validateAssetUrl)
-                    ? globalThis.BglNetwork.validateAssetUrl(imgObj.uri, { allowData: true, allowCustomHttps: true })
+                    ? globalThis.BglNetwork.validateAssetUrl(imgObj.uri, {
+                        allowData: true,
+                        allowCustomHttps: true,
+                        baseUrl: this.baseAssetUrl
+                      })
                     : { ok: /^(?:https:\/\/|assets\/|data:image\/(?:png|jpeg|webp)[;,])/i.test(imgObj.uri.trim()), url: imgObj.uri.trim() };
                   if (!uriCheck.ok) {
                     deleteIfCurrentGen();
@@ -1795,8 +1846,8 @@
       this.updateSkinMatrices();
       this.rebuildSortedPrimitives();
 
-      if (typeof updateAnimationDropdown === 'function') {
-        updateAnimationDropdown();
+      if (globalThis.BglControls && typeof globalThis.BglControls.updateAnimationDropdown === 'function') {
+        globalThis.BglControls.updateAnimationDropdown();
       }
 
       BglLogger.log('WebGPU', `Loaded '${modelName}' into WebGPU rendering pipeline (${this.primitives.length} primitives, ${this.skins.length} skins, ${this.animations.length} animations).`);
@@ -2455,6 +2506,36 @@
       const hierarchyVer = this._hierarchyVersion || 0;
       const isSrgbSurface = typeof this.format === 'string' && this.format.endsWith('-srgb');
 
+      const ssaoStrength = (typeof BglState === 'undefined' || BglState.isSsaoActive !== false)
+        ? ((typeof BglState !== 'undefined' && BglState.ssaoIntensity !== undefined) ? BglState.ssaoIntensity : 0.75)
+        : 0.0;
+      const bloomBoost = (typeof BglState === 'undefined' || BglState.isBloomActive !== false)
+        ? ((typeof BglState !== 'undefined' && BglState.bloomIntensity !== undefined) ? BglState.bloomIntensity : 0.65)
+        : 0.0;
+      const flareStrength = (typeof BglState === 'undefined' || BglState.isFlareActive !== false)
+        ? ((typeof BglState !== 'undefined' && BglState.flareIntensity !== undefined) ? BglState.flareIntensity : 0.75)
+        : 0.0;
+      uboF32[112] = ssaoStrength;
+      uboF32[113] = bloomBoost;
+      uboF32[114] = flareStrength;
+      uboF32[115] = 0.0;
+
+      if (skyboxOn && this.skyboxPipeline && this.skyboxUniformBuffer && this.skyboxBindGroup &&
+          this._scratchSkyUboF32 && this._scratchSkyInvVP && debugViewMode === 0) {
+        this.mat4.invert(this._scratchSkyInvVP, viewProj);
+        const skyF32 = this._scratchSkyUboF32;
+        skyF32.set(this._scratchSkyInvVP, 16);
+        skyF32[48] = eye[0]; skyF32[49] = eye[1]; skyF32[50] = eye[2]; skyF32[51] = 1.0;
+        skyF32[52] = lightDir[0]; skyF32[53] = lightDir[1]; skyF32[54] = lightDir[2]; skyF32[55] = solarElev;
+        skyF32[80] = weatherMode; skyF32[81] = weatherIntensity; skyF32[82] = windStrength; skyF32[83] = timeSec;
+        skyF32[114] = flareStrength;
+        this._scratchSkyUboU32[1] = isSrgbSurface ? 2 : 0;
+        this.device.queue.writeBuffer(this.skyboxUniformBuffer, 0, this._scratchSkyUboBuffer);
+        pass.setPipeline(this.skyboxPipeline);
+        pass.setBindGroup(0, this.skyboxBindGroup);
+        pass.draw(3);
+      }
+
       const updatePrimWorldState = (prim) => {
         if (prim.worldMatrixVersion !== hierarchyVer || !prim.normalMatrix || !prim.worldCenter) {
           const m = prim.modelMatrix;
@@ -2690,7 +2771,7 @@
         }
       }
 
-      if (this.showBBox) {
+      if (this.showBBox || (typeof BglState !== 'undefined' && BglState.isQuadtreeActive)) {
         this.encodeBBoxOverlay(pass, viewProj);
       }
 

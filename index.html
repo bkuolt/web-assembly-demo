@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>bgl Engine — WebGPU &amp; WebAssembly Viewer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f19'/%3E%3Cpath d='M32 10L52 21v22L32 54 12 43V21z' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3C/svg%3E">
   <!-- Preload WebAssembly module for rapid startup -->
   <link rel="preload" href="dist/bgl_engine.wasm" as="fetch" type="application/wasm" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -219,10 +220,10 @@
           <div class="chip-category">
             <div class="category-title">Lighting &amp; Environment</div>
             <div class="chip-row">
-              <button class="chip-btn active" id="btn-shadows" data-action="toggleShadows" title="Directional PCF Shadows">Shadow [M]</button>
-              <button class="chip-btn active" id="btn-skybox" data-action="toggleSkybox" title="Atmospheric Procedural Skybox">Skybox [K]</button>
-              <button class="chip-btn active" id="btn-reflections" data-action="toggleReflections" title="Split-Sum GGX Cubemap IBL">Reflect [R]</button>
-              <button class="chip-btn active" id="btn-flare" data-action="toggleLensFlare" title="Sun Lens Flares">Flares [J]</button>
+              <button class="chip-btn active" id="btn-shadows" data-action="toggleShadows" title="POM Contact &amp; Horizon Self-Shadowing [M]">Shadow [M]</button>
+              <button class="chip-btn active" id="btn-skybox" data-action="toggleSkybox" title="Atmospheric Procedural Skybox [K]">Skybox [K]</button>
+              <button class="chip-btn active" id="btn-reflections" data-action="toggleReflections" title="Hemispheric GGX Environment Reflections [R]">Reflect [R]</button>
+              <button class="chip-btn active" id="btn-flare" data-action="toggleLensFlare" title="Analytic Sun Glare &amp; Highlight Halo [J]">Flares [J]</button>
               <button class="chip-btn" id="btn-day-night" data-action="toggleDayNightCycle" title="Toggle automatic Day/Night Sun &amp; Moon Cycle [I]">Day/Night [I]</button>
             </div>
           </div>
@@ -234,8 +235,8 @@
               <button class="chip-btn active" id="btn-bump" data-action="toggleBump" title="Normal &amp; Bump mapping">Bump [V]</button>
               <button class="chip-btn active" id="btn-pom" data-action="togglePOM" title="Parallax Occlusion Mapping">POM [P]</button>
               <button class="chip-btn active" id="btn-ao" data-action="toggleAO" title="glTF Material Ambient Occlusion">Mat AO [U]</button>
-              <button class="chip-btn active" id="btn-ssao" data-action="toggleSSAO" title="Screen-Space Ambient Occlusion (SSAO)">SSAO [G]</button>
-              <button class="chip-btn active" id="btn-bloom" data-action="toggleBloom" title="Emissive HDR Bloom">Bloom [Z]</button>
+              <button class="chip-btn active" id="btn-ssao" data-action="toggleSSAO" title="Analytic Crevice &amp; Cavity Ambient Occlusion [G]">SSAO [G]</button>
+              <button class="chip-btn active" id="btn-bloom" data-action="toggleBloom" title="Specular &amp; Emissive HDR Bloom Halo [Z]">Bloom [Z]</button>
               <button class="chip-btn active" id="btn-mipmaps" data-action="toggleMipmaps" title="16x Anisotropic Mipmapping">Mipmap [L]</button>
             </div>
           </div>
@@ -248,7 +249,7 @@
               <button class="chip-btn" id="btn-auto-lod" data-action="toggleAutoLod" title="Adaptive 60 FPS Auto-LOD Bias Scaling [F12]">Auto-LOD [F12]</button>
               <button class="chip-btn" id="btn-lod-heatmap" data-action="toggleLodHeatmap" title="Diagnostic LOD Heatmap (LOD0=Emerald, LOD1=Yellow, LOD2=Orange, LOD3=Crimson) [F10]">LOD Map [F10]</button>
               <button class="chip-btn" id="btn-debug-view" data-action="cycleDebugView" title="Cycle Diagnostic Shading View (Lit / LOD / Normals / PBR / UV) [F9]">View: Lit [F9]</button>
-              <button class="chip-btn" id="btn-quadtree" data-action="toggleQuadtree" title="Spatial Quadtree Hi-Z Culling">Quadtree [Q]</button>
+              <button class="chip-btn" id="btn-quadtree" data-action="toggleQuadtree" title="Spatial XZ Quadtree Cell Overlay [Q]">Quadtree [Q]</button>
               <button class="chip-btn active" id="btn-bbox" data-action="toggleBBox" title="3D AABB Bounding Boxes">AABB [B]</button>
               <button class="chip-btn active" id="btn-hud" data-action="toggleHUD" title="In-Engine Native HUD">HUD [O]</button>
               <button class="chip-btn" id="btn-tree" data-action="toggleTreePanel" title="Open Scene Hierarchy Panel">Hierarchy [N]</button>

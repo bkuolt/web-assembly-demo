@@ -106,7 +106,7 @@ $(function(){initNavTree('dir_562abdcd8625d4bf7bad2fe6fe01354c.html','',''); });
 <h1 class="doxsection"><a class="anchor" id="bgl-engine-web-viewer--3d-runtime"></a>
 bgl-Engine Web Viewer &amp; 3D Runtime</h1>
 <p>Native browser WebGPU 3D scene viewer and glTF 2.0 Physically Based Rendering (PBR) runtime paired with <span class="tt">bgl_engine.wasm</span>. Targets WebGPU-enabled desktop and mobile browsers (Chrome, Edge, Firefox Nightly, Safari).</p>
-<p><a href="https://bkuolt.github.io/web-assembly-demo/"><img src="https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat" alt="Live Demo" class="inline"/></a> <a href="https://bkuolt.github.io/web-assembly-demo/docs/"><img src="https://img.shields.io/badge/Docs-Doxygen-0284c7?style=flat" alt="API Docs" class="inline"/></a> <a href="js/renderer.js"><img src="https://img.shields.io/badge/Pipeline-WebGPU_WGSL_PBR-0d9488?style=flat" alt="WebGPU" class="inline"/></a> <a href="../tests/test_web_unit.js"><img src="https://img.shields.io/badge/Web_Unit_Tests-82_Passing-16a34a?style=flat" alt="Web Tests" class="inline"/></a></p>
+<p><a href="https://bkuolt.github.io/web-assembly-demo/"><img src="https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat" alt="Live Demo" class="inline"/></a> <a href="https://bkuolt.github.io/web-assembly-demo/docs/"><img src="https://img.shields.io/badge/Docs-Doxygen-0284c7?style=flat" alt="API Docs" class="inline"/></a> <a href="js/renderer.js"><img src="https://img.shields.io/badge/Pipeline-WebGPU_WGSL_PBR-0d9488?style=flat" alt="WebGPU" class="inline"/></a> <a href="../tests/test_web_unit.js"><img src="https://img.shields.io/badge/Web_Unit_Tests-83_Passing-16a34a?style=flat" alt="Web Tests" class="inline"/></a></p>
 <p><img src="../assets/sponza_screenshot.png" alt="Sponza Atrium Rendered in bgl-Engine WebGPU PBR" class="inline"/></p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="table-of-contents"></a>
@@ -407,7 +407,7 @@ Automated Verification &amp; Test Suites</h1>
 <p>The web runtime is verified by three complementary automated test suites:</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1-web-runtime-unit-tests-teststest_web_unitjs"></a>
 1. Web Runtime Unit Tests (<span class="tt">tests/test_web_unit.js</span>)</h2>
-<p>Dedicated, high-speed unit test suite executing <b>82 isolated unit tests</b> covering all algorithmic, mathematical, security, and parser components: </p><div class="fragment"><div class="line">node tests/test_web_unit.js</div>
+<p>Dedicated, high-speed unit test suite executing <b>83 isolated unit tests</b> covering all algorithmic, mathematical, security, and parser components: </p><div class="fragment"><div class="line">node tests/test_web_unit.js</div>
 </div><!-- fragment --><ul>
 <li><b>Matrix Math</b>: 4x4 identity, multiplication associativity, perspective projection \([0, 1]\) depth mapping, lookAt view matrices, inverse-transpose normal matrices, and degenerate matrix fallbacks.</li>
 <li><b>glTF 2.0 / GLB Parsing</b>: Magic header (<span class="tt">0x46546C67</span>), truncated buffer security, chunk length bounds checking, AABB extents and telemetry calculation.</li>

@@ -253,7 +253,11 @@
 
     encodeBBoxOverlay(renderer, pass, viewProj) {
       if (!renderer.bboxPipeline || !renderer.bboxUniformBuffer || !renderer.bboxBindGroup) return;
-      const maxBoxes = 1 + renderer.primitives.length;
+      const showBbox = !!renderer.showBBox;
+      const showQuadtree = typeof globalThis.BglState !== 'undefined' && !!globalThis.BglState.isQuadtreeActive;
+      if (!showBbox && !showQuadtree) return;
+
+      const maxBoxes = (showBbox ? (1 + renderer.primitives.length) : 0) + (showQuadtree ? 20 : 0);
       const neededFloats = maxBoxes * 24 * 7;
       if (neededFloats <= 0) return;
 
@@ -272,32 +276,65 @@
 
       const dst = renderer._bboxScratchF32;
       let off = 0;
-      if (renderer.modelBounds && renderer.modelBounds.minBound && renderer.modelBounds.maxBound) {
-        const sbMin = renderer.modelBounds.minBound;
-        const sbMax = renderer.modelBounds.maxBound;
-        off = this.writeAabbWireframe(dst, off, sbMin[0], sbMin[1], sbMin[2], sbMax[0], sbMax[1], sbMax[2], 1.0, 0.84, 0.0, 0.95);
+      if (showBbox) {
+        if (renderer.modelBounds && renderer.modelBounds.minBound && renderer.modelBounds.maxBound) {
+          const sbMin = renderer.modelBounds.minBound;
+          const sbMax = renderer.modelBounds.maxBound;
+          off = this.writeAabbWireframe(dst, off, sbMin[0], sbMin[1], sbMin[2], sbMax[0], sbMax[1], sbMax[2], 1.0, 0.84, 0.0, 0.95);
+        }
+
+        const selectedIdx = (typeof globalThis.BglState !== 'undefined') ? globalThis.BglState.selectedNodeIndex : -1;
+        for (let i = 0; i < renderer.primitives.length; ++i) {
+          const prim = renderer.primitives[i];
+          const m = prim.modelMatrix;
+          if (!m) continue;
+          const isSel = selectedIdx !== null && selectedIdx >= 0 && prim.nodeIdx === selectedIdx;
+          const cr = isSel ? 1.0 : 0.2;
+          const cg = isSel ? 0.55 : 0.85;
+          const cb = isSel ? 0.1 : 1.0;
+          const ca = isSel ? 0.98 : 0.82;
+
+          if (prim.localMin && prim.localMax) {
+            transformLocalAabb(m, prim.localMin, prim.localMax, _scratchBoxMin, _scratchBoxMax);
+            off = this.writeAabbWireframe(dst, off, _scratchBoxMin[0], _scratchBoxMin[1], _scratchBoxMin[2],
+              _scratchBoxMax[0], _scratchBoxMax[1], _scratchBoxMax[2], cr, cg, cb, ca);
+          } else if (prim.worldCenter && prim.worldRadius > 0) {
+            const wc = prim.worldCenter;
+            const r = prim.worldRadius;
+            off = this.writeAabbWireframe(dst, off, wc[0] - r, wc[1] - r, wc[2] - r,
+              wc[0] + r, wc[1] + r, wc[2] + r, cr, cg, cb, ca);
+          }
+        }
       }
 
-      const selectedIdx = (typeof globalThis.BglState !== 'undefined') ? globalThis.BglState.selectedNodeIndex : -1;
-      for (let i = 0; i < renderer.primitives.length; ++i) {
-        const prim = renderer.primitives[i];
-        const m = prim.modelMatrix;
-        if (!m) continue;
-        const isSel = selectedIdx !== null && selectedIdx >= 0 && prim.nodeIdx === selectedIdx;
-        const cr = isSel ? 1.0 : 0.2;
-        const cg = isSel ? 0.55 : 0.85;
-        const cb = isSel ? 0.1 : 1.0;
-        const ca = isSel ? 0.98 : 0.82;
-
-        if (prim.localMin && prim.localMax) {
-          transformLocalAabb(m, prim.localMin, prim.localMax, _scratchBoxMin, _scratchBoxMax);
-          off = this.writeAabbWireframe(dst, off, _scratchBoxMin[0], _scratchBoxMin[1], _scratchBoxMin[2],
-            _scratchBoxMax[0], _scratchBoxMax[1], _scratchBoxMax[2], cr, cg, cb, ca);
-        } else if (prim.worldCenter && prim.worldRadius > 0) {
-          const wc = prim.worldCenter;
-          const r = prim.worldRadius;
-          off = this.writeAabbWireframe(dst, off, wc[0] - r, wc[1] - r, wc[2] - r,
-            wc[0] + r, wc[1] + r, wc[2] + r, cr, cg, cb, ca);
+      if (showQuadtree && renderer.modelBounds && renderer.modelBounds.minBound && renderer.modelBounds.maxBound) {
+        const bMin = renderer.modelBounds.minBound;
+        const bMax = renderer.modelBounds.maxBound;
+        const midX = (bMin[0] + bMax[0]) * 0.5;
+        const midZ = (bMin[2] + bMax[2]) * 0.5;
+        const y0 = bMin[1];
+        const y1 = bMax[1];
+        const quads = [
+          [bMin[0], bMin[2], midX, midZ],
+          [midX, bMin[2], bMax[0], midZ],
+          [bMin[0], midZ, midX, bMax[2]],
+          [midX, midZ, bMax[0], bMax[2]]
+        ];
+        for (let q = 0; q < quads.length; ++q) {
+          const [qx0, qz0, qx1, qz1] = quads[q];
+          off = this.writeAabbWireframe(dst, off, qx0, y0, qz0, qx1, y1, qz1, 0.1, 0.9, 0.55, 0.75);
+          const subMidX = (qx0 + qx1) * 0.5;
+          const subMidZ = (qz0 + qz1) * 0.5;
+          const subQuads = [
+            [qx0, qz0, subMidX, subMidZ],
+            [subMidX, qz0, qx1, subMidZ],
+            [qx0, subMidZ, subMidX, qz1],
+            [subMidX, subMidZ, qx1, qz1]
+          ];
+          for (let s = 0; s < subQuads.length; ++s) {
+            const [sx0, sz0, sx1, sz1] = subQuads[s];
+            off = this.writeAabbWireframe(dst, off, sx0, y0, sz0, sx1, y0, sz1, 0.25, 0.95, 0.85, 0.55);
+          }
         }
       }
 
