@@ -1,5 +1,8 @@
 var NAVTREEINDEX34 =
 {
+"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1157d957519ae25fd3808551a85e5197":[13,0,0,6,18,2],
+"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1157d957519ae25fd3808551a85e5197":[15,0,0,6,17,2],
+"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1490cb5977ad70b007226d33857c0cb6":[13,0,0,6,18,19],
 "structbgl_1_1rhi_1_1DeviceCapabilities.html#a1490cb5977ad70b007226d33857c0cb6":[15,0,0,6,17,19],
 "structbgl_1_1rhi_1_1DeviceCapabilities.html#a227bd3abe3a9a103c5caaba89a073748":[13,0,0,6,18,7],
 "structbgl_1_1rhi_1_1DeviceCapabilities.html#a227bd3abe3a9a103c5caaba89a073748":[15,0,0,6,17,7],
@@ -246,8 +249,5 @@ var NAVTREEINDEX34 =
 "structbgl_1_1rhi_1_1ShaderDesc.html#a6c164d391ceab3aca170ac21ead37531":[13,0,0,6,40,1],
 "structbgl_1_1rhi_1_1ShaderDesc.html#a6c164d391ceab3aca170ac21ead37531":[15,0,0,6,39,1],
 "structbgl_1_1rhi_1_1ShaderDesc.html#a93b3c6cc95c2ba229b5c03b40f447b62":[13,0,0,6,40,0],
-"structbgl_1_1rhi_1_1ShaderDesc.html#a93b3c6cc95c2ba229b5c03b40f447b62":[15,0,0,6,39,0],
-"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html":[13,0,0,6,41,0],
-"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html":[15,0,0,6,40,0],
-"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a0281251c75a76980851692c63b328e1e":[13,0,0,6,41,0,0]
+"structbgl_1_1rhi_1_1ShaderDesc.html#a93b3c6cc95c2ba229b5c03b40f447b62":[15,0,0,6,39,0]
 };

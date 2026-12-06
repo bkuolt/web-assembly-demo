@@ -1,5 +1,8 @@
 var NAVTREEINDEX27 =
 {
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#adfe954de4996ae7c98a5003cb054f89e":[13,0,0,0,0,1,20],
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#adfe954de4996ae7c98a5003cb054f89e":[15,0,0,0,0,1,20],
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#ae0611a0046fc242a2a4848e8c437069a":[13,0,0,0,0,1,21],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#ae0611a0046fc242a2a4848e8c437069a":[15,0,0,0,0,1,21],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#ae8a01c268774ea23a52ba850f216960d":[13,0,0,0,0,1,27],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#ae8a01c268774ea23a52ba850f216960d":[15,0,0,0,0,1,27],
@@ -246,8 +249,5 @@ var NAVTREEINDEX27 =
 "structbgl_1_1core_1_1MemoryTelemetry.html#adc3739f2673d17ec6502c1e32f9922a4":[13,0,0,2,12,1],
 "structbgl_1_1core_1_1MemoryTelemetry.html#adc3739f2673d17ec6502c1e32f9922a4":[15,0,0,2,12,1],
 "structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html":[13,0,0,2,14,0],
-"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html":[15,0,0,2,14,0],
-"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html#a2397e305330970ef57be7c75dbfb2ea0":[13,0,0,2,14,0,2],
-"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html#a2397e305330970ef57be7c75dbfb2ea0":[15,0,0,2,14,0,2],
-"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html#a8afcadec174a3724bad53238022e7e1c":[13,0,0,2,14,0,3]
+"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html":[15,0,0,2,14,0]
 };

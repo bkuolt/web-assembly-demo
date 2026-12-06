@@ -308,12 +308,68 @@
           ]
         });
 
-        this.pipelineLayout = this.device.createPipelineLayout({
-          bindGroupLayouts: [this.bindGroupLayout]
+        this.emptyBindGroupLayout = this.device.createBindGroupLayout({ entries: [] });
+        this.emptyBindGroup = this.device.createBindGroup({ layout: this.emptyBindGroupLayout, entries: [] });
+
+        this.shadowCompareSampler = this.device.createSampler({
+          addressModeU: 'clamp-to-edge',
+          addressModeV: 'clamp-to-edge',
+          magFilter: 'linear',
+          minFilter: 'linear',
+          compare: 'less'
         });
+
+        this.shadowDepthTexture = this.device.createTexture({
+          size: [2048, 2048, 1],
+          format: 'depth32float',
+          usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING
+        });
+        this.shadowDepthTextureView = this.shadowDepthTexture.createView();
+
+        this._createEnvironmentCubemap();
+
+        this.shadowUniformBindGroupLayout = this.device.createBindGroupLayout({
+          entries: [
+            { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }
+          ]
+        });
+        this.envUniformBuffer = this.device.createBuffer({
+          size: 256,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        this.shadowUniformBindGroup = this.device.createBindGroup({
+          layout: this.shadowUniformBindGroupLayout,
+          entries: [{ binding: 0, resource: { buffer: this.envUniformBuffer } }]
+        });
+
+        this.envBindGroupLayout = this.device.createBindGroupLayout({
+          entries: [
+            { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
+            { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'depth', viewDimension: '2d' } },
+            { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'comparison' } },
+            { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: 'cube' } }
+          ]
+        });
+        this.envBindGroup = this.device.createBindGroup({
+          layout: this.envBindGroupLayout,
+          entries: [
+            { binding: 0, resource: { buffer: this.envUniformBuffer } },
+            { binding: 1, resource: this.shadowDepthTextureView },
+            { binding: 2, resource: this.shadowCompareSampler },
+            { binding: 3, resource: this.envCubemapView }
+          ]
+        });
+        this._scratchEnvUboF32 = new Float32Array(20);
+        this._scratchLightProj = this.mat4.create();
+        this._scratchLightView = this.mat4.create();
+        this._scratchLightVP = this.mat4.create();
+        this._scratchLightEye = [0, 0, 0];
 
         const shaderModule = this.device.createShaderModule({
           code: this.getShaderWgsl()
+        });
+        const shadowShaderModule = this.device.createShaderModule({
+          code: this.getShadowWgsl()
         });
 
         const vertexBufferLayout = {
@@ -337,8 +393,17 @@
           ]
         });
 
+        this.pipelineLayout = this.device.createPipelineLayout({
+          bindGroupLayouts: [this.bindGroupLayout, this.emptyBindGroupLayout, this.envBindGroupLayout]
+        });
         this.skinnedPipelineLayout = this.device.createPipelineLayout({
-          bindGroupLayouts: [this.bindGroupLayout, this.skinBindGroupLayout]
+          bindGroupLayouts: [this.bindGroupLayout, this.skinBindGroupLayout, this.envBindGroupLayout]
+        });
+        this.shadowPipelineLayout = this.device.createPipelineLayout({
+          bindGroupLayouts: [this.bindGroupLayout, this.emptyBindGroupLayout, this.shadowUniformBindGroupLayout]
+        });
+        this.shadowSkinnedPipelineLayout = this.device.createPipelineLayout({
+          bindGroupLayouts: [this.bindGroupLayout, this.skinBindGroupLayout, this.shadowUniformBindGroupLayout]
         });
 
         const skinVertexBufferLayout = {
@@ -387,6 +452,29 @@
         this.transparentSkinnedPipelineDoubleSided = createScenePipeline(
           this.skinnedPipelineLayout, 'vs_main_skinned', [vertexBufferLayout, skinVertexBufferLayout], 'none', true
         );
+
+        this.shadowPipeline = this.device.createRenderPipeline({
+          layout: this.shadowPipelineLayout,
+          vertex: { module: shadowShaderModule, entryPoint: 'vs_shadow', buffers: [vertexBufferLayout] },
+          primitive: { topology: 'triangle-list', cullMode: 'back' },
+          depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less', depthBias: 2, depthBiasSlopeScale: 2.0 }
+        });
+        this.shadowPipelineDoubleSided = this.device.createRenderPipeline({
+          layout: this.shadowPipelineLayout,
+          vertex: { module: shadowShaderModule, entryPoint: 'vs_shadow', buffers: [vertexBufferLayout] },
+          primitive: { topology: 'triangle-list', cullMode: 'none' },
+          depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less', depthBias: 2, depthBiasSlopeScale: 2.0 }
+        });
+        this.shadowSkinnedPipeline = this.device.createRenderPipeline({
+          layout: this.shadowSkinnedPipelineLayout,
+          vertex: {
+            module: shadowShaderModule,
+            entryPoint: 'vs_shadow_skinned',
+            buffers: [vertexBufferLayout, skinVertexBufferLayout]
+          },
+          primitive: { topology: 'triangle-list', cullMode: 'back' },
+          depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less', depthBias: 2, depthBiasSlopeScale: 2.0 }
+        });
 
         this.mipmapBindGroupLayout = this.device.createBindGroupLayout({
           entries: [
@@ -636,6 +724,89 @@
       }
     },
 
+    getShadowWgsl() {
+      const sh = globalThis.BglWebGpuShaders;
+      if (!sh || !sh.shadowWgsl) {
+        throw new Error('BglWebGpuShaders.shadowWgsl is not loaded');
+      }
+      return sh.shadowWgsl;
+    },
+
+    _createEnvironmentCubemap() {
+      const mipLevels = 5;
+      this.envCubemapTexture = this.device.createTexture({
+        size: [64, 64, 6],
+        mipLevelCount: mipLevels,
+        format: 'rgba8unorm',
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
+      });
+      const dirs = [
+        (u, v) => [1, -v, -u],
+        (u, v) => [-1, -v, u],
+        (u, v) => [u, 1, v],
+        (u, v) => [u, -1, -v],
+        (u, v) => [u, -v, 1],
+        (u, v) => [-u, -v, -1]
+      ];
+      const sunX = 0.45, sunY = 0.72, sunZ = 0.52;
+      const sunLen = Math.hypot(sunX, sunY, sunZ);
+      const sx = sunX / sunLen, sy = sunY / sunLen, sz = sunZ / sunLen;
+
+      for (let m = 0; m < mipLevels; ++m) {
+        const dim = 64 >> m;
+        const sunExp = Math.max(2.0, 48.0 / Math.pow(3.2, m));
+        const buf = new Uint8Array(dim * dim * 4);
+        for (let f = 0; f < 6; ++f) {
+          const mapDir = dirs[f];
+          for (let y = 0; y < dim; ++y) {
+            const v = ((y + 0.5) / dim) * 2.0 - 1.0;
+            for (let x = 0; x < dim; ++x) {
+              const u = ((x + 0.5) / dim) * 2.0 - 1.0;
+              const raw = mapDir(u, v);
+              const invL = 1.0 / Math.hypot(raw[0], raw[1], raw[2]);
+              const dx = raw[0] * invL, dy = raw[1] * invL, dz = raw[2] * invL;
+
+              let r, g, b;
+              if (dy >= 0.0) {
+                const t = Math.pow(dy, 0.55);
+                r = 0.48 * (1 - t) + 0.14 * t;
+                g = 0.64 * (1 - t) + 0.34 * t;
+                b = 0.88 * (1 - t) + 0.72 * t;
+              } else {
+                const t = Math.pow(-dy, 0.65);
+                r = 0.34 * (1 - t) + 0.09 * t;
+                g = 0.32 * (1 - t) + 0.08 * t;
+                b = 0.30 * (1 - t) + 0.08 * t;
+              }
+              const sDot = Math.max(0.0, dx * sx + dy * sy + dz * sz);
+              const lobe = Math.pow(sDot, sunExp) * (1.2 / (1.0 + m * 0.45));
+              r = Math.min(1.0, r + lobe * 1.0);
+              g = Math.min(1.0, g + lobe * 0.92);
+              b = Math.min(1.0, b + lobe * 0.75);
+
+              const idx = (y * dim + x) * 4;
+              buf[idx] = Math.round(Math.pow(r, 1 / 2.2) * 255);
+              buf[idx + 1] = Math.round(Math.pow(g, 1 / 2.2) * 255);
+              buf[idx + 2] = Math.round(Math.pow(b, 1 / 2.2) * 255);
+              buf[idx + 3] = 255;
+            }
+          }
+          this.device.queue.writeTexture(
+            { texture: this.envCubemapTexture, mipLevel: m, origin: { x: 0, y: 0, z: f } },
+            buf,
+            { bytesPerRow: dim * 4, rowsPerImage: dim },
+            [dim, dim, 1]
+          );
+        }
+      }
+      this.envCubemapView = this.envCubemapTexture.createView({
+        dimension: 'cube',
+        mipLevelCount: mipLevels,
+        baseArrayLayer: 0,
+        arrayLayerCount: 6
+      });
+    },
+
     setMipmapsEnabled(enabled) {
       this._mipmapsEnabled = Boolean(enabled);
       for (let i = 0; i < this.primitives.length; ++i) {
@@ -881,6 +1052,31 @@
       if (this.bboxUniformBuffer && this.bboxUniformBuffer.destroy) this.bboxUniformBuffer.destroy();
       if (this.bboxVertexBuffer && this.bboxVertexBuffer.destroy) this.bboxVertexBuffer.destroy();
       if (this.skyboxUniformBuffer && this.skyboxUniformBuffer.destroy) this.skyboxUniformBuffer.destroy();
+      if (this.envUniformBuffer && this.envUniformBuffer.destroy) this.envUniformBuffer.destroy();
+      if (this.shadowDepthTexture && this.shadowDepthTexture.destroy) this.shadowDepthTexture.destroy();
+      if (this.envCubemapTexture && this.envCubemapTexture.destroy) this.envCubemapTexture.destroy();
+      this.emptyBindGroupLayout = null;
+      this.emptyBindGroup = null;
+      this.shadowCompareSampler = null;
+      this.shadowDepthTexture = null;
+      this.shadowDepthTextureView = null;
+      this.envCubemapTexture = null;
+      this.envCubemapView = null;
+      this.shadowUniformBindGroupLayout = null;
+      this.shadowUniformBindGroup = null;
+      this.shadowPipelineLayout = null;
+      this.shadowSkinnedPipelineLayout = null;
+      this.shadowPipeline = null;
+      this.shadowPipelineDoubleSided = null;
+      this.shadowSkinnedPipeline = null;
+      this.envBindGroupLayout = null;
+      this.envBindGroup = null;
+      this.envUniformBuffer = null;
+      this._scratchEnvUboF32 = null;
+      this._scratchLightProj = null;
+      this._scratchLightView = null;
+      this._scratchLightVP = null;
+      this._scratchLightEye = null;
       this.skyboxBindGroupLayout = null;
       this.skyboxPipelineLayout = null;
       this.skyboxPipeline = null;
@@ -1836,6 +2032,9 @@
         this.camera.near = Math.max(0.0001, radius * 0.008);
         this.camera.far = Math.max(100.0, radius * 50.0);
         this.modelBounds = { center: [cx, cy, cz], radius, isSponza, minBound, maxBound };
+        if (typeof BglWasmBridge !== 'undefined' && BglWasmBridge.call) {
+          BglWasmBridge.call('bgl_set_scene_bounds', minBound[0], minBound[1], minBound[2], maxBound[0], maxBound[1], maxBound[2]);
+        }
       }
 
       if (this.animations.length > 0 && this.activeAnimationIndex >= 0) {
@@ -2407,26 +2606,6 @@
         clearB = clearB * (1.0 - smokeMix) + 0.14 * smokeMix;
       }
 
-      const commandEncoder = this.device.createCommandEncoder();
-      const renderPassDesc = {
-        colorAttachments: [
-          {
-            view: currentTexture.createView(),
-            clearValue: { r: clearR, g: clearG, b: clearB, a: 1.0 },
-            loadOp: 'clear',
-            storeOp: 'store'
-          }
-        ],
-        depthStencilAttachment: {
-          view: this.depthTextureView,
-          depthClearValue: 1.0,
-          depthLoadOp: 'clear',
-          depthStoreOp: 'store'
-        }
-      };
-
-      const pass = commandEncoder.beginRenderPass(renderPassDesc);
-
       const cy = Math.cos(this.camera.yaw);
       const sy = Math.sin(this.camera.yaw);
       const cp = Math.cos(this.camera.pitch);
@@ -2456,6 +2635,123 @@
       lightDir[0] = activeElevCos * Math.sin(azimuth);
       lightDir[1] = activeElevSin;
       lightDir[2] = activeElevCos * Math.cos(azimuth);
+
+      const shadowsOn = (typeof BglState === 'undefined' || BglState.isShadowsActive !== false);
+      const commandEncoder = this.device.createCommandEncoder();
+
+      if (this.envUniformBuffer && this._scratchEnvUboF32 && this._scratchLightVP && this._scratchLightProj && this._scratchLightView) {
+        const mb = this.modelBounds;
+        const scCenter = mb ? mb.center : this.camera.target;
+        const scRad = mb ? Math.max(mb.radius, 0.25) : 5.0;
+        const ext = scRad * 1.45;
+        const lDist = scRad * 3.0;
+        const lEye = this._scratchLightEye || (this._scratchLightEye = [0, 0, 0]);
+        lEye[0] = scCenter[0] + lightDir[0] * lDist;
+        lEye[1] = scCenter[1] + lightDir[1] * lDist;
+        lEye[2] = scCenter[2] + lightDir[2] * lDist;
+        this.mat4.ortho(this._scratchLightProj, -ext, ext, -ext, ext, scRad * 0.1, scRad * 6.5);
+        this.mat4.lookAt(this._scratchLightView, lEye, scCenter, [0, 1, 0]);
+        this.mat4.multiply(this._scratchLightVP, this._scratchLightProj, this._scratchLightView);
+
+        const envF32 = this._scratchEnvUboF32;
+        envF32.set(this._scratchLightVP, 0);
+        envF32[16] = (shadowsOn && this.shadowPipeline) ? 1.0 : 0.0;
+        envF32[17] = 1.0 / 2048.0;
+        envF32[18] = 0.0022;
+        envF32[19] = Math.max(0.001, scRad * 0.004);
+        this.device.queue.writeBuffer(this.envUniformBuffer, 0, envF32);
+      }
+
+      if (shadowsOn && this.shadowPipeline && this.shadowDepthTextureView && this.shadowUniformBindGroup && this.primitives.length > 0) {
+        const shadowPass = commandEncoder.beginRenderPass({
+          colorAttachments: [],
+          depthStencilAttachment: {
+            view: this.shadowDepthTextureView,
+            depthClearValue: 1.0,
+            depthLoadOp: 'clear',
+            depthStoreOp: 'store'
+          }
+        });
+        let sLastPipe = null;
+        let sLastBg0 = null;
+        let sLastBg1 = null;
+        let sLastVb0 = null;
+        let sLastVb1 = null;
+        let sLastIb = null;
+        let sLastIbFmt = null;
+        shadowPass.setBindGroup(2, this.shadowUniformBindGroup);
+
+        for (let i = 0; i < this.primitives.length; ++i) {
+          const prim = this.primitives[i];
+          if (prim.alphaMode === 2) continue;
+          const isSkinnedShadow = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.shadowSkinnedPipeline);
+          const sPipe = isSkinnedShadow
+            ? this.shadowSkinnedPipeline
+            : (prim.doubleSided ? this.shadowPipelineDoubleSided : this.shadowPipeline);
+          if (sPipe !== sLastPipe) {
+            shadowPass.setPipeline(sPipe);
+            sLastPipe = sPipe;
+          }
+          if (prim.bindGroup !== sLastBg0) {
+            shadowPass.setBindGroup(0, prim.bindGroup);
+            sLastBg0 = prim.bindGroup;
+          }
+          if (isSkinnedShadow) {
+            const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
+            if (skinBg !== sLastBg1) {
+              shadowPass.setBindGroup(1, skinBg);
+              sLastBg1 = skinBg;
+            }
+          } else if (this.emptyBindGroup && sLastBg1 !== this.emptyBindGroup) {
+            shadowPass.setBindGroup(1, this.emptyBindGroup);
+            sLastBg1 = this.emptyBindGroup;
+          }
+          if (prim.vertexBuffer !== sLastVb0) {
+            shadowPass.setVertexBuffer(0, prim.vertexBuffer);
+            sLastVb0 = prim.vertexBuffer;
+          }
+          if (isSkinnedShadow && prim.skinVertexBuffer !== sLastVb1) {
+            shadowPass.setVertexBuffer(1, prim.skinVertexBuffer);
+            sLastVb1 = prim.skinVertexBuffer;
+          }
+          if (prim.modelMatrix && prim.uniformBuffer) {
+            this.device.queue.writeBuffer(prim.uniformBuffer, 64, prim.modelMatrix);
+          }
+          if (prim.hasIndices) {
+            if (prim.indexBuffer !== sLastIb || prim.indexFormat !== sLastIbFmt) {
+              shadowPass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
+              sLastIb = prim.indexBuffer;
+              sLastIbFmt = prim.indexFormat;
+            }
+            shadowPass.drawIndexed(prim.indexCount);
+          } else {
+            shadowPass.draw(prim.vertexCount);
+          }
+        }
+        shadowPass.end();
+      }
+
+      const renderPassDesc = {
+        colorAttachments: [
+          {
+            view: currentTexture.createView(),
+            clearValue: { r: clearR, g: clearG, b: clearB, a: 1.0 },
+            loadOp: 'clear',
+            storeOp: 'store'
+          }
+        ],
+        depthStencilAttachment: {
+          view: this.depthTextureView,
+          depthClearValue: 1.0,
+          depthLoadOp: 'clear',
+          depthStoreOp: 'store'
+        }
+      };
+
+      const pass = commandEncoder.beginRenderPass(renderPassDesc);
+      if (this.envBindGroup) {
+        pass.setBindGroup(2, this.envBindGroup);
+      }
 
       const uboBuffer = this._scratchUboBuffer;
       const uboF32 = this._scratchUboF32;
@@ -2627,6 +2923,14 @@
         }
 
         const distToCam = Math.hypot(eye[0] - wc[0], eye[1] - wc[1], eye[2] - wc[2]);
+        const occlusionOn = (typeof BglState === 'undefined' || BglState.isOcclusionActive !== false);
+        if (occlusionOn && isLodActive && distToCam > worldRadius * 1.5) {
+          const pxPerUnit = (h * 0.5) / Math.max(0.01, Math.tan(this.camera.fov * 0.5));
+          const projPxRadius = (worldRadius / Math.max(distToCam, 0.001)) * pxPerUnit;
+          if (projPxRadius < 0.75) {
+            continue;
+          }
+        }
         const lodEval = this.evaluatePrimitiveLod(distToCam, worldRadius, lodBias, isLodActive);
         const activeLod = prim.isSkinned ? 0 : lodEval.lodLevel;
         frameLodCounts[activeLod] = (frameLodCounts[activeLod] || 0) + 1;
@@ -2722,6 +3026,9 @@
             pass.setBindGroup(1, skinBg);
             lastBg1 = skinBg;
           }
+        } else if (this.emptyBindGroup && lastBg1 !== this.emptyBindGroup) {
+          pass.setBindGroup(1, this.emptyBindGroup);
+          lastBg1 = this.emptyBindGroup;
         }
         if (prim.vertexBuffer !== lastVb0) {
           pass.setVertexBuffer(0, prim.vertexBuffer);

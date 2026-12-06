@@ -1,5 +1,8 @@
 var NAVTREEINDEX42 =
 {
+"structbgl_1_1ui_1_1TreeNodeData.html":[13,0,0,8,53],
+"structbgl_1_1ui_1_1TreeNodeData.html":[15,0,0,8,53],
+"structbgl_1_1ui_1_1TreeNodeData.html#a061832bfec80d171203cb46c97aa66cb":[13,0,0,8,53,7],
 "structbgl_1_1ui_1_1TreeNodeData.html#a061832bfec80d171203cb46c97aa66cb":[15,0,0,8,53,7],
 "structbgl_1_1ui_1_1TreeNodeData.html#a0d465db728a618ab7098e7cc0fb4b992":[13,0,0,8,53,3],
 "structbgl_1_1ui_1_1TreeNodeData.html#a0d465db728a618ab7098e7cc0fb4b992":[15,0,0,8,53,3],
@@ -246,8 +249,5 @@ var NAVTREEINDEX42 =
 "structbgl_1_1ui_1_1UiInputState.html#a3b6f624038f7bda12921eb4848b47575":[13,0,0,8,57,0],
 "structbgl_1_1ui_1_1UiInputState.html#a3b6f624038f7bda12921eb4848b47575":[15,0,0,8,57,0],
 "structbgl_1_1ui_1_1UiInputState.html#a451dc2f1cc2ea559af433dcedd94f840":[13,0,0,8,57,2],
-"structbgl_1_1ui_1_1UiInputState.html#a451dc2f1cc2ea559af433dcedd94f840":[15,0,0,8,57,2],
-"structbgl_1_1ui_1_1UiInputState.html#a47265ac4deb515e7f330749377c854b4":[13,0,0,8,57,13],
-"structbgl_1_1ui_1_1UiInputState.html#a47265ac4deb515e7f330749377c854b4":[15,0,0,8,57,13],
-"structbgl_1_1ui_1_1UiInputState.html#a6a67037e2a91e89d5e919e17891e3db7":[13,0,0,8,57,3]
+"structbgl_1_1ui_1_1UiInputState.html#a451dc2f1cc2ea559af433dcedd94f840":[15,0,0,8,57,2]
 };

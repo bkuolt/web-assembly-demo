@@ -1,5 +1,8 @@
 var NAVTREEINDEX35 =
 {
+"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html":[13,0,0,6,41,0],
+"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html":[15,0,0,6,40,0],
+"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a0281251c75a76980851692c63b328e1e":[13,0,0,6,41,0,0],
 "structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a0281251c75a76980851692c63b328e1e":[15,0,0,6,40,0,0],
 "structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a402b62d7dc471039455b3dc192df7897":[13,0,0,6,41,0,1],
 "structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a402b62d7dc471039455b3dc192df7897":[15,0,0,6,40,0,1],
@@ -246,8 +249,5 @@ var NAVTREEINDEX35 =
 "structbgl_1_1rhi_1_1cmd_1_1SetScissorRect.html#acf6ef2f4698ba753295b47fe7c7d32ea":[13,0,0,6,0,19,2],
 "structbgl_1_1rhi_1_1cmd_1_1SetScissorRect.html#acf6ef2f4698ba753295b47fe7c7d32ea":[15,0,0,6,0,19,2],
 "structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html":[13,0,0,6,0,20],
-"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html":[15,0,0,6,0,20],
-"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html#a7b9259a56f4038bfdef9bfdd6fe348ca":[13,0,0,6,0,20,0],
-"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html#a7b9259a56f4038bfdef9bfdd6fe348ca":[15,0,0,6,0,20,0],
-"structbgl_1_1rhi_1_1cmd_1_1SetVertexBuffer.html":[13,0,0,6,0,21]
+"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html":[15,0,0,6,0,20]
 };

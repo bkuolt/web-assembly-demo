@@ -222,8 +222,8 @@ Typedefs</h2></td></tr>
 <tr class="memitem:aeb85bf37099802339be222f9f0fc046b" id="r_aeb85bf37099802339be222f9f0fc046b"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb85bf37099802339be222f9f0fc046b">ComputePipelineHandle</a> = <a class="el" href="structbgl_1_1rhi_1_1Handle.html">Handle</a>&lt;struct ComputePipelineTag&gt;</td></tr>
 <tr class="memitem:a2fe3b7e3fe93578cb1125937bde9b8e2" id="r_a2fe3b7e3fe93578cb1125937bde9b8e2"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2fe3b7e3fe93578cb1125937bde9b8e2">PipelineLayoutHandle</a> = <a class="el" href="structbgl_1_1rhi_1_1Handle.html">Handle</a>&lt;struct PipelineLayoutTag&gt;</td></tr>
 <tr class="memitem:a42106b04094eb508d8906487d4a1bcc7" id="r_a42106b04094eb508d8906487d4a1bcc7"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42106b04094eb508d8906487d4a1bcc7">QuerySetHandle</a> = <a class="el" href="structbgl_1_1rhi_1_1Handle.html">Handle</a>&lt;struct QuerySetTag&gt;</td></tr>
-<tr class="memitem:a46c96aefa4893cc6aad3bb9fd86720d5" id="r_a46c96aefa4893cc6aad3bb9fd86720d5"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46c96aefa4893cc6aad3bb9fd86720d5">ReadbackCallback</a> = std::move_only_function&lt;void(bool success, std::span&lt;const std::byte&gt; data)&gt;</td></tr>
-<tr class="memdesc:a46c96aefa4893cc6aad3bb9fd86720d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move-only completion callback invoked with mapped buffer bytes on readback completion.  <br /></td></tr>
+<tr class="memitem:a4a89bb20f979cd379be384446810eca5" id="r_a4a89bb20f979cd379be384446810eca5"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a89bb20f979cd379be384446810eca5">ReadbackCallback</a> = std::function&lt;void(bool success, std::span&lt;const std::byte&gt; data)&gt;</td></tr>
+<tr class="memdesc:a4a89bb20f979cd379be384446810eca5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Completion callback invoked with mapped buffer bytes on readback completion.  <br /></td></tr>
 <tr class="memitem:a1c317313f1e657e4aab75ae7952725d5" id="r_a1c317313f1e657e4aab75ae7952725d5"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c317313f1e657e4aab75ae7952725d5">RenderPipelineHandle</a> = <a class="el" href="structbgl_1_1rhi_1_1Handle.html">Handle</a>&lt;struct RenderPipelineTag&gt;</td></tr>
 <tr class="memitem:a6ef000d9b19c68be075ea1dbd6ac35ef" id="r_a6ef000d9b19c68be075ea1dbd6ac35ef"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ef000d9b19c68be075ea1dbd6ac35ef">SamplerHandle</a> = <a class="el" href="structbgl_1_1rhi_1_1Handle.html">Handle</a>&lt;struct SamplerTag&gt;</td></tr>
 <tr class="memitem:a0ac5327ef28509dcc4cf872f6e985618" id="r_a0ac5327ef28509dcc4cf872f6e985618"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ac5327ef28509dcc4cf872f6e985618">ShaderHandle</a> = <a class="el" href="structbgl_1_1rhi_1_1Handle.html">Handle</a>&lt;struct ShaderTag&gt;</td></tr>
@@ -628,19 +628,19 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a46c96aefa4893cc6aad3bb9fd86720d5" name="a46c96aefa4893cc6aad3bb9fd86720d5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a46c96aefa4893cc6aad3bb9fd86720d5">&#9670;&#160;</a></span>ReadbackCallback</h2>
+<a id="a4a89bb20f979cd379be384446810eca5" name="a4a89bb20f979cd379be384446810eca5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a89bb20f979cd379be384446810eca5">&#9670;&#160;</a></span>ReadbackCallback</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a46c96aefa4893cc6aad3bb9fd86720d5">bgl::rhi::ReadbackCallback</a> = std::move_only_function&lt;void(bool success, std::span&lt;const std::byte&gt; data)&gt;</td>
+          <td class="memname">using <a class="el" href="#a4a89bb20f979cd379be384446810eca5">bgl::rhi::ReadbackCallback</a> = std::function&lt;void(bool success, std::span&lt;const std::byte&gt; data)&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Move-only completion callback invoked with mapped buffer bytes on readback completion. </p>
+<p>Completion callback invoked with mapped buffer bytes on readback completion. </p>
 
 </div>
 </div>

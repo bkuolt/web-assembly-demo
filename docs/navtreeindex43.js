@@ -1,5 +1,8 @@
 var NAVTREEINDEX43 =
 {
+"structbgl_1_1ui_1_1UiInputState.html#a47265ac4deb515e7f330749377c854b4":[13,0,0,8,57,13],
+"structbgl_1_1ui_1_1UiInputState.html#a47265ac4deb515e7f330749377c854b4":[15,0,0,8,57,13],
+"structbgl_1_1ui_1_1UiInputState.html#a6a67037e2a91e89d5e919e17891e3db7":[13,0,0,8,57,3],
 "structbgl_1_1ui_1_1UiInputState.html#a6a67037e2a91e89d5e919e17891e3db7":[15,0,0,8,57,3],
 "structbgl_1_1ui_1_1UiInputState.html#a7245125f4e61d2b6a414560bc81d0516":[13,0,0,8,57,25],
 "structbgl_1_1ui_1_1UiInputState.html#a7245125f4e61d2b6a414560bc81d0516":[15,0,0,8,57,25],
@@ -246,8 +249,5 @@ var NAVTREEINDEX43 =
 "structbgl_1_1ui_1_1WidgetStyle.html#abf6568dd3121787fdb11689ff9d042ba":[13,0,0,8,65,5],
 "structbgl_1_1ui_1_1WidgetStyle.html#abf6568dd3121787fdb11689ff9d042ba":[15,0,0,8,65,5],
 "structbgl_1_1ui_1_1WidgetStyle.html#accdde32deb98ccf2dcfd524858ecc1f7":[13,0,0,8,65,14],
-"structbgl_1_1ui_1_1WidgetStyle.html#accdde32deb98ccf2dcfd524858ecc1f7":[15,0,0,8,65,14],
-"structbgl_1_1ui_1_1WidgetStyle.html#ae0e8028274fb058aa0a721107abacc29":[13,0,0,8,65,12],
-"structbgl_1_1ui_1_1WidgetStyle.html#ae0e8028274fb058aa0a721107abacc29":[15,0,0,8,65,12],
-"structbgl_1_1ui_1_1WindowData.html":[13,0,0,8,66]
+"structbgl_1_1ui_1_1WidgetStyle.html#accdde32deb98ccf2dcfd524858ecc1f7":[15,0,0,8,65,14]
 };

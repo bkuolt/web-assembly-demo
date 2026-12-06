@@ -1,5 +1,8 @@
 var NAVTREEINDEX33 =
 {
+"structbgl_1_1gui_1_1TreeNodeDesc.html#a74e77b91f23a308241af721981414b7a":[13,0,0,5,26,2],
+"structbgl_1_1gui_1_1TreeNodeDesc.html#a74e77b91f23a308241af721981414b7a":[15,0,0,5,26,2],
+"structbgl_1_1gui_1_1TreeNodeDesc.html#a8dd466d260219858998866b243639b15":[13,0,0,5,26,1],
 "structbgl_1_1gui_1_1TreeNodeDesc.html#a8dd466d260219858998866b243639b15":[15,0,0,5,26,1],
 "structbgl_1_1gui_1_1TreeNodeDesc.html#aa338722ac4726b4036796b8f0cdc6934":[13,0,0,5,26,7],
 "structbgl_1_1gui_1_1TreeNodeDesc.html#aa338722ac4726b4036796b8f0cdc6934":[15,0,0,5,26,7],
@@ -246,8 +249,5 @@ var NAVTREEINDEX33 =
 "structbgl_1_1rhi_1_1DepthStencilState.html#ac3e1f5b81f28fd9f91e3cae0d5fc76a7":[13,0,0,6,16,4],
 "structbgl_1_1rhi_1_1DepthStencilState.html#ac3e1f5b81f28fd9f91e3cae0d5fc76a7":[15,0,0,6,15,4],
 "structbgl_1_1rhi_1_1DeviceCapabilities.html":[13,0,0,6,18],
-"structbgl_1_1rhi_1_1DeviceCapabilities.html":[15,0,0,6,17],
-"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1157d957519ae25fd3808551a85e5197":[13,0,0,6,18,2],
-"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1157d957519ae25fd3808551a85e5197":[15,0,0,6,17,2],
-"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1490cb5977ad70b007226d33857c0cb6":[13,0,0,6,18,19]
+"structbgl_1_1rhi_1_1DeviceCapabilities.html":[15,0,0,6,17]
 };

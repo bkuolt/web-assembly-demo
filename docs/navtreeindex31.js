@@ -1,5 +1,8 @@
 var NAVTREEINDEX31 =
 {
+"structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a3197a3b97b2af7545e7ed8be69704d62":[13,0,0,4,47,3],
+"structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a3197a3b97b2af7545e7ed8be69704d62":[15,0,0,4,46,3],
+"structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a4ecd290c8f61e503907e6c301801895b":[13,0,0,4,47,4],
 "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a4ecd290c8f61e503907e6c301801895b":[15,0,0,4,46,4],
 "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a92c8c1260898249070d935c039a5acb4":[13,0,0,4,47,6],
 "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a92c8c1260898249070d935c039a5acb4":[15,0,0,4,46,6],
@@ -246,8 +249,5 @@ var NAVTREEINDEX31 =
 "structbgl_1_1gui_1_1MessageBoxDesc.html#a0b8179e0aff6bd1ddbfc059b96f4dcaa":[13,0,0,5,14,11],
 "structbgl_1_1gui_1_1MessageBoxDesc.html#a0b8179e0aff6bd1ddbfc059b96f4dcaa":[15,0,0,5,14,11],
 "structbgl_1_1gui_1_1MessageBoxDesc.html#a2bc94a8502d193ae674a52c412fd456e":[13,0,0,5,14,3],
-"structbgl_1_1gui_1_1MessageBoxDesc.html#a2bc94a8502d193ae674a52c412fd456e":[15,0,0,5,14,3],
-"structbgl_1_1gui_1_1MessageBoxDesc.html#a390a909729ab8dba12db8d805f107a57":[13,0,0,5,14,8],
-"structbgl_1_1gui_1_1MessageBoxDesc.html#a390a909729ab8dba12db8d805f107a57":[15,0,0,5,14,8],
-"structbgl_1_1gui_1_1MessageBoxDesc.html#a4992bb60be74157f200f05858ec6a09e":[13,0,0,5,14,10]
+"structbgl_1_1gui_1_1MessageBoxDesc.html#a2bc94a8502d193ae674a52c412fd456e":[15,0,0,5,14,3]
 };

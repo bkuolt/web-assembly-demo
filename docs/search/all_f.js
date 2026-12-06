@@ -217,7 +217,8 @@ var searchData=
   ['extractdisplayname_214',['ExtractDisplayName',['../classbgl_1_1core_1_1NetworkFetcher.html#add7a91348e5f03d7c044f8a95e532e39',1,'bgl::core::NetworkFetcher']]],
   ['extractgltfjsonslice_215',['ExtractGltfJsonSlice',['../namespacebgl_1_1wasm__detail.html#a940173d0e1b0697079860a9981c19f2e',1,'bgl::wasm_detail']]],
   ['extractrelocateditems_216',['ExtractRelocatedItems',['../classbgl_1_1scene_1_1QuadtreeNode.html#a911787394ffa25cae346b352be056464',1,'bgl::scene::QuadtreeNode']]],
-  ['extradirs_217',['extraDirs',['../structbgl_1_1ui_1_1font_1_1FontQuery.html#a66e5a1aba76c6833f9cef58976bea402',1,'bgl::ui::font::FontQuery']]],
-  ['extranodegpubindings_5f_218',['extraNodeGpuBindings_',['../structbgl_1_1scene_1_1Skin.html#ab049b2e38da05c5abb303b50d51865fa',1,'bgl::scene::Skin']]],
-  ['extrauniformbuffer_5f_219',['extraUniformBuffer_',['../classbgl_1_1gpu_1_1PostProcessPass.html#a1dbe5a6398729662c8c28e2c71a1b02b',1,'bgl::gpu::PostProcessPass']]]
+  ['extractscenevec3bounds_217',['ExtractSceneVec3Bounds',['../namespacebgl_1_1wasm__detail.html#ad9a2bdbbc17d0b1175b56075f9c9c00a',1,'bgl::wasm_detail']]],
+  ['extradirs_218',['extraDirs',['../structbgl_1_1ui_1_1font_1_1FontQuery.html#a66e5a1aba76c6833f9cef58976bea402',1,'bgl::ui::font::FontQuery']]],
+  ['extranodegpubindings_5f_219',['extraNodeGpuBindings_',['../structbgl_1_1scene_1_1Skin.html#ab049b2e38da05c5abb303b50d51865fa',1,'bgl::scene::Skin']]],
+  ['extrauniformbuffer_5f_220',['extraUniformBuffer_',['../classbgl_1_1gpu_1_1PostProcessPass.html#a1dbe5a6398729662c8c28e2c71a1b02b',1,'bgl::gpu::PostProcessPass']]]
 ];

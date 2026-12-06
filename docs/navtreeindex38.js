@@ -1,5 +1,8 @@
 var NAVTREEINDEX38 =
 {
+"structbgl_1_1scene_1_1TextureGpuResource.html#a544d00a3b03ea719b51670b453e31c05":[13,0,0,7,28,4],
+"structbgl_1_1scene_1_1TextureGpuResource.html#a544d00a3b03ea719b51670b453e31c05":[15,0,0,7,28,4],
+"structbgl_1_1scene_1_1TextureGpuResource.html#a5e3ccec6055cb5e0735c98b6bf0681b6":[13,0,0,7,28,6],
 "structbgl_1_1scene_1_1TextureGpuResource.html#a5e3ccec6055cb5e0735c98b6bf0681b6":[15,0,0,7,28,6],
 "structbgl_1_1scene_1_1TextureGpuResource.html#a62f32e48eef8e5af0a0c51f37f4332db":[13,0,0,7,28,5],
 "structbgl_1_1scene_1_1TextureGpuResource.html#a62f32e48eef8e5af0a0c51f37f4332db":[15,0,0,7,28,5],
@@ -246,8 +249,5 @@ var NAVTREEINDEX38 =
 "structbgl_1_1ui_1_1ContextMenuState.html#a042fdd17d55de553b6cae3dbce7e45bf":[13,0,0,8,13,3],
 "structbgl_1_1ui_1_1ContextMenuState.html#a042fdd17d55de553b6cae3dbce7e45bf":[15,0,0,8,13,3],
 "structbgl_1_1ui_1_1ContextMenuState.html#a20baec4da69231693b6169560e9493af":[13,0,0,8,13,5],
-"structbgl_1_1ui_1_1ContextMenuState.html#a20baec4da69231693b6169560e9493af":[15,0,0,8,13,5],
-"structbgl_1_1ui_1_1ContextMenuState.html#a4fca8581be19ff20a32b4a601561d225":[13,0,0,8,13,4],
-"structbgl_1_1ui_1_1ContextMenuState.html#a4fca8581be19ff20a32b4a601561d225":[15,0,0,8,13,4],
-"structbgl_1_1ui_1_1ContextMenuState.html#a605a71223d56d2ffd420a3d803782443":[13,0,0,8,13,0]
+"structbgl_1_1ui_1_1ContextMenuState.html#a20baec4da69231693b6169560e9493af":[15,0,0,8,13,5]
 };

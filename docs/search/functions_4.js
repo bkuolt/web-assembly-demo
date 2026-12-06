@@ -71,5 +71,6 @@ var searchData=
   ['extractcontiguoussourcebytes_68',['ExtractContiguousSourceBytes',['../namespacebgl_1_1scene_1_1detail.html#a38faa96e10859e18eb4c7a25968e3b12',1,'bgl::scene::detail']]],
   ['extractdisplayname_69',['ExtractDisplayName',['../classbgl_1_1core_1_1NetworkFetcher.html#add7a91348e5f03d7c044f8a95e532e39',1,'bgl::core::NetworkFetcher']]],
   ['extractgltfjsonslice_70',['ExtractGltfJsonSlice',['../namespacebgl_1_1wasm__detail.html#a940173d0e1b0697079860a9981c19f2e',1,'bgl::wasm_detail']]],
-  ['extractrelocateditems_71',['ExtractRelocatedItems',['../classbgl_1_1scene_1_1QuadtreeNode.html#a911787394ffa25cae346b352be056464',1,'bgl::scene::QuadtreeNode']]]
+  ['extractrelocateditems_71',['ExtractRelocatedItems',['../classbgl_1_1scene_1_1QuadtreeNode.html#a911787394ffa25cae346b352be056464',1,'bgl::scene::QuadtreeNode']]],
+  ['extractscenevec3bounds_72',['ExtractSceneVec3Bounds',['../namespacebgl_1_1wasm__detail.html#ad9a2bdbbc17d0b1175b56075f9c9c00a',1,'bgl::wasm_detail']]]
 ];

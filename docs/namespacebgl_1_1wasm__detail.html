@@ -126,9 +126,15 @@ Functions</h2></td></tr>
 <tr class="memdesc:aef628aa02483de8e9133243a47ca07ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grows WASM linear memory when needed to reach <span class="tt">requiredEndByte</span>.  <br /></td></tr>
 <tr class="memitem:a940173d0e1b0697079860a9981c19f2e" id="r_a940173d0e1b0697079860a9981c19f2e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a940173d0e1b0697079860a9981c19f2e">ExtractGltfJsonSlice</a> (const uint8_t *data, size_t len) noexcept</td></tr>
 <tr class="memdesc:a940173d0e1b0697079860a9981c19f2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validates and slices the JSON payload out of a GLB v2 container or plain glTF JSON buffer.  <br /></td></tr>
+<tr class="memitem:ad9a2bdbbc17d0b1175b56075f9c9c00a" id="r_ad9a2bdbbc17d0b1175b56075f9c9c00a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9a2bdbbc17d0b1175b56075f9c9c00a">ExtractSceneVec3Bounds</a> (<a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> json, float outMin[3], float outMax[3], bool &amp;outHasBounds) noexcept</td></tr>
+<tr class="memdesc:ad9a2bdbbc17d0b1175b56075f9c9c00a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scans root <span class="tt">"accessors"</span> for <span class="tt">"type":"VEC3"</span> entries with <span class="tt">"min"</span>/<span class="tt">"max"</span> arrays and computes scene AABB.  <br /></td></tr>
 <tr class="memitem:a0525b1c0766fe612183449df9316961d" id="r_a0525b1c0766fe612183449df9316961d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0525b1c0766fe612183449df9316961d">IsJsonWhitespace</a> (uint8_t ch) noexcept</td></tr>
 <tr class="memitem:a8ebb29e4efbe0b1261c62b70d5212852" id="r_a8ebb29e4efbe0b1261c62b70d5212852"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ebb29e4efbe0b1261c62b70d5212852">IsRangeInWasmMemory</a> (const void *ptr, size_t len) noexcept</td></tr>
 <tr class="memdesc:a8ebb29e4efbe0b1261c62b70d5212852"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true when <span class="tt">[ptr, ptr + len)</span> lies inside valid linear memory.  <br /></td></tr>
+<tr class="memitem:ab2ac1e4600d447a8994db7d2fc38faee" id="r_ab2ac1e4600d447a8994db7d2fc38faee"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2ac1e4600d447a8994db7d2fc38faee">ParseJsonFloat</a> (<a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> json, size_t pos, float &amp;outVal, size_t &amp;outPos) noexcept</td></tr>
+<tr class="memdesc:ab2ac1e4600d447a8994db7d2fc38faee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses an ASCII JSON number at <span class="tt">pos</span>, advancing <span class="tt">outPos</span>.  <br /></td></tr>
+<tr class="memitem:a29e39850185f552f276010c9d144851c" id="r_a29e39850185f552f276010c9d144851c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29e39850185f552f276010c9d144851c">ParseVec3ArrayAtBracket</a> (<a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> json, size_t bracketPos, float out[3]) noexcept</td></tr>
+<tr class="memdesc:a29e39850185f552f276010c9d144851c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses <span class="tt">[x, y, z]</span> JSON array starting at <span class="tt">[</span>, storing 3 floats.  <br /></td></tr>
 <tr class="memitem:a69da8423fa3a5ec6c3182bc34a18ad38" id="r_a69da8423fa3a5ec6c3182bc34a18ad38"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69da8423fa3a5ec6c3182bc34a18ad38">ReadU32LE</a> (const uint8_t *p) noexcept</td></tr>
 <tr class="memitem:a785a2df858061441c9ca1d10600a612e" id="r_a785a2df858061441c9ca1d10600a612e"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a> (<a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> span, size_t pos) noexcept</td></tr>
 <tr class="memitem:aa3903f6fc7ff494f015b67d282869425" id="r_aa3903f6fc7ff494f015b67d282869425"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3903f6fc7ff494f015b67d282869425">SpanStartsWith</a> (<a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> span, size_t pos, const char *lit, size_t litLen) noexcept</td></tr>
@@ -358,6 +364,47 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ad9a2bdbbc17d0b1175b56075f9c9c00a" name="ad9a2bdbbc17d0b1175b56075f9c9c00a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9a2bdbbc17d0b1175b56075f9c9c00a">&#9670;&#160;</a></span>ExtractSceneVec3Bounds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::wasm_detail::ExtractSceneVec3Bounds </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a></td>          <td class="paramname"><span class="paramname"><em>json</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>outMin</em></span>[3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>outMax</em></span>[3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool &amp;</td>          <td class="paramname"><span class="paramname"><em>outHasBounds</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Scans root <span class="tt">"accessors"</span> for <span class="tt">"type":"VEC3"</span> entries with <span class="tt">"min"</span>/<span class="tt">"max"</span> arrays and computes scene AABB. </p>
+
+</div>
+</div>
 <a id="a0525b1c0766fe612183449df9316961d" name="a0525b1c0766fe612183449df9316961d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0525b1c0766fe612183449df9316961d">&#9670;&#160;</a></span>IsJsonWhitespace()</h2>
 
@@ -411,6 +458,84 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Returns true when <span class="tt">[ptr, ptr + len)</span> lies inside valid linear memory. </p>
+
+</div>
+</div>
+<a id="ab2ac1e4600d447a8994db7d2fc38faee" name="ab2ac1e4600d447a8994db7d2fc38faee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2ac1e4600d447a8994db7d2fc38faee">&#9670;&#160;</a></span>ParseJsonFloat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::wasm_detail::ParseJsonFloat </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a></td>          <td class="paramname"><span class="paramname"><em>json</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>pos</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float &amp;</td>          <td class="paramname"><span class="paramname"><em>outVal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t &amp;</td>          <td class="paramname"><span class="paramname"><em>outPos</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Parses an ASCII JSON number at <span class="tt">pos</span>, advancing <span class="tt">outPos</span>. </p>
+<p>Returns false on invalid syntax. </p>
+
+</div>
+</div>
+<a id="a29e39850185f552f276010c9d144851c" name="a29e39850185f552f276010c9d144851c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29e39850185f552f276010c9d144851c">&#9670;&#160;</a></span>ParseVec3ArrayAtBracket()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::wasm_detail::ParseVec3ArrayAtBracket </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a></td>          <td class="paramname"><span class="paramname"><em>json</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>bracketPos</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>out</em></span>[3]&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Parses <span class="tt">[x, y, z]</span> JSON array starting at <span class="tt">[</span>, storing 3 floats. </p>
 
 </div>
 </div>

@@ -1,5 +1,8 @@
 var NAVTREEINDEX36 =
 {
+"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html#a7b9259a56f4038bfdef9bfdd6fe348ca":[13,0,0,6,0,20,0],
+"structbgl_1_1rhi_1_1cmd_1_1SetStencilReference.html#a7b9259a56f4038bfdef9bfdd6fe348ca":[15,0,0,6,0,20,0],
+"structbgl_1_1rhi_1_1cmd_1_1SetVertexBuffer.html":[13,0,0,6,0,21],
 "structbgl_1_1rhi_1_1cmd_1_1SetVertexBuffer.html":[15,0,0,6,0,21],
 "structbgl_1_1rhi_1_1cmd_1_1SetVertexBuffer.html#a4b85cc4c9a6b1a34e1864cee86dea7ea":[13,0,0,6,0,21,0],
 "structbgl_1_1rhi_1_1cmd_1_1SetVertexBuffer.html#a4b85cc4c9a6b1a34e1864cee86dea7ea":[15,0,0,6,0,21,0],
@@ -246,8 +249,5 @@ var NAVTREEINDEX36 =
 "structbgl_1_1scene_1_1MeshPrimitive.html#a38fe4cd691f1ffea145ed9bce0c4328b":[13,0,0,7,14,16],
 "structbgl_1_1scene_1_1MeshPrimitive.html#a38fe4cd691f1ffea145ed9bce0c4328b":[15,0,0,7,14,16],
 "structbgl_1_1scene_1_1MeshPrimitive.html#a405ac806eacee72d6254f377117fa320":[13,0,0,7,14,4],
-"structbgl_1_1scene_1_1MeshPrimitive.html#a405ac806eacee72d6254f377117fa320":[15,0,0,7,14,4],
-"structbgl_1_1scene_1_1MeshPrimitive.html#a47548a025c1b3e245e1ed3d6ddc6f5ff":[13,0,0,7,14,18],
-"structbgl_1_1scene_1_1MeshPrimitive.html#a47548a025c1b3e245e1ed3d6ddc6f5ff":[15,0,0,7,14,18],
-"structbgl_1_1scene_1_1MeshPrimitive.html#a50d99f1034af346e32aac2713a3a0ef0":[13,0,0,7,14,24]
+"structbgl_1_1scene_1_1MeshPrimitive.html#a405ac806eacee72d6254f377117fa320":[15,0,0,7,14,4]
 };

@@ -25,6 +25,19 @@
       out[12] = 0; out[13] = 0; out[14] = far * near * nf; out[15] = 0;
       return out;
     },
+    ortho(out, left, right, bottom, top, near, far) {
+      const lr = 1.0 / (left - right);
+      const bt = 1.0 / (bottom - top);
+      const nf = 1.0 / (near - far);
+      out[0] = -2.0 * lr; out[1] = 0; out[2] = 0; out[3] = 0;
+      out[4] = 0; out[5] = -2.0 * bt; out[6] = 0; out[7] = 0;
+      out[8] = 0; out[9] = 0; out[10] = nf; out[11] = 0;
+      out[12] = (left + right) * lr;
+      out[13] = (top + bottom) * bt;
+      out[14] = near * nf;
+      out[15] = 1;
+      return out;
+    },
     lookAt(out, eye, target, up) {
       let z0 = eye[0] - target[0], z1 = eye[1] - target[1], z2 = eye[2] - target[2];
       const zLen = Math.hypot(z0, z1, z2);

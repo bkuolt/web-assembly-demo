@@ -35,6 +35,7 @@ var wasm__bridge_8cpp =
     [ "bgl_set_lens_flare_intensity", "wasm__bridge_8cpp.html#a70ce197c1bbc236081daa8b0c2f9c4f3", null ],
     [ "bgl_set_lod_bias", "wasm__bridge_8cpp.html#a3c4935b7da0906ab00cd3ac3fb34b7d4", null ],
     [ "bgl_set_parallax_scale", "wasm__bridge_8cpp.html#a4de0783f2e94d80c71259132e0dcf952", null ],
+    [ "bgl_set_scene_bounds", "wasm__bridge_8cpp.html#a90a713fafd962b9837e8ebb39de4f36f", null ],
     [ "bgl_set_show_bbox", "wasm__bridge_8cpp.html#ad9b40e5e44f157c8809f7b7cb062b534", null ],
     [ "bgl_set_ssao_intensity", "wasm__bridge_8cpp.html#a9ff9b3b319bdd33e8e3a8efc2c81be24", null ],
     [ "bgl_set_time_of_day", "wasm__bridge_8cpp.html#acb7eb28d3fb2ea13f61815aaf8b3a16b", null ],

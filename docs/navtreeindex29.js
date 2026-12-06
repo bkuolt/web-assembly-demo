@@ -1,5 +1,8 @@
 var NAVTREEINDEX29 =
 {
+"structbgl_1_1gpu_1_1MaterialUniforms.html#a2a7025bb347834264f32f9c6c007a372":[13,0,0,4,18,21],
+"structbgl_1_1gpu_1_1MaterialUniforms.html#a2a7025bb347834264f32f9c6c007a372":[15,0,0,4,17,21],
+"structbgl_1_1gpu_1_1MaterialUniforms.html#a2bbb40bdca9cd63654e4477f006c902a":[13,0,0,4,18,3],
 "structbgl_1_1gpu_1_1MaterialUniforms.html#a2bbb40bdca9cd63654e4477f006c902a":[15,0,0,4,17,3],
 "structbgl_1_1gpu_1_1MaterialUniforms.html#a2f812d6cbca51548604c8ea3002dd89a":[13,0,0,4,18,5],
 "structbgl_1_1gpu_1_1MaterialUniforms.html#a2f812d6cbca51548604c8ea3002dd89a":[15,0,0,4,17,5],
@@ -246,8 +249,5 @@ var NAVTREEINDEX29 =
 "structbgl_1_1gpu_1_1RtConfig.html#afd83a141ac53008d444cba83c1177d31":[13,0,0,4,30,4],
 "structbgl_1_1gpu_1_1RtConfig.html#afd83a141ac53008d444cba83c1177d31":[15,0,0,4,29,4],
 "structbgl_1_1gpu_1_1RtCpuHit.html":[13,0,0,4,31],
-"structbgl_1_1gpu_1_1RtCpuHit.html":[15,0,0,4,30],
-"structbgl_1_1gpu_1_1RtCpuHit.html#a21413c97e81961245b8dbc1c9b939181":[13,0,0,4,31,6],
-"structbgl_1_1gpu_1_1RtCpuHit.html#a21413c97e81961245b8dbc1c9b939181":[15,0,0,4,30,6],
-"structbgl_1_1gpu_1_1RtCpuHit.html#a4bd42489ad1a141e1079a2be5a960c69":[13,0,0,4,31,4]
+"structbgl_1_1gpu_1_1RtCpuHit.html":[15,0,0,4,30]
 };

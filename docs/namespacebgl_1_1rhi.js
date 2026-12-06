@@ -61,7 +61,7 @@ var namespacebgl_1_1rhi =
     [ "ComputePipelineHandle", "namespacebgl_1_1rhi.html#aeb85bf37099802339be222f9f0fc046b", null ],
     [ "PipelineLayoutHandle", "namespacebgl_1_1rhi.html#a2fe3b7e3fe93578cb1125937bde9b8e2", null ],
     [ "QuerySetHandle", "namespacebgl_1_1rhi.html#a42106b04094eb508d8906487d4a1bcc7", null ],
-    [ "ReadbackCallback", "namespacebgl_1_1rhi.html#a46c96aefa4893cc6aad3bb9fd86720d5", null ],
+    [ "ReadbackCallback", "namespacebgl_1_1rhi.html#a4a89bb20f979cd379be384446810eca5", null ],
     [ "RenderPipelineHandle", "namespacebgl_1_1rhi.html#a1c317313f1e657e4aab75ae7952725d5", null ],
     [ "SamplerHandle", "namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef", null ],
     [ "ShaderHandle", "namespacebgl_1_1rhi.html#a0ac5327ef28509dcc4cf872f6e985618", null ],

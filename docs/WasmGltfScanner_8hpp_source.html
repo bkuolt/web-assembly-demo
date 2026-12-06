@@ -272,13 +272,217 @@ $(function(){initNavTree('WasmGltfScanner_8hpp_source.html','',''); });
 <div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="keywordflow">return</span> {data + start, len - start};</div>
 <div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>}</div>
 </div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span> </div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>} <span class="comment">// namespace bgl::wasm_detail</span></div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span> </div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span><span class="preprocessor">#endif </span><span class="comment">// BGL_WASM_GLTF_SCANNER_HPP</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span></div>
+<div class="foldopen" id="foldopen00173" data-start="{" data-end="}">
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno"><a class="line" href="namespacebgl_1_1wasm__detail.html#ab2ac1e4600d447a8994db7d2fc38faee">  173</a></span>[[nodiscard]] <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#ab2ac1e4600d447a8994db7d2fc38faee">ParseJsonFloat</a>(<a class="code hl_struct" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> json, <span class="keywordtype">size_t</span> pos, <span class="keywordtype">float</span>&amp; outVal, <span class="keywordtype">size_t</span>&amp; outPos) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    pos = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, pos);</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keywordflow">if</span> (pos &gt;= json.len) {</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    }</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    <span class="keywordtype">bool</span> neg = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordflow">if</span> (json.ptr[pos] == <span class="charliteral">&#39;-&#39;</span>) {</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        neg = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>        ++pos;</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (json.ptr[pos] == <span class="charliteral">&#39;+&#39;</span>) {</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        ++pos;</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    }</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="keywordflow">if</span> (pos &gt;= json.len) {</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    }</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <span class="keywordtype">double</span> val = 0.0;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    <span class="keywordtype">bool</span> hasDigits = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="keywordflow">while</span> (pos &lt; json.len &amp;&amp; json.ptr[pos] &gt;= <span class="charliteral">&#39;0&#39;</span> &amp;&amp; json.ptr[pos] &lt;= <span class="charliteral">&#39;9&#39;</span>) {</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        hasDigits = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        val = val * 10.0 + <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(json.ptr[pos] - <span class="charliteral">&#39;0&#39;</span>);</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        ++pos;</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    }</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keywordflow">if</span> (pos &lt; json.len &amp;&amp; json.ptr[pos] == <span class="charliteral">&#39;.&#39;</span>) {</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        ++pos;</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        <span class="keywordtype">double</span> frac = 0.1;</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        <span class="keywordflow">while</span> (pos &lt; json.len &amp;&amp; json.ptr[pos] &gt;= <span class="charliteral">&#39;0&#39;</span> &amp;&amp; json.ptr[pos] &lt;= <span class="charliteral">&#39;9&#39;</span>) {</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>            hasDigits = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>            val += <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(json.ptr[pos] - <span class="charliteral">&#39;0&#39;</span>) * frac;</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>            frac *= 0.1;</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>            ++pos;</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        }</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    }</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keywordflow">if</span> (!hasDigits) {</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    }</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keywordflow">if</span> (pos &lt; json.len &amp;&amp; (json.ptr[pos] == <span class="charliteral">&#39;e&#39;</span> || json.ptr[pos] == <span class="charliteral">&#39;E&#39;</span>)) {</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        ++pos;</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        <span class="keywordtype">bool</span> expNeg = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>        <span class="keywordflow">if</span> (pos &lt; json.len &amp;&amp; json.ptr[pos] == <span class="charliteral">&#39;-&#39;</span>) {</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>            expNeg = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>            ++pos;</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (pos &lt; json.len &amp;&amp; json.ptr[pos] == <span class="charliteral">&#39;+&#39;</span>) {</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>            ++pos;</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>        }</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>        <span class="keywordtype">int</span> exp = 0;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>        <span class="keywordtype">bool</span> hasExpDigits = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        <span class="keywordflow">while</span> (pos &lt; json.len &amp;&amp; json.ptr[pos] &gt;= <span class="charliteral">&#39;0&#39;</span> &amp;&amp; json.ptr[pos] &lt;= <span class="charliteral">&#39;9&#39;</span>) {</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>            hasExpDigits = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>            <span class="keywordflow">if</span> (exp &lt; 300) {</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>                exp = exp * 10 + (json.ptr[pos] - <span class="charliteral">&#39;0&#39;</span>);</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>            }</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>            ++pos;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        }</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        <span class="keywordflow">if</span> (hasExpDigits &amp;&amp; exp &gt; 0) {</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>            <span class="keywordtype">double</span> mul = 1.0;</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> e = 0; e &lt; exp &amp;&amp; e &lt; 38; ++e) {</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>                mul *= 10.0;</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>            }</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>            val = expNeg ? (val / mul) : (val * mul);</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>        }</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    }</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    outVal = <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(neg ? -val : val);</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    outPos = pos;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>}</div>
+</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span></div>
+<div class="foldopen" id="foldopen00240" data-start="{" data-end="}">
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno"><a class="line" href="namespacebgl_1_1wasm__detail.html#a29e39850185f552f276010c9d144851c">  240</a></span>[[nodiscard]] <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a29e39850185f552f276010c9d144851c">ParseVec3ArrayAtBracket</a>(<a class="code hl_struct" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> json, <span class="keywordtype">size_t</span> bracketPos, <span class="keywordtype">float</span> out[3]) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordflow">if</span> (bracketPos &gt;= json.len || json.ptr[bracketPos] != <span class="charliteral">&#39;[&#39;</span>) {</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    }</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordtype">size_t</span> pos = bracketPos + 1u;</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 3; ++i) {</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#ab2ac1e4600d447a8994db7d2fc38faee">ParseJsonFloat</a>(json, pos, out[i], pos)) {</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>        }</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>        pos = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, pos);</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>        <span class="keywordflow">if</span> (i &lt; 2) {</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>            <span class="keywordflow">if</span> (pos &gt;= json.len || json.ptr[pos] != <span class="charliteral">&#39;,&#39;</span>) {</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>            }</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>            ++pos;</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        }</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    }</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    pos = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, pos);</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordflow">return</span> pos &lt; json.len &amp;&amp; json.ptr[pos] == <span class="charliteral">&#39;]&#39;</span>;</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>}</div>
+</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span></div>
+<div class="foldopen" id="foldopen00264" data-start="{" data-end="}">
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno"><a class="line" href="namespacebgl_1_1wasm__detail.html#ad9a2bdbbc17d0b1175b56075f9c9c00a">  264</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#ad9a2bdbbc17d0b1175b56075f9c9c00a">ExtractSceneVec3Bounds</a>(<a class="code hl_struct" href="structbgl_1_1wasm__detail_1_1ByteSpan.html">ByteSpan</a> json, <span class="keywordtype">float</span> outMin[3], <span class="keywordtype">float</span> outMax[3], <span class="keywordtype">bool</span>&amp; outHasBounds) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    outHasBounds = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    <span class="keywordtype">size_t</span> depth = 0u;</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    <span class="keywordtype">bool</span> inString = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    <span class="keywordtype">bool</span> escaped = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="keywordtype">bool</span> inAccessors = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    <span class="keywordtype">size_t</span> objDepth = 0u;</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    <span class="keywordtype">bool</span> hasMin = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    <span class="keywordtype">bool</span> hasMax = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    <span class="keywordtype">bool</span> isVec3 = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keywordtype">float</span> curMin[3]{0.0f, 0.0f, 0.0f};</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <span class="keywordtype">float</span> curMax[3]{0.0f, 0.0f, 0.0f};</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span> </div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; json.len; ++i) {</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        <span class="keyword">const</span> uint8_t ch = json.ptr[i];</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>        <span class="keywordflow">if</span> (inString) {</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>            <span class="keywordflow">if</span> (escaped) {</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>                escaped = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;\\&#39;</span>) {</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>                escaped = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;&quot;&#39;</span>) {</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>                inString = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>            }</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>            <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        }</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;&quot;&#39;</span>) {</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>            <span class="keywordflow">if</span> (!inAccessors &amp;&amp; depth == 1u &amp;&amp; <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">SpanStartsWith</a>(json, i, <span class="stringliteral">&quot;\&quot;accessors\&quot;&quot;</span>, 11u)) {</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>                <span class="keywordtype">size_t</span> j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, i + 11u);</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                <span class="keywordflow">if</span> (j &lt; json.len &amp;&amp; json.ptr[j] == <span class="charliteral">&#39;:&#39;</span>) {</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>                    j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, j + 1u);</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>                    <span class="keywordflow">if</span> (j &lt; json.len &amp;&amp; json.ptr[j] == <span class="charliteral">&#39;[&#39;</span>) {</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>                        inAccessors = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>                        i = j;</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>                        depth = 2u;</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>                        <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>                    }</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>                }</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (inAccessors &amp;&amp; depth == 3u &amp;&amp; objDepth == 1u) {</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>                <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">SpanStartsWith</a>(json, i, <span class="stringliteral">&quot;\&quot;type\&quot;&quot;</span>, 6u)) {</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>                    <span class="keywordtype">size_t</span> j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, i + 6u);</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>                    <span class="keywordflow">if</span> (j &lt; json.len &amp;&amp; json.ptr[j] == <span class="charliteral">&#39;:&#39;</span>) {</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>                        j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, j + 1u);</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>                        <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">SpanStartsWith</a>(json, j, <span class="stringliteral">&quot;\&quot;VEC3\&quot;&quot;</span>, 6u)) {</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>                            isVec3 = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>                        }</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                    }</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">SpanStartsWith</a>(json, i, <span class="stringliteral">&quot;\&quot;min\&quot;&quot;</span>, 5u)) {</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                    <span class="keywordtype">size_t</span> j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, i + 5u);</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                    <span class="keywordflow">if</span> (j &lt; json.len &amp;&amp; json.ptr[j] == <span class="charliteral">&#39;:&#39;</span>) {</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                        j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, j + 1u);</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>                        hasMin = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a29e39850185f552f276010c9d144851c">ParseVec3ArrayAtBracket</a>(json, j, curMin);</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>                    }</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">SpanStartsWith</a>(json, i, <span class="stringliteral">&quot;\&quot;max\&quot;&quot;</span>, 5u)) {</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>                    <span class="keywordtype">size_t</span> j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, i + 5u);</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>                    <span class="keywordflow">if</span> (j &lt; json.len &amp;&amp; json.ptr[j] == <span class="charliteral">&#39;:&#39;</span>) {</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>                        j = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">SkipWhitespace</a>(json, j + 1u);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>                        hasMax = <a class="code hl_function" href="namespacebgl_1_1wasm__detail.html#a29e39850185f552f276010c9d144851c">ParseVec3ArrayAtBracket</a>(json, j, curMax);</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>                    }</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>                }</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>            }</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>            inString = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;{&#39;</span>) {</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>            ++depth;</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>            <span class="keywordflow">if</span> (inAccessors &amp;&amp; depth == 3u) {</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>                objDepth = 1u;</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>                hasMin = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>                hasMax = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>                isVec3 = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (inAccessors &amp;&amp; objDepth &gt; 0u) {</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>                ++objDepth;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>            }</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;}&#39;</span>) {</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>            <span class="keywordflow">if</span> (inAccessors &amp;&amp; objDepth == 1u &amp;&amp; depth == 3u) {</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>                <span class="keywordflow">if</span> (isVec3 &amp;&amp; hasMin &amp;&amp; hasMax &amp;&amp; curMin[0] &lt;= curMax[0] &amp;&amp; curMin[1] &lt;= curMax[1] &amp;&amp;</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>                    curMin[2] &lt;= curMax[2]) {</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>                    <span class="keywordflow">if</span> (!outHasBounds) {</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>                        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> k = 0; k &lt; 3; ++k) {</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>                            outMin[k] = curMin[k];</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>                            outMax[k] = curMax[k];</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>                        }</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>                        outHasBounds = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>                        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> k = 0; k &lt; 3; ++k) {</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>                            <span class="keywordflow">if</span> (curMin[k] &lt; outMin[k])</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>                                outMin[k] = curMin[k];</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>                            <span class="keywordflow">if</span> (curMax[k] &gt; outMax[k])</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>                                outMax[k] = curMax[k];</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>                        }</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>                    }</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>                }</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>                objDepth = 0u;</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (inAccessors &amp;&amp; objDepth &gt; 1u) {</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>                --objDepth;</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>            }</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>            <span class="keywordflow">if</span> (depth &gt; 0u) {</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>                --depth;</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>            }</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;[&#39;</span>) {</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>            ++depth;</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ch == <span class="charliteral">&#39;]&#39;</span>) {</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>            <span class="keywordflow">if</span> (inAccessors &amp;&amp; depth == 2u) {</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>                <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>            }</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>            <span class="keywordflow">if</span> (depth &gt; 0u) {</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>                --depth;</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>            }</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        }</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    }</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>}</div>
+</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span> </div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>} <span class="comment">// namespace bgl::wasm_detail</span></div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span> </div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span><span class="preprocessor">#endif </span><span class="comment">// BGL_WASM_GLTF_SCANNER_HPP</span></div>
 <div class="ttc" id="aWasmAllocator_8hpp_html"><div class="ttname"><a href="WasmAllocator_8hpp.html">WasmAllocator.hpp</a></div><div class="ttdoc">Freestanding 16-byte aligned free-list heap allocator over imported WebAssembly linear memory.</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html">bgl::wasm_detail</a></div><div class="ttdef"><b>Definition</b> WasmAllocator.hpp:16</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a0525b1c0766fe612183449df9316961d"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a0525b1c0766fe612183449df9316961d">bgl::wasm_detail::IsJsonWhitespace</a></div><div class="ttdeci">bool IsJsonWhitespace(uint8_t ch) noexcept</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:25</div></div>
+<div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a29e39850185f552f276010c9d144851c"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a29e39850185f552f276010c9d144851c">bgl::wasm_detail::ParseVec3ArrayAtBracket</a></div><div class="ttdeci">bool ParseVec3ArrayAtBracket(ByteSpan json, size_t bracketPos, float out[3]) noexcept</div><div class="ttdoc">Parses [x, y, z] JSON array starting at [, storing 3 floats.</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:240</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a5521f1667f7a97fe3430a8ba8a9561ec"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a5521f1667f7a97fe3430a8ba8a9561ec">bgl::wasm_detail::CountArrayElementsForKey</a></div><div class="ttdeci">int CountArrayElementsForKey(ByteSpan json, const char *quotedKey, size_t keyLen) noexcept</div><div class="ttdoc">Counts the elements of a root-level glTF JSON array property such as &quot;nodes&quot;.</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:106</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a69da8423fa3a5ec6c3182bc34a18ad38"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a69da8423fa3a5ec6c3182bc34a18ad38">bgl::wasm_detail::ReadU32LE</a></div><div class="ttdeci">uint32_t ReadU32LE(const uint8_t *p) noexcept</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:20</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a785a2df858061441c9ca1d10600a612e"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">bgl::wasm_detail::SkipWhitespace</a></div><div class="ttdeci">size_t SkipWhitespace(ByteSpan span, size_t pos) noexcept</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:41</div></div>
@@ -286,6 +490,8 @@ $(function(){initNavTree('WasmGltfScanner_8hpp_source.html','',''); });
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a8ebb29e4efbe0b1261c62b70d5212852"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a8ebb29e4efbe0b1261c62b70d5212852">bgl::wasm_detail::IsRangeInWasmMemory</a></div><div class="ttdeci">bool IsRangeInWasmMemory(const void *ptr, size_t len) noexcept</div><div class="ttdoc">Returns true when [ptr, ptr + len) lies inside valid linear memory.</div><div class="ttdef"><b>Definition</b> WasmAllocator.hpp:51</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_a940173d0e1b0697079860a9981c19f2e"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#a940173d0e1b0697079860a9981c19f2e">bgl::wasm_detail::ExtractGltfJsonSlice</a></div><div class="ttdeci">ByteSpan ExtractGltfJsonSlice(const uint8_t *data, size_t len) noexcept</div><div class="ttdoc">Validates and slices the JSON payload out of a GLB v2 container or plain glTF JSON buffer.</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:148</div></div>
 <div class="ttc" id="anamespacebgl_1_1wasm__detail_html_aa3903f6fc7ff494f015b67d282869425"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">bgl::wasm_detail::SpanStartsWith</a></div><div class="ttdeci">bool SpanStartsWith(ByteSpan span, size_t pos, const char *lit, size_t litLen) noexcept</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:29</div></div>
+<div class="ttc" id="anamespacebgl_1_1wasm__detail_html_ab2ac1e4600d447a8994db7d2fc38faee"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#ab2ac1e4600d447a8994db7d2fc38faee">bgl::wasm_detail::ParseJsonFloat</a></div><div class="ttdeci">bool ParseJsonFloat(ByteSpan json, size_t pos, float &amp;outVal, size_t &amp;outPos) noexcept</div><div class="ttdoc">Parses an ASCII JSON number at pos, advancing outPos.</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:173</div></div>
+<div class="ttc" id="anamespacebgl_1_1wasm__detail_html_ad9a2bdbbc17d0b1175b56075f9c9c00a"><div class="ttname"><a href="namespacebgl_1_1wasm__detail.html#ad9a2bdbbc17d0b1175b56075f9c9c00a">bgl::wasm_detail::ExtractSceneVec3Bounds</a></div><div class="ttdeci">void ExtractSceneVec3Bounds(ByteSpan json, float outMin[3], float outMax[3], bool &amp;outHasBounds) noexcept</div><div class="ttdoc">Scans root &quot;accessors&quot; for &quot;type&quot;:&quot;VEC3&quot; entries with &quot;min&quot;/&quot;max&quot; arrays and computes scene AABB.</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:264</div></div>
 <div class="ttc" id="astructbgl_1_1wasm__detail_1_1ByteSpan_html"><div class="ttname"><a href="structbgl_1_1wasm__detail_1_1ByteSpan.html">bgl::wasm_detail::ByteSpan</a></div><div class="ttdoc">Non-owning span over immutable glTF/JSON bytes inside WASM memory.</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:15</div></div>
 <div class="ttc" id="astructbgl_1_1wasm__detail_1_1ByteSpan_html_a66bb5ea4bb189d060c43e6724c395c01"><div class="ttname"><a href="structbgl_1_1wasm__detail_1_1ByteSpan.html#a66bb5ea4bb189d060c43e6724c395c01">bgl::wasm_detail::ByteSpan::len</a></div><div class="ttdeci">size_t len</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:17</div></div>
 <div class="ttc" id="astructbgl_1_1wasm__detail_1_1ByteSpan_html_ac1af6394e237e33e49625e111af52257"><div class="ttname"><a href="structbgl_1_1wasm__detail_1_1ByteSpan.html#ac1af6394e237e33e49625e111af52257">bgl::wasm_detail::ByteSpan::ptr</a></div><div class="ttdeci">const uint8_t * ptr</div><div class="ttdef"><b>Definition</b> WasmGltfScanner.hpp:16</div></div>
