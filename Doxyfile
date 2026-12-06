@@ -2,7 +2,7 @@
 # Generate locally with: doxygen Doxyfile  (output: build/docs/html/index.html)
 
 PROJECT_NAME           = "bgl Engine"
-PROJECT_NUMBER         = "1.4.0"
+PROJECT_NUMBER         = "1.4.1"
 PROJECT_BRIEF          = "Modular C++23 Vulkan 1.3 / WebGPU RHI & glTF 2.0/2.1 3D Graphics Engine"
 
 OUTPUT_DIRECTORY       = build/docs

@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(bgl_engine VERSION 1.3.0 LANGUAGES C CXX)
-project(bgl_engine VERSION 1.4.0 LANGUAGES C CXX)
+project(bgl_engine VERSION 1.4.1 LANGUAGES C CXX)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(CheckPIESupported)

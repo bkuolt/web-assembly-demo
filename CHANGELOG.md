@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.4.1] - 2026-12-06
+
 ### WebGPU & Vulkan RHI Hardening, Unified Scene Traversal, Browser WebGPU Fixes & Parity Verification
 - **C++23 RHI & WebGPU Backend (`src/rhi/`):**
   - Hardened `WebGpuBackend::WriteBuffer` against 4-byte partial-tail corruption, added automatic 256-byte row-pitch staging in `WriteTexture`, retained `wgpuBufferAddRef` across `MapReadAsync` callbacks, gated synchronous error-scope pops on `enableValidation_`, negotiated `DepthClipControl`, honored `DeviceConfig` VSync/sRGB preferences, and wired `ClearBuffer`, `DrawIndirect`, `DrawIndexedIndirect`, stencil/blend state, debug groups, and pipeline override constants across WebGPU and Vulkan.

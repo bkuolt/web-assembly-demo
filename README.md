@@ -1,10 +1,10 @@
-# bgl Engine (v1.4.0)
+# bgl Engine (v1.4.1)
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue?style=flat)](https://en.cppreference.com/w/cpp/23)
 [![Backend](https://img.shields.io/badge/Backend-Vulkan%201.3%20%7C%20WebGPU-0284c7?style=flat)](https://gpuweb.github.io/gpuweb/)
 [![API Docs](https://img.shields.io/badge/Docs-Doxygen-0f766e?style=flat)](https://bkuolt.github.io/web-assembly-demo/docs/)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat)](https://bkuolt.github.io/web-assembly-demo/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.6.0_%E2%86%92_v1.4.0-d97706?style=flat)](CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.6.0_%E2%86%92_v1.4.1-d97706?style=flat)](CHANGELOG.md)
 
 Modular C++23 3D graphics engine built on a backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends on Linux desktop, paired with an Emscripten WebAssembly core and native WebGPU client for browsers. It supports glTF 2.0/2.1 PBR rendering, HDR Image-Based Lighting (IBL), Forward+ clustered lighting, directional PCF shadows, desktop hybrid ray tracing and progressive path tracing, spatial Quadtree culling, and a retained-mode SDF UI behind a backend-free public API (`#include <bgl/bgl.hpp>`).
 
@@ -580,7 +580,7 @@ The executable resolves relative RPATHs to its shared libraries and WebGPU backe
 | Option | Argument | Description | Default |
 | :--- | :--- | :--- | :--- |
 | `-h`, `--help` | — | Display formatted help screen with arguments and controls | — |
-| `-v`, `--version` | — | Print engine version string | `1.4.0` |
+| `-v`, `--version` | — | Print engine version string | `1.4.1` |
 | `--formats` | — | Query compiled texture decoders and `libcurl` availability | — |
 | `-a`, `--asset` | `<path\|url>` | Load `.glb` or `.gltf` model from path or HTTP/HTTPS URL | Auto-detect |
 | `--backend` | `<auto\|vulkan\|webgpu>` | Select RHI backend at runtime (also configurable via `BGL_BACKEND`) | `auto` |
@@ -713,8 +713,9 @@ The repository includes **373 C++ GoogleTests across 52 suites**, a static modul
 
 ## Changelog & Release History
 
-See [**CHANGELOG.md**](CHANGELOG.md) for version notes from `v0.6.0` through **`v1.4.0`**:
+See [**CHANGELOG.md**](CHANGELOG.md) for version notes from `v0.6.0` through **`v1.4.1`**:
 
+- **[1.4.1](CHANGELOG.md#141---2026-12-06)**: WebGPU & Vulkan RHI hardening (`WriteBuffer` tail safety, 256B `WriteTexture` pitch staging, ref-counted `MapReadAsync`, validation-gated error scopes, `DepthClipControl`), unified `SceneTraversal.hpp` with zero `const_cast` in `src/gpu/`, batched GPU mipchains, dynamic-offset `AabbRenderer`, browser WebGPU fixes (`fs_mip_normal`, per-frame transparent sort, 3D AABB `line-list`), and **373 C++ GoogleTests across 52 suites** including WebGPU vs. Vulkan `GoldenImageTest` parity.
 - **[1.4.0](CHANGELOG.md#140---2026-12-05)**: Retained-mode 2D SDF UI tree (`UiContext` / generational `UiWidget` handles and persistent `bgl::gui::Widget` SDK across `apps/viewer/`, `samples/`, and tests), rebuilt hardened `web/dist/bgl_engine.wasm` (`8,948 bytes`, `54` exports), extended RHI `clang-tidy` CI coverage, polished English documentation, and **342 C++ GoogleTests across 46 suites + 80 Web unit tests**.
 
 - **[1.3.0](CHANGELOG.md#130---2026-11-29)**: Backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`, `libbgl_rhi.so`), runtime-selectable native **Vulkan 1.3** (`vulkan.hpp` + VMA + `StagedBindGroupState`) and modularized **WebGPU** (`wgpu-native`) backends (`--backend auto|vulkan|webgpu`), offline WGSL → SPIR-V compilation + `#embed` `.spv` bundles, buffer-offset hardening, and **348 C++ GoogleTests across 52 suites** (including WebGPU & Vulkan headless validation and Browser E2E).
