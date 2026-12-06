@@ -45,7 +45,8 @@ function getOrCreateMockElement(id) {
       style: {},
       dataset: {},
       options: [],
-      replaceChildren: () => {},
+      children: [],
+      replaceChildren() { this.children = []; },
       classList: {
         classes: new Set(),
         add(c) { this.classes.add(c); },
@@ -62,7 +63,15 @@ function getOrCreateMockElement(id) {
         },
         contains(c) { return this.classes.has(c); }
       },
-      appendChild: () => {},
+      appendChild(child) {
+        if (child) this.children.push(child);
+        return child;
+      },
+      append(...nodes) {
+        for (const n of nodes) {
+          if (n !== null && n !== undefined) this.children.push(n);
+        }
+      },
       removeChild: () => {},
       addEventListener: () => {},
       removeEventListener: () => {},
@@ -2006,6 +2015,71 @@ suite('Multi-Level Mesh & Shader LOD System and Diagnostic Debug Views', () => {
       assert(drawnVertices > 0, 'Quadtree XZ overlay must emit wireframe line vertices when isQuadtreeActive=true');
     } finally {
       BglState.isQuadtreeActive = prevQuad;
+    }
+  });
+
+  await asyncTest('BglCompat: Chrome & Firefox step-by-step instructions render when WebGPU is unavailable', async () => {
+    const compat = window.BglCompat;
+    assert(compat && typeof compat.checkBrowserCompatibility === 'function', 'window.BglCompat must be exported');
+
+    const prevIsActive = BglWebGpuRenderer.isActive;
+    const prevDevice = BglWebGpuRenderer.device;
+    const modal = document.getElementById('compat-warning-modal');
+    const content = document.getElementById('compat-modal-content');
+
+    const collectText = (node) => {
+      if (!node) return '';
+      if (node.nodeType === 3) return node.textContent || '';
+      let txt = node.textContent && (!node.children || node.children.length === 0) ? node.textContent : '';
+      if (Array.isArray(node.children)) {
+        for (const ch of node.children) txt += ' ' + collectText(ch);
+      }
+      return txt;
+    };
+
+    try {
+      assert.strictEqual(
+        compat.detectBrowserFamily('Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0'),
+        'firefox'
+      );
+      assert.strictEqual(
+        compat.detectBrowserFamily('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'),
+        'chrome'
+      );
+
+      BglWebGpuRenderer.isActive = false;
+      BglWebGpuRenderer.device = null;
+      const origInit = BglWebGpuRenderer.init;
+      BglWebGpuRenderer.init = async () => {
+        BglWebGpuRenderer.lastInitError = 'navigator.gpu.requestAdapter() returned null (Vulkan driver unavailable)';
+        return false;
+      };
+      const ok = await compat.checkBrowserCompatibility();
+      BglWebGpuRenderer.init = origInit;
+      assert.strictEqual(ok, false, 'checkBrowserCompatibility() must return false when WebGPU adapter fails');
+      assert.strictEqual(modal.style.display, 'flex', 'compat-warning-modal must be displayed on missing WebGPU');
+
+      // Render again with explicit Firefox browser detection to assert Detected Browser badge
+      compat.showCompatibilityWarning(
+        [{ feature: 'WebGPU (3D Hardware Rendering)', detail: 'Firefox requires dom.webgpu.enabled' }],
+        [],
+        { hasGpuApi: false, hasGpuOperational: false, isSecure: true, hasWasm: true, browserFamily: 'firefox' }
+      );
+
+      const allText = collectText(content);
+      assert(allText.includes('chrome://gpu'), 'Chrome guide must include chrome://gpu');
+      assert(allText.includes('chrome://flags/#enable-unsafe-webgpu'), 'Chrome guide must include unsafe-webgpu flag URL');
+      assert(allText.includes('chrome://flags/#enable-vulkan'), 'Chrome guide must include vulkan flag URL');
+      assert(allText.includes('about:config'), 'Firefox guide must include about:config');
+      assert(allText.includes('dom.webgpu.enabled'), 'Firefox guide must include dom.webgpu.enabled');
+      assert(allText.includes('gfx.webgpu.force-enabled'), 'Firefox guide must include gfx.webgpu.force-enabled');
+      assert(allText.includes('gfx.webgpu.ignore-blocklist'), 'Firefox guide must include gfx.webgpu.ignore-blocklist');
+      assert(allText.includes('about:support'), 'Firefox guide must include about:support');
+      assert(allText.includes('Detected Browser'), 'Active browser guide must show Detected Browser badge');
+    } finally {
+      BglWebGpuRenderer.isActive = prevIsActive;
+      BglWebGpuRenderer.device = prevDevice;
+      modal.style.display = 'none';
     }
   });
 

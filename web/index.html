@@ -33,14 +33,16 @@
         </div>
         <div>
           <h3 id="compat-title">Browser Compatibility Warning</h3>
-          <p class="compat-subtitle">WebGPU or WebAssembly capability missing</p>
+          <p class="compat-subtitle" id="compat-subtitle">WebGPU or WebAssembly capability missing &mdash; follow Chrome or Firefox setup below</p>
         </div>
       </div>
       <div id="compat-modal-content" class="compat-modal-content">
-        <!-- Dynamically injected issues & troubleshooting advice -->
+        <!-- Dynamically injected issues & step-by-step Chrome/Firefox setup guides -->
       </div>
       <div class="compat-modal-actions">
-        <button class="compat-btn compat-btn-primary" data-action="dismissCompatWarning">Acknowledge &amp; Continue</button>
+        <button class="compat-btn compat-btn-secondary" id="btn-compat-retry" data-action="retryCompatibilityCheck">Recheck WebGPU</button>
+        <button class="compat-btn compat-btn-secondary" id="btn-compat-reload" data-action="reloadPage">Reload Page</button>
+        <button class="compat-btn compat-btn-primary" id="btn-compat-dismiss" data-action="dismissCompatWarning">Continue Anyway</button>
       </div>
     </div>
   </div>
