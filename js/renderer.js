@@ -95,6 +95,7 @@
     lastFrameTime: performance.now(),
     modelBounds: null,
     _initPromise: null,
+    lastInitError: null,
     _eventsAbort: null,
     _frameCounter: 0,
 
@@ -129,10 +130,14 @@
 
     async _initImpl() {
       if (this.isActive && this.device) return true;
+      this.lastInitError = null;
       this.canvas = document.getElementById('canvas');
       if (!this.canvas || !navigator.gpu) {
-        if (this.canvas && !navigator.gpu) {
-          BglLogger.warn('WebGPU', 'navigator.gpu is unavailable in this environment.');
+        if (!this.canvas) {
+          this.lastInitError = 'WebGPU canvas element (#canvas) was not found in the DOM.';
+        } else {
+          this.lastInitError = 'navigator.gpu is unavailable in this browser (WebGPU API is disabled or unsupported).';
+          BglLogger.warn('WebGPU', this.lastInitError);
         }
         return false;
       }
@@ -140,12 +145,14 @@
       try {
         this.adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
         if (!this.adapter) {
-          BglLogger.warn('WebGPU', 'navigator.gpu.requestAdapter() returned null.');
+          this.lastInitError = 'navigator.gpu.requestAdapter() returned null (no compatible GPU adapter or Vulkan/D3D12/Metal backend available).';
+          BglLogger.warn('WebGPU', this.lastInitError);
           return false;
         }
         this.device = await this.adapter.requestDevice();
         if (!this.device) {
-          BglLogger.warn('WebGPU', 'adapter.requestDevice() returned null.');
+          this.lastInitError = 'adapter.requestDevice() returned null.';
+          BglLogger.warn('WebGPU', this.lastInitError);
           return false;
         }
 
@@ -176,7 +183,8 @@
 
         this.context = this.canvas.getContext('webgpu');
         if (!this.context) {
-          BglLogger.warn('WebGPU', 'canvas.getContext("webgpu") returned null.');
+          this.lastInitError = 'canvas.getContext("webgpu") returned null.';
+          BglLogger.warn('WebGPU', this.lastInitError);
           return false;
         }
 
@@ -209,8 +217,10 @@
           BglLogger.log('WebGPU', `Immediately loading pre-parsed model '${BglState.currentModelName}' into WebGPU.`);
           this.loadModel(BglState.currentGltf, BglState.currentModelBuffer, BglState.currentModelName);
         }
+        this.lastInitError = null;
         return true;
       } catch (err) {
+        this.lastInitError = (err && err.message) ? err.message : String(err || 'Unknown WebGPU initialization error');
         BglLogger.warn('WebGPU', 'Failed to initialize WebGPU renderer:', err);
         this.clearResources();
         return false;
