@@ -22,7 +22,7 @@
 
   let activeModelRequestId = 0;
 
-  async function ingestModel(name, arrayBuffer, reqId = null) {
+  async function ingestModel(name, arrayBuffer, reqId = null, baseUrl = null) {
     if (reqId !== null && reqId !== activeModelRequestId) {
       return false;
     }
@@ -39,8 +39,34 @@
       BglState.currentModelBuffer = arrayBuffer;
       BglState.currentModelName = name;
       BglState.selectedNodeIndex = -1;
+      const details = document.getElementById('node-details-footer');
+      if (details) details.style.display = 'none';
 
       BglWasmBridge.sendBufferToWasm(name, arrayBuffer);
+
+      const externalBuffers = {};
+      const isGlb = arrayBuffer && arrayBuffer.byteLength >= 4 && new DataView(arrayBuffer, 0, 4).getUint32(0, true) === 0x46546C67;
+      if (!isGlb && baseUrl && Array.isArray(gltf.buffers)) {
+        for (let i = 0; i < gltf.buffers.length; ++i) {
+          const bufDesc = gltf.buffers[i];
+          if (!bufDesc || typeof bufDesc.uri !== 'string' || /^data:/i.test(bufDesc.uri)) continue;
+          const bufCheck = BglNetwork.validateAssetUrl(bufDesc.uri, {
+            allowData: false,
+            allowCustomHttps: true,
+            baseUrl
+          });
+          if (!bufCheck.ok) {
+            BglLogger.warn('glTF', `Blocked external .bin buffer[${i}] URI: ${bufCheck.reason}`);
+            continue;
+          }
+          try {
+            externalBuffers[i] = await BglNetwork.fetchWithProgress(bufCheck.url, null, null);
+            if (reqId !== null && reqId !== activeModelRequestId) return false;
+          } catch (bufErr) {
+            BglLogger.warn('glTF', `Failed to fetch external buffer[${i}] (${bufCheck.url}): ${bufErr.message}`);
+          }
+        }
+      }
 
       const modelLabel = BglUI.modelNameLabel || document.getElementById('model-name-label');
       const countBadge = BglUI.nodeCountBadge || document.getElementById('node-count-badge');
@@ -55,7 +81,7 @@
       BglControls.updateCameraDropdown(gltf);
 
       if (BglWebGpuRenderer.isActive) {
-        BglWebGpuRenderer.loadModel(gltf, arrayBuffer, name);
+        BglWebGpuRenderer.loadModel(gltf, arrayBuffer, name, { baseUrl, externalBuffers });
       }
 
       BglLogger.timeEnd('glTF', 'Model-Ingest', `Model '${name}' loaded and inspected`);
@@ -102,7 +128,7 @@
       BglUI.setProgress(100, `Instant Cache: ${cleanName}`);
 
       try {
-        const applied = await ingestModel(cleanName, cachedBuffer, reqId);
+        const applied = await ingestModel(cleanName, cachedBuffer, reqId, safeUrl);
         if (!applied || reqId !== activeModelRequestId) return false;
         BglNotifier.success('Loaded from Cache', `'${cleanName}' was instantly restored from offline browser cache.`);
         return true;
@@ -130,7 +156,7 @@
       if (reqId !== activeModelRequestId) return false;
 
       BglLoadingScreen.update(100, 'Ingesting into WebGPU Engine...', arrayBuffer.byteLength, arrayBuffer.byteLength, '0.0', false);
-      const ingested = await ingestModel(cleanName, arrayBuffer, reqId);
+      const ingested = await ingestModel(cleanName, arrayBuffer, reqId, safeUrl);
       if (reqId !== activeModelRequestId) return false;
 
       if (ingested) {

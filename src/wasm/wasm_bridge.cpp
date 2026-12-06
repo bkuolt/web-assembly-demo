@@ -163,6 +163,16 @@ void bgl_resize(int width, int height) {
         gState.height = height;
 }
 
+void bgl_reset_scene() {
+    gState.nodeCount = 0;
+    gState.cameraCount = 0;
+    gState.meshCount = 0;
+    gState.animationCount = 0;
+    gState.selectedNode = -1;
+    gState.activeCamera = -1;
+    gState.activeAnimation = -1;
+}
+
 int bgl_load_file_buffer(const char* /*name*/, const uint8_t* data, size_t len) {
     const ByteSpan json = ExtractGltfJsonSlice(data, len);
     if (!json.ptr || json.len == 0u) {

@@ -1893,9 +1893,64 @@ suite('Multi-Level Mesh & Shader LOD System and Diagnostic Debug Views', () => {
       const nextHud = BglControls.toggleHUD();
       assert.strictEqual(nextHud, false);
       assert.strictEqual(hudEl.classList.contains('minimized'), true, 'toggleHUD must add minimized class to #ui-hud');
+
+      // bgl_reset_scene must wipe prior camera/node counts so oversized subsequent loads never leak phantom cameras
+      const camGltf = new TextEncoder().encode('{"asset":{"version":"2.0"},"nodes":[{}],"cameras":[{"type":"perspective"}]}');
+      const camPtr = ex.malloc(camGltf.length);
+      new Uint8Array(mem.buffer, camPtr, camGltf.length).set(camGltf);
+      assert.strictEqual(ex.bgl_load_file_buffer(0, camPtr, camGltf.length), 1);
+      ex.free(camPtr);
+      assert.strictEqual(ex.bgl_get_camera_count(), 1);
+      ex.bgl_reset_scene();
+      assert.strictEqual(ex.bgl_get_camera_count(), 0, 'bgl_reset_scene must clear stale camera count');
+      assert.strictEqual(ex.bgl_get_selected_node(), -1);
     } finally {
       BglState.wasmExports = prevExports;
       BglState.isHudActive = prevHud;
+    }
+  });
+
+  await asyncTest('BglNetwork & BglSceneTools: baseUrl relative URI resolution & Quadtree XZ overlay', () => {
+    const resolved = BglNetwork.validateAssetUrl('../Textures/Albedo.png', {
+      allowData: true,
+      allowCustomHttps: true,
+      baseUrl: 'https://raw.githubusercontent.com/org/repo/main/Models/Helmet/glTF/Helmet.gltf'
+    });
+    assert.strictEqual(resolved.ok, true, 'Relative sibling URI under remote HTTPS baseUrl must succeed');
+    assert.strictEqual(
+      resolved.url,
+      'https://raw.githubusercontent.com/org/repo/main/Models/Helmet/Textures/Albedo.png'
+    );
+
+    let drawnVertices = 0;
+    const prevQuad = BglState.isQuadtreeActive;
+    try {
+      BglState.isQuadtreeActive = true;
+      const mockRenderer = {
+        showBBox: false,
+        modelBounds: { minBound: [-2, 0, -2], maxBound: [2, 2, 2] },
+        primitives: [],
+        bboxPipeline: {},
+        bboxUniformBuffer: {},
+        bboxBindGroup: {},
+        bboxVertexBuffer: null,
+        _bboxVertexCapacityFloats: 0,
+        _bboxScratchF32: null,
+        device: {
+          createBuffer: (d) => ({ size: d.size, destroy: () => {} }),
+          queue: { writeBuffer: () => {} }
+        }
+      };
+      const mockPass = {
+        setPipeline: () => {},
+        setBindGroup: () => {},
+        setVertexBuffer: () => {},
+        draw: (n) => { drawnVertices += n; }
+      };
+      BglSceneTools.encodeBBoxOverlay(mockRenderer, mockPass, BglWebGpuMath.mat4.create());
+      assert(drawnVertices > 0, 'Quadtree XZ overlay must emit wireframe line vertices when isQuadtreeActive=true');
+    } finally {
+      BglState.isQuadtreeActive = prevQuad;
     }
   });
 

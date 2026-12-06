@@ -530,6 +530,8 @@
       BglState.selectedNodeIndex = -1;
       BglWasmBridge.call('bgl_clear_selection');
       document.querySelectorAll('.tree-node-row').forEach(row => row.classList.remove('selected'));
+      const details = document.getElementById('node-details-footer');
+      if (details) details.style.display = 'none';
     }
     return hitIdx;
   }
@@ -722,8 +724,15 @@
         const cam = r.camera;
         if (fwd !== 0 || right !== 0) {
           const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-          cam.target[0] += (-sy * fwd + cy * right);
-          cam.target[2] += (-cy * fwd - sy * right);
+          if (BglState.isFlyMode) {
+            const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+            cam.target[0] += (-cp * sy * fwd + cy * right);
+            cam.target[1] += (-sp * fwd);
+            cam.target[2] += (-cp * cy * fwd - sy * right);
+          } else {
+            cam.target[0] += (-sy * fwd + cy * right);
+            cam.target[2] += (-cy * fwd - sy * right);
+          }
         }
         if (zoom !== 0) {
           const scale = Math.max(0.5, 1.0 - zoom * 0.25);
@@ -736,15 +745,22 @@
 
     const canvas = document.getElementById('canvas');
     if (canvas) {
+      let isPointerDown = false;
       let isDragging = false;
       let startX = 0, startY = 0;
       canvas.addEventListener('mousedown', (e) => {
+        isPointerDown = true;
         isDragging = false;
         startX = e.clientX;
         startY = e.clientY;
       });
-      canvas.addEventListener('mousemove', (e) => {
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) isDragging = true;
+      window.addEventListener('mousemove', (e) => {
+        if (isPointerDown && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+          isDragging = true;
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        isPointerDown = false;
       });
       canvas.addEventListener('click', (e) => {
         if (isDragging) return;

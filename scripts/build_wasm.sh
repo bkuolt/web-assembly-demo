@@ -37,7 +37,7 @@ em++ -O3 -std=c++23 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -ffreestandi
 "${WASM_LD_BIN}" --no-entry --strip-debug --stack-first --import-memory \
   --initial-memory=16777216 --max-memory=67108864 -z stack-size=65536 \
   --export=malloc --export=free \
-  --export=bgl_init --export=bgl_resize --export=bgl_load_file_buffer \
+  --export=bgl_init --export=bgl_resize --export=bgl_reset_scene --export=bgl_load_file_buffer \
   --export=bgl_select_node --export=bgl_clear_selection --export=bgl_get_selected_node --export=bgl_pick_node \
   --export=bgl_get_camera_count --export=bgl_get_active_camera --export=bgl_select_camera \
   --export=bgl_set_animation --export=bgl_set_animation_playing --export=bgl_set_show_bbox \

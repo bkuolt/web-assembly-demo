@@ -26,6 +26,7 @@ struct Uniforms {
     emissiveUvTransform : vec4<f32>,  // emissive: xy=scale, zw=offset
     uvRotations0 : vec4<f32>,    // x=baseColorRot, y=mrRot, z=normalRot, w=occlusionRot
     uvRotations1 : vec4<f32>,    // x=emissiveRot, y=aoMultiplier, z=reflectionMultiplier, w=pomShadowToggle
+    fxParams : vec4<f32>,        // x=ssaoIntensity, y=bloomIntensity, z=flareIntensity, w=reserved
 };
 
 @group(0) @binding(0) var<uniform> ubo : Uniforms;
@@ -143,6 +144,65 @@ fn vs_bbox(in : BBoxVertexInput) -> BBoxVertexOutput {
 @fragment
 fn fs_bbox(in : BBoxVertexOutput) -> @location(0) vec4<f32> {
     return in.color;
+}
+
+struct SkyVertexOutput {
+    @builtin(position) clipPos : vec4<f32>,
+    @location(0) ndc : vec2<f32>,
+};
+
+@vertex
+fn vs_skybox(@builtin(vertex_index) vIdx : u32) -> SkyVertexOutput {
+    var out : SkyVertexOutput;
+    let x = f32(i32(vIdx << 1u) & 2) * 2.0 - 1.0;
+    let y = f32(i32(vIdx & 2u)) * 2.0 - 1.0;
+    out.clipPos = vec4<f32>(x, y, 1.0, 1.0);
+    out.ndc = vec2<f32>(x, y);
+    return out;
+}
+
+@fragment
+fn fs_skybox(in : SkyVertexOutput) -> @location(0) vec4<f32> {
+    let farWorld4 = ubo.model * vec4<f32>(in.ndc, 1.0, 1.0);
+    let safeW = select(1.0, farWorld4.w, abs(farWorld4.w) > 1e-6);
+    let worldFar = farWorld4.xyz / safeW;
+    let dir = safeNormalize(worldFar - ubo.cameraPos.xyz, vec3<f32>(0.0, 0.2, -1.0));
+    let L0 = safeNormalize(ubo.lightDir.xyz, vec3<f32>(0.0, 1.0, 0.0));
+    let solarElev = ubo.lightDir.w;
+    let dayBlend = clamp((solarElev + 0.15) / 0.85, 0.0, 1.0);
+    let twilight = pow(max(0.0, 1.0 - abs(solarElev) * 3.0), 2.0);
+
+    let zenith = mix(vec3<f32>(0.012, 0.020, 0.048), vec3<f32>(0.10, 0.24, 0.56), dayBlend);
+    let horizonDay = vec3<f32>(0.42, 0.58, 0.82);
+    let horizonTwilight = vec3<f32>(0.68, 0.34, 0.18);
+    let horizon = mix(mix(vec3<f32>(0.025, 0.036, 0.072), horizonDay, dayBlend), horizonTwilight, twilight * 0.65);
+    let ground = mix(vec3<f32>(0.014, 0.016, 0.024), vec3<f32>(0.08, 0.085, 0.10), dayBlend);
+
+    let up = clamp(dir.y, -1.0, 1.0);
+    var sky = select(
+        mix(horizon, ground, pow(clamp(-up, 0.0, 1.0), 0.65)),
+        mix(horizon, zenith, pow(up, 0.52)),
+        up >= 0.0
+    );
+
+    let sunCos = max(dot(dir, L0), 0.0);
+    let sunDisc = smoothstep(0.9985, 0.9997, sunCos);
+    let sunHalo = pow(sunCos, mix(18.0, 8.0, twilight)) * (0.28 + 0.35 * ubo.fxParams.z);
+    let sunCol = mix(vec3<f32>(0.45, 0.58, 0.85), mix(vec3<f32>(1.0, 0.92, 0.78), vec3<f32>(1.0, 0.55, 0.22), twilight), dayBlend);
+    sky = sky + sunCol * (sunDisc * 2.4 + sunHalo);
+
+    let wMode = ubo.weather.x;
+    let wInt = clamp(ubo.weather.y, 0.0, 2.0);
+    if (wMode == 3.0 && wInt > 0.001) {
+        let fogCol = mix(vec3<f32>(0.06, 0.08, 0.12), vec3<f32>(0.48, 0.54, 0.62), dayBlend);
+        sky = mix(sky, fogCol, min(wInt * 0.65, 0.85));
+    } else if (wMode == 4.0 && wInt > 0.001) {
+        sky = mix(sky, vec3<f32>(0.12, 0.12, 0.14), min(wInt * 0.70, 0.88));
+    }
+
+    let tm = tonemapKhronosPbrNeutral(sky);
+    let finalCol = select(linearToSrgb(tm), tm, (ubo.flags.y & 2u) != 0u);
+    return vec4<f32>(finalCol, 1.0);
 }
 
 fn getTBN(worldPos : vec3<f32>, geomNormal : vec3<f32>, uv : vec2<f32>, tangent : vec4<f32>, dp1 : vec3<f32>, dp2 : vec3<f32>, duv1 : vec2<f32>, duv2 : vec2<f32>) -> mat3x3<f32> {
@@ -760,13 +820,15 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
         roughness = mix(roughness, 0.88, clamp(weatherIntensity * 0.4, 0.0, 0.55));
     }
 
-    // 7. Ambient Occlusion with Micro-Cavity Crevice Deepening
+    // 7. Ambient Occlusion & Analytic Crevice/SSAO Deepening
     let aoStrengthMult = clamp(ubo.uvRotations1.y, 0.0, 2.0);
+    let ssaoStrength = clamp(ubo.fxParams.x, 0.0, 2.0);
     var ao = 1.0;
     if ((ubo.flags.x & 16u) != 0u && aoStrengthMult > 0.001) { // HasOcclusionTex
         ao = mix(1.0, occTexSample.r, clamp(ubo.pbrFactors.w * aoStrengthMult, 0.0, 2.0));
     }
-    ao = mix(1.0, ao * mix(0.5, 1.0, cavityFactor * cavityFactor), clamp(aoStrengthMult, 0.0, 1.0));
+    let cavityMix = mix(1.0, cavityFactor * cavityFactor, clamp(max(aoStrengthMult * 0.5, ssaoStrength * 0.65), 0.0, 1.0));
+    ao = ao * mix(1.0, cavityMix, 0.55);
 
     // 8. Emissive
     var emissive = ubo.emissiveFactor.rgb;
@@ -873,8 +935,14 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
 
     let ambientColor = (ambientDiffuse + ambientSpecular) * ao;
 
-    // 12. Total Radiance in Linear HDR Space
-    var totalColor = directRadiance + ambientColor + emissive;
+    // 12. Total Radiance in Linear HDR Space (with analytic HDR Bloom & Solar Glare)
+    let bloomBoost = clamp(ubo.fxParams.y, 0.0, 2.5);
+    let flareStrength = clamp(ubo.fxParams.z, 0.0, 2.5);
+    let directLuma = dot(directRadiance, vec3<f32>(0.2126, 0.7152, 0.0722));
+    let specHalo = directRadiance * (max(directLuma - 0.75, 0.0) * 0.25 * bloomBoost);
+    let emissiveHalo = emissive * (0.35 * bloomBoost);
+    let sunGlare = pow(max(dot(V, -L0), 0.0), 16.0) * (0.14 * flareStrength * diurnalAmbientScale);
+    var totalColor = directRadiance + ambientColor + emissive + specHalo + emissiveHalo + vec3<f32>(sunGlare) * evaluateDiurnalSunRadiance(solarElev);
 
     // Atmospheric Weather Effects (Rain, Snow, Fog, Smoke)
     if (weatherMode == 1.0 && weatherIntensity > 0.001) {

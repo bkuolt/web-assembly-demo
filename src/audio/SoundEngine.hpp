@@ -9,7 +9,7 @@
 #include <functional>
 #include <glm/glm.hpp>
 #include <memory>
-#if defined(BGL_ENABLE_AUDIO)
+#if defined(BGL_ENABLE_AUDIO) && !defined(BGL_PLATFORM_WASM)
 #include <miniaudio.h>
 #endif
 #include <string>
@@ -83,7 +83,7 @@ private:
     };
 
     bool initialized_{false};
-#if defined(BGL_ENABLE_AUDIO)
+#if defined(BGL_ENABLE_AUDIO) && !defined(BGL_PLATFORM_WASM)
     ma_engine engine_{};
     std::unordered_map<std::string, std::unique_ptr<ma_sound>, TransparentStringHash, std::equal_to<>> activeSounds_{};
 #endif

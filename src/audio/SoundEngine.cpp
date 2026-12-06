@@ -2,7 +2,7 @@
  * @file SoundEngine.cpp
  * @brief Implementation of miniaudio 3D spatial audio wrapper.
  */
-#if defined(BGL_ENABLE_AUDIO)
+#if defined(BGL_ENABLE_AUDIO) && !defined(BGL_PLATFORM_WASM)
 #define MINIAUDIO_IMPLEMENTATION
 #endif
 #include "audio/SoundEngine.hpp"
@@ -19,7 +19,7 @@ SoundEngine::~SoundEngine() {
     Shutdown();
 }
 
-#if defined(BGL_ENABLE_AUDIO)
+#if defined(BGL_ENABLE_AUDIO) && !defined(BGL_PLATFORM_WASM)
 core::Result<void> SoundEngine::Initialize() {
     if (initialized_) {
         return {};

@@ -153,8 +153,16 @@ def test_firefox(port):
                             if (bboxBtn) bboxBtn.click();
                             const bboxAfter = window.BglState ? window.BglState.isBboxActive : null;
                             if (bboxBtn) bboxBtn.click();
+                            const quadBtn = document.getElementById('btn-quadtree');
+                            const skyBtn = document.getElementById('btn-skybox');
+                            if (quadBtn) quadBtn.click();
+                            if (skyBtn) skyBtn.click();
+                            if (renderer && renderer.isActive) renderer.draw();
+                            if (skyBtn) skyBtn.click();
+                            if (quadBtn) quadBtn.click();
                             return {
                                 backend: window.BglState ? window.BglState.backend : null,
+                                wasmLoaded: !!(window.BglState && window.BglState.wasmExports && typeof window.BglState.wasmExports.bgl_reset_scene === 'function'),
                                 webgpuActive: renderer ? renderer.isActive : false,
                                 primitivesCount: renderer ? renderer.primitives.length : 0,
                                 currentModel: window.BglState ? window.BglState.currentModelName : null,
@@ -172,6 +180,7 @@ def test_firefox(port):
 
             print('  Firefox Runtime State:', res)
             assert res['backend'] == 'webgpu', f"Expected webgpu backend, got {res['backend']}"
+            assert res['wasmLoaded'] is True, "Expected bgl_engine.wasm to be loaded and initialized in Firefox"
             assert res['webgpuActive'] is True, "Expected WebGPU to be active in Firefox"
             assert res['primitivesCount'] == 3, f"Expected 3 primitives for ToyCar, got {res['primitivesCount']}"
             assert res['currentModel'] == 'ToyCar.glb', f"Expected ToyCar.glb, got {res['currentModel']}"
@@ -247,8 +256,16 @@ async def test_chrome(port):
                         if (bboxBtn) bboxBtn.click();
                         const bboxAfter = window.BglState ? window.BglState.isBboxActive : null;
                         if (bboxBtn) bboxBtn.click();
+                        const quadBtn = document.getElementById('btn-quadtree');
+                        const skyBtn = document.getElementById('btn-skybox');
+                        if (quadBtn) quadBtn.click();
+                        if (skyBtn) skyBtn.click();
+                        if (active) active.draw();
+                        if (skyBtn) skyBtn.click();
+                        if (quadBtn) quadBtn.click();
                         return {
                             backend: window.BglState ? window.BglState.backend : null,
+                            wasmLoaded: !!(window.BglState && window.BglState.wasmExports && typeof window.BglState.wasmExports.bgl_reset_scene === 'function'),
                             activeRendererName: active === window.BglWebGpuRenderer ? 'WebGPU' : 'None',
                             primitivesCount: active ? active.primitives.length : 0,
                             currentModel: window.BglState ? window.BglState.currentModelName : null,
@@ -275,6 +292,7 @@ async def test_chrome(port):
             print('  Chrome Runtime State:', data)
             assert not runtime_errors, f"Unexpected Chrome console/runtime errors: {runtime_errors}"
             assert data['backend'] == 'webgpu', f"Expected webgpu backend in Chrome, got {data['backend']}"
+            assert data['wasmLoaded'] is True, "Expected bgl_engine.wasm to be loaded and initialized in Chrome"
             assert data['activeRendererName'] == 'WebGPU', f"Expected WebGPU renderer, got {data['activeRendererName']}"
             assert data['primitivesCount'] == 3, f"Expected 3 primitives for ToyCar, got {data['primitivesCount']}"
             assert data['currentModel'] == 'ToyCar.glb', f"Expected ToyCar.glb, got {data['currentModel']}"

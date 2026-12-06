@@ -64,8 +64,8 @@ class MockGPUDevice {
   }
 
   createRenderPipeline(desc) {
-    const validVs = ['vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox'];
-    const validFs = ['fs_main', 'fs_mip', 'fs_mip_normal', 'fs_bbox'];
+    const validVs = ['vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox', 'vs_skybox'];
+    const validFs = ['fs_main', 'fs_mip', 'fs_mip_normal', 'fs_bbox', 'fs_skybox'];
     assert(desc.vertex && validVs.includes(desc.vertex.entryPoint), `Invalid vertex entry point: ${desc.vertex && desc.vertex.entryPoint}`);
     assert(desc.fragment && validFs.includes(desc.fragment.entryPoint), `Invalid fragment entry point: ${desc.fragment && desc.fragment.entryPoint}`);
     return { id: Math.random(), desc };
@@ -231,6 +231,7 @@ eval(fs.readFileSync('web/js/gltf.js', 'utf8'));
 global.BglState = { isBumpActive: true, isPomActive: true, bumpScale: 1.5, pomScale: 0.035 };
 eval(fs.readFileSync('web/js/math.js', 'utf8'));
 eval(fs.readFileSync('web/js/shaders.js', 'utf8'));
+eval(fs.readFileSync('web/js/scene_tools.js', 'utf8'));
 eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
 
 (async () => {
@@ -305,7 +306,7 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   const lastPass = mockGpuDevice.submittedCommands[0].pass;
   assert(lastPass, 'Render pass encoder must exist');
   console.log(`✓ Render pass completed with ${lastPass.drawCalls}/${BglWebGpuRenderer.primitives.length} draw calls submitted to GPU queue (frustum culled)`);
-  assert(lastPass.drawCalls > 0 && lastPass.drawCalls <= BglWebGpuRenderer.primitives.length, 'Frustum-culled draw calls must be > 0 and <= total primitives');
+  assert(lastPass.drawCalls > 0 && lastPass.drawCalls <= BglWebGpuRenderer.primitives.length + 1, 'Frustum-culled draw calls must be > 0 and <= total primitives + skybox');
 
   console.log('--- Step 4: Testing Turntable and Camera Orbit ---');
   const initialYaw = BglWebGpuRenderer.camera.yaw;
@@ -452,7 +453,7 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   mockGpuDevice.submittedCommands = [];
   BglWebGpuRenderer.draw();
   const culledPass = mockGpuDevice.submittedCommands[0].pass;
-  assert(culledPass.drawCalls < BglWebGpuRenderer.primitives.length, `Behind-camera primitive must be frustum-culled (${culledPass.drawCalls} < ${BglWebGpuRenderer.primitives.length})`);
+  assert(culledPass.indexedDrawCalls < BglWebGpuRenderer.primitives.length, `Behind-camera primitive must be frustum-culled (${culledPass.indexedDrawCalls} < ${BglWebGpuRenderer.primitives.length})`);
 
   // 11b: Per-channel KHR_texture_transform packs independent transforms into 512B UBO
   const multiUvGltf = {

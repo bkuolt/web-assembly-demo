@@ -99,7 +99,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # Propagate Feature Flags
-if(BGL_ENABLE_AUDIO)
+if(BGL_ENABLE_AUDIO AND NOT EMSCRIPTEN)
     target_compile_definitions(bgl_common_settings INTERFACE BGL_ENABLE_AUDIO)
 endif()
 if(BGL_ENABLE_GAMEPAD)

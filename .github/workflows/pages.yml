@@ -68,6 +68,7 @@ jobs:
       uses: actions/configure-pages@v5
 
     - name: Stage GitHub Pages Site
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
       run: bash scripts/stage_pages.sh _site build/docs/html
 
     - name: Upload Pages Artifact
