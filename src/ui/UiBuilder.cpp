@@ -9,6 +9,31 @@
 
 namespace bgl::ui {
 
+namespace {
+
+struct ResolvedBoxStyle {
+    float radius{6.0f};
+    glm::vec4 bg{0.0f};
+    glm::vec4 border{0.0f};
+    float borderWidth{1.0f};
+    bool frosted{false};
+};
+
+[[nodiscard]] ResolvedBoxStyle ResolveBoxStyle(const UiStyle& style, const UiNode& node, const glm::vec4& defaultBg,
+                                               const glm::vec4& defaultBorder, float defaultRadius,
+                                               float defaultBorderW, bool defaultFrosted) noexcept {
+    const WidgetStyle* ov{node.hasStyleOverride ? &node.styleOverride : nullptr};
+    return ResolvedBoxStyle{
+        .radius = (ov && ov->cornerRadius) ? *ov->cornerRadius : defaultRadius,
+        .bg = (ov && ov->backgroundColor) ? *ov->backgroundColor : defaultBg,
+        .border = (ov && ov->borderColor) ? *ov->borderColor : defaultBorder,
+        .borderWidth = (ov && ov->borderWidth) ? *ov->borderWidth : defaultBorderW,
+        .frosted = (ov && ov->frosted) ? *ov->frosted : defaultFrosted,
+    };
+}
+
+} // namespace
+
 void UiContext::FlushDrawCommand(bool hasScissor, const UiRect& scissorRect) {
     const uint32_t currentIdxCount{static_cast<uint32_t>(indices_.size())};
     if (currentIdxCount <= batchStartIndex_) {
@@ -204,100 +229,15 @@ void UiContext::EmitNodeSelf(const UiNode& node) {
     const UiRect& r{node.rect};
 
     switch (node.kind) {
-    case UiNodeKind::Window: {
-        const auto& w{std::get<WindowData>(node.payload)};
-        EmitShadowBox(vertices_, indices_, r.x, r.y + 3.0f, r.w, r.h, style_.cornerRadius, style_.shadowBlur,
-                      style_.shadowColor);
-        EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, style_.cornerRadius, style_.windowBg,
-                       style_.windowBorder, 1.0f, true);
-
-        const float hdrMix{(activeDragWindowId_ == node.id) ? 1.0f : hoverMix};
-        const glm::vec4 hdrFill{glm::mix(style_.headerBg, style_.widgetHover, hdrMix * 0.45f)};
-        EmitRoundedBox(vertices_, indices_, r.x + 1.0f, r.y + 1.0f, r.w - 2.0f, style_.headerHeight - 1.0f,
-                       std::max(1.0f, style_.cornerRadius - 1.0f), hdrFill,
-                       hdrMix > 0.01f ? WithAlpha(style_.accent, 0.45f * hdrMix) : glm::vec4{0.0f},
-                       hdrMix > 0.01f ? 1.0f : 0.0f, false);
-        EmitRoundedBox(vertices_, indices_, r.x + 6.0f, r.y + 7.0f, 3.0f, style_.headerHeight - 14.0f, 1.5f,
-                       style_.accent, glm::vec4{0.0f}, 0.0f, false);
-        EmitCachedText(vertices_, indices_, w.titleCache, r.x + style_.padding + 4.0f, r.y + 6.0f, style_.textPrimary,
-                       dimmed);
+    case UiNodeKind::Window:
+        EmitWindowNode(node, dimmed);
         break;
-    }
-    case UiNodeKind::Dialog: {
-        const auto& d{std::get<DialogData>(node.payload)};
-        const WidgetStyle* ov{node.hasStyleOverride ? &node.styleOverride : nullptr};
-        const float radius{(ov && ov->cornerRadius) ? *ov->cornerRadius : style_.cornerRadius};
-        const glm::vec4 bg{(ov && ov->backgroundColor) ? *ov->backgroundColor : style_.windowBg};
-        const glm::vec4 border{(ov && ov->borderColor) ? *ov->borderColor : style_.accent};
-        EmitPanelCard(vertices_, indices_, r, radius, bg, border, true, 1.25f);
-        EmitRoundedBox(vertices_, indices_, d.headerRect.x + 1.0f, d.headerRect.y + 1.0f,
-                       std::max(2.0f, d.headerRect.w - 2.0f), d.headerRect.h - 1.0f, std::max(1.0f, radius - 1.0f),
-                       style_.headerBg, glm::vec4{0.0f}, 0.0f, false);
-        EmitRoundedBox(vertices_, indices_, r.x + 6.0f, r.y + 7.0f, 3.0f, style_.headerHeight - 14.0f, 1.5f,
-                       style_.accent, glm::vec4{0.0f}, 0.0f, false);
-        EmitCachedText(vertices_, indices_, d.titleCache, r.x + style_.padding + 4.0f, r.y + 6.0f, style_.textPrimary,
-                       dimmed);
-        if (d.closeable && d.closeBtnRect.w > 0.0f) {
-            const glm::vec4 cBg{glm::mix(style_.widgetBg, glm::vec4{0.82f, 0.25f, 0.30f, 1.0f}, d.closeBtnHoverMix)};
-            EmitRoundedBox(vertices_, indices_, d.closeBtnRect.x, d.closeBtnRect.y, d.closeBtnRect.w, d.closeBtnRect.h,
-                           3.0f, cBg, glm::vec4{0.0f}, 0.0f, false);
-            EmitIcon(vertices_, indices_, UiIcon::Close, d.closeBtnRect.x + 4.0f, d.closeBtnRect.y + 4.0f, 12.0f,
-                     style_.textPrimary, node.effectiveFontSlot);
-        }
+    case UiNodeKind::Dialog:
+        EmitDialogNode(node, dimmed);
         break;
-    }
-    case UiNodeKind::Panel: {
-        const auto& p{std::get<PanelData>(node.payload)};
-        const WidgetStyle* ov{node.hasStyleOverride ? &node.styleOverride : nullptr};
-        const float radius{(ov && ov->cornerRadius)
-                               ? *ov->cornerRadius
-                               : ((p.cornerRadius >= 0.0f) ? p.cornerRadius : style_.cornerRadius)};
-        const glm::vec4 bg{(ov && ov->backgroundColor)
-                               ? *ov->backgroundColor
-                               : ((p.backgroundColor.a > 0.001f) ? p.backgroundColor : style_.panelBg)};
-        const glm::vec4 baseBorder{(ov && ov->borderColor)
-                                       ? *ov->borderColor
-                                       : ((p.borderColor.a > 0.001f) ? p.borderColor : style_.windowBorder)};
-        const glm::vec4 border{(glow > 0.01f) ? glm::mix(baseBorder, style_.hoverBorder, glow) : baseBorder};
-        const float borderW{(ov && ov->borderWidth) ? *ov->borderWidth : (1.0f + 0.35f * glow)};
-        const bool frosted{(ov && ov->frosted) ? *ov->frosted : p.frosted};
-
-        if (p.showShadow) {
-            EmitShadowBox(vertices_, indices_, r.x, r.y + 3.0f, r.w, r.h, radius, style_.shadowBlur,
-                          style_.shadowColor);
-        }
-        EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, radius, bg, border, borderW, frosted);
-
-        if (p.accentBar) {
-            const glm::vec4 accentCol{(ov && ov->accentColor) ? *ov->accentColor : style_.accent};
-            EmitRoundedBox(vertices_, indices_, r.x + 2.0f, r.y + 2.0f, std::max(4.0f, r.w - 4.0f), 3.0f, 1.5f,
-                           accentCol, glm::vec4{0.0f}, 0.0f, false);
-        }
-
-        if (!p.title.empty()) {
-            const glm::vec4 hdrFill{p.collapsible ? glm::mix(style_.headerBg, style_.widgetHover, hoverMix * 0.65f)
-                                                  : style_.headerBg};
-            EmitRoundedBox(vertices_, indices_, p.headerRect.x, p.headerRect.y, p.headerRect.w, p.headerRect.h,
-                           std::max(1.0f, radius - 1.0f), hdrFill, glm::vec4{0.0f}, 0.0f, false);
-            EmitRoundedBox(vertices_, indices_, r.x + 6.0f, r.y + 7.0f, 3.0f, style_.headerHeight - 14.0f, 1.5f,
-                           style_.accent, glm::vec4{0.0f}, 0.0f, false);
-            if (p.collapsible) {
-                EmitTextImmediate(vertices_, indices_, p.open ? "v" : ">", r.x + 14.0f, r.y + 6.0f,
-                                  glm::mix(style_.textMuted, style_.accent, hoverMix), style_.textScale * 0.9f);
-            }
-            const float titleX{r.x + (p.collapsible ? 28.0f : 15.0f)};
-            EmitCachedText(vertices_, indices_, p.titleCache, titleX, r.y + 6.0f, style_.textPrimary, dimmed);
-        }
-        if (p.resizable && p.open && p.resizeHandleRect.w > 0.0f) {
-            const UiRect& hr{p.resizeHandleRect};
-            const glm::vec4 gripCol{WithAlpha(style_.textMuted, 0.55f + 0.35f * hoverMix)};
-            EmitLineSegment(vertices_, indices_, {hr.x + 4.0f, hr.y + hr.h - 2.0f}, {hr.x + hr.w - 2.0f, hr.y + 4.0f},
-                            1.25f, gripCol);
-            EmitLineSegment(vertices_, indices_, {hr.x + 9.0f, hr.y + hr.h - 2.0f}, {hr.x + hr.w - 2.0f, hr.y + 9.0f},
-                            1.25f, gripCol);
-        }
+    case UiNodeKind::Panel:
+        EmitPanelNode(node, glow, dimmed);
         break;
-    }
     case UiNodeKind::Section: {
         const auto& s{std::get<SectionData>(node.payload)};
         const UiRect& hr{s.headerRect};
@@ -421,60 +361,9 @@ void UiContext::EmitNodeSelf(const UiNode& node) {
                        dimmed);
         break;
     }
-    case UiNodeKind::Toggle: {
-        const auto& tg{std::get<ToggleData>(node.payload)};
-        const bool hasDesc{!tg.description.empty()};
-        const glm::vec4 onCol{(tg.onColor.a > 0.001f) ? tg.onColor : style_.accent};
-        const glm::vec4 offCol{(tg.offColor.a > 0.001f) ? tg.offColor : style_.sliderTrack};
-        const glm::vec4 cardFill{(tg.style == ToggleStyle::ButtonToggle && tg.value)
-                                     ? glm::mix(style_.widgetActive, onCol, 0.35f)
-                                     : glm::mix(style_.widgetBg, style_.widgetHover, hoverMix * 0.85f)};
-        const glm::vec4 baseBorder{tg.value ? WithAlpha(onCol, 0.72f) : style_.windowBorder};
-        const glm::vec4 cardBorder{glm::mix(baseBorder, style_.hoverBorder, glow)};
-        EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, style_.widgetRadius, cardFill, cardBorder,
-                       1.0f + 0.35f * glow, false);
-
-        float textX{r.x + 10.0f};
-        if (tg.icon != UiIcon::None) {
-            EmitIcon(vertices_, indices_, tg.icon, r.x + 8.0f, r.y + (hasDesc ? 6.0f : (r.h - 14.0f) * 0.5f), 14.0f,
-                     tg.value ? onCol : style_.textMuted, node.effectiveFontSlot);
-            textX += 18.0f;
-        }
-
-        if (tg.style == ToggleStyle::CheckBox) {
-            constexpr float kBox{14.0f};
-            const float bx{r.x + r.w - kBox - 10.0f};
-            const float by{r.y + (r.h - kBox) * 0.5f};
-            EmitRoundedBox(vertices_, indices_, bx, by, kBox, kBox, 3.5f, tg.value ? onCol : offCol,
-                           tg.value ? onCol : style_.windowBorder, 1.0f, false);
-            if (tg.value) {
-                EmitIcon(vertices_, indices_, UiIcon::Check, bx + 2.0f, by + 2.0f, kBox - 4.0f, style_.textPrimary,
-                         node.effectiveFontSlot);
-            }
-        } else if (tg.style != ToggleStyle::ButtonToggle) {
-            constexpr float kPillW{38.0f};
-            constexpr float kPillH{18.0f};
-            constexpr float kKnobSize{14.0f};
-            const float pillX{r.x + r.w - kPillW - 8.0f};
-            const float pillY{r.y + (hasDesc ? 8.0f : (r.h - kPillH) * 0.5f)};
-            const glm::vec4 trackFill{glm::mix(offCol, onCol, tg.anim)};
-            const glm::vec4 trackBorder{glm::mix(style_.windowBorder, onCol, std::max(tg.anim, glow))};
-            EmitRoundedBox(vertices_, indices_, pillX, pillY, kPillW, kPillH, kPillH * 0.5f, trackFill, trackBorder,
-                           1.0f, false);
-
-            const float knobX{pillX + 2.0f + tg.anim * (kPillW - kKnobSize - 4.0f)};
-            const float knobY{pillY + (kPillH - kKnobSize) * 0.5f};
-            EmitRoundedBox(vertices_, indices_, knobX, knobY, kKnobSize, kKnobSize, kKnobSize * 0.5f,
-                           style_.textPrimary, glm::vec4{0.0f}, 0.0f, false);
-        }
-
-        EmitCachedText(vertices_, indices_, tg.labelCache, textX, r.y + (hasDesc ? 6.0f : 8.0f), style_.textPrimary,
-                       dimmed);
-        if (hasDesc) {
-            EmitCachedText(vertices_, indices_, tg.descCache, textX, r.y + 26.0f, style_.textMuted, dimmed);
-        }
+    case UiNodeKind::Toggle:
+        EmitToggleNode(node, glow, dimmed);
         break;
-    }
     case UiNodeKind::Option: {
         const auto& o{std::get<OptionData>(node.payload)};
         if (o.selected || hoverMix > 0.01f) {
@@ -499,58 +388,9 @@ void UiContext::EmitNodeSelf(const UiNode& node) {
                        dimmed);
         break;
     }
-    case UiNodeKind::OptionGroup: {
-        const auto& og{std::get<OptionGroupData>(node.payload)};
-        if (og.options.empty()) {
-            EmitCachedText(vertices_, indices_, og.labelCache, r.x, r.y + 2.0f, style_.textMuted, dimmed);
-            break;
-        }
-        if (!og.label.empty()) {
-            EmitCachedText(vertices_, indices_, og.labelCache, r.x, r.y, style_.textMuted, dimmed);
-        }
-        for (size_t i{0}; i < og.itemRects.size(); ++i) {
-            const UiRect& ir{og.itemRects[i]};
-            const float ihv{(i < og.itemHoverMix.size()) ? og.itemHoverMix[i] : 0.0f};
-            const float iglow{std::clamp(ihv * style_.hoverGlowStrength, 0.0f, 1.0f)};
-            const bool isSel{og.multiSelect ? (i < og.multiSelected.size() && og.multiSelected[i])
-                                            : (i == og.selectedIndex)};
-            if (og.horizontal) {
-                const glm::vec4 fill{isSel ? glm::mix(style_.widgetActive, style_.widgetHover, iglow * 0.35f)
-                                           : glm::mix(style_.widgetBg, style_.widgetHover, ihv)};
-                const glm::vec4 border{isSel ? style_.accent
-                                             : glm::mix(style_.windowBorder, style_.hoverBorder, iglow)};
-                EmitRoundedBox(vertices_, indices_, ir.x, ir.y, ir.w, ir.h, style_.widgetRadius, fill, border,
-                               1.0f + 0.3f * iglow, false);
-                const float lblW{og.optionCaches[i].measuredSize.x};
-                EmitCachedText(vertices_, indices_, og.optionCaches[i], ir.x + (ir.w - lblW) * 0.5f, ir.y + 4.0f,
-                               style_.textPrimary, dimmed);
-            } else {
-                if (isSel || ihv > 0.01f) {
-                    const glm::vec4 fill{
-                        isSel ? glm::mix(WithAlpha(style_.accent, 0.16f), style_.widgetHover, iglow * 0.5f)
-                              : WithAlpha(style_.hoverHighlight, style_.hoverHighlight.a * iglow)};
-                    const glm::vec4 rim{isSel ? WithAlpha(style_.accent, 0.55f + 0.35f * iglow)
-                                              : WithAlpha(style_.hoverBorder, 0.55f * iglow)};
-                    EmitRoundedBox(vertices_, indices_, ir.x, ir.y, ir.w, ir.h, style_.widgetRadius, fill, rim, 1.0f,
-                                   false);
-                }
-                constexpr float kRingSize{14.0f};
-                const float rx{ir.x + 8.0f};
-                const float ry{ir.y + (ir.h - kRingSize) * 0.5f};
-                const glm::vec4 ringBorder{isSel ? style_.accent : glm::mix(style_.windowBorder, style_.accent, ihv)};
-                EmitRoundedBox(vertices_, indices_, rx, ry, kRingSize, kRingSize, kRingSize * 0.5f, style_.sliderTrack,
-                               ringBorder, 1.25f, false);
-                if (isSel) {
-                    constexpr float kDot{6.0f};
-                    EmitRoundedBox(vertices_, indices_, rx + (kRingSize - kDot) * 0.5f, ry + (kRingSize - kDot) * 0.5f,
-                                   kDot, kDot, kDot * 0.5f, style_.accent, glm::vec4{0.0f}, 0.0f, false);
-                }
-                EmitCachedText(vertices_, indices_, og.optionCaches[i], rx + kRingSize + 8.0f, ir.y + 4.0f,
-                               style_.textPrimary, dimmed);
-            }
-        }
+    case UiNodeKind::OptionGroup:
+        EmitOptionGroupNode(node, dimmed);
         break;
-    }
     case UiNodeKind::Slider: {
         const auto& sl{std::get<SliderData>(node.payload)};
         EmitCachedText(vertices_, indices_, sl.labelCache, r.x, r.y, style_.textMuted, dimmed);
@@ -604,258 +444,468 @@ void UiContext::EmitNodeSelf(const UiNode& node) {
                        glm::vec4{cp.color, 1.0f}, swatchBorder, 1.25f + 0.5f * swMix, false);
         break;
     }
-    case UiNodeKind::Progress: {
-        const auto& pr{std::get<ProgressData>(node.payload)};
-        float textY{r.y};
-        if (!pr.label.empty()) {
-            EmitCachedText(vertices_, indices_, pr.labelCache, r.x, textY, style_.textPrimary, dimmed);
-            textY += 16.0f;
-        }
-        if (!pr.statusText.empty() && pr.textMode != ProgressTextMode::Custom) {
-            EmitCachedText(vertices_, indices_, pr.statusCache, r.x, textY, style_.textMuted, dimmed);
-        }
-        const glm::vec4 barColor{(pr.fillColor.a > 0.001f) ? pr.fillColor : style_.accent};
-        const float dispFrac{(pr.fraction < 0.0f) ? pr.fraction
-                                                  : (pr.smoothAnimation ? pr.visualFraction : pr.fraction)};
-        EmitProgressTrack(vertices_, indices_, pr.trackRect, dispFrac, barColor, 1.0f, hoverMix);
-        if (pr.showStripes && dispFrac > 0.02f) {
-            const float fillW{std::clamp(dispFrac, 0.0f, 1.0f) * (pr.trackRect.w - 2.0f)};
-            const float phase{std::fmod(timeSec_ * 24.0f, 14.0f)};
-            const int stripeCount{static_cast<int>(std::max(0.0f, fillW - 4.0f - phase) / 14.0f) + 1};
-            for (int i{0}; i < stripeCount; ++i) {
-                const float sx{phase + static_cast<float>(i) * 14.0f};
-                if (sx >= fillW - 4.0f) {
-                    break;
-                }
-                EmitRect(vertices_, indices_, pr.trackRect.x + 1.0f + sx, pr.trackRect.y + 2.0f, 3.0f,
-                         std::max(2.0f, pr.trackRect.h - 4.0f), glm::vec4{1.0f, 1.0f, 1.0f, 0.14f});
-            }
-        }
-        if (pr.textMode != ProgressTextMode::None &&
-            (pr.textMode == ProgressTextMode::Custom || (std::isfinite(pr.fraction) && pr.fraction >= 0.0f))) {
-            const float pctW{pr.pctCache.measuredSize.x};
-            EmitCachedText(vertices_, indices_, pr.pctCache, pr.trackRect.x + (pr.trackRect.w - pctW) * 0.5f,
-                           pr.trackRect.y + (pr.trackRect.h - 14.0f) * 0.5f, style_.textPrimary, dimmed);
-        }
+    case UiNodeKind::Progress:
+        EmitProgressNode(node, dimmed);
         break;
-    }
-    case UiNodeKind::Sparkline: {
-        const auto& sp{std::get<SparklineData>(node.payload)};
-        float curVal{0.0f};
-        float lo{std::isfinite(sp.minVal) ? sp.minVal : 0.0f};
-        float hi{std::isfinite(sp.maxVal) ? sp.maxVal : 0.0f};
-        auto safeVal = [lo](float v) noexcept { return std::isfinite(v) ? v : lo; };
-        if (!sp.values.empty()) {
-            curVal = std::isfinite(sp.values.back()) ? sp.values.back() : 0.0f;
-            if (hi <= lo) {
-                bool found{false};
-                for (const float v : sp.values) {
-                    if (!std::isfinite(v)) {
-                        continue;
-                    }
-                    if (!found) {
-                        lo = v;
-                        hi = v;
-                        found = true;
-                    } else {
-                        lo = std::min(lo, v);
-                        hi = std::max(hi, v);
-                    }
-                }
-                if (!found) {
-                    lo = 0.0f;
-                    hi = 1.0f;
-                }
-                const float padSpan{std::max(1.0f, (hi - lo) * 0.15f)};
-                lo = std::max(0.0f, lo - padSpan * 0.25f);
-                hi += padSpan * 0.25f;
-            }
-        } else {
-            hi = 1.0f;
-        }
-        const float span{std::max(1e-4f, hi - lo)};
-        const UiRect& box{sp.boxRect};
-        const glm::vec4 boxBorder{glm::mix(style_.windowBorder, style_.accent, hoverMix)};
-        EmitRoundedBox(vertices_, indices_, box.x, box.y, box.w, box.h, style_.widgetRadius,
-                       glm::vec4{0.06f, 0.07f, 0.095f, 0.95f}, boxBorder, 1.0f + 0.3f * hoverMix, false);
-        EmitRect(vertices_, indices_, box.x + 4.0f, box.y + box.h * 0.5f, std::max(0.0f, box.w - 8.0f), 1.0f,
-                 WithAlpha(style_.windowBorder, 0.25f));
-
-        float displayVal{curVal};
-        if (sp.values.size() >= 2u) {
-            const float plotX{box.x + 4.0f};
-            const float plotY{box.y + 4.0f};
-            const float plotW{std::max(4.0f, box.w - 8.0f)};
-            const float plotH{std::max(4.0f, box.h - 8.0f)};
-            const float bottomY{plotY + plotH};
-            const glm::vec4 topFill{WithAlpha(sp.lineColor, 0.26f + 0.12f * hoverMix)};
-            const glm::vec4 botFill{WithAlpha(sp.lineColor, 0.02f)};
-
-            for (size_t i{0}; i + 1u < sp.values.size(); ++i) {
-                const float t0{static_cast<float>(i) / static_cast<float>(sp.values.size() - 1u)};
-                const float t1{static_cast<float>(i + 1u) / static_cast<float>(sp.values.size() - 1u)};
-                const float n0{std::clamp((safeVal(sp.values[i]) - lo) / span, 0.0f, 1.0f)};
-                const float n1{std::clamp((safeVal(sp.values[i + 1u]) - lo) / span, 0.0f, 1.0f)};
-                const glm::vec2 p0{plotX + t0 * plotW, bottomY - n0 * plotH};
-                const glm::vec2 p1{plotX + t1 * plotW, bottomY - n1 * plotH};
-
-                const uint32_t base{static_cast<uint32_t>(vertices_.size())};
-                vertices_.push_back(UiVertex{p0, {0.0f, 0.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
-                vertices_.push_back(UiVertex{p1, {1.0f, 0.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
-                vertices_.push_back(UiVertex{{p1.x, bottomY}, {1.0f, 1.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
-                vertices_.push_back(UiVertex{{p0.x, bottomY}, {0.0f, 1.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
-                indices_.push_back(base + 0u);
-                indices_.push_back(base + 1u);
-                indices_.push_back(base + 2u);
-                indices_.push_back(base + 0u);
-                indices_.push_back(base + 2u);
-                indices_.push_back(base + 3u);
-
-                EmitLineSegment(vertices_, indices_, p0, p1, 1.75f + 0.35f * hoverMix, sp.lineColor);
-            }
-
-            if (node.hovered && style_.enableHoverEffects && node.hoverEffects && !dimmed) {
-                const float relX{std::clamp((input_.mouseX - plotX) / plotW, 0.0f, 1.0f)};
-                const size_t nearestIdx{
-                    std::min(sp.values.size() - 1u,
-                             static_cast<size_t>(std::lround(relX * static_cast<float>(sp.values.size() - 1u))))};
-                displayVal = safeVal(sp.values[nearestIdx]);
-                const float normV{std::clamp((displayVal - lo) / span, 0.0f, 1.0f)};
-                const float snapX{plotX +
-                                  (static_cast<float>(nearestIdx) / static_cast<float>(sp.values.size() - 1u)) * plotW};
-                const float snapY{bottomY - normV * plotH};
-                EmitRect(vertices_, indices_, snapX - 0.5f, plotY, 1.0f, plotH, WithAlpha(style_.accent, 0.65f));
-                EmitRoundedBox(vertices_, indices_, snapX - 3.5f, snapY - 3.5f, 7.0f, 7.0f, 3.5f, style_.textPrimary,
-                               sp.lineColor, 1.5f, false);
-            }
-        }
-
-        char valBuf[32]{};
-        std::snprintf(valBuf, sizeof(valBuf), "%.1f", static_cast<double>(displayVal));
-        const float valW{MeasureTextWidth(valBuf, node.effectiveFontSlot, style_.textScale * 0.9f)};
-        EmitCachedText(vertices_, indices_, sp.labelCache, r.x, r.y, style_.textMuted, dimmed);
-        EmitTextImmediate(vertices_, indices_, valBuf, r.x + std::max(0.0f, r.w - valW), r.y, sp.lineColor,
-                          style_.textScale * 0.9f);
+    case UiNodeKind::Sparkline:
+        EmitSparklineNode(node, dimmed);
         break;
-    }
-    case UiNodeKind::TabBar: {
-        const auto& tb{std::get<TabBarData>(node.payload)};
-        size_t pageIdx{0};
-        UiId ch{node.firstChild};
-        while (ch.IsValid() && pageIdx < tb.tabRects.size()) {
-            const UiNode* pNode{GetNode(ch)};
-            if (pNode && pNode->kind == UiNodeKind::TabPage && pNode->visible) {
-                const UiRect& tr{tb.tabRects[pageIdx]};
-                const bool isActive{pageIdx == tb.activeTab};
-                const float hv{(pageIdx < tb.tabHoverMix.size()) ? tb.tabHoverMix[pageIdx] : 0.0f};
-                const glm::vec4 fill{isActive ? glm::mix(style_.widgetActive, style_.widgetHover, hv * 0.25f)
-                                              : glm::mix(style_.widgetBg, style_.widgetHover, hv)};
-                const glm::vec4 border{isActive ? style_.accent : glm::mix(style_.windowBorder, style_.accent, hv)};
-                EmitRoundedBox(vertices_, indices_, tr.x, tr.y, tr.w, tr.h, style_.widgetRadius, fill, border, 1.0f,
-                               false);
-                if (isActive) {
-                    EmitRoundedBox(vertices_, indices_, tr.x + 3.0f, tr.y + tr.h - 2.5f, std::max(4.0f, tr.w - 6.0f),
-                                   2.0f, 1.0f, style_.accent, glm::vec4{0.0f}, 0.0f, false);
-                }
-                const auto& tp{std::get<TabPageData>(pNode->payload)};
-                const float lblW{tp.labelCache.measuredSize.x};
-                EmitCachedText(vertices_, indices_, tp.labelCache, tr.x + (tr.w - lblW) * 0.5f, tr.y + 5.0f,
-                               isActive ? style_.textPrimary : style_.textMuted, dimmed);
-                ++pageIdx;
-            }
-            ch = pNode ? pNode->nextSibling : UiId{};
-        }
+    case UiNodeKind::TabBar:
+        EmitTabBarNode(node, dimmed);
         break;
-    }
     case UiNodeKind::TabPage:
         break;
-    case UiNodeKind::TextInput: {
-        const auto& ti{std::get<TextInputData>(node.payload)};
-        if (!ti.label.empty()) {
-            EmitCachedText(vertices_, indices_, ti.labelCache, r.x, r.y, style_.textMuted, dimmed);
-        }
-        const bool isFocused{focusedWidgetId_ == node.id};
-        const glm::vec4 boxFill{glm::mix(style_.sliderTrack, style_.widgetBg, isFocused ? 0.65f : hoverMix * 0.4f)};
-        const glm::vec4 boxBorder{isFocused ? style_.accent : glm::mix(style_.windowBorder, style_.hoverBorder, glow)};
-        EmitRoundedBox(vertices_, indices_, ti.inputRect.x, ti.inputRect.y, ti.inputRect.w, ti.inputRect.h,
-                       style_.widgetRadius, boxFill, boxBorder, isFocused ? 1.5f : 1.0f, false);
-
-        float textX{ti.inputRect.x + 8.0f};
-        if (ti.searchBox) {
-            EmitIcon(vertices_, indices_, UiIcon::Search, ti.inputRect.x + 6.0f, ti.inputRect.y + 5.0f, 14.0f,
-                     style_.textMuted, node.effectiveFontSlot);
-            textX += 16.0f;
-        }
-        if (ti.selectAll && !ti.text.empty()) {
-            const float selW{std::min(ti.textCache.measuredSize.x + 2.0f, std::max(4.0f, ti.inputRect.w - 28.0f))};
-            EmitRect(vertices_, indices_, textX, ti.inputRect.y + 4.0f, selW, ti.inputRect.h - 8.0f,
-                     WithAlpha(style_.accent, 0.35f));
-        }
-        if (ti.text.empty() && !ti.placeholder.empty()) {
-            EmitCachedText(vertices_, indices_, ti.placeholderCache, textX, ti.inputRect.y + 4.0f, style_.textMuted,
-                           dimmed);
-        } else {
-            EmitCachedText(vertices_, indices_, ti.textCache, textX, ti.inputRect.y + 4.0f, style_.textPrimary, dimmed);
-        }
-        if (isFocused && caretVisible_) {
-            const float prefixW{ti.text.empty() ? 0.0f
-                                                : MeasureTextWidth(std::string_view{ti.text}.substr(
-                                                                       0, std::min(ti.cursorPos, ti.text.size())),
-                                                                   node.effectiveFontSlot, style_.textScale)};
-            const float caretX{std::min(textX + prefixW, ti.inputRect.x + ti.inputRect.w - 10.0f)};
-            EmitRect(vertices_, indices_, caretX, ti.inputRect.y + 4.0f, 1.5f, ti.inputRect.h - 8.0f, style_.accent);
-        }
-        if (ti.clearRect.w > 0.0f) {
-            EmitIcon(vertices_, indices_, UiIcon::Close, ti.clearRect.x + 3.0f, ti.clearRect.y + 3.0f, 12.0f,
-                     ti.clearHovered ? style_.textPrimary : style_.textMuted, node.effectiveFontSlot);
-        }
+    case UiNodeKind::TextInput:
+        EmitTextInputNode(node, glow, dimmed);
         break;
-    }
-    case UiNodeKind::Vec3Edit: {
-        const auto& v3{std::get<Vec3EditData>(node.payload)};
-        if (!v3.label.empty()) {
-            EmitCachedText(vertices_, indices_, v3.labelCache, node.rect.x, node.rect.y, style_.textMuted, dimmed);
-        }
-        static constexpr std::array<glm::vec4, 3> kAxisColors{{
-            {0.88f, 0.28f, 0.30f, 1.0f},
-            {0.28f, 0.80f, 0.42f, 1.0f},
-            {0.28f, 0.56f, 0.94f, 1.0f},
-        }};
-        for (int i{0}; i < 3; ++i) {
-            const UiRect& r{v3.axisRects[static_cast<size_t>(i)]};
-            const bool hov{!dimmed && v3.hoveredAxis == i};
-            const bool active{!dimmed && activeVec3Id_ == node.id && activeVec3Axis_ == i};
-            const glm::vec4 border{active ? kAxisColors[static_cast<size_t>(i)]
-                                          : (hov ? style_.accent : style_.windowBorder)};
-            EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, style_.widgetRadius, style_.widgetBg, border, 1.0f);
-            EmitRect(vertices_, indices_, r.x + 1.0f, r.y + 3.0f, 3.0f, std::max(2.0f, r.h - 6.0f),
-                     kAxisColors[static_cast<size_t>(i)]);
-            EmitCachedText(vertices_, indices_, v3.axisCaches[static_cast<size_t>(i)], r.x + 7.0f,
-                           r.y + (r.h - v3.axisCaches[static_cast<size_t>(i)].measuredSize.y) * 0.5f,
-                           style_.textPrimary, dimmed);
-        }
+    case UiNodeKind::Vec3Edit:
+        EmitVec3EditNode(node, dimmed);
         break;
-    }
-    case UiNodeKind::TreeNode: {
-        const auto& tn{std::get<TreeNodeData>(node.payload)};
-        const UiRect& hr{tn.headerRect};
-        if (tn.selected) {
-            EmitRoundedBox(vertices_, indices_, hr.x, hr.y, hr.w, hr.h, style_.widgetRadius,
-                           glm::vec4{style_.accent.r, style_.accent.g, style_.accent.b, 0.28f}, style_.accent, 1.0f);
-        } else if (!dimmed && node.hoverMix > 0.01f) {
-            EmitHoverHighlight(vertices_, indices_, hr, node.hoverMix, style_.widgetRadius);
-        }
-        const UiIcon chev{tn.expanded ? UiIcon::ChevronDown : UiIcon::ChevronRight};
-        EmitIcon(vertices_, indices_, chev, tn.chevronRect.x + 2.0f, tn.chevronRect.y + 2.0f, 12.0f,
-                 tn.selected ? style_.textPrimary : style_.textMuted, node.effectiveFontSlot);
-        EmitCachedText(vertices_, indices_, tn.labelCache, hr.x + 22.0f,
-                       hr.y + (hr.h - tn.labelCache.measuredSize.y) * 0.5f,
-                       tn.selected ? style_.textPrimary : style_.textMuted, dimmed);
+    case UiNodeKind::TreeNode:
+        EmitTreeNode(node, dimmed);
         break;
-    }
     default:
         break;
     }
+}
+
+void UiContext::EmitWindowNode(const UiNode& node, bool dimmed) {
+    const auto& w{std::get<WindowData>(node.payload)};
+    const UiRect& r{node.rect};
+    EmitShadowBox(vertices_, indices_, r.x, r.y + 3.0f, r.w, r.h, style_.cornerRadius, style_.shadowBlur,
+                  style_.shadowColor);
+    EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, style_.cornerRadius, style_.windowBg, style_.windowBorder,
+                   1.0f, true);
+
+    const float hdrMix{(activeDragWindowId_ == node.id) ? 1.0f : node.hoverMix};
+    const glm::vec4 hdrFill{glm::mix(style_.headerBg, style_.widgetHover, hdrMix * 0.45f)};
+    EmitRoundedBox(vertices_, indices_, r.x + 1.0f, r.y + 1.0f, r.w - 2.0f, style_.headerHeight - 1.0f,
+                   std::max(1.0f, style_.cornerRadius - 1.0f), hdrFill,
+                   hdrMix > 0.01f ? WithAlpha(style_.accent, 0.45f * hdrMix) : glm::vec4{0.0f},
+                   hdrMix > 0.01f ? 1.0f : 0.0f, false);
+    EmitRoundedBox(vertices_, indices_, r.x + 6.0f, r.y + 7.0f, 3.0f, style_.headerHeight - 14.0f, 1.5f, style_.accent,
+                   glm::vec4{0.0f}, 0.0f, false);
+    EmitCachedText(vertices_, indices_, w.titleCache, r.x + style_.padding + 4.0f, r.y + 6.0f, style_.textPrimary,
+                   dimmed);
+}
+
+void UiContext::EmitDialogNode(const UiNode& node, bool dimmed) {
+    const auto& d{std::get<DialogData>(node.payload)};
+    const UiRect& r{node.rect};
+    const ResolvedBoxStyle box{
+        ResolveBoxStyle(style_, node, style_.windowBg, style_.accent, style_.cornerRadius, 1.25f, true)};
+    EmitPanelCard(vertices_, indices_, r, box.radius, box.bg, box.border, true, 1.25f);
+    EmitRoundedBox(vertices_, indices_, d.headerRect.x + 1.0f, d.headerRect.y + 1.0f,
+                   std::max(2.0f, d.headerRect.w - 2.0f), d.headerRect.h - 1.0f, std::max(1.0f, box.radius - 1.0f),
+                   style_.headerBg, glm::vec4{0.0f}, 0.0f, false);
+    EmitRoundedBox(vertices_, indices_, r.x + 6.0f, r.y + 7.0f, 3.0f, style_.headerHeight - 14.0f, 1.5f, style_.accent,
+                   glm::vec4{0.0f}, 0.0f, false);
+    EmitCachedText(vertices_, indices_, d.titleCache, r.x + style_.padding + 4.0f, r.y + 6.0f, style_.textPrimary,
+                   dimmed);
+    if (d.closeable && d.closeBtnRect.w > 0.0f) {
+        const glm::vec4 cBg{glm::mix(style_.widgetBg, glm::vec4{0.82f, 0.25f, 0.30f, 1.0f}, d.closeBtnHoverMix)};
+        EmitRoundedBox(vertices_, indices_, d.closeBtnRect.x, d.closeBtnRect.y, d.closeBtnRect.w, d.closeBtnRect.h,
+                       3.0f, cBg, glm::vec4{0.0f}, 0.0f, false);
+        EmitIcon(vertices_, indices_, UiIcon::Close, d.closeBtnRect.x + 4.0f, d.closeBtnRect.y + 4.0f, 12.0f,
+                 style_.textPrimary, node.effectiveFontSlot);
+    }
+}
+
+void UiContext::EmitPanelNode(const UiNode& node, float glow, bool dimmed) {
+    const auto& p{std::get<PanelData>(node.payload)};
+    const UiRect& r{node.rect};
+    const ResolvedBoxStyle baseBox{ResolveBoxStyle(
+        style_, node, (p.backgroundColor.a > 0.001f) ? p.backgroundColor : style_.panelBg,
+        (p.borderColor.a > 0.001f) ? p.borderColor : style_.windowBorder,
+        (p.cornerRadius >= 0.0f) ? p.cornerRadius : style_.cornerRadius, 1.0f + 0.35f * glow, p.frosted)};
+    const glm::vec4 border{(glow > 0.01f) ? glm::mix(baseBox.border, style_.hoverBorder, glow) : baseBox.border};
+
+    if (p.showShadow) {
+        EmitShadowBox(vertices_, indices_, r.x, r.y + 3.0f, r.w, r.h, baseBox.radius, style_.shadowBlur,
+                      style_.shadowColor);
+    }
+    EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, baseBox.radius, baseBox.bg, border, baseBox.borderWidth,
+                   baseBox.frosted);
+
+    if (p.accentBar) {
+        const WidgetStyle* ov{node.hasStyleOverride ? &node.styleOverride : nullptr};
+        const glm::vec4 accentCol{(ov && ov->accentColor) ? *ov->accentColor : style_.accent};
+        EmitRoundedBox(vertices_, indices_, r.x + 2.0f, r.y + 2.0f, std::max(4.0f, r.w - 4.0f), 3.0f, 1.5f, accentCol,
+                       glm::vec4{0.0f}, 0.0f, false);
+    }
+
+    if (!p.title.empty()) {
+        const glm::vec4 hdrFill{p.collapsible ? glm::mix(style_.headerBg, style_.widgetHover, node.hoverMix * 0.65f)
+                                              : style_.headerBg};
+        EmitRoundedBox(vertices_, indices_, p.headerRect.x, p.headerRect.y, p.headerRect.w, p.headerRect.h,
+                       std::max(1.0f, baseBox.radius - 1.0f), hdrFill, glm::vec4{0.0f}, 0.0f, false);
+        EmitRoundedBox(vertices_, indices_, r.x + 6.0f, r.y + 7.0f, 3.0f, style_.headerHeight - 14.0f, 1.5f,
+                       style_.accent, glm::vec4{0.0f}, 0.0f, false);
+        if (p.collapsible) {
+            EmitTextImmediate(vertices_, indices_, p.open ? "v" : ">", r.x + 14.0f, r.y + 6.0f,
+                              glm::mix(style_.textMuted, style_.accent, node.hoverMix), style_.textScale * 0.9f);
+        }
+        const float titleX{r.x + (p.collapsible ? 28.0f : 15.0f)};
+        EmitCachedText(vertices_, indices_, p.titleCache, titleX, r.y + 6.0f, style_.textPrimary, dimmed);
+    }
+    if (p.resizable && p.open && p.resizeHandleRect.w > 0.0f) {
+        const UiRect& hr{p.resizeHandleRect};
+        const glm::vec4 gripCol{WithAlpha(style_.textMuted, 0.55f + 0.35f * node.hoverMix)};
+        EmitLineSegment(vertices_, indices_, {hr.x + 4.0f, hr.y + hr.h - 2.0f}, {hr.x + hr.w - 2.0f, hr.y + 4.0f},
+                        1.25f, gripCol);
+        EmitLineSegment(vertices_, indices_, {hr.x + 9.0f, hr.y + hr.h - 2.0f}, {hr.x + hr.w - 2.0f, hr.y + 9.0f},
+                        1.25f, gripCol);
+    }
+}
+
+void UiContext::EmitToggleNode(const UiNode& node, float glow, bool dimmed) {
+    const auto& tg{std::get<ToggleData>(node.payload)};
+    const UiRect& r{node.rect};
+    const bool hasDesc{!tg.description.empty()};
+    const glm::vec4 onCol{(tg.onColor.a > 0.001f) ? tg.onColor : style_.accent};
+    const glm::vec4 offCol{(tg.offColor.a > 0.001f) ? tg.offColor : style_.sliderTrack};
+    const glm::vec4 cardFill{(tg.style == ToggleStyle::ButtonToggle && tg.value)
+                                 ? glm::mix(style_.widgetActive, onCol, 0.35f)
+                                 : glm::mix(style_.widgetBg, style_.widgetHover, node.hoverMix * 0.85f)};
+    const glm::vec4 baseBorder{tg.value ? WithAlpha(onCol, 0.72f) : style_.windowBorder};
+    const glm::vec4 cardBorder{glm::mix(baseBorder, style_.hoverBorder, glow)};
+    EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, style_.widgetRadius, cardFill, cardBorder,
+                   1.0f + 0.35f * glow, false);
+
+    float textX{r.x + 10.0f};
+    if (tg.icon != UiIcon::None) {
+        EmitIcon(vertices_, indices_, tg.icon, r.x + 8.0f, r.y + (hasDesc ? 6.0f : (r.h - 14.0f) * 0.5f), 14.0f,
+                 tg.value ? onCol : style_.textMuted, node.effectiveFontSlot);
+        textX += 18.0f;
+    }
+
+    if (tg.style == ToggleStyle::CheckBox) {
+        constexpr float kBox{14.0f};
+        const float bx{r.x + r.w - kBox - 10.0f};
+        const float by{r.y + (r.h - kBox) * 0.5f};
+        EmitRoundedBox(vertices_, indices_, bx, by, kBox, kBox, 3.5f, tg.value ? onCol : offCol,
+                       tg.value ? onCol : style_.windowBorder, 1.0f, false);
+        if (tg.value) {
+            EmitIcon(vertices_, indices_, UiIcon::Check, bx + 2.0f, by + 2.0f, kBox - 4.0f, style_.textPrimary,
+                     node.effectiveFontSlot);
+        }
+    } else if (tg.style != ToggleStyle::ButtonToggle) {
+        constexpr float kPillW{38.0f};
+        constexpr float kPillH{18.0f};
+        constexpr float kKnobSize{14.0f};
+        const float pillX{r.x + r.w - kPillW - 8.0f};
+        const float pillY{r.y + (hasDesc ? 8.0f : (r.h - kPillH) * 0.5f)};
+        const glm::vec4 trackFill{glm::mix(offCol, onCol, tg.anim)};
+        const glm::vec4 trackBorder{glm::mix(style_.windowBorder, onCol, std::max(tg.anim, glow))};
+        EmitRoundedBox(vertices_, indices_, pillX, pillY, kPillW, kPillH, kPillH * 0.5f, trackFill, trackBorder, 1.0f,
+                       false);
+
+        const float knobX{pillX + 2.0f + tg.anim * (kPillW - kKnobSize - 4.0f)};
+        const float knobY{pillY + (kPillH - kKnobSize) * 0.5f};
+        EmitRoundedBox(vertices_, indices_, knobX, knobY, kKnobSize, kKnobSize, kKnobSize * 0.5f, style_.textPrimary,
+                       glm::vec4{0.0f}, 0.0f, false);
+    }
+
+    EmitCachedText(vertices_, indices_, tg.labelCache, textX, r.y + (hasDesc ? 6.0f : 8.0f), style_.textPrimary,
+                   dimmed);
+    if (hasDesc) {
+        EmitCachedText(vertices_, indices_, tg.descCache, textX, r.y + 26.0f, style_.textMuted, dimmed);
+    }
+}
+
+void UiContext::EmitOptionGroupNode(const UiNode& node, bool dimmed) {
+    const auto& og{std::get<OptionGroupData>(node.payload)};
+    const UiRect& r{node.rect};
+    if (og.options.empty()) {
+        EmitCachedText(vertices_, indices_, og.labelCache, r.x, r.y + 2.0f, style_.textMuted, dimmed);
+        return;
+    }
+    if (!og.label.empty()) {
+        EmitCachedText(vertices_, indices_, og.labelCache, r.x, r.y, style_.textMuted, dimmed);
+    }
+    for (size_t i{0}; i < og.itemRects.size(); ++i) {
+        const UiRect& ir{og.itemRects[i]};
+        const float ihv{(i < og.itemHoverMix.size()) ? og.itemHoverMix[i] : 0.0f};
+        const float iglow{std::clamp(ihv * style_.hoverGlowStrength, 0.0f, 1.0f)};
+        const bool isSel{og.multiSelect ? (i < og.multiSelected.size() && og.multiSelected[i])
+                                        : (i == og.selectedIndex)};
+        if (og.horizontal) {
+            const glm::vec4 fill{isSel ? glm::mix(style_.widgetActive, style_.widgetHover, iglow * 0.35f)
+                                       : glm::mix(style_.widgetBg, style_.widgetHover, ihv)};
+            const glm::vec4 border{isSel ? style_.accent : glm::mix(style_.windowBorder, style_.hoverBorder, iglow)};
+            EmitRoundedBox(vertices_, indices_, ir.x, ir.y, ir.w, ir.h, style_.widgetRadius, fill, border,
+                           1.0f + 0.3f * iglow, false);
+            const float lblW{og.optionCaches[i].measuredSize.x};
+            EmitCachedText(vertices_, indices_, og.optionCaches[i], ir.x + (ir.w - lblW) * 0.5f, ir.y + 4.0f,
+                           style_.textPrimary, dimmed);
+        } else {
+            if (isSel || ihv > 0.01f) {
+                const glm::vec4 fill{isSel ? glm::mix(WithAlpha(style_.accent, 0.16f), style_.widgetHover, iglow * 0.5f)
+                                           : WithAlpha(style_.hoverHighlight, style_.hoverHighlight.a * iglow)};
+                const glm::vec4 rim{isSel ? WithAlpha(style_.accent, 0.55f + 0.35f * iglow)
+                                          : WithAlpha(style_.hoverBorder, 0.55f * iglow)};
+                EmitRoundedBox(vertices_, indices_, ir.x, ir.y, ir.w, ir.h, style_.widgetRadius, fill, rim, 1.0f,
+                               false);
+            }
+            constexpr float kRingSize{14.0f};
+            const float rx{ir.x + 8.0f};
+            const float ry{ir.y + (ir.h - kRingSize) * 0.5f};
+            const glm::vec4 ringBorder{isSel ? style_.accent : glm::mix(style_.windowBorder, style_.accent, ihv)};
+            EmitRoundedBox(vertices_, indices_, rx, ry, kRingSize, kRingSize, kRingSize * 0.5f, style_.sliderTrack,
+                           ringBorder, 1.25f, false);
+            if (isSel) {
+                constexpr float kDot{6.0f};
+                EmitRoundedBox(vertices_, indices_, rx + (kRingSize - kDot) * 0.5f, ry + (kRingSize - kDot) * 0.5f,
+                               kDot, kDot, kDot * 0.5f, style_.accent, glm::vec4{0.0f}, 0.0f, false);
+            }
+            EmitCachedText(vertices_, indices_, og.optionCaches[i], rx + kRingSize + 8.0f, ir.y + 4.0f,
+                           style_.textPrimary, dimmed);
+        }
+    }
+}
+
+void UiContext::EmitProgressNode(const UiNode& node, bool dimmed) {
+    const auto& pr{std::get<ProgressData>(node.payload)};
+    const UiRect& r{node.rect};
+    float textY{r.y};
+    if (!pr.label.empty()) {
+        EmitCachedText(vertices_, indices_, pr.labelCache, r.x, textY, style_.textPrimary, dimmed);
+        textY += 16.0f;
+    }
+    if (!pr.statusText.empty() && pr.textMode != ProgressTextMode::Custom) {
+        EmitCachedText(vertices_, indices_, pr.statusCache, r.x, textY, style_.textMuted, dimmed);
+    }
+    const glm::vec4 barColor{(pr.fillColor.a > 0.001f) ? pr.fillColor : style_.accent};
+    const float dispFrac{(pr.fraction < 0.0f) ? pr.fraction : (pr.smoothAnimation ? pr.visualFraction : pr.fraction)};
+    EmitProgressTrack(vertices_, indices_, pr.trackRect, dispFrac, barColor, 1.0f, node.hoverMix);
+    if (pr.showStripes && dispFrac > 0.02f) {
+        const float fillW{std::clamp(dispFrac, 0.0f, 1.0f) * (pr.trackRect.w - 2.0f)};
+        const float phase{std::fmod(timeSec_ * 24.0f, 14.0f)};
+        const int stripeCount{static_cast<int>(std::max(0.0f, fillW - 4.0f - phase) / 14.0f) + 1};
+        for (int i{0}; i < stripeCount; ++i) {
+            const float sx{phase + static_cast<float>(i) * 14.0f};
+            if (sx >= fillW - 4.0f) {
+                break;
+            }
+            EmitRect(vertices_, indices_, pr.trackRect.x + 1.0f + sx, pr.trackRect.y + 2.0f, 3.0f,
+                     std::max(2.0f, pr.trackRect.h - 4.0f), glm::vec4{1.0f, 1.0f, 1.0f, 0.14f});
+        }
+    }
+    if (pr.textMode != ProgressTextMode::None &&
+        (pr.textMode == ProgressTextMode::Custom || (std::isfinite(pr.fraction) && pr.fraction >= 0.0f))) {
+        const float pctW{pr.pctCache.measuredSize.x};
+        EmitCachedText(vertices_, indices_, pr.pctCache, pr.trackRect.x + (pr.trackRect.w - pctW) * 0.5f,
+                       pr.trackRect.y + (pr.trackRect.h - 14.0f) * 0.5f, style_.textPrimary, dimmed);
+    }
+}
+
+void UiContext::EmitSparklineNode(const UiNode& node, bool dimmed) {
+    const auto& sp{std::get<SparklineData>(node.payload)};
+    const UiRect& r{node.rect};
+    const float hoverMix{node.hoverMix};
+    float curVal{0.0f};
+    float lo{std::isfinite(sp.minVal) ? sp.minVal : 0.0f};
+    float hi{std::isfinite(sp.maxVal) ? sp.maxVal : 0.0f};
+    auto safeVal = [lo](float v) noexcept { return std::isfinite(v) ? v : lo; };
+    if (!sp.values.empty()) {
+        curVal = std::isfinite(sp.values.back()) ? sp.values.back() : 0.0f;
+        if (hi <= lo) {
+            bool found{false};
+            for (const float v : sp.values) {
+                if (!std::isfinite(v)) {
+                    continue;
+                }
+                lo = found ? std::min(lo, v) : v;
+                hi = found ? std::max(hi, v) : v;
+                found = true;
+            }
+            if (!found) {
+                lo = 0.0f;
+                hi = 1.0f;
+            }
+            const float padSpan{std::max(1.0f, (hi - lo) * 0.15f)};
+            lo = std::max(0.0f, lo - padSpan * 0.25f);
+            hi += padSpan * 0.25f;
+        }
+    } else {
+        hi = 1.0f;
+    }
+    const float span{std::max(1e-4f, hi - lo)};
+    const UiRect& box{sp.boxRect};
+    const glm::vec4 boxBorder{glm::mix(style_.windowBorder, style_.accent, hoverMix)};
+    EmitRoundedBox(vertices_, indices_, box.x, box.y, box.w, box.h, style_.widgetRadius,
+                   glm::vec4{0.06f, 0.07f, 0.095f, 0.95f}, boxBorder, 1.0f + 0.3f * hoverMix, false);
+    EmitRect(vertices_, indices_, box.x + 4.0f, box.y + box.h * 0.5f, std::max(0.0f, box.w - 8.0f), 1.0f,
+             WithAlpha(style_.windowBorder, 0.25f));
+
+    float displayVal{curVal};
+    if (sp.values.size() >= 2u) {
+        const float plotX{box.x + 4.0f};
+        const float plotY{box.y + 4.0f};
+        const float plotW{std::max(4.0f, box.w - 8.0f)};
+        const float plotH{std::max(4.0f, box.h - 8.0f)};
+        const float bottomY{plotY + plotH};
+        const glm::vec4 topFill{WithAlpha(sp.lineColor, 0.26f + 0.12f * hoverMix)};
+        const glm::vec4 botFill{WithAlpha(sp.lineColor, 0.02f)};
+
+        for (size_t i{0}; i + 1u < sp.values.size(); ++i) {
+            const float t0{static_cast<float>(i) / static_cast<float>(sp.values.size() - 1u)};
+            const float t1{static_cast<float>(i + 1u) / static_cast<float>(sp.values.size() - 1u)};
+            const float n0{std::clamp((safeVal(sp.values[i]) - lo) / span, 0.0f, 1.0f)};
+            const float n1{std::clamp((safeVal(sp.values[i + 1u]) - lo) / span, 0.0f, 1.0f)};
+            const glm::vec2 p0{plotX + t0 * plotW, bottomY - n0 * plotH};
+            const glm::vec2 p1{plotX + t1 * plotW, bottomY - n1 * plotH};
+
+            const uint32_t base{static_cast<uint32_t>(vertices_.size())};
+            vertices_.push_back(UiVertex{p0, {0.0f, 0.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
+            vertices_.push_back(UiVertex{p1, {1.0f, 0.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
+            vertices_.push_back(UiVertex{{p1.x, bottomY}, {1.0f, 1.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
+            vertices_.push_back(UiVertex{{p0.x, bottomY}, {0.0f, 1.0f}, topFill, glm::vec4{0.0f}, botFill, 0.0f});
+            indices_.push_back(base + 0u);
+            indices_.push_back(base + 1u);
+            indices_.push_back(base + 2u);
+            indices_.push_back(base + 0u);
+            indices_.push_back(base + 2u);
+            indices_.push_back(base + 3u);
+
+            EmitLineSegment(vertices_, indices_, p0, p1, 1.75f + 0.35f * hoverMix, sp.lineColor);
+        }
+
+        if (node.hovered && style_.enableHoverEffects && node.hoverEffects && !dimmed) {
+            const float relX{std::clamp((input_.mouseX - plotX) / plotW, 0.0f, 1.0f)};
+            const size_t nearestIdx{
+                std::min(sp.values.size() - 1u,
+                         static_cast<size_t>(std::lround(relX * static_cast<float>(sp.values.size() - 1u))))};
+            displayVal = safeVal(sp.values[nearestIdx]);
+            const float normV{std::clamp((displayVal - lo) / span, 0.0f, 1.0f)};
+            const float snapX{plotX +
+                              (static_cast<float>(nearestIdx) / static_cast<float>(sp.values.size() - 1u)) * plotW};
+            const float snapY{bottomY - normV * plotH};
+            EmitRect(vertices_, indices_, snapX - 0.5f, plotY, 1.0f, plotH, WithAlpha(style_.accent, 0.65f));
+            EmitRoundedBox(vertices_, indices_, snapX - 3.5f, snapY - 3.5f, 7.0f, 7.0f, 3.5f, style_.textPrimary,
+                           sp.lineColor, 1.5f, false);
+        }
+    }
+
+    char valBuf[32]{};
+    std::snprintf(valBuf, sizeof(valBuf), "%.1f", static_cast<double>(displayVal));
+    const float valW{MeasureTextWidth(valBuf, node.effectiveFontSlot, style_.textScale * 0.9f)};
+    EmitCachedText(vertices_, indices_, sp.labelCache, r.x, r.y, style_.textMuted, dimmed);
+    EmitTextImmediate(vertices_, indices_, valBuf, r.x + std::max(0.0f, r.w - valW), r.y, sp.lineColor,
+                      style_.textScale * 0.9f);
+}
+
+void UiContext::EmitTabBarNode(const UiNode& node, bool dimmed) {
+    const auto& tb{std::get<TabBarData>(node.payload)};
+    size_t pageIdx{0};
+    UiId ch{node.firstChild};
+    while (ch.IsValid() && pageIdx < tb.tabRects.size()) {
+        const UiNode* pNode{GetNode(ch)};
+        if (pNode && pNode->kind == UiNodeKind::TabPage && pNode->visible) {
+            const UiRect& tr{tb.tabRects[pageIdx]};
+            const bool isActive{pageIdx == tb.activeTab};
+            const float hv{(pageIdx < tb.tabHoverMix.size()) ? tb.tabHoverMix[pageIdx] : 0.0f};
+            const glm::vec4 fill{isActive ? glm::mix(style_.widgetActive, style_.widgetHover, hv * 0.25f)
+                                          : glm::mix(style_.widgetBg, style_.widgetHover, hv)};
+            const glm::vec4 border{isActive ? style_.accent : glm::mix(style_.windowBorder, style_.accent, hv)};
+            EmitRoundedBox(vertices_, indices_, tr.x, tr.y, tr.w, tr.h, style_.widgetRadius, fill, border, 1.0f, false);
+            if (isActive) {
+                EmitRoundedBox(vertices_, indices_, tr.x + 3.0f, tr.y + tr.h - 2.5f, std::max(4.0f, tr.w - 6.0f), 2.0f,
+                               1.0f, style_.accent, glm::vec4{0.0f}, 0.0f, false);
+            }
+            const auto& tp{std::get<TabPageData>(pNode->payload)};
+            const float lblW{tp.labelCache.measuredSize.x};
+            EmitCachedText(vertices_, indices_, tp.labelCache, tr.x + (tr.w - lblW) * 0.5f, tr.y + 5.0f,
+                           isActive ? style_.textPrimary : style_.textMuted, dimmed);
+            ++pageIdx;
+        }
+        ch = pNode ? pNode->nextSibling : UiId{};
+    }
+}
+
+void UiContext::EmitTextInputNode(const UiNode& node, float glow, bool dimmed) {
+    const auto& ti{std::get<TextInputData>(node.payload)};
+    const UiRect& r{node.rect};
+    if (!ti.label.empty()) {
+        EmitCachedText(vertices_, indices_, ti.labelCache, r.x, r.y, style_.textMuted, dimmed);
+    }
+    const bool isFocused{focusedWidgetId_ == node.id};
+    const glm::vec4 boxFill{glm::mix(style_.sliderTrack, style_.widgetBg, isFocused ? 0.65f : node.hoverMix * 0.4f)};
+    const glm::vec4 boxBorder{isFocused ? style_.accent : glm::mix(style_.windowBorder, style_.hoverBorder, glow)};
+    EmitRoundedBox(vertices_, indices_, ti.inputRect.x, ti.inputRect.y, ti.inputRect.w, ti.inputRect.h,
+                   style_.widgetRadius, boxFill, boxBorder, isFocused ? 1.5f : 1.0f, false);
+
+    float textX{ti.inputRect.x + 8.0f};
+    if (ti.searchBox) {
+        EmitIcon(vertices_, indices_, UiIcon::Search, ti.inputRect.x + 6.0f, ti.inputRect.y + 5.0f, 14.0f,
+                 style_.textMuted, node.effectiveFontSlot);
+        textX += 16.0f;
+    }
+    if (ti.selectAll && !ti.text.empty()) {
+        const float selW{std::min(ti.textCache.measuredSize.x + 2.0f, std::max(4.0f, ti.inputRect.w - 28.0f))};
+        EmitRect(vertices_, indices_, textX, ti.inputRect.y + 4.0f, selW, ti.inputRect.h - 8.0f,
+                 WithAlpha(style_.accent, 0.35f));
+    }
+    if (ti.text.empty() && !ti.placeholder.empty()) {
+        EmitCachedText(vertices_, indices_, ti.placeholderCache, textX, ti.inputRect.y + 4.0f, style_.textMuted,
+                       dimmed);
+    } else {
+        EmitCachedText(vertices_, indices_, ti.textCache, textX, ti.inputRect.y + 4.0f, style_.textPrimary, dimmed);
+    }
+    if (isFocused && caretVisible_) {
+        const float prefixW{ti.text.empty() ? 0.0f
+                                            : MeasureTextWidth(std::string_view{ti.text}.substr(
+                                                                   0, std::min(ti.cursorPos, ti.text.size())),
+                                                               node.effectiveFontSlot, style_.textScale)};
+        const float caretX{std::min(textX + prefixW, ti.inputRect.x + ti.inputRect.w - 10.0f)};
+        EmitRect(vertices_, indices_, caretX, ti.inputRect.y + 4.0f, 1.5f, ti.inputRect.h - 8.0f, style_.accent);
+    }
+    if (ti.clearRect.w > 0.0f) {
+        EmitIcon(vertices_, indices_, UiIcon::Close, ti.clearRect.x + 3.0f, ti.clearRect.y + 3.0f, 12.0f,
+                 ti.clearHovered ? style_.textPrimary : style_.textMuted, node.effectiveFontSlot);
+    }
+}
+
+void UiContext::EmitVec3EditNode(const UiNode& node, bool dimmed) {
+    const auto& v3{std::get<Vec3EditData>(node.payload)};
+    if (!v3.label.empty()) {
+        EmitCachedText(vertices_, indices_, v3.labelCache, node.rect.x, node.rect.y, style_.textMuted, dimmed);
+    }
+    static constexpr std::array<glm::vec4, 3> kAxisColors{{
+        {0.88f, 0.28f, 0.30f, 1.0f},
+        {0.28f, 0.80f, 0.42f, 1.0f},
+        {0.28f, 0.56f, 0.94f, 1.0f},
+    }};
+    for (int i{0}; i < 3; ++i) {
+        const UiRect& r{v3.axisRects[static_cast<size_t>(i)]};
+        const bool hov{!dimmed && v3.hoveredAxis == i};
+        const bool active{!dimmed && activeVec3Id_ == node.id && activeVec3Axis_ == i};
+        const glm::vec4 border{active ? kAxisColors[static_cast<size_t>(i)]
+                                      : (hov ? style_.accent : style_.windowBorder)};
+        EmitRoundedBox(vertices_, indices_, r.x, r.y, r.w, r.h, style_.widgetRadius, style_.widgetBg, border, 1.0f);
+        EmitRect(vertices_, indices_, r.x + 1.0f, r.y + 3.0f, 3.0f, std::max(2.0f, r.h - 6.0f),
+                 kAxisColors[static_cast<size_t>(i)]);
+        EmitCachedText(vertices_, indices_, v3.axisCaches[static_cast<size_t>(i)], r.x + 7.0f,
+                       r.y + (r.h - v3.axisCaches[static_cast<size_t>(i)].measuredSize.y) * 0.5f, style_.textPrimary,
+                       dimmed);
+    }
+}
+
+void UiContext::EmitTreeNode(const UiNode& node, bool dimmed) {
+    const auto& tn{std::get<TreeNodeData>(node.payload)};
+    const UiRect& hr{tn.headerRect};
+    if (tn.selected) {
+        EmitRoundedBox(vertices_, indices_, hr.x, hr.y, hr.w, hr.h, style_.widgetRadius,
+                       glm::vec4{style_.accent.r, style_.accent.g, style_.accent.b, 0.28f}, style_.accent, 1.0f);
+    } else if (!dimmed && node.hoverMix > 0.01f) {
+        EmitHoverHighlight(vertices_, indices_, hr, node.hoverMix, style_.widgetRadius);
+    }
+    const UiIcon chev{tn.expanded ? UiIcon::ChevronDown : UiIcon::ChevronRight};
+    EmitIcon(vertices_, indices_, chev, tn.chevronRect.x + 2.0f, tn.chevronRect.y + 2.0f, 12.0f,
+             tn.selected ? style_.textPrimary : style_.textMuted, node.effectiveFontSlot);
+    EmitCachedText(vertices_, indices_, tn.labelCache, hr.x + 22.0f,
+                   hr.y + (hr.h - tn.labelCache.measuredSize.y) * 0.5f,
+                   tn.selected ? style_.textPrimary : style_.textMuted, dimmed);
 }
 
 void UiContext::EmitQuad(std::vector<UiVertex>& verts, std::vector<uint32_t>& idxs, float x, float y, float w, float h,

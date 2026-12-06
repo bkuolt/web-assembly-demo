@@ -18,6 +18,8 @@
 #include <string_view>
 #include <vector>
 
+struct SDL_Cursor;
+
 namespace bgl::app {
 
 /**
@@ -251,6 +253,13 @@ private:
     struct AsyncLoadTask;
 
     void BuildSettingsUI();
+    void BuildHudAndTelemetrySection();
+    void BuildModelSelectorSection();
+    void BuildCameraSceneTab();
+    void BuildRayTracingTab();
+    void BuildPostProcessTab();
+    void BuildAtmosphereTab();
+    void BuildThemeTab();
     void SyncSettingsUI();
     void RebuildSceneHierarchyUI();
     void UpdateSelectionFloatingBadge(uint32_t vpW, uint32_t vpH);
@@ -265,6 +274,29 @@ private:
                      std::function<void()> retryFn = {});
 #if defined(BGL_PLATFORM_NATIVE)
     void HandleKeyDown(int32_t keySym, uint16_t keyMod);
+#endif
+
+    struct FrameInputActions {
+        bool quitRequested{false};
+        bool pendingPick{false};
+        float pickX{0.0f};
+        float pickY{0.0f};
+        float orbitDx{0.0f};
+        float orbitDy{0.0f};
+        float panDx{0.0f};
+        float panDy{0.0f};
+        float wheelDelta{0.0f};
+    };
+
+    void SampleFpsHistory(float safeDt, float clampedDelta);
+    [[nodiscard]] FrameInputActions PumpNativeEvents(float clampedDelta);
+    void ApplyGamepadInput(float clampedDelta);
+    void SyncNativeCursorAndTextInput();
+    void CollectHudTelemetry(float safeDt);
+
+#if defined(BGL_PLATFORM_NATIVE)
+    ui::UiCursor lastCursor_{ui::UiCursor::Arrow};
+    std::array<SDL_Cursor*, 4> systemCursors_{};
 #endif
 
     ui::UiContext settingsUi_{};

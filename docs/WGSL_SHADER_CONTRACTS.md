@@ -21,7 +21,7 @@ This document defines the normative `@group` / `@binding` contracts, alignment r
 ## 3. Auxiliary Pass Contracts
 
 - **`shadow.wgsl`:** Binds `@group(0)` per-draw dynamic UBO, `@group(1)` material UBO + base-color alpha-mask texture, and `@group(2)` skinning SSBO (`shadowDepthTexture_` is unbound during the pre-pass to avoid read/write hazards).
-- **`mipgen.wgsl`:** Uses a 3x3 polyphase filter for exact odd/NPOT downsampling (`fs_unorm`, `fs_srgb`, `fs_hdr`) and tangent-space vector renormalization (`fs_normal`). All mip levels of a texture are encoded into a single `CommandEncoder` submission.
+- **`mipgen.wgsl`:** Uses a 3x3 polyphase filter for exact odd/NPOT downsampling (`fs_mip`) and tangent-space vector renormalization (`fs_mip_normal`). All mip levels of a texture are encoded into a single `CommandEncoder` submission.
 - **`aabb.wgsl`:** `@group(0) @binding(0)` uses a 16-slot, 256-byte dynamic-offset uniform ring (`hasDynamicOffset = true`) so multiple `FlushAABBLines` / `RenderAABB` calls inside one render pass never clobber slot 0.
 - **`tonemap.wgsl` & `ui.wgsl`:** Execute tone-mapping and color grading in linear HDR (`RGBA16Float`), apply 8-bit triangular dithering in perceptual sRGB space, and convert back to linear when `isSrgbSurface == 1u` so hardware sRGB swapchains match `Unorm` swapchains within 1 LSB (see [ADR 0002](ADR/0002-color-space-and-depth-conventions.md)).
 

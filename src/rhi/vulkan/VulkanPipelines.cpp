@@ -221,6 +221,7 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
         if (entry.buffer.IsValid()) {
             const auto* bufRec{buffers_.Get(entry.buffer)};
             if (!bufRec || !bufRec->buffer || entry.offset >= bufRec->size) {
+                (void)device_.freeDescriptorSets(ownerPool, 1, &vkSet);
                 return std::unexpected("Invalid BufferHandle or offset in VulkanBackend::CreateBindGroup");
             }
             const uint64_t avail{bufRec->size - entry.offset};
@@ -250,6 +251,7 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
         } else if (entry.sampler.IsValid()) {
             const auto* sampRec{samplers_.Get(entry.sampler)};
             if (!sampRec || !sampRec->sampler) {
+                (void)device_.freeDescriptorSets(ownerPool, 1, &vkSet);
                 return std::unexpected("Invalid SamplerHandle in VulkanBackend::CreateBindGroup");
             }
             const size_t idx{imageInfos.size()};
@@ -268,6 +270,7 @@ core::Result<BindGroupHandle> VulkanBackend::CreateBindGroup(const BindGroupDesc
         } else if (entry.textureView.IsValid()) {
             const auto* tvRec{textureViews_.Get(entry.textureView)};
             if (!tvRec || !tvRec->view) {
+                (void)device_.freeDescriptorSets(ownerPool, 1, &vkSet);
                 return std::unexpected("Invalid TextureViewHandle in VulkanBackend::CreateBindGroup");
             }
             const bool isStorage{layoutEntry->storageTextureAccess != StorageTextureAccess::Undefined};

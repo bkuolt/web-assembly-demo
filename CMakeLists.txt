@@ -523,6 +523,7 @@ if(BGL_BUILD_TESTING AND NOT EMSCRIPTEN)
     else()
         target_link_libraries(bgl_unit_tests PRIVATE bgl_viewer_lib gtest::gtest gtest::gtest_main)
     endif()
+    target_compile_definitions(bgl_unit_tests PRIVATE BGL_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
     add_test(NAME AllUnitTests COMMAND bgl_unit_tests)
     set_tests_properties(AllUnitTests PROPERTIES

@@ -116,7 +116,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 | **2D Sprites & 3D HDR Billboards** | Layer-sorted 2D swapchain sprites, grid/region `SpriteClip` animators, and depth-sorted 3D `Spherical`/`CylindricalY`/`ScreenAligned` HDR billboards feeding Bloom & Tonemapping | `bgl::Engine::DrawSprite` / `DrawBillboard` |
 | **Multi-Level LOD & Debug Views** | 4-stage Mesh & Shader LOD (`LOD0`–`LOD3`), Screen-Space Error (SSE) Quadtree selection, Shadow-Pass `LOD1`, $4\times 4$ Bayer dithered cross-fade, Adaptive 60 FPS Auto-LOD, and 7 Diagnostic Views (`Lit`, `LOD Heatmap`, `Normals`, `PBR`, `UV`, `Clay + Wireframe`, `Toon / Cel`) | `[F9]`–`[F12]` / `[;]`/`[']` / `--lod-bias` / `--lod-heatmap` / `--debug-view` |
 | **SDF Studio UI & Async Model Switcher** | Single-batch 2D SDF UI (`sdRoundedBox`, drop shadows, frosted HDR glass backdrop blur), containers/panels/groups/toggle boxes/option groups, 19-model glTF dropdown, non-blocking `std::jthread` loader with progress bar, FPS sparkline, and HSV `ColorEdit3` | `[F2]` / Studio UI Panel |
-| **Post-Processing Pipeline** | `Depth24Plus` -> `R32Float` linear depth resolve, half-res Depth GTAO + bilateral blur, 5-mip Jimenez Bloom pyramid, GPU Auto-Exposure, Hi-Z SSR reflections, Vogel bokeh DoF, depth-gated Sun God Rays, edge chromatic aberration, 5 Color Grading presets, Film Grain, and FXAA 3.11 | Studio UI / `[X]` / `[Z]` / `[G]` / `[J]` |
+│   **Post-Processing Pipeline** | `Depth24Plus` -> `R32Float` linear depth resolve, half-res Depth GTAO + bilateral blur, 5-mip Jimenez Bloom pyramid, GPU Auto-Exposure, View-space SSR reflections, Vogel bokeh DoF, depth-gated Sun God Rays, edge chromatic aberration, 5 Color Grading presets, Film Grain, and FXAA 3.11 | Studio UI / `[X]` / `[Z]` / `[G]` / `[J]` |
 | **KHR PBR & Shader Extensions** | `KHR_materials_iridescence` thin-film interference, `KHR_materials_anisotropy`, wrapped SSS backlight, roughness-aware 5-mip frosted refraction glass, 3D selection silhouette outline (`outline.wgsl`), procedural rain puddles, and Rayleigh/Mie + FBM volumetric cloud skybox | Automatic / Studio UI |
 | **glTF 2.0 Animations & Skinning** | Skeletal animation (up to 128 joints with inverse bind matrices), morph target delta blending, decoupled TRS local transforms, and keyframe interpolation (`LINEAR`, `STEP`, `CUBICSPLINE` Hermite) | Automatic / glTF Animations |
 | **Web Client PBR Engine** | Native browser WebGPU renderer (`BglWebGpuRenderer`, Cook-Torrance GGX PBR, 7-slot bind groups, WGSL shaders, Khronos PBR Neutral tonemapping) paired with `bgl_engine.wasm` | Automatic (Web) |
@@ -186,7 +186,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 .
 ├── CMakeLists.txt                     # C++23 target-based CMake configuration (+ optional Doxygen target)
 ├── CMakePresets.json                  # Release, Clang, ASan, UBSan & TSan presets
-├── CHANGELOG.md                       # Release history (v0.6.0 -> v1.4.0)
+├── CHANGELOG.md                       # Release history (v0.6.0 -> v1.4.1)
 ├── Doxyfile                           # Doxygen + Graphviz SVG configuration
 ├── Taskfile.yml                       # Format, lint, build, test, docs & web helper tasks
 ├── conanfile.py                       # Conan 2.x package recipe
@@ -196,10 +196,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 │   ├── GETTING_STARTED.md             # Setup, Conan 2.x, presets & first app walkthrough
 │   ├── CHEATSHEET.md                  # Quick-reference snippets for bgl Engine & GUI
 │   ├── WGSL_SHADER_CONTRACTS.md       # Normative @group/@binding layouts, alignment & color spaces
-│   ├── AAA_FEATURE_ROADMAP_REPORT.md  # Per-module AAA rendering & architecture roadmap
-│   ├── WEBGPU_AAA_FIX_PLAN.md         # Critical RHI/GPU/WebGPU audit & wave remediation summary
-│   ├── SECURITY_AND_CODE_AUDIT_REPORT.md # Security & compliance hardening report
-│   ├── FEATURE_AND_PHYSICS_REPORT.md  # Architecture roadmap & Jolt physics integration blueprint
+│   ├── ROADMAP.md                     # Feature & architecture roadmap
 │   ├── modules.dox                    # Doxygen @defgroup & namespace documentation
 │   └── ADR/                           # Architecture Decision Records (0001..0003)
 ├── assets/
@@ -399,7 +396,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 
 ## Real-Time Rendering Pipeline
 
-Every frame records a backend-agnostic multi-pass GPU command stream into an `rhi::CommandEncoder` (replayed onto Vulkan 1.3 or WebGPU): a **Directional Shadow Depth Pre-Pass** (`2048×2048 Depth32Float`), an optional **Desktop Hybrid RT Pre-Pass** (1x G-Buffer + half-res/full-res RT Shadows and RTAO with temporal + À-Trous denoising), a **4x MSAA Split HDR Forward+ PBR Pass** (`Opaque` -> `Opaque Copy 5-Mip Chain` -> `Atmospheric Skybox` -> `RT Reflections` -> `Transparent & Transmission` + `Selection Outline`), the **`PostProcessPass` Suite** (`Depth Linearize` -> `Half-Res GTAO + Bilateral Blur` -> `5-Mip Bloom` -> `GPU Auto-Exposure` -> `Hi-Z SSR / Bokeh DoF / God Rays / Color Grading / Tonemapping` -> `FXAA 3.11`), and the final **2D SDF Studio UI & HarfBuzz Overlay**. Desktop builds can also switch into a **Progressive Compute Path Tracer**.
+Every frame records a backend-agnostic multi-pass GPU command stream into an `rhi::CommandEncoder` (replayed onto Vulkan 1.3 or WebGPU): a **Directional Shadow Depth Pre-Pass** (`2048×2048 Depth32Float`), an optional **Desktop Hybrid RT Pre-Pass** (1x G-Buffer + half-res/full-res RT Shadows and RTAO with temporal + À-Trous denoising), a **4x MSAA Split HDR Forward+ PBR Pass** (`Opaque` -> `Opaque Copy 5-Mip Chain` -> `Atmospheric Skybox` -> `RT Reflections` -> `Transparent & Transmission` + `Selection Outline`), the **`PostProcessPass` Suite** (`Depth Linearize` -> `Half-Res GTAO + Bilateral Blur` -> `5-Mip Bloom` -> `GPU Auto-Exposure` -> `View-space SSR / Bokeh DoF / God Rays / Color Grading / Tonemapping` -> `FXAA 3.11`), and the final **2D SDF Studio UI & HarfBuzz Overlay**. Desktop builds can also switch into a **Progressive Compute Path Tracer**.
 
 ```mermaid
 flowchart LR
@@ -683,7 +680,7 @@ Produces `dist/bgl_web_app_minimal.zip` (~5.8 MB) with the web runtime and core 
 
 ## Test Suite Overview
 
-The repository includes **373 C++ GoogleTests across 52 suites**, a static module dependency check (`LayeringCheck`), headless GPU smoke checks (`NativeHeadlessSmokeTest` across Vulkan 1.3 and WebGPU), **80 Node.js web unit tests**, a 14-step headless WebGPU/WASM pipeline check (`WebGPUPipelineTest`), ASan/UBSan sanitizer verification (both locally via CMake presets and in CI), and cross-browser Chrome/Firefox tests (`BrowserE2ETest`).
+The repository includes **373 C++ GoogleTests across 52 suites**, a static module dependency check (`LayeringCheck`), headless GPU smoke checks (`NativeHeadlessSmokeTest` across Vulkan 1.3 and WebGPU), **83 Node.js web unit tests**, a 14-step headless WebGPU/WASM pipeline check (`WebGPUPipelineTest`), ASan/UBSan sanitizer verification (both locally via CMake presets and in CI), and cross-browser Chrome/Firefox tests (`BrowserE2ETest`).
 
 | Test Suite | Tests | Scope |
 | :--- | :---: | :--- |

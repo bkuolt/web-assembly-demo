@@ -61,14 +61,29 @@ void UiContext::Update(float deltaTime, uint32_t viewportWidth, uint32_t viewpor
 }
 
 void UiContext::SyncBindings() {
-    for (auto& slot : nodes_) {
-        if (!slot.alive || !slot.node.visible) {
+    std::vector<UiId> liveIds;
+    liveIds.reserve(activeNodeCount_);
+    for (const auto& slot : nodes_) {
+        if (slot.alive && slot.node.visible) {
+            liveIds.push_back(slot.node.id);
+        }
+    }
+    for (UiId id : liveIds) {
+        UiNode* n{GetNode(id)};
+        if (!n || !n->visible) {
             continue;
         }
-        UiNode& node{slot.node};
-        if (node.syncCallback) {
-            node.syncCallback();
+        if (n->syncCallback) {
+            auto cb{n->syncCallback};
+            cb();
         }
+    }
+    for (UiId id : liveIds) {
+        UiNode* n{GetNode(id)};
+        if (!n || !n->visible) {
+            continue;
+        }
+        UiNode& node{*n};
         switch (node.kind) {
         case UiNodeKind::Checkbox: {
             auto& cb{std::get<CheckboxData>(node.payload)};
@@ -1043,7 +1058,8 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
             activeButtonId_ = {};
             geometryDirty_ = true;
             if (b.onClick) {
-                b.onClick();
+                auto cb{b.onClick};
+                cb();
             }
         }
         break;
@@ -1060,7 +1076,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
             }
             geometryDirty_ = true;
             if (cb.onChange) {
-                cb.onChange(cb.value);
+                auto onChange{cb.onChange};
+                const bool val{cb.value};
+                onChange(val);
             }
         }
         break;
@@ -1077,7 +1095,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
             }
             geometryDirty_ = true;
             if (tg.onChange) {
-                tg.onChange(tg.value);
+                auto onChange{tg.onChange};
+                const bool val{tg.value};
+                onChange(val);
             }
         }
         break;
@@ -1090,7 +1110,8 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                 geometryDirty_ = true;
             }
             if (o.onSelect) {
-                o.onSelect();
+                auto onSelect{o.onSelect};
+                onSelect();
             }
         }
         break;
@@ -1116,7 +1137,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                         }
                         geometryDirty_ = true;
                         if (og.onChange) {
-                            og.onChange(i);
+                            auto onChange{og.onChange};
+                            const size_t sel{og.selectedIndex};
+                            onChange(sel);
                         }
                     } else if (og.allowDeselect && og.selectedIndex == i) {
                         og.selectedIndex = std::string::npos;
@@ -1125,7 +1148,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                         }
                         geometryDirty_ = true;
                         if (og.onChange) {
-                            og.onChange(og.selectedIndex);
+                            auto onChange{og.onChange};
+                            const size_t sel{og.selectedIndex};
+                            onChange(sel);
                         }
                     } else if (og.selectedIndex != i) {
                         og.selectedIndex = i;
@@ -1134,7 +1159,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                         }
                         geometryDirty_ = true;
                         if (og.onChange) {
-                            og.onChange(i);
+                            auto onChange{og.onChange};
+                            const size_t sel{og.selectedIndex};
+                            onChange(sel);
                         }
                     }
                 }
@@ -1212,7 +1239,8 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                     }
                     MarkDirty(id, UiDirtyFlags::Layout | UiDirtyFlags::Geometry);
                     if (tb.onChange) {
-                        tb.onChange(i);
+                        auto onChange{tb.onChange};
+                        onChange(i);
                     }
                 }
                 break;
@@ -1235,7 +1263,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                 ti.textCache.Invalidate();
                 MarkDirty(id, UiDirtyFlags::Text | UiDirtyFlags::Geometry);
                 if (ti.onChange) {
-                    ti.onChange(ti.text);
+                    auto onChange{ti.onChange};
+                    const std::string txt{ti.text};
+                    onChange(txt);
                 }
             }
             focusedWidgetId_ = id;
@@ -1277,7 +1307,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                     v3.axisCaches[static_cast<size_t>(nextAxis)].Invalidate();
                     MarkDirty(id, UiDirtyFlags::Text | UiDirtyFlags::Geometry);
                     if (v3.onChange) {
-                        v3.onChange(v3.value);
+                        auto onChange{v3.onChange};
+                        const glm::vec3 val{v3.value};
+                        onChange(val);
                     }
                 }
             } else if (input.mousePressed) {
@@ -1298,7 +1330,9 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                     tn.expanded = !tn.expanded;
                     MarkDirty(id, UiDirtyFlags::All);
                     if (tn.onToggle) {
-                        tn.onToggle(tn.expanded);
+                        auto onToggle{tn.onToggle};
+                        const bool exp{tn.expanded};
+                        onToggle(exp);
                     }
                 } else {
                     if (!tn.selected) {
@@ -1306,7 +1340,8 @@ void UiContext::HandleNodePointer(UiId id, const UiInputState& input) {
                         MarkDirty(id, UiDirtyFlags::Geometry);
                     }
                     if (tn.onSelect) {
-                        tn.onSelect();
+                        auto onSelect{tn.onSelect};
+                        onSelect();
                     }
                 }
             }

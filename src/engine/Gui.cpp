@@ -34,6 +34,21 @@ struct GuiAccess {
     static bool Equal(const Widget& a, const Widget& b) noexcept {
         return a.id_ == b.id_ && !a.anchor_.owner_before(b.anchor_) && !b.anchor_.owner_before(a.anchor_);
     }
+
+    template <typename Fn>
+    static void WithWidget(const Widget& self, Fn&& fn) {
+        if (auto w{Resolve(self)}) {
+            fn(w);
+        }
+    }
+
+    template <typename T, typename Fn>
+    static T QueryWidget(const Widget& self, T fallback, Fn&& fn) noexcept {
+        if (const auto w{Resolve(self)}) {
+            return fn(w);
+        }
+        return fallback;
+    }
 };
 
 } // namespace detail
@@ -205,162 +220,111 @@ void Widget::Remove() {
 }
 
 void Widget::ClearChildren() {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.ClearChildren();
-    }
+    detail::GuiAccess::WithWidget(*this, [](auto& w) { w.ClearChildren(); });
 }
 
 void Widget::SetVisible(bool visible) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetVisible(visible);
-    }
+    detail::GuiAccess::WithWidget(*this, [visible](auto& w) { w.SetVisible(visible); });
 }
 
 bool Widget::IsVisible() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.IsVisible() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.IsVisible(); });
 }
 
 void Widget::SetEnabled(bool enabled) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetEnabled(enabled);
-    }
+    detail::GuiAccess::WithWidget(*this, [enabled](auto& w) { w.SetEnabled(enabled); });
 }
 
 bool Widget::IsEnabled() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.IsEnabled() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.IsEnabled(); });
 }
 
 void Widget::SetText(std::string_view text) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetText(text);
-    }
+    detail::GuiAccess::WithWidget(*this, [text](auto& w) { w.SetText(text); });
 }
 
 void Widget::SetDescription(std::string_view description) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetDescription(description);
-    }
+    detail::GuiAccess::WithWidget(*this, [description](auto& w) { w.SetDescription(description); });
 }
 
 void Widget::SetColor(const glm::vec4& color) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetColor(color);
-    }
+    detail::GuiAccess::WithWidget(*this, [&color](auto& w) { w.SetColor(color); });
 }
 
 void Widget::SetPosition(float x, float y) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetPosition(x, y);
-    }
+    detail::GuiAccess::WithWidget(*this, [x, y](auto& w) { w.SetPosition(x, y); });
 }
 
 void Widget::SetSize(float width, float height) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetSize(width, height);
-    }
+    detail::GuiAccess::WithWidget(*this, [width, height](auto& w) { w.SetSize(width, height); });
 }
 
 void Widget::SetTooltip(std::string_view text) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetTooltip(text);
-    }
+    detail::GuiAccess::WithWidget(*this, [text](auto& w) { w.SetTooltip(text); });
 }
 
 void Widget::SetFont(std::string_view slotName) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetFont(slotName);
-    }
+    detail::GuiAccess::WithWidget(*this, [slotName](auto& w) { w.SetFont(slotName); });
 }
 
 void Widget::SetHoverEnabled(bool enabled) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetHoverEnabled(enabled);
-    }
+    detail::GuiAccess::WithWidget(*this, [enabled](auto& w) { w.SetHoverEnabled(enabled); });
 }
 
 bool Widget::IsHovered() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.IsHovered() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.IsHovered(); });
 }
 
 void Widget::SetStyle(const WidgetStyle& patch) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetStyle(ToInternalWidgetStyle(patch));
-    }
+    detail::GuiAccess::WithWidget(*this, [&patch](auto& w) { w.SetStyle(ToInternalWidgetStyle(patch)); });
 }
 
 void Widget::ResetStyle() {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.ResetStyle();
-    }
+    detail::GuiAccess::WithWidget(*this, [](auto& w) { w.ResetStyle(); });
 }
 
 void Widget::SetRange(float min, float max, float step) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetRange(min, max, step);
-    }
+    detail::GuiAccess::WithWidget(*this, [min, max, step](auto& w) { w.SetRange(min, max, step); });
 }
 
 void Widget::SetFormat(std::string_view format) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetFormat(format);
-    }
+    detail::GuiAccess::WithWidget(*this, [format](auto& w) { w.SetFormat(format); });
 }
 
 void Widget::SetOnClick(std::function<void()> onClick) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetOnClick(std::move(onClick));
-    }
+    detail::GuiAccess::WithWidget(*this, [&onClick](auto& w) { w.SetOnClick(std::move(onClick)); });
 }
 
 void Widget::SetScrollRatio(float ratio) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetScrollRatio(ratio);
-    }
+    detail::GuiAccess::WithWidget(*this, [ratio](auto& w) { w.SetScrollRatio(ratio); });
 }
 
 void Widget::ScrollToTop() {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.ScrollToTop();
-    }
+    detail::GuiAccess::WithWidget(*this, [](auto& w) { w.ScrollToTop(); });
 }
 
 void Widget::ScrollToBottom() {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.ScrollToBottom();
-    }
+    detail::GuiAccess::WithWidget(*this, [](auto& w) { w.ScrollToBottom(); });
 }
 
 void Widget::SetColumns(uint32_t columns) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetColumns(columns);
-    }
+    detail::GuiAccess::WithWidget(*this, [columns](auto& w) { w.SetColumns(columns); });
 }
 
 void Widget::SetSpacing(float spacing) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetSpacing(spacing);
-    }
+    detail::GuiAccess::WithWidget(*this, [spacing](auto& w) { w.SetSpacing(spacing); });
 }
 
 void Widget::SetOpen(bool open) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetOpen(open);
-    }
+    detail::GuiAccess::WithWidget(*this, [open](auto& w) { w.SetOpen(open); });
 }
 
 void Widget::SetCollapsible(bool collapsible) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetCollapsible(collapsible);
-    }
+    detail::GuiAccess::WithWidget(*this, [collapsible](auto& w) { w.SetCollapsible(collapsible); });
 }
 
 void Widget::SetTag(std::string_view tag) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetTag(tag);
-    }
+    detail::GuiAccess::WithWidget(*this, [tag](auto& w) { w.SetTag(tag); });
 }
 
 Widget Widget::FindByTag(std::string_view tag) const {
@@ -369,121 +333,87 @@ Widget Widget::FindByTag(std::string_view tag) const {
 }
 
 void Widget::Focus() {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.Focus();
-    }
+    detail::GuiAccess::WithWidget(*this, [](auto& w) { w.Focus(); });
 }
 
 bool Widget::IsFocused() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.IsFocused() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.IsFocused(); });
 }
 
 void Widget::SetSyncCallback(std::function<void()> callback) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetSyncCallback(std::move(callback));
-    }
+    detail::GuiAccess::WithWidget(*this, [&callback](auto& w) { w.SetSyncCallback(std::move(callback)); });
 }
 
 void Widget::SetVec3(const glm::vec3& value) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetVec3(value);
-    }
+    detail::GuiAccess::WithWidget(*this, [&value](auto& w) { w.SetVec3(value); });
 }
 
 glm::vec3 Widget::GetVec3() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.GetVec3() : glm::vec3{0.0f};
+    return detail::GuiAccess::QueryWidget(*this, glm::vec3{0.0f}, [](const auto& w) { return w.GetVec3(); });
 }
 
 void Widget::SetSelected(bool selected) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetSelected(selected);
-    }
+    detail::GuiAccess::WithWidget(*this, [selected](auto& w) { w.SetSelected(selected); });
 }
 
 bool Widget::IsSelected() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.IsSelected() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.IsSelected(); });
 }
 
 void Widget::SetExpanded(bool expanded) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetExpanded(expanded);
-    }
+    detail::GuiAccess::WithWidget(*this, [expanded](auto& w) { w.SetExpanded(expanded); });
 }
 
 bool Widget::IsExpanded() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.IsExpanded() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.IsExpanded(); });
 }
 
 void Widget::SetBool(bool value) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetBool(value);
-    }
+    detail::GuiAccess::WithWidget(*this, [value](auto& w) { w.SetBool(value); });
 }
 
 bool Widget::GetBool() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.GetBool() : false;
+    return detail::GuiAccess::QueryWidget(*this, false, [](const auto& w) { return w.GetBool(); });
 }
 
 void Widget::SetFloat(float value) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetFloat(value);
-    }
+    detail::GuiAccess::WithWidget(*this, [value](auto& w) { w.SetFloat(value); });
 }
 
 float Widget::GetFloat() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.GetFloat() : 0.0f;
+    return detail::GuiAccess::QueryWidget(*this, 0.0f, [](const auto& w) { return w.GetFloat(); });
 }
 
 void Widget::SetSelectedIndex(size_t index) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetSelectedIndex(index);
-    }
+    detail::GuiAccess::WithWidget(*this, [index](auto& w) { w.SetSelectedIndex(index); });
 }
 
 size_t Widget::GetSelectedIndex() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.GetSelectedIndex() : 0u;
+    return detail::GuiAccess::QueryWidget(*this, size_t{0}, [](const auto& w) { return w.GetSelectedIndex(); });
 }
 
 void Widget::SetColor3(const glm::vec3& rgb) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetColor3(rgb);
-    }
+    detail::GuiAccess::WithWidget(*this, [&rgb](auto& w) { w.SetColor3(rgb); });
 }
 
 glm::vec3 Widget::GetColor3() const noexcept {
-    const auto w{detail::GuiAccess::Resolve(*this)};
-    return w ? w.GetColor3() : glm::vec3{0.0f};
+    return detail::GuiAccess::QueryWidget(*this, glm::vec3{0.0f}, [](const auto& w) { return w.GetColor3(); });
 }
 
 void Widget::SetOptions(std::span<const std::string_view> options) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetOptions(options);
-    }
+    detail::GuiAccess::WithWidget(*this, [options](auto& w) { w.SetOptions(options); });
 }
 
 void Widget::SetOptions(std::span<const char* const> options) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetOptions(options);
-    }
+    detail::GuiAccess::WithWidget(*this, [options](auto& w) { w.SetOptions(options); });
 }
 
 void Widget::SetValues(std::span<const float> values) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetValues(values);
-    }
+    detail::GuiAccess::WithWidget(*this, [values](auto& w) { w.SetValues(values); });
 }
 
 void Widget::SetProgress(float fraction, std::string_view statusText) {
-    if (auto w{detail::GuiAccess::Resolve(*this)}) {
-        w.SetProgress(fraction, statusText);
-    }
+    detail::GuiAccess::WithWidget(*this, [fraction, statusText](auto& w) { w.SetProgress(fraction, statusText); });
 }
 
 // --- Child Builders ---

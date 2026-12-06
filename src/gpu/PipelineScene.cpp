@@ -527,12 +527,8 @@ void PipelineManager::PrepareScene(scene::Scene& scene) {
         }
     }
 
-    if (!pendingMipGens.empty()) {
-        rhi::CommandEncoder mipEnc{"SceneMipGenEncoder"};
-        for (const auto& job : pendingMipGens) {
-            GenerateTextureMipsGpu(mipEnc, job.texture, job.width, job.height, job.mipLevels, job.isSrgb, job.isNormal);
-        }
-        device_->Submit(mipEnc);
+    for (const auto& job : pendingMipGens) {
+        GenerateTextureMipsGpu(job.texture, job.mipLevels, job.isSrgb, job.isNormal);
     }
 
     // 2. Stage Multi-LOD indices, wireframe edges, and morph deltas across unique primitives

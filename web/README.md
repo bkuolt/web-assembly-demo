@@ -26,6 +26,9 @@ Native browser WebGPU 3D scene viewer and glTF 2.0 Physically Based Rendering (P
 
 ## Architectural Overview
 
+> [!NOTE]
+> The browser viewer runs an independent JavaScript/WebGPU renderer (`web/js/renderer.js` + `web/js/shaders.js`), while `bgl_engine.wasm` (`src/wasm/wasm_bridge.cpp`) handles state/camera synchronization and glTF header scanning. Toggles like Shadow `[M]`, SSAO `[G]`, Bloom `[Z]`, and Reflections `[R]` in the browser use fast analytic/heightmap approximations rather than the native desktop multi-pass pipelines. Full C++/WASM unification is tracked in [`docs/ADR/0003-wasm-emdawnwebgpu-unification.md`](../docs/ADR/0003-wasm-emdawnwebgpu-unification.md).
+
 The web viewer client is architected as an event-driven, modular runtime without third-party web frameworks, keeping bundle overhead low and startup responsive.
 
 ```

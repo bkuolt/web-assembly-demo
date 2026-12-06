@@ -311,9 +311,11 @@ void VulkanBackend::ReplayRenderPass(vk::CommandBuffer cmd, const cmd::RenderPas
                            const vk::Viewport vp{item.x, item.y, item.width, item.height, item.minDepth, item.maxDepth};
                            cmd.setViewport(0, 1, &vp);
                        },
-                       [&](const cmd::SetBlendConstant& item) { cmd.setBlendConstants(item.color.data()); },
-                       [&](const cmd::SetStencilReference& item) {
-                           cmd.setStencilReference(vk::StencilFaceFlagBits::eFrontAndBack, item.reference);
+                       [&](const cmd::SetBlendConstant&) {
+                           // Dynamic blend constants are not enabled in VulkanPipelines; no-op to satisfy spec.
+                       },
+                       [&](const cmd::SetStencilReference&) {
+                           // Dynamic stencil reference is not enabled in VulkanPipelines; no-op to satisfy spec.
                        },
                        [&](const cmd::DrawIndirect& item) {
                            if (const auto* buf{buffers_.Get(item.indirectBuffer)}; buf && buf->buffer) {
@@ -521,7 +523,10 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                                 },
                             .dstOffset = {static_cast<int32_t>(cmdItem.dst.origin.x),
                                           static_cast<int32_t>(cmdItem.dst.origin.y), 0},
-                            .extent = {cmdItem.copySize.width, cmdItem.copySize.height, 1u},
+                            .extent = {cmdItem.copySize.width, cmdItem.copySize.height,
+                                       (d->dimension == TextureDimension::Tex3D)
+                                           ? std::max(1u, cmdItem.copySize.depthOrArrayLayers)
+                                           : 1u},
                         };
                         cmd.copyImage(s->image, vk::ImageLayout::eTransferSrcOptimal, d->image,
                                       vk::ImageLayout::eTransferDstOptimal, 1, &copyRegion);
@@ -540,8 +545,11 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                                                     layerCount, vk::ImageLayout::eTransferSrcOptimal);
 
                         const uint32_t bpp{FormatBytesPerBlock(s->format)};
-                        const uint32_t rowLen{
-                            (cmdItem.dst.layout.bytesPerRow > 0) ? (cmdItem.dst.layout.bytesPerRow / bpp) : 0u};
+                        uint32_t rowLen{0};
+                        if (cmdItem.dst.layout.bytesPerRow > 0 && bpp > 0) {
+                            rowLen = IsCompressedFormat(s->format) ? ((cmdItem.dst.layout.bytesPerRow / bpp) * 4u)
+                                                                   : (cmdItem.dst.layout.bytesPerRow / bpp);
+                        }
 
                         const vk::BufferImageCopy region{
                             .bufferOffset = cmdItem.dst.layout.offset,
@@ -558,7 +566,10 @@ void VulkanBackend::Submit(std::span<const cmd::EncoderCommand> commands, std::s
                                 },
                             .imageOffset = {static_cast<int32_t>(cmdItem.src.origin.x),
                                             static_cast<int32_t>(cmdItem.src.origin.y), 0},
-                            .imageExtent = {cmdItem.copySize.width, cmdItem.copySize.height, 1u},
+                            .imageExtent = {cmdItem.copySize.width, cmdItem.copySize.height,
+                                            (s->dimension == TextureDimension::Tex3D)
+                                                ? std::max(1u, cmdItem.copySize.depthOrArrayLayers)
+                                                : 1u},
                         };
                         cmd.copyImageToBuffer(s->image, vk::ImageLayout::eTransferSrcOptimal, d->buffer, 1, &region);
                     }

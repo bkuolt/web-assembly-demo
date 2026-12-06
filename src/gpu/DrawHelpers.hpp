@@ -280,6 +280,40 @@ private:
     std::string label_{"DynamicInstanceBuffer"};
 };
 
+struct InstanceSlice {
+    uint32_t start{0};
+    uint32_t count{1};
+};
+
+/**
+ * @brief Appends a node's hardware-instanced transforms to `outTransforms` (caching per-node slice offsets when
+ *        `nodeCache` is provided) and returns `{instanceStart, instanceCount}` for vertex-stream indexing.
+ */
+template <typename CacheMap>
+[[nodiscard]] inline InstanceSlice CollectNodeInstanceTransforms(const scene::SceneNode* node,
+                                                                 std::vector<glm::mat4>& outTransforms,
+                                                                 CacheMap* nodeCache) {
+    if (!node || node->instanceTransforms.empty()) {
+        return {};
+    }
+    if (nodeCache) {
+        const auto [it, inserted] = nodeCache->try_emplace(node, static_cast<uint32_t>(1u + outTransforms.size()));
+        if (inserted) {
+            outTransforms.insert(outTransforms.end(), node->instanceTransforms.begin(), node->instanceTransforms.end());
+        }
+        return InstanceSlice{it->second, static_cast<uint32_t>(node->instanceTransforms.size())};
+    }
+    const uint32_t start{static_cast<uint32_t>(1u + outTransforms.size())};
+    outTransforms.insert(outTransforms.end(), node->instanceTransforms.begin(), node->instanceTransforms.end());
+    return InstanceSlice{start, static_cast<uint32_t>(node->instanceTransforms.size())};
+}
+
+[[nodiscard]] inline InstanceSlice CollectNodeInstanceTransforms(const scene::SceneNode* node,
+                                                                 std::vector<glm::mat4>& outTransforms) {
+    return CollectNodeInstanceTransforms<std::unordered_map<const scene::SceneNode*, uint32_t>>(node, outTransforms,
+                                                                                                nullptr);
+}
+
 } // namespace bgl::gpu
 
 #endif // BGL_GPU_DRAWHELPERS_HPP

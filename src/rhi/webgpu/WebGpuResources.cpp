@@ -119,12 +119,6 @@ core::Result<ShaderHandle> WebGpuBackend::CreateShader(const ShaderDesc& desc) {
         return std::unexpected(std::format("Empty shader source for '{}'", desc.label));
     }
 
-    struct PopScopeState {
-        std::atomic<bool> done{false};
-        WGPUErrorType errorType{WGPUErrorType_NoError};
-        std::string message{};
-    };
-    auto popState{std::make_shared<PopScopeState>()};
     if (desc.validate) {
         wgpuDevicePushErrorScope(device_.Get(), WGPUErrorFilter_Validation);
     }

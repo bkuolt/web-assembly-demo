@@ -235,14 +235,7 @@ void RayTracingPass::RenderGBufferPass(rhi::CommandEncoder& encoder, scene::Scen
         PopulatePerDrawMorphAndSkin(device_, prim, node, node->worldTransform, viewProj, lightViewProj, baseDrawFlags,
                                     0.0f, scene.skins, scene.allNodes, skinFrameId, dummySkinBindGroup_, prepared);
 
-        uint32_t instStart{0u};
-        uint32_t instCount{1u};
-        if (!node->instanceTransforms.empty()) {
-            instStart = static_cast<uint32_t>(1u + gbufferInstanceTransformsScratch_.size());
-            instCount = static_cast<uint32_t>(node->instanceTransforms.size());
-            gbufferInstanceTransformsScratch_.insert(gbufferInstanceTransformsScratch_.end(),
-                                                     node->instanceTransforms.begin(), node->instanceTransforms.end());
-        }
+        const InstanceSlice slice{CollectNodeInstanceTransforms(node, gbufferInstanceTransformsScratch_)};
 
         const bool doubleSided =
             (prim.materialIndex >= 0 && static_cast<size_t>(prim.materialIndex) < scene.materials.size())
@@ -256,8 +249,8 @@ void RayTracingPass::RenderGBufferPass(rhi::CommandEncoder& encoder, scene::Scen
             .skinBg = prepared.skinBindGroup,
             .pipe = doubleSided ? gbufferPipeline_.Get() : gbufferBackCulledPipeline_.Get(),
             .dynOffset = dynOff,
-            .instanceStart = instStart,
-            .instanceCount = instCount,
+            .instanceStart = slice.start,
+            .instanceCount = slice.count,
         });
     }
 

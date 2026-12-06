@@ -18,12 +18,11 @@ INPUT                  = README.md \
                          docs/GETTING_STARTED.md \
                          docs/CHEATSHEET.md \
                          docs/WGSL_SHADER_CONTRACTS.md \
-                         docs/AAA_FEATURE_ROADMAP_REPORT.md \
+                         docs/ROADMAP.md \
                          docs/ADR \
                          CHANGELOG.md \
                          AGENT_INSTRUCTIONS.md \
                          web/README.md \
-                         docs/FEATURE_AND_PHYSICS_REPORT.md \
                          include \
                          src \
                          apps \

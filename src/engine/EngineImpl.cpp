@@ -206,9 +206,8 @@ void Engine::Impl::Update(float deltaTime) {
     gui_.Update(safeDt, vpW, vpH, guiInput_);
     guiWantsMouse_ = gui_.WantsMouse();
 #if defined(BGL_PLATFORM_NATIVE)
-    static bool sClipboardWired{false};
-    if (!sClipboardWired) {
-        sClipboardWired = true;
+    if (!clipboardWired_) {
+        clipboardWired_ = true;
         gui_.SetClipboardCallbacks(
             []() -> std::string {
                 std::string out{};
@@ -231,14 +230,12 @@ void Engine::Impl::Update(float deltaTime) {
             SDL_StopTextInput();
         }
     }
-    static ui::UiCursor sLastCursor{ui::UiCursor::Arrow};
-    static SDL_Cursor* sCursors[4]{nullptr, nullptr, nullptr, nullptr};
     const ui::UiCursor desired{gui_.DesiredCursor()};
-    if (desired != sLastCursor) {
-        sLastCursor = desired;
+    if (desired != lastCursor_) {
+        lastCursor_ = desired;
         const size_t idx{static_cast<size_t>(desired)};
-        if (idx < 4u) {
-            if (!sCursors[idx]) {
+        if (idx < systemCursors_.size()) {
+            if (!systemCursors_[idx]) {
                 SDL_SystemCursor sys{SDL_SYSTEM_CURSOR_ARROW};
                 switch (desired) {
                 case ui::UiCursor::Hand:
@@ -255,10 +252,10 @@ void Engine::Impl::Update(float deltaTime) {
                     sys = SDL_SYSTEM_CURSOR_ARROW;
                     break;
                 }
-                sCursors[idx] = SDL_CreateSystemCursor(sys);
+                systemCursors_[idx] = SDL_CreateSystemCursor(sys);
             }
-            if (sCursors[idx]) {
-                SDL_SetCursor(sCursors[idx]);
+            if (systemCursors_[idx]) {
+                SDL_SetCursor(systemCursors_[idx]);
             }
         }
     }
@@ -313,6 +310,16 @@ void Engine::Impl::RenderFrame() {
 }
 
 void Engine::Impl::Shutdown() {
+#if defined(BGL_PLATFORM_NATIVE)
+    for (SDL_Cursor*& c : systemCursors_) {
+        if (c) {
+            SDL_FreeCursor(c);
+            c = nullptr;
+        }
+    }
+    clipboardWired_ = false;
+    lastCursor_ = ui::UiCursor::Arrow;
+#endif
     if (guiAnchor_) {
         guiAnchor_->ui = nullptr;
         if (engine::g_registeredGuiAnchor == guiAnchor_) {

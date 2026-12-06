@@ -263,6 +263,7 @@ int bgl_get_selected_node() {
     return gState.selectedNode;
 }
 
+// Coarse scene-AABB hit test fallback; per-node ray-AABB picking runs in web/js/scene_tools.js.
 int bgl_pick_node(float x, float y, float w, float h) {
     if (!IsFiniteF(x) || !IsFiniteF(y) || !IsFiniteF(w) || !IsFiniteF(h) || gState.nodeCount <= 0 || w <= 0.0f ||
         h <= 0.0f) {

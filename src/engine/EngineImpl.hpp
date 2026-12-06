@@ -9,8 +9,11 @@
 #include "engine/EngineCore.hpp"
 #include "engine/GuiInternal.hpp"
 #include "ui/UiContext.hpp"
+#include <array>
 #include <functional>
 #include <memory>
+
+struct SDL_Cursor;
 
 namespace bgl {
 
@@ -26,6 +29,9 @@ struct Engine::Impl final : engine::EngineCore {
     std::function<void(uint32_t, uint32_t)> resizeCb_{};
     std::function<void(std::string_view)> dropCb_{};
     bool guiWantsMouse_{false};
+    bool clipboardWired_{false};
+    ui::UiCursor lastCursor_{ui::UiCursor::Arrow};
+    std::array<SDL_Cursor*, 4> systemCursors_{};
 
     void ApplySettings();
     bool PollEvents();

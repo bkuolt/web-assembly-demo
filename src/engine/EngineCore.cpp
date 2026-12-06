@@ -209,13 +209,22 @@ void EngineCore::Render() {
         return;
     }
 
+    const gpu::FrameView frameView{
+        .viewProj = vp,
+        .cameraPos = camPos,
+        .viewMatrix = camera_.GetViewMatrix(),
+        .projMatrix = camera_.GetProjectionMatrix(),
+        .viewportW = gpuContext_.GetWidth(),
+        .viewportH = gpuContext_.GetHeight(),
+        .zNear = camera_.GetNearPlane(),
+        .zFar = camera_.GetFarPlane(),
+    };
+
     // 0. Desktop RayTracing Pre-Pass (G-Buffer + RT Shadows + RTAO) or Directional Shadow Map Pre-Pass
     if (activeScene_) {
         pipelineManager_.EnsureOpaqueCopyTexture(gpuContext_.GetWidth(), gpuContext_.GetHeight());
-        pipelineManager_.RenderRayTracingPrePass(
-            gpuContext_.GetCommandEncoder(), *activeScene_, vp, camPos, sunDir, quadtree_.get(),
-            camera_.GetViewMatrix(), camera_.GetProjectionMatrix(), gpuContext_.GetWidth(), gpuContext_.GetHeight(),
-            camera_.GetNearPlane(), camera_.GetFarPlane());
+        pipelineManager_.RenderRayTracingPrePass(gpuContext_.GetCommandEncoder(), *activeScene_, frameView, sunDir,
+                                                 quadtree_.get());
         if (!pipelineManager_.IsRtShadowsActive()) {
             pipelineManager_.RenderShadowPass(gpuContext_.GetCommandEncoder(), *activeScene_, sunDir, quadtree_.get());
         }
@@ -229,10 +238,7 @@ void EngineCore::Render() {
 
     if (activeScene_) {
         // 1. Hardware 4x MSAA Opaque/Masked PBR Pass (RGBA16Float + 16x Aniso + Quadtree Frustum Culling)
-        pipelineManager_.RenderOpaqueScene(hdrPass, *activeScene_, vp, camPos, wireframeMode_, quadtree_.get(),
-                                           camera_.GetViewMatrix(), camera_.GetProjectionMatrix(),
-                                           gpuContext_.GetWidth(), gpuContext_.GetHeight(), camera_.GetNearPlane(),
-                                           camera_.GetFarPlane());
+        pipelineManager_.RenderOpaqueScene(hdrPass, *activeScene_, frameView, wireframeMode_, quadtree_.get());
         if (!loggedFirstFrame_) {
             loggedFirstFrame_ = true;
             BGL_LOG_DEBUG("Frame 1 Render Diagnostic: {} visible primitives rendered ({} occluded by Hi-Z)",

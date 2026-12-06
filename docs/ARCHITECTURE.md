@@ -39,12 +39,12 @@ Enforced automatically by [`scripts/check_layering.py`](../scripts/check_layerin
 | `EngineCore` | `src/engine/EngineCore*` | Reusable runtime: SDL2 window, RHI context, scene loading, picking, sun/sky, full HDR + desktop RT render sequence |
 | `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, retained UI lifecycle |
 | `Application` | `apps/viewer/Application*`, `CommandLine.*` | Reference viewer app inheriting from `EngineCore`: table-driven hotkeys/CLI (`--backend vulkan\|webgpu\|auto`), studio UI, debug HUD, async model preset loader, turntable |
-| Web Runtime | `web/app.js`, `web/js/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `renderer.js`, Web Worker, and `bgl_engine.wasm` bridge |
+| Web Runtime | `web/app.js`, `web/js/`, `src/wasm/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `scene_tools.js`, `renderer.js`, `controls.js`, Web Worker, and freestanding `bgl_engine.wasm` bridge (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`) |
 
 ## Reference Specifications & Architecture Decision Records
 
 - **WGSL & SPIR-V Binding Contracts:** [`docs/WGSL_SHADER_CONTRACTS.md`](WGSL_SHADER_CONTRACTS.md)
-- **AAA Feature & Modularity Roadmap:** [`docs/AAA_FEATURE_ROADMAP_REPORT.md`](AAA_FEATURE_ROADMAP_REPORT.md)
+- **AAA Feature & Modularity Roadmap:** [`docs/ROADMAP.md`](ROADMAP.md)
 - **ADR 0001 — Generational 64-Bit RHI Handles & RAII Ownership:** [`docs/ADR/0001-rhi-generational-handles.md`](ADR/0001-rhi-generational-handles.md)
 - **ADR 0002 — Linear HDR Working Space & sRGB Surface Parity:** [`docs/ADR/0002-color-space-and-depth-conventions.md`](ADR/0002-color-space-and-depth-conventions.md)
 - **ADR 0003 — WASM & Native WebGPU Unification via `emdawnwebgpu`:** [`docs/ADR/0003-wasm-emdawnwebgpu-unification.md`](ADR/0003-wasm-emdawnwebgpu-unification.md)

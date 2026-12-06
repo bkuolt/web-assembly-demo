@@ -187,19 +187,17 @@ void PipelineManager::RenderTonemapPass(rhi::RenderPassEncoder& swapchainPass, r
                             viewportH);
 }
 
-void PipelineManager::UpdateSceneLightingUniforms(scene::Scene& scene, const glm::mat4& viewMatrix,
-                                                  const glm::mat4& projMatrix, const glm::vec3& cameraPos,
-                                                  uint32_t viewportW, uint32_t viewportH, float zNear, float zFar) {
+void PipelineManager::UpdateSceneLightingUniforms(scene::Scene& scene, const FrameView& view) {
     if (!device_ || !device_->IsValid() || !sceneLightingBuffer_) {
         return;
     }
 
     SceneLightingUniforms sl{};
     sl.shIrradiance = shIrradiance_;
-    sl.viewMatrix = viewMatrix;
-    sl.gridParams = glm::vec4{static_cast<float>(std::max(1u, viewportW)), static_cast<float>(std::max(1u, viewportH)),
-                              zNear, zFar};
-    sl.cameraPos = glm::vec4{cameraPos, 1.0f};
+    sl.viewMatrix = view.viewMatrix;
+    sl.gridParams = glm::vec4{static_cast<float>(std::max(1u, view.viewportW)),
+                              static_cast<float>(std::max(1u, view.viewportH)), view.zNear, view.zFar};
+    sl.cameraPos = glm::vec4{view.cameraPos, 1.0f};
     sl.lightDir = glm::vec4{currentLightDir_, solarElevation_};
     sl.renderParams = glm::vec4{static_cast<float>(envMipLevels_), 0.0015f, aoIntensity_,
                                 static_cast<float>(std::max(1u, opaqueCopyMipCount_) - 1u)};
@@ -257,8 +255,8 @@ void PipelineManager::UpdateSceneLightingUniforms(scene::Scene& scene, const glm
     }
 
     activePunctualLightCount_ = lightCount;
-    BuildClusteredLightGrid(std::span<const GpuPunctualLight>{sl.lights.data(), lightCount}, lightCount, viewMatrix,
-                            projMatrix, zNear, zFar, sl.clusterMasks);
+    BuildClusteredLightGrid(std::span<const GpuPunctualLight>{sl.lights.data(), lightCount}, lightCount,
+                            view.viewMatrix, view.projMatrix, view.zNear, view.zFar, sl.clusterMasks);
 
     sl.envParams = glm::vec4{envRotation_, static_cast<float>(lightCount), 1.0f, hasExplicitDirectional ? 0.0f : 1.0f};
     sl.weatherParams = glm::vec4{static_cast<float>(weatherMode_), weatherIntensity_, windStrength_, weatherTimeSec_};
@@ -285,10 +283,8 @@ void PipelineManager::RenderShadowPass(rhi::CommandEncoder& encoder, scene::Scen
     currentLightViewProj_ = shadowPass_.GetLightViewProjMatrix();
 }
 
-void PipelineManager::RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
-                                  const glm::vec3& cameraPos, bool wireframe, const scene::Quadtree* spatialIndex,
-                                  const glm::mat4& viewMatrix, const glm::mat4& projMatrix, uint32_t viewportW,
-                                  uint32_t viewportH, float zNear, float zFar) {
+void PipelineManager::RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const FrameView& view,
+                                  bool wireframe, const scene::Quadtree* spatialIndex) {
     if (!pass || !initialized_ || !sceneGlobalsBindGroup_) {
         return;
     }
@@ -298,17 +294,14 @@ void PipelineManager::RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& sc
     if (expectedRtShadow && (expectedRtShadow != cachedRtShadowView_ || rtTargetGen != cachedRtShadowTargetGen_)) {
         RebuildSceneGlobalsBindGroup();
     }
-    PrepareFrameScene(scene, viewProj, cameraPos, spatialIndex, viewMatrix, projMatrix, viewportW, viewportH, zNear,
-                      zFar);
-    EncodeDrawRange(pass, scene, viewProj, wireframe, false, 0, transparentStartIndex_, perDrawRing_);
-    EncodeDrawRange(pass, scene, viewProj, wireframe, true, transparentStartIndex_, renderItemsScratch_.size(),
+    PrepareFrameScene(scene, view, spatialIndex);
+    EncodeDrawRange(pass, scene, view.viewProj, wireframe, false, 0, transparentStartIndex_, perDrawRing_);
+    EncodeDrawRange(pass, scene, view.viewProj, wireframe, true, transparentStartIndex_, renderItemsScratch_.size(),
                     transparentPerDrawRing_);
 }
 
-void PipelineManager::RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
-                                        const glm::vec3& cameraPos, bool wireframe, const scene::Quadtree* spatialIndex,
-                                        const glm::mat4& viewMatrix, const glm::mat4& projMatrix, uint32_t viewportW,
-                                        uint32_t viewportH, float zNear, float zFar) {
+void PipelineManager::RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const FrameView& view,
+                                        bool wireframe, const scene::Quadtree* spatialIndex) {
     if (!pass || !initialized_ || !sceneGlobalsBindGroup_) {
         framePreparedByRtPrePass_ = false;
         return;
@@ -320,18 +313,14 @@ void PipelineManager::RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Sce
         RebuildSceneGlobalsBindGroup();
     }
     if (!framePreparedByRtPrePass_) {
-        PrepareFrameScene(scene, viewProj, cameraPos, spatialIndex, viewMatrix, projMatrix, viewportW, viewportH, zNear,
-                          zFar);
+        PrepareFrameScene(scene, view, spatialIndex);
     }
     framePreparedByRtPrePass_ = false;
-    EncodeDrawRange(pass, scene, viewProj, wireframe, false, 0, transparentStartIndex_, perDrawRing_);
+    EncodeDrawRange(pass, scene, view.viewProj, wireframe, false, 0, transparentStartIndex_, perDrawRing_);
 }
 
-void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scene::Scene& scene,
-                                              const glm::mat4& viewProj, const glm::vec3& cameraPos,
-                                              const glm::vec3& lightDir, const scene::Quadtree* spatialIndex,
-                                              const glm::mat4& viewMatrix, const glm::mat4& projMatrix,
-                                              uint32_t viewportW, uint32_t viewportH, float zNear, float zFar) {
+void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scene::Scene& scene, const FrameView& view,
+                                              const glm::vec3& lightDir, const scene::Quadtree* spatialIndex) {
     framePreparedByRtPrePass_ = false;
     if (!desktopRtSupported_ || !rtPass_.IsInitialized() || !rtScene_.IsReady() || !rtPass_.GetConfig().enabled ||
         rtPass_.GetConfig().pathTracing) {
@@ -342,8 +331,7 @@ void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scen
     currentLightViewProj_ = ShadowPass::ComputeDirectionalLightMatrix(scene.sceneAABB, currentLightDir_);
 
     rtScene_.UpdateTlas(scene);
-    PrepareFrameScene(scene, viewProj, cameraPos, spatialIndex, viewMatrix, projMatrix, viewportW, viewportH, zNear,
-                      zFar);
+    PrepareFrameScene(scene, view, spatialIndex);
     framePreparedByRtPrePass_ = true;
 
     rtOpaqueItemsScratch_.clear();
@@ -363,16 +351,16 @@ void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scen
         baseFlags |= MaterialFlags::EnableParallaxOcclusion;
     }
 
-    rtPass_.EnsureResolutionTargets(viewportW, viewportH);
+    rtPass_.EnsureResolutionTargets(view.viewportW, view.viewportH);
     const rhi::TextureViewHandle activeRtShadowView =
         rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
     if (activeRtShadowView != cachedRtShadowView_ || rtPass_.GetTargetGeneration() != cachedRtShadowTargetGen_) {
         RebuildSceneGlobalsBindGroup();
     }
 
-    rtPass_.ExecutePrePass(encoder, rtScene_, scene, sceneGlobalsBindGroup_.Get(), rtOpaqueItemsScratch_, viewProj,
-                           currentLightViewProj_, cameraPos, currentLightDir_, solarElevation_, envRotation_, baseFlags,
-                           skinFrameId_, aoIntensity_, viewportW, viewportH);
+    rtPass_.ExecutePrePass(encoder, rtScene_, scene, sceneGlobalsBindGroup_.Get(), rtOpaqueItemsScratch_, view.viewProj,
+                           currentLightViewProj_, view.cameraPos, currentLightDir_, solarElevation_, envRotation_,
+                           baseFlags, skinFrameId_, aoIntensity_, view.viewportW, view.viewportH);
 }
 
 void PipelineManager::RenderRayTracingPostOpaque(rhi::CommandEncoder& encoder, rhi::TextureViewHandle hdrResolveView,
@@ -409,19 +397,17 @@ void PipelineManager::RenderTransparentScene(rhi::RenderPassEncoder& pass, scene
                     transparentPerDrawRing_);
 }
 
-void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& viewProj, const glm::vec3& cameraPos,
-                                        const scene::Quadtree* spatialIndex, const glm::mat4& viewMatrix,
-                                        const glm::mat4& projMatrix, uint32_t viewportW, uint32_t viewportH,
-                                        float zNear, float zFar) {
+void PipelineManager::PrepareFrameScene(scene::Scene& scene, const FrameView& view,
+                                        const scene::Quadtree* spatialIndex) {
     if (!skinFrameAdvanced_) {
         ++skinFrameId_;
     }
     skinFrameAdvanced_ = false;
 
     aabbRenderer_.ResetFrameOffset();
-    UpdateSceneLightingUniforms(scene, viewMatrix, projMatrix, cameraPos, viewportW, viewportH, zNear, zFar);
+    UpdateSceneLightingUniforms(scene, view);
 
-    const core::Frustum frustum{core::Frustum::FromViewProjection(viewProj)};
+    const core::Frustum frustum{core::Frustum::FromViewProjection(view.viewProj)};
     lastVisiblePrimitiveCount_ = 0;
     lastOccludedPrimitiveCount_ = 0;
     lastRenderedTriangleCount_ = 0;
@@ -431,8 +417,8 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& vi
     renderItemsScratch_.clear();
 
     if (spatialIndex) {
-        spatialIndex->QueryVisible(frustum, cameraPos, viewProj, visibleItemsScratch_, occlusionCullingEnabled_,
-                                   lodBias_);
+        spatialIndex->QueryVisible(frustum, view.cameraPos, view.viewProj, visibleItemsScratch_,
+                                   occlusionCullingEnabled_, lodBias_);
         lastVisiblePrimitiveCount_ = visibleItemsScratch_.size();
         lastOccludedPrimitiveCount_ = spatialIndex->GetLastOccludedCount();
 
@@ -475,7 +461,7 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& vi
                     const auto& prim = prims[pIdx];
                     const core::AABB worldBox =
                         !node.instanceTransforms.empty() ? node.worldAABB : prim.boundingBox.Transformed(worldMat);
-                    const float dist = worldBox.IsValid() ? glm::length(worldBox.Center() - cameraPos) : 0.0f;
+                    const float dist = worldBox.IsValid() ? glm::length(worldBox.Center() - view.cameraPos) : 0.0f;
                     const float radius = worldBox.IsValid() ? std::max(0.001f, glm::length(worldBox.Extents())) : 1.0f;
                     const float metric = (dist / radius) * lodBias_;
                     uint32_t lodLvl = 0u;
@@ -545,20 +531,10 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const glm::mat4& vi
     if (hasInstanced) {
         nodeInstanceStartScratch_.clear();
         for (auto& item : renderItemsScratch_) {
-            if (!item.node || item.node->instanceTransforms.empty()) {
-                item.instanceStart = 0;
-                item.instanceCount = 1;
-                continue;
-            }
-            const auto [it, inserted] = nodeInstanceStartScratch_.try_emplace(
-                item.node, static_cast<uint32_t>(1u + frameInstanceTransformsScratch_.size()));
-            if (inserted) {
-                frameInstanceTransformsScratch_.insert(frameInstanceTransformsScratch_.end(),
-                                                       item.node->instanceTransforms.begin(),
-                                                       item.node->instanceTransforms.end());
-            }
-            item.instanceStart = it->second;
-            item.instanceCount = static_cast<uint32_t>(item.node->instanceTransforms.size());
+            const InstanceSlice slice{
+                CollectNodeInstanceTransforms(item.node, frameInstanceTransformsScratch_, &nodeInstanceStartScratch_)};
+            item.instanceStart = slice.start;
+            item.instanceCount = slice.count;
         }
     }
     instanceBuffer_.Upload(frameInstanceTransformsScratch_);

@@ -62,6 +62,20 @@ enum class DebugViewMode : uint32_t {
 };
 
 /**
+ * @brief Bundled camera, projection, and viewport state for scene render passes.
+ */
+struct FrameView {
+    glm::mat4 viewProj{1.0f};
+    glm::vec3 cameraPos{0.0f};
+    glm::mat4 viewMatrix{1.0f};
+    glm::mat4 projMatrix{1.0f};
+    uint32_t viewportW{1280};
+    uint32_t viewportH{720};
+    float zNear{0.1f};
+    float zFar{500.0f};
+};
+
+/**
  * @class PipelineManager
  * @brief High-level orchestrator for RHI render pipelines, HDR post-processing,
  *        Forward+ clustered lighting, IBL environment computation, and shadow passes.
@@ -128,19 +142,14 @@ public:
     /**
      * @brief Executes the primary HDR forward+ clustered scene render pass.
      */
-    void RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
-                     const glm::vec3& cameraPos, bool wireframe = false, const scene::Quadtree* spatialIndex = nullptr,
-                     const glm::mat4& viewMatrix = glm::mat4{1.0f}, const glm::mat4& projMatrix = glm::mat4{1.0f},
-                     uint32_t viewportW = 1280, uint32_t viewportH = 720, float zNear = 0.1f, float zFar = 500.0f);
+    void RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const FrameView& view, bool wireframe = false,
+                     const scene::Quadtree* spatialIndex = nullptr);
 
     /**
      * @brief Prepares frame visibility/lighting/sorting and renders only opaque/alpha-masked primitives.
      */
-    void RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj,
-                           const glm::vec3& cameraPos, bool wireframe = false,
-                           const scene::Quadtree* spatialIndex = nullptr, const glm::mat4& viewMatrix = glm::mat4{1.0f},
-                           const glm::mat4& projMatrix = glm::mat4{1.0f}, uint32_t viewportW = 1280,
-                           uint32_t viewportH = 720, float zNear = 0.1f, float zFar = 500.0f);
+    void RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const FrameView& view,
+                           bool wireframe = false, const scene::Quadtree* spatialIndex = nullptr);
 
     /**
      * @brief Renders back-to-front alpha-blended and transmissive primitives prepared by RenderOpaqueScene.
@@ -168,11 +177,8 @@ public:
     /**
      * @brief Executes Desktop Ray Tracing G-Buffer, RT Shadows, and RTAO compute + denoise passes prior to PBR.
      */
-    void RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scene::Scene& scene, const glm::mat4& viewProj,
-                                 const glm::vec3& cameraPos, const glm::vec3& lightDir,
-                                 const scene::Quadtree* spatialIndex, const glm::mat4& viewMatrix,
-                                 const glm::mat4& projMatrix, uint32_t viewportW, uint32_t viewportH, float zNear,
-                                 float zFar);
+    void RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scene::Scene& scene, const FrameView& view,
+                                 const glm::vec3& lightDir, const scene::Quadtree* spatialIndex = nullptr);
 
     /**
      * @brief Executes Desktop RT Reflections, Denoiser, and HDR additive composite after opaque + skybox.
@@ -673,18 +679,12 @@ private:
     void InitMipGenPipelines();
     core::Result<void> CreateMainRenderPipelines(bool validateScope);
     core::Result<void> CreateMipGenPipelines(bool validateScope);
-    void GenerateTextureMipsGpu(rhi::CommandEncoder& encoder, rhi::TextureHandle texture, uint32_t width,
-                                uint32_t height, uint32_t mipLevels, bool isSrgb, bool isNormalMap);
+    void GenerateTextureMipsGpu(rhi::TextureHandle texture, uint32_t mipLevels, bool isSrgb, bool isNormalMap);
     void DispatchBrdfLutCompute();
     void BuildEnvironmentFromHdrFaces(const std::array<std::vector<float>, 6>& hdrFaces, uint32_t faceSize);
     void RebuildSceneGlobalsBindGroup();
-    void UpdateSceneLightingUniforms(scene::Scene& scene, const glm::mat4& viewMatrix, const glm::mat4& projMatrix,
-                                     const glm::vec3& cameraPos, uint32_t viewportW, uint32_t viewportH, float zNear,
-                                     float zFar);
-    void PrepareFrameScene(scene::Scene& scene, const glm::mat4& viewProj, const glm::vec3& cameraPos,
-                           const scene::Quadtree* spatialIndex, const glm::mat4& viewMatrix,
-                           const glm::mat4& projMatrix, uint32_t viewportW, uint32_t viewportH, float zNear,
-                           float zFar);
+    void UpdateSceneLightingUniforms(scene::Scene& scene, const FrameView& view);
+    void PrepareFrameScene(scene::Scene& scene, const FrameView& view, const scene::Quadtree* spatialIndex);
     void EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj, bool wireframe,
                          bool transparentPass, size_t startIdx, size_t endIdx,
                          DynamicUniformRing<PerDrawUniforms>& ring);

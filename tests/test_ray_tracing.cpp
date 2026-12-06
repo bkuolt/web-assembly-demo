@@ -371,11 +371,21 @@ void RunHeadlessHybridAndPathTracePasses(rhi::BackendType backend) {
     const glm::vec3 camPos{0.0f, 0.0f, 4.0f};
     const glm::vec3 lightDir{0.35f, 1.0f, 0.25f};
 
+    const gpu::FrameView frameView{
+        .viewProj = vp,
+        .cameraPos = camPos,
+        .viewMatrix = view,
+        .projMatrix = proj,
+        .viewportW = 64u,
+        .viewportH = 64u,
+        .zNear = 0.1f,
+        .zFar = 100.0f,
+    };
+
     // 1. Exercise Hybrid RT PrePass + PostOpaque
     {
         rhi::CommandEncoder enc{"RT_HybridTestEncoder"};
-        pipelineMgr.RenderRayTracingPrePass(enc, *scene, vp, camPos, lightDir, nullptr, view, proj, 64u, 64u, 0.1f,
-                                            100.0f);
+        pipelineMgr.RenderRayTracingPrePass(enc, *scene, frameView, lightDir, nullptr);
         EXPECT_TRUE(pipelineMgr.IsRtShadowsActive());
         EXPECT_TRUE(pipelineMgr.IsRtAoActive());
         EXPECT_NE(pipelineMgr.GetRayTracingPass().GetShadowView(), nullptr);

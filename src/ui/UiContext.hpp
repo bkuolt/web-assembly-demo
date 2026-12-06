@@ -443,6 +443,17 @@ private:
     void EmitModalOverlay();
     void EmitLoadingScreenOverlay();
     void EmitLoadingBannerNode(const UiNode& node);
+    void EmitWindowNode(const UiNode& node, bool dimmed);
+    void EmitDialogNode(const UiNode& node, bool dimmed);
+    void EmitPanelNode(const UiNode& node, float glow, bool dimmed);
+    void EmitToggleNode(const UiNode& node, float glow, bool dimmed);
+    void EmitOptionGroupNode(const UiNode& node, bool dimmed);
+    void EmitProgressNode(const UiNode& node, bool dimmed);
+    void EmitSparklineNode(const UiNode& node, bool dimmed);
+    void EmitTabBarNode(const UiNode& node, bool dimmed);
+    void EmitTextInputNode(const UiNode& node, float glow, bool dimmed);
+    void EmitVec3EditNode(const UiNode& node, bool dimmed);
+    void EmitTreeNode(const UiNode& node, bool dimmed);
     void EmitToastOverlays();
     void EmitTooltipOverlay();
     [[nodiscard]] static float ComputeToastAlpha(const QueuedToast& toast) noexcept;

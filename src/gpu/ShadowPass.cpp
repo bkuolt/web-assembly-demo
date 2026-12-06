@@ -271,22 +271,12 @@ void ShadowPass::Render(rhi::CommandEncoder& encoder, scene::Scene& scene, const
         if (!prim.gpuVertexBuffer || !prim.gpuBindGroup) {
             return;
         }
-        uint32_t instStart{0};
-        uint32_t instCount{1};
-        if (!node.instanceTransforms.empty()) {
-            if (!hasInstanced) {
-                nodeInstanceStartScratch_.clear();
-                hasInstanced = true;
-            }
-            const auto [it, inserted] = nodeInstanceStartScratch_.try_emplace(
-                &node, static_cast<uint32_t>(1u + instanceTransformsScratch_.size()));
-            if (inserted) {
-                instanceTransformsScratch_.insert(instanceTransformsScratch_.end(), node.instanceTransforms.begin(),
-                                                  node.instanceTransforms.end());
-            }
-            instStart = it->second;
-            instCount = static_cast<uint32_t>(node.instanceTransforms.size());
+        if (!node.instanceTransforms.empty() && !hasInstanced) {
+            nodeInstanceStartScratch_.clear();
+            hasInstanced = true;
         }
+        const InstanceSlice slice{
+            CollectNodeInstanceTransforms(&node, instanceTransformsScratch_, &nodeInstanceStartScratch_)};
 
         PreparedDrawBindings prepared{};
         PopulatePerDrawMorphAndSkin(device_, prim, &node, worldMat, lightViewProj_, lightViewProj_, 0u, 0.0f,
@@ -297,8 +287,8 @@ void ShadowPass::Render(rhi::CommandEncoder& encoder, scene::Scene& scene, const
             .prim = &prim,
             .skinBindGroup = prepared.skinBindGroup,
             .dynamicOffset = dynOffset,
-            .instanceStart = instStart,
-            .instanceCount = instCount,
+            .instanceStart = slice.start,
+            .instanceCount = slice.count,
         });
     };
 

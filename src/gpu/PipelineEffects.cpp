@@ -24,9 +24,9 @@ using namespace detail;
 
 namespace {
 
-void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl, rhi::CommandEncoder& encoder,
-                       rhi::TextureHandle texture, uint32_t mipLevels, rhi::Format fmt,
-                       rhi::RenderPipelineHandle pipeline, std::string_view passLabel) {
+void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl, rhi::TextureHandle texture,
+                       uint32_t mipLevels, rhi::Format fmt, rhi::RenderPipelineHandle pipeline,
+                       std::string_view passLabel) {
     if (!device || !device->IsValid() || !mipGenBgl || !pipeline || !texture || mipLevels <= 1) {
         return;
     }
@@ -96,7 +96,6 @@ void EncodeGpuMipChain(rhi::Device* device, rhi::BindGroupLayoutHandle mipGenBgl
     if (!batchEnc.Empty()) {
         device->Submit(batchEnc);
     }
-    (void)encoder;
 }
 
 } // namespace
@@ -246,10 +245,8 @@ core::Result<void> PipelineManager::CreateMipGenPipelines(bool validateScope) {
     return {};
 }
 
-void PipelineManager::GenerateTextureMipsGpu(rhi::CommandEncoder& encoder, rhi::TextureHandle texture, uint32_t width,
-                                             uint32_t height, uint32_t mipLevels, bool isSrgb, bool isNormalMap) {
-    (void)width;
-    (void)height;
+void PipelineManager::GenerateTextureMipsGpu(rhi::TextureHandle texture, uint32_t mipLevels, bool isSrgb,
+                                             bool isNormalMap) {
     if (!device_ || !device_->IsValid() || !mipGenBgl_ || !texture || mipLevels <= 1) {
         return;
     }
@@ -267,7 +264,7 @@ void PipelineManager::GenerateTextureMipsGpu(rhi::CommandEncoder& encoder, rhi::
     }
 
     const rhi::Format fmt{isSrgb ? rhi::Format::RGBA8UnormSrgb : rhi::Format::RGBA8Unorm};
-    EncodeGpuMipChain(device_, mipGenBgl_.Get(), encoder, texture, mipLevels, fmt, pipeline, "GpuMipGenPass");
+    EncodeGpuMipChain(device_, mipGenBgl_.Get(), texture, mipLevels, fmt, pipeline, "GpuMipGenPass");
 }
 
 void PipelineManager::EnsureOpaqueCopyTexture(uint32_t width, uint32_t height) {
