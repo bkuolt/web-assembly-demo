@@ -11,6 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] - 2026-12-06
+
+### Runtime Hardening, Subsystem Modularization & Documentation Consolidation
+- **UI & Engine Lifetime Safety (`src/ui/`, `src/engine/`, `apps/viewer/`):**
+  - Eliminated retained-UI callback re-entrancy and slot-vector invalidation hazards in `UiInput::SyncBindings` and `UiInput::HandleNodePointer` by snapshotting node IDs and copying bound values/callbacks before invocation.
+  - Replaced function-local `static` SDL cursor/clipboard state in `Engine::Impl` and `Application` with instance members and deterministic `SDL_FreeCursor` teardown on shutdown.
+- **RHI & Shader Safety (`src/rhi/`, `web/js/shaders.js`):**
+  - Fixed Vulkan `CopyTextureToBuffer` row-length scaling for 4x4 block-compressed textures and `Tex3D` depth extents, gated `SetBlendConstant`/`SetStencilReference` safely, freed allocated descriptor sets on `CreateBindGroup` error paths, and removed dead allocation code in `WebGpuResources.cpp`.
+  - Fixed degenerate zero-vector fallback normals in `getTBN` inside `web/js/shaders.js` and added `scripts/check_shader_sync.py` to verify alignment between native `pbr.wgsl` / `uniforms.wgsl` and web WGSL shaders.
+- **Subsystem Modularization (`src/ui/`, `src/gpu/`, `src/engine/`, `apps/viewer/`):**
+  - Split `UiContext::EmitNodeSelf` into per-widget helpers and centralized box-style resolution (`ResolvedBoxStyle`); deduplicated ~40 `bgl::gui::Widget` wrappers via `detail::GuiAccess::WithWidget` / `QueryWidget`.
+  - Introduced `gpu::FrameView` to replace 12-parameter camera/viewport lists across `PipelineManager` render and preparation paths, extracted shared `CollectNodeInstanceTransforms` into `DrawHelpers.hpp`, and split `Application::Update` and `Application::BuildSettingsUI` into focused section builders.
+- **Build, Tests & Documentation Consolidation:**
+  - Added `BGL_SOURCE_DIR` working-directory auto-resolution in `tests/test_main.cpp`, consolidated docs (`docs/ROADMAP.md`, updated `README.md`, `AGENT_INSTRUCTIONS.md`, `docs/ARCHITECTURE.md`, `docs/WGSL_SHADER_CONTRACTS.md`, `web/README.md`), and verified `373/373` C++ unit tests, `83/83` Web unit tests, WebGPU E2E pipeline tests, `check_layering.py`, `check_shader_sync.py`, `clang-format`, and `doxygen` (`0` warnings).
+
+---
+
 ## [1.4.1] - 2026-12-06
 
 ### WebGPU & Vulkan RHI Hardening, Unified Scene Traversal, Browser WebGPU Fixes & Parity Verification
