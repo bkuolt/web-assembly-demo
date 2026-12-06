@@ -1,5 +1,8 @@
 var NAVTREEINDEX28 =
 {
+"structbgl_1_1core_1_1GamepadState.html#ac5f6993931ed96ac8d181ecc53686827":[14,0,0,2,9,12],
+"structbgl_1_1core_1_1GamepadState.html#aca9519c4782b5049815990e709faeb03":[12,0,0,2,9,13],
+"structbgl_1_1core_1_1GamepadState.html#aca9519c4782b5049815990e709faeb03":[14,0,0,2,9,13],
 "structbgl_1_1core_1_1GamepadState.html#ae05ec4f5615c510c0f7686ddd48daf1e":[12,0,0,2,9,9],
 "structbgl_1_1core_1_1GamepadState.html#ae05ec4f5615c510c0f7686ddd48daf1e":[14,0,0,2,9,9],
 "structbgl_1_1core_1_1GamepadState.html#ae6b3288b7cade4211f7bf62095bceb3b":[12,0,0,2,9,6],
@@ -246,8 +249,5 @@ var NAVTREEINDEX28 =
 "structbgl_1_1gpu_1_1FrameView.html#a4b0e31770a3cb76df709d685790c8fa9":[14,0,0,4,9,3],
 "structbgl_1_1gpu_1_1FrameView.html#a5feefe95205715d2aca3439c8e713b88":[12,0,0,4,10,7],
 "structbgl_1_1gpu_1_1FrameView.html#a5feefe95205715d2aca3439c8e713b88":[14,0,0,4,9,7],
-"structbgl_1_1gpu_1_1FrameView.html#acdf4f975be44e55135662845d618aa7f":[12,0,0,4,10,2],
-"structbgl_1_1gpu_1_1FrameView.html#acdf4f975be44e55135662845d618aa7f":[14,0,0,4,9,2],
-"structbgl_1_1gpu_1_1FrameView.html#ae914000b500748b28b02fbd0d21e48e6":[12,0,0,4,10,4],
-"structbgl_1_1gpu_1_1FrameView.html#ae914000b500748b28b02fbd0d21e48e6":[14,0,0,4,9,4]
+"structbgl_1_1gpu_1_1FrameView.html#acdf4f975be44e55135662845d618aa7f":[12,0,0,4,10,2]
 };

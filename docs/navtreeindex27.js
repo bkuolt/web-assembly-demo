@@ -1,5 +1,8 @@
 var NAVTREEINDEX27 =
 {
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6cea89f68df25ebebed8fc1df892eb23":[14,0,0,0,0,2,34],
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7597c4b15c57e4b7d9700ee555449d35":[12,0,0,0,0,2,40],
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7597c4b15c57e4b7d9700ee555449d35":[14,0,0,0,0,2,40],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7afa0ee67e912549daf93ef12bfd52c4":[12,0,0,0,0,2,26],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7afa0ee67e912549daf93ef12bfd52c4":[14,0,0,0,0,2,26],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7bd31b5ebb2dc15653a02092a0010b43":[12,0,0,0,0,2,29],
@@ -246,8 +249,5 @@ var NAVTREEINDEX27 =
 "structbgl_1_1core_1_1GamepadState.html#aaf10b2f32a22e501cb60353e5f92af68":[14,0,0,2,9,8],
 "structbgl_1_1core_1_1GamepadState.html#ac1bb470dcf8575a198e0ff30fc3271d7":[12,0,0,2,9,7],
 "structbgl_1_1core_1_1GamepadState.html#ac1bb470dcf8575a198e0ff30fc3271d7":[14,0,0,2,9,7],
-"structbgl_1_1core_1_1GamepadState.html#ac5f6993931ed96ac8d181ecc53686827":[12,0,0,2,9,12],
-"structbgl_1_1core_1_1GamepadState.html#ac5f6993931ed96ac8d181ecc53686827":[14,0,0,2,9,12],
-"structbgl_1_1core_1_1GamepadState.html#aca9519c4782b5049815990e709faeb03":[12,0,0,2,9,13],
-"structbgl_1_1core_1_1GamepadState.html#aca9519c4782b5049815990e709faeb03":[14,0,0,2,9,13]
+"structbgl_1_1core_1_1GamepadState.html#ac5f6993931ed96ac8d181ecc53686827":[12,0,0,2,9,12]
 };

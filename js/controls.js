@@ -441,6 +441,7 @@
 
   function onTurntableSpeedSlider(val) {
     const num = Number(val);
+    BglState.turntableSpeed = num;
     const label = document.getElementById('val-turntable-speed');
     if (label) label.textContent = `${num.toFixed(2)} rad/s`;
     const r = getActiveRenderer();
@@ -457,7 +458,8 @@
         target: cam.target.slice(),
         distance: cam.distance,
         yaw: cam.yaw,
-        pitch: cam.pitch
+        pitch: cam.pitch,
+        fov: cam.fov
       };
       syncCameraToWasm(cam);
     }
@@ -478,6 +480,10 @@
       cam.distance = Math.max(cam.minDistance, Math.min(cam.maxDistance, saved.distance));
       cam.yaw = saved.yaw;
       cam.pitch = Math.max(-1.45, Math.min(1.45, saved.pitch));
+      if (Number.isFinite(saved.fov) && saved.fov > 0.1 && saved.fov < Math.PI) {
+        cam.fov = saved.fov;
+      }
+      syncCameraToWasm(cam);
     }
     BglWasmBridge.call('bgl_camera_restore_bookmark', slot);
     if (saved || (BglState.wasmExports && BglState.wasmExports.bgl_camera_restore_bookmark)) {

@@ -1,5 +1,8 @@
 var NAVTREEINDEX32 =
 {
+"structbgl_1_1gui_1_1GroupDesc.html":[14,0,0,5,9],
+"structbgl_1_1gui_1_1GroupDesc.html#a07d6037e1514be1e2b300af48071a5e5":[12,0,0,5,9,1],
+"structbgl_1_1gui_1_1GroupDesc.html#a07d6037e1514be1e2b300af48071a5e5":[14,0,0,5,9,1],
 "structbgl_1_1gui_1_1GroupDesc.html#a50a8359d66a16299b6c2a6da20b484bd":[12,0,0,5,9,0],
 "structbgl_1_1gui_1_1GroupDesc.html#a50a8359d66a16299b6c2a6da20b484bd":[14,0,0,5,9,0],
 "structbgl_1_1gui_1_1GroupDesc.html#a63eb8aae04389ae27138491f2b7679f1":[12,0,0,5,9,3],
@@ -246,8 +249,5 @@ var NAVTREEINDEX32 =
 "structbgl_1_1gui_1_1TextInputDesc.html#ac28e7bfeb6ce7c1201681dbce67c7f1b":[14,0,0,5,22,2],
 "structbgl_1_1gui_1_1TextInputDesc.html#ac70ff33eb5d1ef00550e32f58056a9ef":[12,0,0,5,22,1],
 "structbgl_1_1gui_1_1TextInputDesc.html#ac70ff33eb5d1ef00550e32f58056a9ef":[14,0,0,5,22,1],
-"structbgl_1_1gui_1_1TextInputDesc.html#ae0c4e1cfd79cb3b68a6da2fb584cb351":[12,0,0,5,22,6],
-"structbgl_1_1gui_1_1TextInputDesc.html#ae0c4e1cfd79cb3b68a6da2fb584cb351":[14,0,0,5,22,6],
-"structbgl_1_1gui_1_1TextInputDesc.html#ae6ba240358d79eeecc909ab6e73e1137":[12,0,0,5,22,8],
-"structbgl_1_1gui_1_1TextInputDesc.html#ae6ba240358d79eeecc909ab6e73e1137":[14,0,0,5,22,8]
+"structbgl_1_1gui_1_1TextInputDesc.html#ae0c4e1cfd79cb3b68a6da2fb584cb351":[12,0,0,5,22,6]
 };

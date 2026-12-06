@@ -1,5 +1,8 @@
 var NAVTREEINDEX44 =
 {
+"structbgl_1_1ui_1_1UiVertex.html#aa2bfbb2f79428fcf60ed0f1252a5fe87":[14,0,0,8,61,0],
+"structbgl_1_1ui_1_1UiVertex.html#aaea1c2a68e70e3599eff27c5cccf8b79":[12,0,0,8,61,1],
+"structbgl_1_1ui_1_1UiVertex.html#aaea1c2a68e70e3599eff27c5cccf8b79":[14,0,0,8,61,1],
 "structbgl_1_1ui_1_1UiVertex.html#ad36f23c1c3a8f2d0323710d8291adc51":[12,0,0,8,61,3],
 "structbgl_1_1ui_1_1UiVertex.html#ad36f23c1c3a8f2d0323710d8291adc51":[14,0,0,8,61,3],
 "structbgl_1_1ui_1_1Vec3EditData.html":[12,0,0,8,63],
@@ -246,8 +249,5 @@ var NAVTREEINDEX44 =
 "wasm__bridge_8cpp.html#a46557c3bc04b09bb9a1398768c4173a0":[15,0,4,7,0,57],
 "wasm__bridge_8cpp.html#a46ea34f3a9f9f30a2fe8fefc568b5009":[15,0,4,7,0,54],
 "wasm__bridge_8cpp.html#a4de0783f2e94d80c71259132e0dcf952":[15,0,4,7,0,34],
-"wasm__bridge_8cpp.html#a52366d0bc0e8d5ad71e764d4c16bc332":[15,0,4,7,0,18],
-"wasm__bridge_8cpp.html#a586ac07ba46d7f2d66ea1d28aa8f5083":[15,0,4,7,0,43],
-"wasm__bridge_8cpp.html#a5b9e68a8e90222482e0a644b8fa31f4c":[15,0,4,7,0,12],
-"wasm__bridge_8cpp.html#a654f407932d4bac9c527055b12155954":[15,0,4,7,0,31]
+"wasm__bridge_8cpp.html#a52366d0bc0e8d5ad71e764d4c16bc332":[15,0,4,7,0,18]
 };

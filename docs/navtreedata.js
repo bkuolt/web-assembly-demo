@@ -46,7 +46,8 @@ var NAVTREE =
       [ "1. Global Alignment &amp; ABI Rules", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md1-global-alignment--abi-rules", null ],
       [ "2. Primary Forward+ PBR Bind Group Layout (<span class=\"tt\">pbr.wgsl</span>)", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md2-primary-forward-pbr-bind-group-layout-pbrwgsl", null ],
       [ "3. Auxiliary Pass Contracts", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md3-auxiliary-pass-contracts", null ],
-      [ "4. Color-Space &amp; Depth Conventions", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md4-color-space--depth-conventions", null ]
+      [ "4. Color-Space &amp; Depth Conventions", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md4-color-space--depth-conventions", null ],
+      [ "5. Browser Client WGSL Contract (<span class=\"tt\">web/js/shaders.js</span>)", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md5-browser-client-wgsl-contract-webjsshadersjs", null ]
     ] ],
     [ "bgl-Engine AAA Feature Roadmap &amp; Module Architecture Report", "md_docs_2ROADMAP.html", [
       [ "1. Application Layer (<span class=\"tt\">apps/viewer/</span> &amp; <span class=\"tt\">web/</span>)", "md_docs_2ROADMAP.html#autotoc_md1-application-layer-appsviewer--web", [
@@ -72,7 +73,9 @@ var NAVTREE =
     [ "ADR 0002: Linear HDR Working Space &amp; sRGB Surface Parity", "md_docs_2ADR_20002-color-space-and-depth-conventions.html", null ],
     [ "ADR 0003: WASM &amp; Native WebGPU Unification via <span class=\"tt\">emdawnwebgpu</span>", "md_docs_2ADR_20003-wasm-emdawnwebgpu-unification.html", null ],
     [ "Changelog", "md_CHANGELOG.html", [
-      [ "[Unreleased]", "md_CHANGELOG.html#unreleased", null ],
+      [ "[Unreleased]", "md_CHANGELOG.html#unreleased", [
+        [ "WebAssembly, WebGPU RHI &amp; Browser Modularization Pass", "md_CHANGELOG.html#webassembly-webgpu-rhi--browser-modularization-pass", null ]
+      ] ],
       [ "[1.5.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md150---2026-12-06", [
         [ "Runtime Hardening, Subsystem Modularization &amp; Documentation Consolidation", "md_CHANGELOG.html#runtime-hardening-subsystem-modularization--documentation-consolidation", null ]
       ] ],
@@ -298,29 +301,29 @@ var NAVTREEINDEX =
 "classbgl_1_1ui_1_1UiWidget.html#a20816cc1cf3b671a63fa7bc81a30e14f",
 "classbgl_1_1ui_1_1font_1_1FontAtlas.html#a7fc1a3f6b0589cb7cb078714912bc617",
 "index.html#desktop-controls",
-"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8af1851d5600eae616ee802a31ac74701b",
-"namespacebgl_1_1gui.html#a96555bba14202b9666300e0b299a3cb4",
-"namespacebgl_1_1scene.html#a519eed57bd9243bd5a9b632376becc12",
-"structbgl_1_1Engine_1_1Impl.html#a719278433e276e0008a13178f878afb2",
-"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7afa0ee67e912549daf93ef12bfd52c4",
-"structbgl_1_1core_1_1GamepadState.html#ae05ec4f5615c510c0f7686ddd48daf1e",
-"structbgl_1_1gpu_1_1GpuBoundingBox.html",
-"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a576a48fd023c7493343dadc746e34513",
-"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html#a7ceb73d1589c5c4f7299651cc1ea9028",
-"structbgl_1_1gui_1_1GroupDesc.html#a50a8359d66a16299b6c2a6da20b484bd",
-"structbgl_1_1gui_1_1TextInputDesc.html#af316f070944a216eb9da80d599522996",
-"structbgl_1_1rhi_1_1BlendState.html#a9d95ba8d623aca95445ae77056b1118c",
-"structbgl_1_1rhi_1_1RenderPipelineDesc.html#a423a18a858c0aa8065f36945735cb327",
-"structbgl_1_1rhi_1_1cmd_1_1Overloaded.html",
-"structbgl_1_1scene_1_1Material.html#a9808cc31308bdfd4774a2735bfbe7baf",
-"structbgl_1_1scene_1_1Skin.html#a1fabd85f7d1468738b644aa8cf3d6ae1",
-"structbgl_1_1ui_1_1ContainerData.html",
-"structbgl_1_1ui_1_1LoadingScreenDesc.html#a200db8bfb74699456a79ba7056a7bd43",
-"structbgl_1_1ui_1_1ProgressDesc.html#a0da96b790d4bf57b139704d8b37965e8",
-"structbgl_1_1ui_1_1TextStyle.html#a7649cd153deafd298a8b0daa818935d0",
-"structbgl_1_1ui_1_1UiContext_1_1QueuedToast.html#a4280dcee73b4468c2c17e371733f3be3",
-"structbgl_1_1ui_1_1UiVertex.html#ad36f23c1c3a8f2d0323710d8291adc51",
-"wasm__bridge_8cpp.html#a6c4e97d673859dc03fa2ed769a2cef13"
+"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae93f994f01c537c4e2f7d8528c3eb5e9",
+"namespacebgl_1_1gui.html#a8a4ade22e81bbd69abaa050bb868a834",
+"namespacebgl_1_1scene.html#a2359348700578ab860475a3f2b3d298faef29f33be104de46a467e837d46afeca",
+"structbgl_1_1Engine_1_1Impl.html#a435880a56ab43b5dffa486044be5801d",
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6cea89f68df25ebebed8fc1df892eb23",
+"structbgl_1_1core_1_1GamepadState.html#ac5f6993931ed96ac8d181ecc53686827",
+"structbgl_1_1gpu_1_1FrameView.html#acdf4f975be44e55135662845d618aa7f",
+"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html",
+"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html",
+"structbgl_1_1gui_1_1GroupDesc.html",
+"structbgl_1_1gui_1_1TextInputDesc.html#ae0c4e1cfd79cb3b68a6da2fb584cb351",
+"structbgl_1_1rhi_1_1BlendState.html#a29547a8fc60fcd9d57c0f52bbe254e00",
+"structbgl_1_1rhi_1_1RenderPipelineDesc.html#a33e5f4ceecac13bb07232063c3d02b38",
+"structbgl_1_1rhi_1_1cmd_1_1DrawIndirect.html#a3af8728e735116f6867f0072323b98e4",
+"structbgl_1_1scene_1_1Material.html#a93df15d0043ce903e485cd8fda907135",
+"structbgl_1_1scene_1_1Skin.html#a01936ffb6d03293caaf2910be82cb4d6",
+"structbgl_1_1ui_1_1ColorPickerDesc.html#a5dde30b16440692523883b685864ebef",
+"structbgl_1_1ui_1_1LoadingScreenDesc.html",
+"structbgl_1_1ui_1_1ProgressDesc.html#a05022fe183b6ac8cf53656ea89b4c5c9",
+"structbgl_1_1ui_1_1TextStyle.html#a608db5d2d7f7db9080a0a6821d13032f",
+"structbgl_1_1ui_1_1UiContext_1_1QueuedToast.html",
+"structbgl_1_1ui_1_1UiVertex.html#aa2bfbb2f79428fcf60ed0f1252a5fe87",
+"wasm__bridge_8cpp.html#a586ac07ba46d7f2d66ea1d28aa8f5083"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

@@ -1,5 +1,8 @@
 var NAVTREEINDEX39 =
 {
+"structbgl_1_1ui_1_1ColorPickerDesc.html#a5dde30b16440692523883b685864ebef":[14,0,0,8,10,4],
+"structbgl_1_1ui_1_1ColorPickerDesc.html#a9f5513973eeccb50fa4da22dc46bdc2f":[12,0,0,8,10,6],
+"structbgl_1_1ui_1_1ColorPickerDesc.html#a9f5513973eeccb50fa4da22dc46bdc2f":[14,0,0,8,10,6],
 "structbgl_1_1ui_1_1ContainerData.html":[12,0,0,8,11],
 "structbgl_1_1ui_1_1ContainerData.html":[14,0,0,8,11],
 "structbgl_1_1ui_1_1ContainerData.html#a0b427de185f5387b01e5c3050c3733c7":[12,0,0,8,11,10],
@@ -246,8 +249,5 @@ var NAVTREEINDEX39 =
 "structbgl_1_1ui_1_1LoadingBannerDesc.html#aa17a014b9f38afb234aa4cd61768056d":[14,0,0,8,23,3],
 "structbgl_1_1ui_1_1LoadingBannerDesc.html#aa33ef0bb8ff181a97c9e93aba20b7257":[12,0,0,8,23,0],
 "structbgl_1_1ui_1_1LoadingBannerDesc.html#aa33ef0bb8ff181a97c9e93aba20b7257":[14,0,0,8,23,0],
-"structbgl_1_1ui_1_1LoadingScreenDesc.html":[12,0,0,8,24],
-"structbgl_1_1ui_1_1LoadingScreenDesc.html":[14,0,0,8,24],
-"structbgl_1_1ui_1_1LoadingScreenDesc.html#a11764b4443e3f6fa3a654f31058674ea":[12,0,0,8,24,6],
-"structbgl_1_1ui_1_1LoadingScreenDesc.html#a11764b4443e3f6fa3a654f31058674ea":[14,0,0,8,24,6]
+"structbgl_1_1ui_1_1LoadingScreenDesc.html":[12,0,0,8,24]
 };

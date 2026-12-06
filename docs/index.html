@@ -536,9 +536,13 @@ Repository Structure</h1>
 <div class="line">    │   ├── core.js                    # Logging, notifications, state, UI cache &amp; WASM bridge (`syncToWasm`)</div>
 <div class="line">    │   ├── gltf.js                    # glTF/GLB parser, scene graph &amp; telemetry</div>
 <div class="line">    │   ├── math.js                    # Column-major mat4, projection, TRS &amp; frustum culling math</div>
-<div class="line">    │   ├── shaders.js                 # WGSL Cook-Torrance PBR, normal-mip, 3D AABB, POM, weather &amp; LOD shaders</div>
+<div class="line">    │   ├── shaders.js                 # WGSL Cook-Torrance PBR, sRGB/normal-mip, 3D AABB, POM, weather &amp; shadow shaders</div>
+<div class="line">    │   ├── lod.js                     # Spatial vertex-clustering 4-tier LOD pyramid generator &amp; hysteresis evaluator</div>
+<div class="line">    │   ├── animation.js               # glTF scene-graph traversal, keyframe interpolation &amp; skeletal skinning</div>
+<div class="line">    │   ├── pipelines.js               # Default GPU resources, PBR/Shadow/Skybox/Mipmap pipelines &amp; cubemap IBL</div>
 <div class="line">    │   ├── scene_tools.js             # Scene framing, glTF camera switching, 3D ray-AABB picking &amp; AABB overlay</div>
-<div class="line">    │   ├── renderer.js                # WebGPU device/pipeline manager &amp; zero-allocation frame render loop</div>
+<div class="line">    │   ├── gltf_gpu_loader.js         # glTF/GLB buffer decoding, GPU upload &amp; async texture streaming</div>
+<div class="line">    │   ├── renderer.js                # WebGPU renderer facade, shadow pass, Early-Z skybox &amp; frame loop</div>
 <div class="line">    │   ├── controls.js                # Studio HUD toggles, sliders, gamepad/keyboard nav &amp; tree picking</div>
 <div class="line">    │   └── tsconfig.json              # Strict JSDoc / checkJs static type-checking configuration</div>
 <div class="line">    └── dist/                          # Compiled WebAssembly module (`bgl_engine.wasm`)</div>

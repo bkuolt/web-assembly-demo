@@ -1,5 +1,8 @@
 var NAVTREEINDEX38 =
 {
+"structbgl_1_1scene_1_1Skin.html#a01936ffb6d03293caaf2910be82cb4d6":[14,0,0,7,26,25],
+"structbgl_1_1scene_1_1Skin.html#a1516fdc97b05bd693977f2840e2a51f6":[12,0,0,7,26,7],
+"structbgl_1_1scene_1_1Skin.html#a1516fdc97b05bd693977f2840e2a51f6":[14,0,0,7,26,7],
 "structbgl_1_1scene_1_1Skin.html#a1fabd85f7d1468738b644aa8cf3d6ae1":[12,0,0,7,26,17],
 "structbgl_1_1scene_1_1Skin.html#a1fabd85f7d1468738b644aa8cf3d6ae1":[14,0,0,7,26,17],
 "structbgl_1_1scene_1_1Skin.html#a39860fdbf0ce69bb1084641a658dd595":[12,0,0,7,26,9],
@@ -246,8 +249,5 @@ var NAVTREEINDEX38 =
 "structbgl_1_1ui_1_1ColorPickerDesc.html#a48032434d8a9eae727b97ce9bb8f7165":[14,0,0,8,10,5],
 "structbgl_1_1ui_1_1ColorPickerDesc.html#a5c6b4574c1b7e62e95286fadacd73872":[12,0,0,8,10,1],
 "structbgl_1_1ui_1_1ColorPickerDesc.html#a5c6b4574c1b7e62e95286fadacd73872":[14,0,0,8,10,1],
-"structbgl_1_1ui_1_1ColorPickerDesc.html#a5dde30b16440692523883b685864ebef":[12,0,0,8,10,4],
-"structbgl_1_1ui_1_1ColorPickerDesc.html#a5dde30b16440692523883b685864ebef":[14,0,0,8,10,4],
-"structbgl_1_1ui_1_1ColorPickerDesc.html#a9f5513973eeccb50fa4da22dc46bdc2f":[12,0,0,8,10,6],
-"structbgl_1_1ui_1_1ColorPickerDesc.html#a9f5513973eeccb50fa4da22dc46bdc2f":[14,0,0,8,10,6]
+"structbgl_1_1ui_1_1ColorPickerDesc.html#a5dde30b16440692523883b685864ebef":[12,0,0,8,10,4]
 };

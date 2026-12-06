@@ -1,5 +1,8 @@
 var NAVTREEINDEX29 =
 {
+"structbgl_1_1gpu_1_1FrameView.html#acdf4f975be44e55135662845d618aa7f":[14,0,0,4,9,2],
+"structbgl_1_1gpu_1_1FrameView.html#ae914000b500748b28b02fbd0d21e48e6":[12,0,0,4,10,4],
+"structbgl_1_1gpu_1_1FrameView.html#ae914000b500748b28b02fbd0d21e48e6":[14,0,0,4,9,4],
 "structbgl_1_1gpu_1_1GpuBoundingBox.html":[12,0,0,4,11],
 "structbgl_1_1gpu_1_1GpuBoundingBox.html":[14,0,0,4,10],
 "structbgl_1_1gpu_1_1GpuBoundingBox.html#a653e0ef335e61aa7c829ab5d36cb4442":[12,0,0,4,11,3],
@@ -246,8 +249,5 @@ var NAVTREEINDEX29 =
 "structbgl_1_1gpu_1_1RayTracingPass_1_1DenoisePassLabels.html#ada478373b0fbaa31c918c7eae259010b":[14,0,0,4,27,1,2],
 "structbgl_1_1gpu_1_1RayTracingPass_1_1DenoisePassLabels.html#afc2b90182860b80f5f1eb6675e54d85d":[12,0,0,4,28,1,5],
 "structbgl_1_1gpu_1_1RayTracingPass_1_1DenoisePassLabels.html#afc2b90182860b80f5f1eb6675e54d85d":[14,0,0,4,27,1,5],
-"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html":[12,0,0,4,28,2],
-"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html":[14,0,0,4,27,2],
-"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a370be8abe2a7fb94e2e918ae36a01a7c":[12,0,0,4,28,2,5],
-"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a370be8abe2a7fb94e2e918ae36a01a7c":[14,0,0,4,27,2,5]
+"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html":[12,0,0,4,28,2]
 };

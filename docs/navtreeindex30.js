@@ -1,5 +1,8 @@
 var NAVTREEINDEX30 =
 {
+"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html":[14,0,0,4,27,2],
+"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a370be8abe2a7fb94e2e918ae36a01a7c":[12,0,0,4,28,2,5],
+"structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a370be8abe2a7fb94e2e918ae36a01a7c":[14,0,0,4,27,2,5],
 "structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a576a48fd023c7493343dadc746e34513":[12,0,0,4,28,2,3],
 "structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a576a48fd023c7493343dadc746e34513":[14,0,0,4,27,2,3],
 "structbgl_1_1gpu_1_1RayTracingPass_1_1GbufDraw.html#a7dc78f93a70758fb9199e5be941671af":[12,0,0,4,28,2,0],
@@ -246,8 +249,5 @@ var NAVTREEINDEX30 =
 "structbgl_1_1gpu_1_1SpriteRenderer_1_1CachedTexture.html#a753c9a4ae85022335765dc40ca1c5017":[14,0,0,4,44,0,2],
 "structbgl_1_1gpu_1_1SpriteRenderer_1_1CachedTexture.html#aef128072229533392dc12eee2363e80a":[12,0,0,4,45,0,0],
 "structbgl_1_1gpu_1_1SpriteRenderer_1_1CachedTexture.html#aef128072229533392dc12eee2363e80a":[14,0,0,4,44,0,0],
-"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html":[12,0,0,4,45,1],
-"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html":[14,0,0,4,44,1],
-"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html#a7b0a37732ba63e7df9445a6dc1c8c899":[12,0,0,4,45,1,0],
-"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html#a7b0a37732ba63e7df9445a6dc1c8c899":[14,0,0,4,44,1,0]
+"structbgl_1_1gpu_1_1SpriteRenderer_1_1DrawBatch.html":[12,0,0,4,45,1]
 };

@@ -13,6 +13,7 @@ var namespacebgl_1_1wasm__detail =
     [ "IsJsonWhitespace", "namespacebgl_1_1wasm__detail.html#a0525b1c0766fe612183449df9316961d", null ],
     [ "IsRangeInWasmMemory", "namespacebgl_1_1wasm__detail.html#a8ebb29e4efbe0b1261c62b70d5212852", null ],
     [ "ParseJsonFloat", "namespacebgl_1_1wasm__detail.html#ab2ac1e4600d447a8994db7d2fc38faee", null ],
+    [ "ParseJsonUint", "namespacebgl_1_1wasm__detail.html#a1fe8866c9c74588c3e8c4ef5aaa98239", null ],
     [ "ParseVec3ArrayAtBracket", "namespacebgl_1_1wasm__detail.html#a29e39850185f552f276010c9d144851c", null ],
     [ "ReadU32LE", "namespacebgl_1_1wasm__detail.html#a69da8423fa3a5ec6c3182bc34a18ad38", null ],
     [ "SkipWhitespace", "namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e", null ],

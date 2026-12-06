@@ -1,5 +1,8 @@
 var NAVTREEINDEX26 =
 {
+"structbgl_1_1Engine_1_1Impl.html#a435880a56ab43b5dffa486044be5801d":[14,0,0,11,0,4],
+"structbgl_1_1Engine_1_1Impl.html#a5380190cc5edfafa2a30d0cd411fea03":[12,0,0,11,0,8],
+"structbgl_1_1Engine_1_1Impl.html#a5380190cc5edfafa2a30d0cd411fea03":[14,0,0,11,0,8],
 "structbgl_1_1Engine_1_1Impl.html#a719278433e276e0008a13178f878afb2":[12,0,0,11,0,20],
 "structbgl_1_1Engine_1_1Impl.html#a719278433e276e0008a13178f878afb2":[14,0,0,11,0,20],
 "structbgl_1_1Engine_1_1Impl.html#a76726282802ccc441919d8648e606b14":[12,0,0,11,0,15],
@@ -246,8 +249,5 @@ var NAVTREEINDEX26 =
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a5efb870cc3a931b31862b6be6d82378a":[14,0,0,0,0,2,35],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6b8712e721695ce0c661a555284c7a35":[12,0,0,0,0,2,18],
 "structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6b8712e721695ce0c661a555284c7a35":[14,0,0,0,0,2,18],
-"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6cea89f68df25ebebed8fc1df892eb23":[12,0,0,0,0,2,34],
-"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6cea89f68df25ebebed8fc1df892eb23":[14,0,0,0,0,2,34],
-"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7597c4b15c57e4b7d9700ee555449d35":[12,0,0,0,0,2,40],
-"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7597c4b15c57e4b7d9700ee555449d35":[14,0,0,0,0,2,40]
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a6cea89f68df25ebebed8fc1df892eb23":[12,0,0,0,0,2,34]
 };

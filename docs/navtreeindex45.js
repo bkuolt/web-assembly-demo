@@ -1,5 +1,8 @@
 var NAVTREEINDEX45 =
 {
+"wasm__bridge_8cpp.html#a586ac07ba46d7f2d66ea1d28aa8f5083":[15,0,4,7,0,43],
+"wasm__bridge_8cpp.html#a5b9e68a8e90222482e0a644b8fa31f4c":[15,0,4,7,0,12],
+"wasm__bridge_8cpp.html#a654f407932d4bac9c527055b12155954":[15,0,4,7,0,31],
 "wasm__bridge_8cpp.html#a6c4e97d673859dc03fa2ed769a2cef13":[15,0,4,7,0,6],
 "wasm__bridge_8cpp.html#a70ce197c1bbc236081daa8b0c2f9c4f3":[15,0,4,7,0,32],
 "wasm__bridge_8cpp.html#a72814dac017386a46832ccaefce89dec":[15,0,4,7,0,23],

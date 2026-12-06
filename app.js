@@ -47,6 +47,8 @@
       const externalBuffers = {};
       const isGlb = arrayBuffer && arrayBuffer.byteLength >= 4 && new DataView(arrayBuffer, 0, 4).getUint32(0, true) === 0x46546C67;
       if (!isGlb && baseUrl && Array.isArray(gltf.buffers)) {
+        const signal = BglLoadingScreen.abortController ? BglLoadingScreen.abortController.signal : null;
+        const binJobs = [];
         for (let i = 0; i < gltf.buffers.length; ++i) {
           const bufDesc = gltf.buffers[i];
           if (!bufDesc || typeof bufDesc.uri !== 'string' || /^data:/i.test(bufDesc.uri)) continue;
@@ -59,12 +61,19 @@
             BglLogger.warn('glTF', `Blocked external .bin buffer[${i}] URI: ${bufCheck.reason}`);
             continue;
           }
-          try {
-            externalBuffers[i] = await BglNetwork.fetchWithProgress(bufCheck.url, null, null);
-            if (reqId !== null && reqId !== activeModelRequestId) return false;
-          } catch (bufErr) {
-            BglLogger.warn('glTF', `Failed to fetch external buffer[${i}] (${bufCheck.url}): ${bufErr.message}`);
-          }
+          binJobs.push(
+            BglNetwork.fetchWithProgress(bufCheck.url, null, signal)
+              .then((buf) => { externalBuffers[i] = buf; })
+              .catch((bufErr) => {
+                if (!bufErr || bufErr.name !== 'AbortError') {
+                  BglLogger.warn('glTF', `Failed to fetch external buffer[${i}] (${bufCheck.url}): ${bufErr ? bufErr.message : bufErr}`);
+                }
+              })
+          );
+        }
+        if (binJobs.length > 0) {
+          await Promise.all(binJobs);
+          if (reqId !== null && reqId !== activeModelRequestId) return false;
         }
       }
 
@@ -90,11 +99,11 @@
         `'${name}' is active in the engine (${nodes.length} nodes, ${(arrayBuffer.byteLength / (1024 * 1024)).toFixed(2)} MB).`
       );
       return true;
-    } catch (parseErr) {
-      BglLogger.warn('glTF', `Could not parse JSON inspector data for '${name}':`, parseErr);
+    } catch (ingestErr) {
+      BglLogger.warn('glTF', `Failed to ingest model '${name}':`, ingestErr);
       BglNotifier.warning(
-        'Hierarchy Inspector Notice',
-        `3D Model buffer loaded into engine, but glTF JSON inspection was unavailable: ${parseErr.message}`
+        'Model Ingestion Notice',
+        `Error processing '${name}' (WASM/WebGPU upload or glTF inspection): ${ingestErr.message}`
       );
       return false;
     }

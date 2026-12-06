@@ -108,6 +108,20 @@ $(function(){initNavTree('md_CHANGELOG.html','',''); });
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="unreleased"></a>
 [Unreleased]</h1>
+<h2 class="doxsection"><a class="anchor" id="webassembly-webgpu-rhi--browser-modularization-pass"></a>
+WebAssembly, WebGPU RHI &amp; Browser Modularization Pass</h2>
+<ul>
+<li><b>C++23 RHI &amp; Freestanding WASM Core (<span class="tt">src/rhi/webgpu/</span>, <span class="tt">src/wasm/</span>):</b><ul>
+<li>Guarded <span class="tt">wgpuSurfacePresent</span> under <span class="tt">#if defined(BGL_PLATFORM_NATIVE)</span> (avoiding <span class="tt">emdawnwebgpu</span> abort), switched browser adapter/device and validation error pops to <span class="tt">WGPUCallbackMode_WaitAnyOnly</span> + <span class="tt">wgpuInstanceWaitAny</span>, enabled surface <span class="tt">CopySrc</span> on WASM when configured, and fixed <span class="tt">ToWgpuStr</span>/<span class="tt">FromWgpuStr</span> empty-string handling plus <span class="tt">ReadBufferSync</span> heap-allocated <span class="tt">SyncReadState</span>.</li>
+<li>Fixed <span class="tt">FastSin</span> domain reduction over <span class="tt">[-pi, pi]</span> (<span class="tt">&lt; 2e-4</span> error), rejected empty exponent floats (<span class="tt">"1e"</span> / <span class="tt">"1e+"</span>) in <span class="tt">WasmGltfScanner::ParseJsonFloat</span>, constrained <span class="tt">ExtractSceneVec3Bounds</span> strictly to mesh <span class="tt">POSITION</span> accessors (falling back when omitted), and added pitch-aware Fly-mode translation in <span class="tt"><a class="el" href="wasm__bridge_8cpp.html#ad0bbd42aed6f4dcb27f262a5bbfcda52">bgl_camera_move</a></span>.</li>
+</ul>
+</li>
+<li><b>Browser WebGPU Modularization &amp; Rendering Fixes (<span class="tt">web/js/</span>, <span class="tt">web/app.js</span>, <span class="tt">web/index.html</span>):</b><ul>
+<li>Split <span class="tt">web/js/renderer.js</span> (~3,092 -&gt; ~530 lines) into focused modules: <span class="tt">js/lod.js</span> (<span class="tt">BglLodTools</span>), <span class="tt">js/animation.js</span> (<span class="tt">BglAnimator</span>), <span class="tt">js/pipelines.js</span> (<span class="tt">BglWebGpuPipelines</span>), and <span class="tt">js/gltf_gpu_loader.js</span> (<span class="tt">BglGltfGpuLoader</span>).</li>
+<li>Added cutout <span class="tt">fs_shadow_mask</span> pipelines, double-sided skinned shadows, texel-snapped light-space shadow bounds with smooth noon <span class="tt">lookAt</span> up vector and reduced PCF leakage, gamma-correct <span class="tt">fs_mip_srgb</span> downsampling, UV-scale-corrected POM stepping, diurnal sun specular reflections, Early-Z skybox draw ordering, GPU allocation rollback on <span class="tt">loadModel</span> errors, and parallel <span class="tt">.bin</span> fetches.</li>
+</ul>
+</li>
+</ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md150---2026-12-06"></a>
 [1.5.0] - 2026-12-06</h1>

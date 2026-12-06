@@ -183,11 +183,19 @@ Module Directory</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft"><b>Vector &amp; Frustum Math</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuMath</span>  </td><td class="markdownTableBodyLeft">Column-major 4x4 matrix, perspective <span class="tt">[0,1]</span>, inverse, TRS, and frustum culling math (<span class="tt">js/math.js</span>).  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>WGSL Shader Library</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuShaders</span>  </td><td class="markdownTableBodyLeft">Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, and LOD WGSL source (<span class="tt">js/shaders.js</span>).  </td></tr>
+<td class="markdownTableBodyLeft"><b>WGSL Shader Library</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuShaders</span>  </td><td class="markdownTableBodyLeft">Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, shadow-mask, and sRGB/normal mip WGSL (<span class="tt">js/shaders.js</span>).  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>Scene &amp; Picking Tools</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglSceneTools</span>  </td><td class="markdownTableBodyLeft">Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay (<span class="tt">js/scene_tools.js</span>).  </td></tr>
+<td class="markdownTableBodyLeft"><b>LOD Pyramid Tools</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglLodTools</span>  </td><td class="markdownTableBodyLeft">4-tier spatial vertex-clustering LOD generation &amp; distance evaluator (<span class="tt">js/lod.js</span>).  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>WebGPU Engine</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuRenderer</span>  </td><td class="markdownTableBodyLeft">Hardware WebGPU PBR renderer, LOD slice generator, and zero-allocation render loop (<span class="tt">js/renderer.js</span>).  </td></tr>
+<td class="markdownTableBodyLeft"><b>Animation &amp; Skinning</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglAnimator</span>  </td><td class="markdownTableBodyLeft">Scene-graph traversal, <span class="tt">STEP</span>/<span class="tt">LINEAR</span>/<span class="tt">CUBICSPLINE</span> sampler &amp; skinning uploads (<span class="tt">js/animation.js</span>).  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><b>WebGPU Pipelines</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuPipelines</span>  </td><td class="markdownTableBodyLeft">Default 1x1 textures, bind-group layouts, PBR/Shadow/Skybox/Mipmap pipelines &amp; IBL cubemap (<span class="tt">js/pipelines.js</span>).  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><b>Scene &amp; Picking Tools</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglSceneTools</span>  </td><td class="markdownTableBodyLeft">Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay (<span class="tt">js/scene_tools.js</span>).  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><b>glTF GPU Loader</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglGltfGpuLoader</span>  </td><td class="markdownTableBodyLeft">GLB/glTF buffer unpacking, GPU buffer allocation cleanup &amp; async texture decode (<span class="tt">js/gltf_gpu_loader.js</span>).  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><b>WebGPU Engine</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuRenderer</span>  </td><td class="markdownTableBodyLeft">Hardware WebGPU PBR/Shadow/Early-Z Skybox orchestrator and facade (<span class="tt">js/renderer.js</span>).  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft"><b>Studio Controls &amp; Input</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglControls</span>  </td><td class="markdownTableBodyLeft">HUD toggles, slider bindings, gamepad/keyboard navigation, and tree inspector sync (<span class="tt">js/controls.js</span>).  </td></tr>
 </table>

@@ -1,5 +1,8 @@
 var NAVTREEINDEX36 =
 {
+"structbgl_1_1rhi_1_1cmd_1_1DrawIndirect.html#a3af8728e735116f6867f0072323b98e4":[14,0,0,6,0,10,1],
+"structbgl_1_1rhi_1_1cmd_1_1DrawIndirect.html#a9fade32437d5187d19c47f536226fc41":[12,0,0,6,0,10,0],
+"structbgl_1_1rhi_1_1cmd_1_1DrawIndirect.html#a9fade32437d5187d19c47f536226fc41":[14,0,0,6,0,10,0],
 "structbgl_1_1rhi_1_1cmd_1_1Overloaded.html":[12,0,0,6,0,11],
 "structbgl_1_1rhi_1_1cmd_1_1Overloaded.html":[14,0,0,6,0,11],
 "structbgl_1_1rhi_1_1cmd_1_1RenderPassRecord.html":[12,0,0,6,0,12],
@@ -246,8 +249,5 @@ var NAVTREEINDEX36 =
 "structbgl_1_1scene_1_1Material.html#a7e150079ba5ab7148c4500d4ff9ec819":[14,0,0,7,12,34],
 "structbgl_1_1scene_1_1Material.html#a82b6271eb4e387727a92416eaac21a92":[12,0,0,7,12,8],
 "structbgl_1_1scene_1_1Material.html#a82b6271eb4e387727a92416eaac21a92":[14,0,0,7,12,8],
-"structbgl_1_1scene_1_1Material.html#a93df15d0043ce903e485cd8fda907135":[12,0,0,7,12,11],
-"structbgl_1_1scene_1_1Material.html#a93df15d0043ce903e485cd8fda907135":[14,0,0,7,12,11],
-"structbgl_1_1scene_1_1Material.html#a9466b9865100bf03accab85d44d83f35":[12,0,0,7,12,41],
-"structbgl_1_1scene_1_1Material.html#a9466b9865100bf03accab85d44d83f35":[14,0,0,7,12,41]
+"structbgl_1_1scene_1_1Material.html#a93df15d0043ce903e485cd8fda907135":[12,0,0,7,12,11]
 };

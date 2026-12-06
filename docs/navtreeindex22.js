@@ -137,6 +137,7 @@ var NAVTREEINDEX22 =
 "md_CHANGELOG.html#thread-pool-mesh-sharing-front-to-back-sorting-content-hashing-golden-image-tests--emscripten-ci":[9,22,0],
 "md_CHANGELOG.html#threadpool-re-entrancy-work-stealing-wait--webgpu-index-buffer-4-byte-alignment":[9,19,0],
 "md_CHANGELOG.html#unreleased":[9,0],
+"md_CHANGELOG.html#webassembly-webgpu-rhi--browser-modularization-pass":[9,0,0],
 "md_CHANGELOG.html#webgpu--vulkan-rhi-hardening-unified-scene-traversal-browser-webgpu-fixes--parity-verification":[9,2,0],
 "md_docs_2ADR_20001-rhi-generational-handles.html":[6],
 "md_docs_2ADR_20002-color-space-and-depth-conventions.html":[7],
@@ -176,6 +177,7 @@ var NAVTREEINDEX22 =
 "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md2-primary-forward-pbr-bind-group-layout-pbrwgsl":[4,1],
 "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md3-auxiliary-pass-contracts":[4,2],
 "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md4-color-space--depth-conventions":[4,3],
+"md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md5-browser-client-wgsl-contract-webjsshadersjs":[4,4],
 "namespacebgl.html":[12,0,0],
 "namespacebgl.html#a0848bba86c15a4fed63a2d185593da72":[12,0,0,43],
 "namespacebgl.html#a2442cff84a4a9f7253c37643153768b5":[12,0,0,42],
@@ -247,7 +249,5 @@ var NAVTREEINDEX22 =
 "namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae1dffc8709f31a4987c8a88334107e89":[12,0,0,34,49],
 "namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae1e1d3d40573127e9ee0480caf1283d6":[12,0,0,34,18],
 "namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae7e0e72401a9f2718ed0f39f2861d702":[12,0,0,34,52],
-"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae902674982fc99aa343cdd94da7476c3":[12,0,0,34,60],
-"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae93f994f01c537c4e2f7d8528c3eb5e9":[12,0,0,34,61],
-"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8af09564c9ca56850d4cd6b3319e541aee":[12,0,0,34,17]
+"namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8ae902674982fc99aa343cdd94da7476c3":[12,0,0,34,60]
 };
