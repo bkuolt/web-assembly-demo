@@ -65,6 +65,12 @@ var namespacebgl_1_1scene =
     ] ],
     [ "Fnv1a64", "namespacebgl_1_1scene.html#ad9835de93b296bd9a03e79bce18127a2", null ],
     [ "Fnv1a64", "namespacebgl_1_1scene.html#a82e66889df2db0f4159568bb0c769c8f", null ],
+    [ "MakeFallbackWhiteQuad", "namespacebgl_1_1scene.html#a02e9dd454da9efae7eaaeb94a5101d96", null ],
+    [ "TraverseNodeSubtree", "namespacebgl_1_1scene.html#a519eed57bd9243bd5a9b632376becc12", null ],
+    [ "TraverseSceneNodes", "namespacebgl_1_1scene.html#ad59903179ca700c487d8a7b8a3581fb1", null ],
+    [ "TraverseSceneNodesMutable", "namespacebgl_1_1scene.html#a847b608ea21d480776c7562c6d3310a9", null ],
+    [ "TraverseSceneTransforms", "namespacebgl_1_1scene.html#afca8c47973c341457adb8db093591b62", null ],
+    [ "kMaxKtxMipLevels", "namespacebgl_1_1scene.html#a7799fdc9a70f6789d0f01fcd92a391da", null ],
     [ "kMaxLODLevels", "namespacebgl_1_1scene.html#afefa65a4c834f8779002ddc6cb319eb1", null ],
     [ "kMaxTextureDimension", "namespacebgl_1_1scene.html#a633d7e5aa90cd364a82dcb8504b19440", null ]
 ];

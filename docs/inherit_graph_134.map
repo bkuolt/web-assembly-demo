@@ -1,3 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structbgl_1_1ui_1_1UiInputState.html" title="Per&#45;frame mouse state passed to ImmediateUI::BeginFrame()." alt="" coords="5,5,156,33"/>
+<area shape="rect" id="Node000000" href="$classbgl_1_1gui_1_1Widget.html" title="Lightweight copyable generational handle referencing a persistent retained UI widget." alt="" coords="5,5,129,33"/>
 </map>

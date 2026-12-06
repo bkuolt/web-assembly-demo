@@ -28,5 +28,7 @@ var Uniforms_8hpp =
     [ "bgl::gpu::MaterialFlags::HasTransmissionTex", "namespacebgl_1_1gpu_1_1MaterialFlags.html#af60386310801354251f867e63e7d80e6", null ],
     [ "bgl::gpu::MaterialFlags::LodLevelMask", "namespacebgl_1_1gpu_1_1MaterialFlags.html#a9e8816596aa03e3271e150d43d89a255", null ],
     [ "bgl::gpu::MaterialFlags::LodLevelShift", "namespacebgl_1_1gpu_1_1MaterialFlags.html#af486b3ab27e353c22b24bd5dd7726a5b", null ],
-    [ "bgl::gpu::MaterialFlags::Unlit", "namespacebgl_1_1gpu_1_1MaterialFlags.html#a3ff4f8808608e7264e2e4c2da50621b5", null ]
+    [ "bgl::gpu::MaterialFlags::Unlit", "namespacebgl_1_1gpu_1_1MaterialFlags.html#a3ff4f8808608e7264e2e4c2da50621b5", null ],
+    [ "bgl::gpu::MaterialFlags::UseRtReflections", "namespacebgl_1_1gpu_1_1MaterialFlags.html#a42bcbd6b7161379c2a5dda257105a684", null ],
+    [ "bgl::gpu::MaterialFlags::UseRtShadows", "namespacebgl_1_1gpu_1_1MaterialFlags.html#ad65253f0a95f4191fe3755e0d7dd5881", null ]
 ];

@@ -1,0 +1,13 @@
+<map id="bgl::rhi::cmd::CopyTextureToTexture" name="bgl::rhi::cmd::CopyTextureToTexture">
+<area shape="rect" id="Node000001" title="Texture&#45;to&#45;texture GPU subresource copy command." alt="" coords="180,1061,360,1151"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1TextureCopyLocation.html" title="Texture subresource copy endpoint for CommandEncoder::CopyTextureTo*." alt="" coords="69,860,269,955"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="194,952,243,1047,237,1047,191,957"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="5,419,167,776"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="134,773,155,843,149,843,133,778"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="5,5,167,346"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="86,358,89,419,84,419,86,364"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1Origin3D.html" title="3D texel coordinate offset for texture writes and copies." alt="" coords="191,539,312,656"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="250,653,243,737,234,782,221,826,212,847,207,844,216,824,228,781,237,737,248,658"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1rhi_1_1Extent3D.html" title="3D texture dimensions (width, height, depthOrArrayLayers)." alt="" coords="293,849,450,966"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="344,964,302,1048,298,1045,340,967"/>
+</map>

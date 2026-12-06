@@ -1,0 +1,23 @@
+<map id="bgl::rhi::ComputePipelineDesc" name="bgl::rhi::ComputePipelineDesc">
+<area shape="rect" id="Node000001" title="Compute pipeline creation parameters for Device::CreateComputePipeline()." alt="" coords="289,1155,496,1228"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="282,144,396,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="348,213,355,240,370,370,381,504,394,763,397,985,396,1139,391,1137,392,985,388,763,376,504,365,371,350,241,348,219"/>
+<area shape="rect" id="Node000008" href="$structbgl_1_1rhi_1_1ShaderConstant.html" title="Pipeline&#45;overridable WGSL constant (@id(N) override name = ...)." alt="" coords="166,423,333,496"/>
+<area shape="poly" id="edge9_Node000008_Node000002" title=" " alt="" coords="320,218,313,241,285,329,264,408,259,406,279,327,308,239,322,213"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="262,5,416,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="340,107,342,145,337,144,339,112"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="594,725,756,1082"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="597,1068,585,1084,542,1121,493,1150,491,1145,539,1116,581,1080,592,1071"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="502,289,664,630"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="643,642,647,653,660,726,655,724,642,654,642,647"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="409,725,571,1082"/>
+<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="499,633,496,654,485,726,481,724,491,653,497,638"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="432,1080,412,1141,408,1137,427,1084"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="129,859,291,948"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="198,946,191,990,187,1038,194,1087,202,1109,214,1130,240,1155,276,1174,270,1174,237,1159,209,1133,197,1111,188,1088,182,1038,185,990,195,950"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="248,493,218,843,213,842,245,497"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="5,423,113,496"/>
+<area shape="poly" id="edge10_Node000007_Node000009" title=" " alt="" coords="52,508,50,601,54,651,66,700,85,745,111,787,168,858,163,860,107,790,81,748,61,702,49,652,45,601,51,513"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="50,144,68,216"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="59,213,62,407,57,406,59,219"/>
+</map>

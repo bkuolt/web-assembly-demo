@@ -1,0 +1,7 @@
+<map id="bgl::app::Application::HudTelemetryStats" name="bgl::app::Application::HudTelemetryStats">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,379,201,803"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="66,144,141,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,214,106,362,101,361,103,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="40,5,167,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="104,107,106,144,101,144,103,112"/>
+</map>

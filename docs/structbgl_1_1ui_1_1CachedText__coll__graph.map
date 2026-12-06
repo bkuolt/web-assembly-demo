@@ -1,0 +1,15 @@
+<map id="bgl::ui::CachedText" name="bgl::ui::CachedText">
+<area shape="rect" id="Node000001" title="Cached HarfBuzz glyph quads shaped relative to (0, 0) for zero&#45;cost idle/hover rendering." alt="" coords="85,592,219,910"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="50,416,126,488"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,486,113,568,115,576,110,576,108,569,94,491"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,198,133,287"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="75,299,87,416,82,416,74,305"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="167,408,302,497"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="224,494,203,577,198,575,221,499"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1ui_1_1font_1_1TextQuad.html" title="2D Quad representing a single shaped glyph or solid rect to be rendered." alt="" coords="158,151,311,335"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="235,332,237,392,232,391,234,337"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="336,206,453,279"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="376,290,353,340,322,385,298,410,294,406,318,382,349,337,373,295"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="385,5,404,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="395,75,397,190,392,189,394,80"/>
+</map>

@@ -1,0 +1,9 @@
+<map id="bgl::rhi::ComputePassEncoder" name="bgl::rhi::ComputePassEncoder">
+<area shape="rect" id="Node000001" title="Lightweight, move&#45;only inline recorder for compute dispatches." alt="" coords="43,871,246,1212"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1cmd_1_1ComputePassRecord.html" title="Recorded compute pass metadata and command stream in PMR memory." alt="" coords="5,553,193,687"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,684,127,854,122,854,106,689"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="216,441,379,798"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="234,796,214,857,210,855,232,801"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="217,5,379,346"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="298,358,300,442,295,441,297,363"/>
+</map>

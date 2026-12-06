@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -121,21 +121,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0983a80760044d5183f8a43e2058cb03" id="r_a0983a80760044d5183f8a43e2058cb03"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0983a80760044d5183f8a43e2058cb03">GetBlurRoughness</a> () const noexcept</td></tr>
 <tr class="memitem:aa8303604934afeb69cb2ca58d89f0ee7" id="r_aa8303604934afeb69cb2ca58d89f0ee7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20">SkyboxMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8303604934afeb69cb2ca58d89f0ee7">GetMode</a> () const noexcept</td></tr>
 <tr class="memitem:a1b828b03deed4db2e90c8142504ea538" id="r_a1b828b03deed4db2e90c8142504ea538"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b828b03deed4db2e90c8142504ea538">GetRotation</a> () const noexcept</td></tr>
-<tr class="memitem:ab2bdc99ebcddf5f49b6f25a224c4931f" id="r_ab2bdc99ebcddf5f49b6f25a224c4931f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2bdc99ebcddf5f49b6f25a224c4931f">Initialize</a> (WGPUDevice device, WGPUQueue queue, WGPUTextureFormat hdrFormat=WGPUTextureFormat_RGBA16Float, uint32_t sampleCount=4)</td></tr>
-<tr class="memdesc:ab2bdc99ebcddf5f49b6f25a224c4931f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes the WebGPU skybox render pipeline and fallback cubemap.  <br /></td></tr>
+<tr class="memitem:abbc5723439197df48968fc1573404b9b" id="r_abbc5723439197df48968fc1573404b9b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbc5723439197df48968fc1573404b9b">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, <a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> hdrFormat=<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfa63697d10d05db9e24af76c62c43c1b54">rhi::Format::RGBA16Float</a>, uint32_t sampleCount=4)</td></tr>
+<tr class="memdesc:abbc5723439197df48968fc1573404b9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes the RHI skybox render pipeline and fallback cubemap.  <br /></td></tr>
 <tr class="memitem:a588d3c34310e26dd479d9576f3247687" id="r_a588d3c34310e26dd479d9576f3247687"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a588d3c34310e26dd479d9576f3247687">IsEnabled</a> () const noexcept</td></tr>
 <tr class="memitem:a4edb70565a0fb3a0a96ffe926ffb3d4b" id="r_a4edb70565a0fb3a0a96ffe926ffb3d4b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4edb70565a0fb3a0a96ffe926ffb3d4b">IsInitialized</a> () const noexcept</td></tr>
 <tr class="memitem:a6534305bade576460dc8ec15d556a69b" id="r_a6534305bade576460dc8ec15d556a69b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6534305bade576460dc8ec15d556a69b">ReloadShader</a> ()</td></tr>
-<tr class="memitem:aa2120e7938c80f50480185af6274843e" id="r_aa2120e7938c80f50480185af6274843e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2120e7938c80f50480185af6274843e">Render</a> (WGPURenderPassEncoder pass, const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;sunDir, float solarElevation=0.866f, uint32_t weatherMode=0, float weatherIntensity=1.0f)</td></tr>
-<tr class="memdesc:aa2120e7938c80f50480185af6274843e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the skybox render pass, writing procedural sky or cubemap pixels at the far plane.  <br /></td></tr>
+<tr class="memitem:ac743c551b211288bfb807f270df6b50b" id="r_ac743c551b211288bfb807f270df6b50b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac743c551b211288bfb807f270df6b50b">Render</a> (<a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;pass, const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;sunDir, float solarElevation=0.866f, uint32_t weatherMode=0, float weatherIntensity=1.0f)</td></tr>
+<tr class="memdesc:ac743c551b211288bfb807f270df6b50b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the skybox render pass, writing procedural sky or cubemap pixels at the far plane.  <br /></td></tr>
 <tr class="memitem:a04081c543866a1dc4a4423d95fbd0de3" id="r_a04081c543866a1dc4a4423d95fbd0de3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04081c543866a1dc4a4423d95fbd0de3">SetBlurRoughness</a> (float roughness) noexcept</td></tr>
 <tr class="memitem:a0abad2641e54e55711a5fcd3da426e15" id="r_a0abad2641e54e55711a5fcd3da426e15"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0abad2641e54e55711a5fcd3da426e15">SetEnabled</a> (bool enabled) noexcept</td></tr>
-<tr class="memitem:a61d958b571010c4b1f565127584631cd" id="r_a61d958b571010c4b1f565127584631cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61d958b571010c4b1f565127584631cd">SetEnvironmentCubemap</a> (WGPUTextureView cubemapView, WGPUSampler sampler)</td></tr>
-<tr class="memdesc:a61d958b571010c4b1f565127584631cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assigns an active HDR environment cubemap texture view and sampler for background rendering.  <br /></td></tr>
+<tr class="memitem:a557dd07931f117923ac1c3ef2edc15b1" id="r_a557dd07931f117923ac1c3ef2edc15b1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a557dd07931f117923ac1c3ef2edc15b1">SetEnvironmentCubemap</a> (<a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> cubemapView, <a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a> sampler)</td></tr>
+<tr class="memdesc:a557dd07931f117923ac1c3ef2edc15b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assigns an active HDR environment cubemap texture view and sampler for background rendering.  <br /></td></tr>
 <tr class="memitem:a5c6ed70a4c19a07d06b728e5093719aa" id="r_a5c6ed70a4c19a07d06b728e5093719aa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c6ed70a4c19a07d06b728e5093719aa">SetMode</a> (<a class="el" href="namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20">SkyboxMode</a> mode) noexcept</td></tr>
 <tr class="memitem:a502282bf04f426bf1647dc46a9354dfd" id="r_a502282bf04f426bf1647dc46a9354dfd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a502282bf04f426bf1647dc46a9354dfd">SetRotation</a> (float radians) noexcept</td></tr>
 <tr class="memitem:ac90141f31433030f2bedcc6392cf64f0" id="r_ac90141f31433030f2bedcc6392cf64f0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac90141f31433030f2bedcc6392cf64f0">Shutdown</a> () noexcept</td></tr>
-<tr class="memdesc:ac90141f31433030f2bedcc6392cf64f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases WebGPU pipelines, bind groups, and fallback cubemap textures.  <br /></td></tr>
+<tr class="memdesc:ac90141f31433030f2bedcc6392cf64f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases RHI pipelines, bind groups, and fallback cubemap textures.  <br /></td></tr>
 <tr class="memitem:ad30ce102b1949174550f4ed01f38374c" id="r_ad30ce102b1949174550f4ed01f38374c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad30ce102b1949174550f4ed01f38374c">Toggle</a> () noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
@@ -144,29 +144,28 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a75afb8c85ce570e74601d1a592906e41" id="r_a75afb8c85ce570e74601d1a592906e41"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75afb8c85ce570e74601d1a592906e41">CreateRenderPipeline</a> (WGPUShaderModule shaderModule)</td></tr>
-<tr class="memitem:a3c519776a1442c99543d2151eff0a4fb" id="r_a3c519776a1442c99543d2151eff0a4fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c519776a1442c99543d2151eff0a4fb">RebuildBindGroup</a> (WGPUTextureView cubemapView, WGPUSampler sampler)</td></tr>
+<tr class="memitem:ae316380468990be27f758f80c23c893d" id="r_ae316380468990be27f758f80c23c893d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae316380468990be27f758f80c23c893d">CreateRenderPipeline</a> (<a class="el" href="namespacebgl_1_1rhi.html#a0ac5327ef28509dcc4cf872f6e985618">rhi::ShaderHandle</a> shaderModule)</td></tr>
+<tr class="memitem:af042974e21e6e92e9e74624cdda9735a" id="r_af042974e21e6e92e9e74624cdda9735a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af042974e21e6e92e9e74624cdda9735a">RebuildBindGroup</a> (<a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> cubemapView, <a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a> sampler)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:aa3cbb2d5b1aad53a485dc6532ff6e2f3" id="r_aa3cbb2d5b1aad53a485dc6532ff6e2f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3cbb2d5b1aad53a485dc6532ff6e2f3">bindGroup_</a> {}</td></tr>
-<tr class="memitem:a9ce9d7530ffcc43eafce9ec3a7a2606c" id="r_a9ce9d7530ffcc43eafce9ec3a7a2606c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ce9d7530ffcc43eafce9ec3a7a2606c">bindGroupLayout_</a> {}</td></tr>
+<tr class="memitem:aa3cbb2d5b1aad53a485dc6532ff6e2f3" id="r_aa3cbb2d5b1aad53a485dc6532ff6e2f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3cbb2d5b1aad53a485dc6532ff6e2f3">bindGroup_</a> {}</td></tr>
+<tr class="memitem:a9ce9d7530ffcc43eafce9ec3a7a2606c" id="r_a9ce9d7530ffcc43eafce9ec3a7a2606c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ce9d7530ffcc43eafce9ec3a7a2606c">bindGroupLayout_</a> {}</td></tr>
 <tr class="memitem:a805bdc314f56bd2c96c8ca0cfd164263" id="r_a805bdc314f56bd2c96c8ca0cfd164263"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a805bdc314f56bd2c96c8ca0cfd164263">blurRoughness_</a> {0.55f}</td></tr>
-<tr class="memitem:a8a4284cc99366a0b6f4f3ef174ea853e" id="r_a8a4284cc99366a0b6f4f3ef174ea853e"><td class="memItemLeft" align="right" valign="top">WGPUDevice&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a4284cc99366a0b6f4f3ef174ea853e">device_</a> {nullptr}</td></tr>
+<tr class="memitem:a51ebcac496d8f773243818d6988b8ec9" id="r_a51ebcac496d8f773243818d6988b8ec9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51ebcac496d8f773243818d6988b8ec9">device_</a> {nullptr}</td></tr>
 <tr class="memitem:a825c8da363e4013a18d1680ead678a60" id="r_a825c8da363e4013a18d1680ead678a60"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a825c8da363e4013a18d1680ead678a60">enabled_</a> {true}</td></tr>
-<tr class="memitem:a415007cf482ecf28c5786740ea8a3083" id="r_a415007cf482ecf28c5786740ea8a3083"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a415007cf482ecf28c5786740ea8a3083">fallbackCubeTexture_</a> {}</td></tr>
-<tr class="memitem:aa7132900a9155ac7d627b24048acce87" id="r_aa7132900a9155ac7d627b24048acce87"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7132900a9155ac7d627b24048acce87">fallbackCubeView_</a> {}</td></tr>
-<tr class="memitem:a2ce3db61dfdbef13027e370c262038dc" id="r_a2ce3db61dfdbef13027e370c262038dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ce3db61dfdbef13027e370c262038dc">fallbackSampler_</a> {}</td></tr>
+<tr class="memitem:a415007cf482ecf28c5786740ea8a3083" id="r_a415007cf482ecf28c5786740ea8a3083"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a415007cf482ecf28c5786740ea8a3083">fallbackCubeTexture_</a> {}</td></tr>
+<tr class="memitem:aa7132900a9155ac7d627b24048acce87" id="r_aa7132900a9155ac7d627b24048acce87"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7132900a9155ac7d627b24048acce87">fallbackCubeView_</a> {}</td></tr>
+<tr class="memitem:a2ce3db61dfdbef13027e370c262038dc" id="r_a2ce3db61dfdbef13027e370c262038dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ab528aefdc1b6b167c122f32559cc1147">SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ce3db61dfdbef13027e370c262038dc">fallbackSampler_</a> {}</td></tr>
 <tr class="memitem:afb67c44ff04ba8d54e165c06a743ad51" id="r_afb67c44ff04ba8d54e165c06a743ad51"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb67c44ff04ba8d54e165c06a743ad51">hasCustomCubemap_</a> {false}</td></tr>
-<tr class="memitem:a70f97fd9e85d7ddeff1323ca74d53678" id="r_a70f97fd9e85d7ddeff1323ca74d53678"><td class="memItemLeft" align="right" valign="top">WGPUTextureFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70f97fd9e85d7ddeff1323ca74d53678">hdrFormat_</a> {WGPUTextureFormat_RGBA16Float}</td></tr>
+<tr class="memitem:a8b1112aed323b092b62be891dc5abcc2" id="r_a8b1112aed323b092b62be891dc5abcc2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b1112aed323b092b62be891dc5abcc2">hdrFormat_</a> {<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfa63697d10d05db9e24af76c62c43c1b54">rhi::Format::RGBA16Float</a>}</td></tr>
 <tr class="memitem:a344ab32a453ec46d06b20e5cf93cd18f" id="r_a344ab32a453ec46d06b20e5cf93cd18f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a344ab32a453ec46d06b20e5cf93cd18f">initialized_</a> {false}</td></tr>
 <tr class="memitem:a9fb0009d5cefdeaf9d53cd3a0fa1a119" id="r_a9fb0009d5cefdeaf9d53cd3a0fa1a119"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20">SkyboxMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fb0009d5cefdeaf9d53cd3a0fa1a119">mode_</a> {<a class="el" href="namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20a60c17eb98355db0fe5ce016db6c6f444">SkyboxMode::Sharp</a>}</td></tr>
-<tr class="memitem:a0f6a1d92441cc4802fa02042d9f2c2dc" id="r_a0f6a1d92441cc4802fa02042d9f2c2dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f6a1d92441cc4802fa02042d9f2c2dc">pipeline_</a> {}</td></tr>
-<tr class="memitem:a31a95ffd8f38e2e9b0cf7364a9041b7b" id="r_a31a95ffd8f38e2e9b0cf7364a9041b7b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31a95ffd8f38e2e9b0cf7364a9041b7b">pipelineLayout_</a> {}</td></tr>
-<tr class="memitem:a6526071a5f90dba5e843bb720646a9b1" id="r_a6526071a5f90dba5e843bb720646a9b1"><td class="memItemLeft" align="right" valign="top">WGPUQueue&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6526071a5f90dba5e843bb720646a9b1">queue_</a> {nullptr}</td></tr>
+<tr class="memitem:a0f6a1d92441cc4802fa02042d9f2c2dc" id="r_a0f6a1d92441cc4802fa02042d9f2c2dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f6a1d92441cc4802fa02042d9f2c2dc">pipeline_</a> {}</td></tr>
+<tr class="memitem:a31a95ffd8f38e2e9b0cf7364a9041b7b" id="r_a31a95ffd8f38e2e9b0cf7364a9041b7b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31a95ffd8f38e2e9b0cf7364a9041b7b">pipelineLayout_</a> {}</td></tr>
 <tr class="memitem:a005f033a6119fb05519f4cca292afbe9" id="r_a005f033a6119fb05519f4cca292afbe9"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a005f033a6119fb05519f4cca292afbe9">rotation_</a> {0.0f}</td></tr>
 <tr class="memitem:a990baa50499f4561cc9beb574baf705b" id="r_a990baa50499f4561cc9beb574baf705b"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a990baa50499f4561cc9beb574baf705b">sampleCount_</a> {4}</td></tr>
-<tr class="memitem:ad8ab4d3c5046361a622b67595fbaba00" id="r_ad8ab4d3c5046361a622b67595fbaba00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8ab4d3c5046361a622b67595fbaba00">uniformBuffer_</a> {}</td></tr>
+<tr class="memitem:ad8ab4d3c5046361a622b67595fbaba00" id="r_ad8ab4d3c5046361a622b67595fbaba00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8ab4d3c5046361a622b67595fbaba00">uniformBuffer_</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>HDR environment cubemap &amp; atmospheric skybox rendering into RGBA16Float 4x MSAA target. </p>
@@ -214,8 +213,8 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a75afb8c85ce570e74601d1a592906e41" name="a75afb8c85ce570e74601d1a592906e41"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a75afb8c85ce570e74601d1a592906e41">&#9670;&#160;</a></span>CreateRenderPipeline()</h2>
+<a id="ae316380468990be27f758f80c23c893d" name="ae316380468990be27f758f80c23c893d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae316380468990be27f758f80c23c893d">&#9670;&#160;</a></span>CreateRenderPipeline()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -226,7 +225,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::Skybox::CreateRenderPipeline </td>
           <td>(</td>
-          <td class="paramtype">WGPUShaderModule</td>          <td class="paramname"><span class="paramname"><em>shaderModule</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a0ac5327ef28509dcc4cf872f6e985618">rhi::ShaderHandle</a></td>          <td class="paramname"><span class="paramname"><em>shaderModule</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -364,8 +363,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ab2bdc99ebcddf5f49b6f25a224c4931f" name="ab2bdc99ebcddf5f49b6f25a224c4931f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab2bdc99ebcddf5f49b6f25a224c4931f">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="abbc5723439197df48968fc1573404b9b" name="abbc5723439197df48968fc1573404b9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbc5723439197df48968fc1573404b9b">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -373,17 +372,12 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::Skybox::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">WGPUTextureFormat</td>          <td class="paramname"><span class="paramname"><em>hdrFormat</em></span><span class="paramdefsep"> = </span><span class="paramdefval">WGPUTextureFormat_RGBA16Float</span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a></td>          <td class="paramname"><span class="paramname"><em>hdrFormat</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfa63697d10d05db9e24af76c62c43c1b54">rhi::Format::RGBA16Float</a></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -393,17 +387,7 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initializes the WebGPU skybox render pipeline and fallback cubemap. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">device</td><td>WebGPU device handle. </td></tr>
-    <tr><td class="paramname">queue</td><td>WebGPU default queue handle. </td></tr>
-    <tr><td class="paramname">hdrFormat</td><td>HDR render target texture format (default RGBA16Float). </td></tr>
-    <tr><td class="paramname">sampleCount</td><td>Multisample count (default 4 for 4x MSAA). </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260" title="Error-as-value result type returned by fallible public engine operations (std::expected&lt;T,...">Result</a> indicating success or error string. </dd></dl>
+<p>Initializes the RHI skybox render pipeline and fallback cubemap. </p>
 
 </div>
 </div>
@@ -457,8 +441,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a3c519776a1442c99543d2151eff0a4fb" name="a3c519776a1442c99543d2151eff0a4fb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c519776a1442c99543d2151eff0a4fb">&#9670;&#160;</a></span>RebuildBindGroup()</h2>
+<a id="af042974e21e6e92e9e74624cdda9735a" name="af042974e21e6e92e9e74624cdda9735a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af042974e21e6e92e9e74624cdda9735a">&#9670;&#160;</a></span>RebuildBindGroup()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -469,12 +453,12 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::Skybox::RebuildBindGroup </td>
           <td>(</td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>cubemapView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>cubemapView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUSampler</td>          <td class="paramname"><span class="paramname"><em>sampler</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a></td>          <td class="paramname"><span class="paramname"><em>sampler</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -503,8 +487,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aa2120e7938c80f50480185af6274843e" name="aa2120e7938c80f50480185af6274843e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa2120e7938c80f50480185af6274843e">&#9670;&#160;</a></span>Render()</h2>
+<a id="ac743c551b211288bfb807f270df6b50b" name="ac743c551b211288bfb807f270df6b50b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac743c551b211288bfb807f270df6b50b">&#9670;&#160;</a></span>Render()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -512,7 +496,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::Skybox::Render </td>
           <td>(</td>
-          <td class="paramtype">WGPURenderPassEncoder</td>          <td class="paramname"><span class="paramname"><em>pass</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pass</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -548,18 +532,6 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Executes the skybox render pass, writing procedural sky or cubemap pixels at the far plane. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">pass</td><td>Active WebGPU render pass encoder. </td></tr>
-    <tr><td class="paramname">viewProj</td><td><a class="el" href="namespacebgl.html#a350223c180734ade06e88ded18df18d8" title="Interactive 3D camera supporting orbit, pan, zoom, fly navigation, frustum extraction,...">Camera</a> view-projection matrix. </td></tr>
-    <tr><td class="paramname">cameraPos</td><td><a class="el" href="namespacebgl.html#a350223c180734ade06e88ded18df18d8" title="Interactive 3D camera supporting orbit, pan, zoom, fly navigation, frustum extraction,...">Camera</a> world-space eye position. </td></tr>
-    <tr><td class="paramname">sunDir</td><td>Direction vector pointing toward the sun/moon. </td></tr>
-    <tr><td class="paramname">solarElevation</td><td>Signed solar elevation factor (-1.0 midnight .. 0.0 horizon .. +1.0 noon). </td></tr>
-    <tr><td class="paramname">weatherMode</td><td>Active weather mode (0=Clear, 1=Rain, 2=Snow, 3=Fog, 4=Smoke). </td></tr>
-    <tr><td class="paramname">weatherIntensity</td><td>Active weather intensity [0.0, 2.0]. </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -613,8 +585,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a61d958b571010c4b1f565127584631cd" name="a61d958b571010c4b1f565127584631cd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a61d958b571010c4b1f565127584631cd">&#9670;&#160;</a></span>SetEnvironmentCubemap()</h2>
+<a id="a557dd07931f117923ac1c3ef2edc15b1" name="a557dd07931f117923ac1c3ef2edc15b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a557dd07931f117923ac1c3ef2edc15b1">&#9670;&#160;</a></span>SetEnvironmentCubemap()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -622,24 +594,17 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::Skybox::SetEnvironmentCubemap </td>
           <td>(</td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>cubemapView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>cubemapView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUSampler</td>          <td class="paramname"><span class="paramname"><em>sampler</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a></td>          <td class="paramname"><span class="paramname"><em>sampler</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Assigns an active HDR environment cubemap texture view and sampler for background rendering. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">cubemapView</td><td>Sampled cubemap texture view. </td></tr>
-    <tr><td class="paramname">sampler</td><td>Filtering sampler handle. </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -716,7 +681,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Releases WebGPU pipelines, bind groups, and fallback cubemap textures. </p>
+<p>Releases RHI pipelines, bind groups, and fallback cubemap textures. </p>
 
 </div>
 </div>
@@ -756,7 +721,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::Skybox::bindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::Skybox::bindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -778,7 +743,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::Skybox::bindGroupLayout_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::Skybox::bindGroupLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -812,8 +777,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a8a4284cc99366a0b6f4f3ef174ea853e" name="a8a4284cc99366a0b6f4f3ef174ea853e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8a4284cc99366a0b6f4f3ef174ea853e">&#9670;&#160;</a></span>device_</h2>
+<a id="a51ebcac496d8f773243818d6988b8ec9" name="a51ebcac496d8f773243818d6988b8ec9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51ebcac496d8f773243818d6988b8ec9">&#9670;&#160;</a></span>device_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -822,7 +787,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUDevice bgl::gpu::Skybox::device_ {nullptr}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a>* bgl::gpu::Skybox::device_ {nullptr}</td>
         </tr>
       </table>
   </td>
@@ -866,7 +831,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::Skybox::fallbackCubeTexture_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::Skybox::fallbackCubeTexture_ {}</td>
         </tr>
       </table>
   </td>
@@ -888,7 +853,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::Skybox::fallbackCubeView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::Skybox::fallbackCubeView_ {}</td>
         </tr>
       </table>
   </td>
@@ -910,7 +875,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">SamplerHandle</a> bgl::gpu::Skybox::fallbackSampler_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ab528aefdc1b6b167c122f32559cc1147">SamplerHandle</a> bgl::gpu::Skybox::fallbackSampler_ {}</td>
         </tr>
       </table>
   </td>
@@ -944,8 +909,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a70f97fd9e85d7ddeff1323ca74d53678" name="a70f97fd9e85d7ddeff1323ca74d53678"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a70f97fd9e85d7ddeff1323ca74d53678">&#9670;&#160;</a></span>hdrFormat_</h2>
+<a id="a8b1112aed323b092b62be891dc5abcc2" name="a8b1112aed323b092b62be891dc5abcc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b1112aed323b092b62be891dc5abcc2">&#9670;&#160;</a></span>hdrFormat_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -954,7 +919,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureFormat bgl::gpu::Skybox::hdrFormat_ {WGPUTextureFormat_RGBA16Float}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> bgl::gpu::Skybox::hdrFormat_ {<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfa63697d10d05db9e24af76c62c43c1b54">rhi::Format::RGBA16Float</a>}</td>
         </tr>
       </table>
   </td>
@@ -1020,7 +985,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::Skybox::pipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::Skybox::pipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -1042,29 +1007,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::Skybox::pipelineLayout_ {}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a6526071a5f90dba5e843bb720646a9b1" name="a6526071a5f90dba5e843bb720646a9b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6526071a5f90dba5e843bb720646a9b1">&#9670;&#160;</a></span>queue_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">WGPUQueue bgl::gpu::Skybox::queue_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::Skybox::pipelineLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -1130,7 +1073,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::Skybox::uniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::Skybox::uniformBuffer_ {}</td>
         </tr>
       </table>
   </td>

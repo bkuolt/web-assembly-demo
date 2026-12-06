@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('structbgl_1_1RenderSettings.html','','structbgl_1_1Ren
 </div><!--header-->
 <div class="contents">
 
-<p>Plain-data tuning knobs of the bgl <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a>.  
+<p>Plain-data tuning knobs of the bgl <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Settings_8hpp_source.html">/home/bastian/code/bgl-wasm/include/bgl/Settings.hpp</a>&gt;</code></p>
@@ -158,8 +158,28 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:ac632b47812b9a8a9376bd160a554c0a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables view-adaptive Parallax Occlusion Mapping (POM).  <br /></td></tr>
 <tr class="memitem:ae3ec262d43cd2aa724c2d05bb830587d" id="r_ae3ec262d43cd2aa724c2d05bb830587d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3ec262d43cd2aa724c2d05bb830587d">parallaxScale</a> {0.035f}</td></tr>
 <tr class="memdesc:ae3ec262d43cd2aa724c2d05bb830587d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum parallax raymarch displacement depth <span class="tt">[0.0, 0.1]</span>.  <br /></td></tr>
+<tr class="memitem:a2165685f071390a5a9278146302a051d" id="r_a2165685f071390a5a9278146302a051d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2165685f071390a5a9278146302a051d">rayTracing</a> {true}</td></tr>
+<tr class="memdesc:a2165685f071390a5a9278146302a051d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Master desktop hybrid ray tracing toggle.  <br /></td></tr>
 <tr class="memitem:a5b0313b111b9f2e777f0e25ff7547b5d" id="r_a5b0313b111b9f2e777f0e25ff7547b5d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b0313b111b9f2e777f0e25ff7547b5d">reflections</a> {true}</td></tr>
 <tr class="memdesc:a5b0313b111b9f2e777f0e25ff7547b5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables specular/diffuse HDR IBL cubemap reflections.  <br /></td></tr>
+<tr class="memitem:ab7409307d56ecd10619a5528e3e7bf53" id="r_ab7409307d56ecd10619a5528e3e7bf53"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7409307d56ecd10619a5528e3e7bf53">rtAmbientOcclusion</a> {true}</td></tr>
+<tr class="memdesc:ab7409307d56ecd10619a5528e3e7bf53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables ray-traced hemisphere ambient occlusion (RTAO).  <br /></td></tr>
+<tr class="memitem:af3708cbae257362c8d5263e2f1ba6047" id="r_af3708cbae257362c8d5263e2f1ba6047"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3708cbae257362c8d5263e2f1ba6047">rtAoRadius</a> {0.65f}</td></tr>
+<tr class="memdesc:af3708cbae257362c8d5263e2f1ba6047"><td class="mdescLeft">&#160;</td><td class="mdescRight">World-space RTAO ray distance <span class="tt">[0.05, 5.0]</span>.  <br /></td></tr>
+<tr class="memitem:a115a3d0d2a562e353f8970bd59b26282" id="r_a115a3d0d2a562e353f8970bd59b26282"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a115a3d0d2a562e353f8970bd59b26282">rtHalfRes</a> {true}</td></tr>
+<tr class="memdesc:a115a3d0d2a562e353f8970bd59b26282"><td class="mdescLeft">&#160;</td><td class="mdescRight">Traces RT effects at half resolution with bilateral upsampling.  <br /></td></tr>
+<tr class="memitem:a426567cd360e4f5144f15560c8e7512c" id="r_a426567cd360e4f5144f15560c8e7512c"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a426567cd360e4f5144f15560c8e7512c">rtPathBounces</a> {3}</td></tr>
+<tr class="memdesc:a426567cd360e4f5144f15560c8e7512c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum path tracer light bounces <span class="tt">[1, 6]</span>.  <br /></td></tr>
+<tr class="memitem:a4261a0b18caa0d437301c5159d85aed1" id="r_a4261a0b18caa0d437301c5159d85aed1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4261a0b18caa0d437301c5159d85aed1">rtPathTracing</a> {false}</td></tr>
+<tr class="memdesc:a4261a0b18caa0d437301c5159d85aed1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables progressive multi-bounce compute path-traced GI showcase.  <br /></td></tr>
+<tr class="memitem:ace3fa20838082220dfe5e7087558fecc" id="r_ace3fa20838082220dfe5e7087558fecc"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace3fa20838082220dfe5e7087558fecc">rtReflectionIntensity</a> {1.0f}</td></tr>
+<tr class="memdesc:ace3fa20838082220dfe5e7087558fecc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiplier on ray-traced specular reflections <span class="tt">[0.0, 2.0]</span>.  <br /></td></tr>
+<tr class="memitem:ada1b6eed9bb38746adf54129f7d6c5e2" id="r_ada1b6eed9bb38746adf54129f7d6c5e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada1b6eed9bb38746adf54129f7d6c5e2">rtReflections</a> {true}</td></tr>
+<tr class="memdesc:ada1b6eed9bb38746adf54129f7d6c5e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables 1-bounce GGX ray-traced specular reflections.  <br /></td></tr>
+<tr class="memitem:a7a56fa8e54ffbf0105ad1b498ce354f4" id="r_a7a56fa8e54ffbf0105ad1b498ce354f4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a56fa8e54ffbf0105ad1b498ce354f4">rtShadows</a> {true}</td></tr>
+<tr class="memdesc:a7a56fa8e54ffbf0105ad1b498ce354f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables ray-traced soft directional + punctual light shadows.  <br /></td></tr>
+<tr class="memitem:a7763c6f368f434d515282cfde99ba958" id="r_a7763c6f368f434d515282cfde99ba958"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7763c6f368f434d515282cfde99ba958">rtShadowSoftness</a> {0.025f}</td></tr>
+<tr class="memdesc:a7763c6f368f434d515282cfde99ba958"><td class="mdescLeft">&#160;</td><td class="mdescRight">Directional sun cone jitter angle for soft penumbras <span class="tt">[0.0, 0.15]</span>.  <br /></td></tr>
 <tr class="memitem:a9324e39290f14b0e5da9e3a3709f5965" id="r_a9324e39290f14b0e5da9e3a3709f5965"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9324e39290f14b0e5da9e3a3709f5965">shadows</a> {true}</td></tr>
 <tr class="memdesc:a9324e39290f14b0e5da9e3a3709f5965"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables 2048x2048 directional PCF shadow mapping.  <br /></td></tr>
 <tr class="memitem:a3cbf5debd5f616b3a0f8150c65f5fb67" id="r_a3cbf5debd5f616b3a0f8150c65f5fb67"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cbf5debd5f616b3a0f8150c65f5fb67">skybox</a> {true}</td></tr>
@@ -184,7 +204,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a6034f556e2a4d48258cde9d5246c8845"><td class="mdescLeft">&#160;</td><td class="mdescRight">Normalized horizontal wind strength affecting rain/snow/smoke.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Plain-data tuning knobs of the bgl <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a>. </p>
+<div class="textblock"><p>Plain-data tuning knobs of the bgl <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a>. </p>
 <p>Defaults match the engine's built-in defaults. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ab5bf45730108e5c1f4e999ef26e05089" name="ab5bf45730108e5c1f4e999ef26e05089"></a>
@@ -526,6 +546,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a2165685f071390a5a9278146302a051d" name="a2165685f071390a5a9278146302a051d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2165685f071390a5a9278146302a051d">&#9670;&#160;</a></span>rayTracing</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::RenderSettings::rayTracing {true}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Master desktop hybrid ray tracing toggle. </p>
+
+</div>
+</div>
 <a id="a5b0313b111b9f2e777f0e25ff7547b5d" name="a5b0313b111b9f2e777f0e25ff7547b5d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5b0313b111b9f2e777f0e25ff7547b5d">&#9670;&#160;</a></span>reflections</h2>
 
@@ -539,6 +575,150 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Enables specular/diffuse HDR IBL cubemap reflections. </p>
+
+</div>
+</div>
+<a id="ab7409307d56ecd10619a5528e3e7bf53" name="ab7409307d56ecd10619a5528e3e7bf53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7409307d56ecd10619a5528e3e7bf53">&#9670;&#160;</a></span>rtAmbientOcclusion</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::RenderSettings::rtAmbientOcclusion {true}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enables ray-traced hemisphere ambient occlusion (RTAO). </p>
+
+</div>
+</div>
+<a id="af3708cbae257362c8d5263e2f1ba6047" name="af3708cbae257362c8d5263e2f1ba6047"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3708cbae257362c8d5263e2f1ba6047">&#9670;&#160;</a></span>rtAoRadius</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl::RenderSettings::rtAoRadius {0.65f}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>World-space RTAO ray distance <span class="tt">[0.05, 5.0]</span>. </p>
+
+</div>
+</div>
+<a id="a115a3d0d2a562e353f8970bd59b26282" name="a115a3d0d2a562e353f8970bd59b26282"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a115a3d0d2a562e353f8970bd59b26282">&#9670;&#160;</a></span>rtHalfRes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::RenderSettings::rtHalfRes {true}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Traces RT effects at half resolution with bilateral upsampling. </p>
+
+</div>
+</div>
+<a id="a426567cd360e4f5144f15560c8e7512c" name="a426567cd360e4f5144f15560c8e7512c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a426567cd360e4f5144f15560c8e7512c">&#9670;&#160;</a></span>rtPathBounces</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t bgl::RenderSettings::rtPathBounces {3}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Maximum path tracer light bounces <span class="tt">[1, 6]</span>. </p>
+
+</div>
+</div>
+<a id="a4261a0b18caa0d437301c5159d85aed1" name="a4261a0b18caa0d437301c5159d85aed1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4261a0b18caa0d437301c5159d85aed1">&#9670;&#160;</a></span>rtPathTracing</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::RenderSettings::rtPathTracing {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enables progressive multi-bounce compute path-traced GI showcase. </p>
+
+</div>
+</div>
+<a id="ace3fa20838082220dfe5e7087558fecc" name="ace3fa20838082220dfe5e7087558fecc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace3fa20838082220dfe5e7087558fecc">&#9670;&#160;</a></span>rtReflectionIntensity</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl::RenderSettings::rtReflectionIntensity {1.0f}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Multiplier on ray-traced specular reflections <span class="tt">[0.0, 2.0]</span>. </p>
+
+</div>
+</div>
+<a id="ada1b6eed9bb38746adf54129f7d6c5e2" name="ada1b6eed9bb38746adf54129f7d6c5e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada1b6eed9bb38746adf54129f7d6c5e2">&#9670;&#160;</a></span>rtReflections</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::RenderSettings::rtReflections {true}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enables 1-bounce GGX ray-traced specular reflections. </p>
+
+</div>
+</div>
+<a id="a7a56fa8e54ffbf0105ad1b498ce354f4" name="a7a56fa8e54ffbf0105ad1b498ce354f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a56fa8e54ffbf0105ad1b498ce354f4">&#9670;&#160;</a></span>rtShadows</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::RenderSettings::rtShadows {true}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enables ray-traced soft directional + punctual light shadows. </p>
+
+</div>
+</div>
+<a id="a7763c6f368f434d515282cfde99ba958" name="a7763c6f368f434d515282cfde99ba958"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7763c6f368f434d515282cfde99ba958">&#9670;&#160;</a></span>rtShadowSoftness</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl::RenderSettings::rtShadowSoftness {0.025f}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Directional sun cone jitter angle for soft penumbras <span class="tt">[0.0, 0.15]</span>. </p>
 
 </div>
 </div>

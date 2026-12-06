@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -105,8 +105,8 @@ $(function(){initNavTree('dir_562abdcd8625d4bf7bad2fe6fe01354c.html','',''); });
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <h1 class="doxsection"><a class="anchor" id="bgl-engine-web-viewer--3d-runtime"></a>
 bgl-Engine Web Viewer &amp; 3D Runtime</h1>
-<p>A high-performance, zero-allocation native WebGPU 3D scene viewer and glTF 2.0 Physically Based Rendering (PBR) runtime. Designed for seamless, photorealistic execution across modern WebGPU-enabled browsers (including Google Chrome, Microsoft Edge, and Mozilla Firefox).</p>
-<p><a href="https://raw.githack.com/bkuolt/web-assembly-demo/main/web/index.html"><img src="https://img.shields.io/badge/Live_Demo-GitHack_Preview-059669?style=for-the-badge&amp;logo=webassembly" alt="Live GitHack Demo" class="inline"/></a> <a href="https://bkuolt.github.io/web-assembly-demo/docs/"><img src="https://img.shields.io/badge/API_Docs-Doxygen_Online-0284c7?style=for-the-badge&amp;logo=doxygen" alt="API Docs - Doxygen" class="inline"/></a> <a href="web/app.js"><img src="https://img.shields.io/badge/Pipeline-WebGPU_WGSL_PBR-10b981?style=for-the-badge&amp;logo=webgpu" alt="WebGPU" class="inline"/></a> <a href="web/app.js"><img src="https://img.shields.io/badge/Shading-Cook--Torrance_GGX-blue?style=for-the-badge" alt="PBR" class="inline"/></a> <a href="tests/test_web_unit.js"><img src="https://img.shields.io/badge/Unit_Tests-72_Passing-22c55e?style=for-the-badge" alt="Tests Passing" class="inline"/></a></p>
+<p>Native browser WebGPU 3D scene viewer and glTF 2.0 Physically Based Rendering (PBR) runtime paired with <span class="tt">bgl_engine.wasm</span>. Targets WebGPU-enabled desktop and mobile browsers (Chrome, Edge, Firefox Nightly, Safari).</p>
+<p><a href="https://bkuolt.github.io/web-assembly-demo/"><img src="https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat" alt="Live Demo" class="inline"/></a> <a href="https://bkuolt.github.io/web-assembly-demo/docs/"><img src="https://img.shields.io/badge/Docs-Doxygen-0284c7?style=flat" alt="API Docs" class="inline"/></a> <a href="js/renderer.js"><img src="https://img.shields.io/badge/Pipeline-WebGPU_WGSL_PBR-0d9488?style=flat" alt="WebGPU" class="inline"/></a> <a href="../tests/test_web_unit.js"><img src="https://img.shields.io/badge/Web_Unit_Tests-82_Passing-16a34a?style=flat" alt="Web Tests" class="inline"/></a></p>
 <p><img src="../assets/sponza_screenshot.png" alt="Sponza Atrium Rendered in bgl-Engine WebGPU PBR" class="inline"/></p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="table-of-contents"></a>
@@ -125,7 +125,7 @@ Table of Contents</h1>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="architectural-overview"></a>
 Architectural Overview</h1>
-<p>The web viewer client is architected as an event-driven, reactive modular runtime without third-party web frameworks, ensuring minimal overhead and fast cold-start loading times (&lt;100 ms).</p>
+<p>The web viewer client is architected as an event-driven, modular runtime without third-party web frameworks, keeping bundle overhead low and startup responsive.</p>
 <div class="fragment"><div class="line">+-----------------------------+</div>
 <div class="line">|        web/index.html       |</div>
 <div class="line">|   HUD Controls &amp; Viewport   |</div>
@@ -162,7 +162,7 @@ Module Directory</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft"><b>Logger</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglLogger</span>  </td><td class="markdownTableBodyLeft">Categorized, color-badged console logger with microsecond-precision timing.  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>Notifier</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglNotifier</span>  </td><td class="markdownTableBodyLeft">Modern floating toast notification system for user-facing status and warnings.  </td></tr>
+<td class="markdownTableBodyLeft"><b>Notifier</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglNotifier</span>  </td><td class="markdownTableBodyLeft">Floating toast notification system for user-facing errors, warnings, and status feedback.  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft"><b>State</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglState</span>  </td><td class="markdownTableBodyLeft">Central reactive telemetry store for camera, bounds, rendering backend, and diurnal sun angle.  </td></tr>
 <tr class="markdownTableRowEven">
@@ -176,9 +176,17 @@ Module Directory</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft"><b>Wasm Bridge</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWasmBridge</span>  </td><td class="markdownTableBodyLeft">WebAssembly streaming loader and native C++ engine binding interface.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><b>glTF Ingestion</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglGltf</span>  </td><td class="markdownTableBodyLeft">Binary GLB / JSON glTF parser, hierarchy tree generator, and AABB calculator.  </td></tr>
+<td class="markdownTableBodyLeft"><b>glTF Ingestion</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglGltf</span>  </td><td class="markdownTableBodyLeft">Binary GLB / JSON glTF parser, hierarchy tree generator, and AABB calculator (<span class="tt">js/gltf.js</span>).  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><b>WebGPU Engine</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuRenderer</span>  </td><td class="markdownTableBodyLeft">Native hardware-accelerated WebGPU PBR renderer with WGSL shaders and 4-byte buffer alignment.  </td></tr>
+<td class="markdownTableBodyLeft"><b>Vector &amp; Frustum Math</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuMath</span>  </td><td class="markdownTableBodyLeft">Column-major 4x4 matrix, perspective <span class="tt">[0,1]</span>, inverse, TRS, and frustum culling math (<span class="tt">js/math.js</span>).  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><b>WGSL Shader Library</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuShaders</span>  </td><td class="markdownTableBodyLeft">Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, and LOD WGSL source (<span class="tt">js/shaders.js</span>).  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><b>Scene &amp; Picking Tools</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglSceneTools</span>  </td><td class="markdownTableBodyLeft">Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay (<span class="tt">js/scene_tools.js</span>).  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><b>WebGPU Engine</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglWebGpuRenderer</span>  </td><td class="markdownTableBodyLeft">Hardware WebGPU PBR renderer, LOD slice generator, and zero-allocation render loop (<span class="tt">js/renderer.js</span>).  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><b>Studio Controls &amp; Input</b>  </td><td class="markdownTableBodyLeft"><span class="tt">BglControls</span>  </td><td class="markdownTableBodyLeft">HUD toggles, slider bindings, gamepad/keyboard navigation, and tree inspector sync (<span class="tt">js/controls.js</span>).  </td></tr>
 </table>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="physically-based-rendering-pbr-shader-pipeline"></a>
@@ -222,10 +230,10 @@ Physically Based Rendering (PBR) Shader Pipeline</h1>
 <li><span class="tt">Binding 5</span>: <span class="tt">emissiveTexture</span> (emissive surfaces with HDR contribution).</li>
 <li><span class="tt">Binding 6</span>: <span class="tt">occlusionTexture</span> (red = ambient occlusion cavity map).</li>
 </ol>
-<p><b>Hardware Mipmap Generation (<span class="tt">generateMipmaps</span>):</b> Every texture generates a full mip chain ( \(\lfloor\log_2(\max(W, H))\rfloor + 1\) levels down to \(1\times 1\)) on the GPU via a dedicated full-screen triangle render pass (<span class="tt">vs_mip</span> / <span class="tt">fs_mip</span>), eliminating distant shimmering and enabling 16× anisotropic filtering. All fragment shader texture fetches use <span class="tt">textureSampleGrad</span> with precomputed uniform screen-space UV derivatives (<span class="tt">duv1 = dpdx(uv)</span>, <span class="tt">duv2 = dpdy(uv)</span>).</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3-tactile-3d-bump-mapping-mikktspace-tangents--parallax-occlusion-mapping-pom"></a>
-3. Tactile 3D Bump Mapping, MikkTSpace Tangents &amp; Parallax Occlusion Mapping (POM)</h2>
-<p>To achieve true sculptural depth and plastic relief on flat surfaces:</p><ul>
+<p><b>Hardware Mipmap Generation (<span class="tt">generateMipmaps</span> / <span class="tt">flushPendingMipmaps</span>):</b> Every texture generates a full mip chain ( \(\lfloor\log_2(\max(W, H))\rfloor + 1\) levels down to \(1\times 1\)) on the GPU in a single batched command submission (<span class="tt">vs_mip</span> / <span class="tt">fs_mip</span> for color and material maps; <span class="tt">vs_mip</span> / <span class="tt">fs_mip_normal</span> with tangent-space vector renormalization \(\text{normalize}(\text{rgb} \cdot 2 - 1)\) for normal maps), eliminating distant shimmering and preserving specular normal length under 16× anisotropic filtering. All fragment shader texture fetches use <span class="tt">textureSampleGrad</span> with precomputed uniform screen-space UV derivatives (<span class="tt">duv1 = dpdx(uv)</span>, <span class="tt">duv2 = dpdy(uv)</span>).</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3-tangent-space-normal-perturbation--parallax-occlusion-mapping-pom"></a>
+3. Tangent-Space Normal Perturbation &amp; Parallax Occlusion Mapping (POM)</h2>
+<p>Tangent-space normal mapping and steep parallax relief:</p><ul>
 <li><b>48-Byte Interleaved Vertex Layout &amp; MikkTSpace Tangents</b>: Packs <span class="tt">position</span> (<span class="tt">vec3&lt;f32&gt;</span>), <span class="tt">normal</span> (<span class="tt">vec3&lt;f32&gt;</span>), <span class="tt">uv</span> (<span class="tt">vec2&lt;f32&gt;</span>), and <span class="tt">tangent</span> (<span class="tt">vec4&lt;f32&gt;</span>) into a cache-coherent 48-byte stride. When glTF <span class="tt">TANGENT</span> attributes are present, <span class="tt">getTBN()</span> orthogonalizes \(\vec{T}\) against \(\vec{N}\) via Gram-Schmidt and computes \(\vec{B} = \text{normalize}(\vec{N} \times \vec{T} \cdot \text{sign}(T_w))\), falling back to the analytic \(2\times 2\) screen-space cotangent frame when vertex tangents are omitted: <p class="formulaDsp">
 \[\begin{pmatrix} duv_{1,x} &amp; duv_{1,y} \\ duv_{2,x} &amp; duv_{2,y} \end{pmatrix} \begin{pmatrix} \vec{T} \\ \vec{B} \end{pmatrix} = \begin{pmatrix} \vec{dp}_1 \\ \vec{dp}_2 \end{pmatrix}\]
 </p>
@@ -272,15 +280,16 @@ Physically Based Rendering (PBR) Shader Pipeline</h1>
 5. HDR Tonemapping &amp; sRGB Display Encoding</h2>
 <ul>
 <li><b>Khronos PBR Neutral Tonemapper</b>: Uses the official Khronos Group recommendation for glTF 2.0 PBR rendering, eliminating clipped highlights and preserving high-dynamic-range color saturation.</li>
-<li><b>sRGB Transfer Curve</b>: Output colors are mapped to standard sRGB space ( \(\gamma = 2.2\)).</li>
-<li><b>AlphaMode</b>: Supports <span class="tt">OPAQUE</span> (0), <span class="tt">MASK</span> (1) with <span class="tt">alphaCutoff</span> discarding, and <span class="tt">BLEND</span> (2).</li>
+<li><b>sRGB Transfer Curve &amp; Surface Guard</b>: Output colors are mapped to standard sRGB space ( \(\gamma = 2.2\)) on <span class="tt">unorm</span> swapchains and automatically bypass manual gamma encoding when the negotiated canvas format ends with <span class="tt">-srgb</span>.</li>
+<li><b>AlphaMode &amp; Dynamic Back-to-Front Sorting</b>: Supports <span class="tt">OPAQUE</span> (0), <span class="tt">MASK</span> (1) with <span class="tt">alphaCutoff</span> discarding, and <span class="tt">BLEND</span> (2) with zero-allocation per-frame back-to-front camera-distance sorting.</li>
+<li><b>3D Wireframe AABB Diagnostic Overlay (<span class="tt">[B]</span>)</b>: Dedicated <span class="tt">line-list</span> pipeline (<span class="tt">vs_bbox</span> / <span class="tt">fs_bbox</span>) rendering warm-gold scene bounds and cyan per-primitive world AABBs transformed via Arvo's method without mutating solid mesh shading.</li>
 </ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="zero-allocation-render-loop--performance"></a>
 Zero-Allocation Render Loop &amp; Performance</h1>
 <p>To prevent garbage collection (GC) micro-stutters and guarantee steady 60 FPS / 120 FPS frame rates on high-refresh displays:</p>
 <ol type="1">
-<li><b>Preallocated Scratch Matrices &amp; Vectors</b>: <span class="tt">BglWebGpuRenderer.draw()</span> allocates 0 heap objects during rendering. Reusable typed array buffers are initialized once during setup: <div class="fragment"><div class="line">// Preallocated scratch objects (web/app.js)</div>
+<li><b>Preallocated Scratch Matrices &amp; Vectors</b>: <span class="tt">BglWebGpuRenderer.draw()</span> allocates 0 heap objects during rendering. Reusable typed array buffers are initialized once during setup: <div class="fragment"><div class="line">// Preallocated scratch objects (web/js/renderer.js)</div>
 <div class="line">_scratchEye: new Float32Array(3),</div>
 <div class="line">_scratchLightDir: new Float32Array(3),</div>
 <div class="line">_scratchProj: null,</div>
@@ -310,7 +319,7 @@ Memory Lifecycle &amp; VRAM Safety</h1>
 <div class="line">this.textureCache.clear();</div>
 <div class="line">this.primitives = [];</div>
 </div><!-- fragment --></li>
-<li><b>Texture Cache Deduplication</b>: glTF textures sharing source images are uploaded to the GPU only once and cached in <span class="tt">this.textureCache</span>, drastically reducing VRAM consumption and upload times.</li>
+<li><b>Texture Cache Deduplication &amp; Generation Guards</b>: glTF textures sharing source images are uploaded to the GPU only once and cached in <span class="tt">this.textureCache</span>, while async bitmap decode/error callbacks check <span class="tt">this._loadGeneration</span> so stale loads never evict newer scene entries. <span class="tt">clearResources()</span> also safely calls <span class="tt">context.unconfigure()</span> on teardown.</li>
 </ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="gltf-20--glb-streaming--ingestion"></a>
@@ -344,13 +353,8 @@ Offline Model Cache &amp; Network Streaming</h1>
 <li>Models fetched over the network are automatically cached in the browser's persistent <span class="tt">CacheStorage</span> (<span class="tt">bgl-gltf-models-v1</span>).</li>
 <li>Subsequent requests for the same URL execute with zero network delay (Cache HIT).</li>
 <li>An in-memory <span class="tt">Map</span> provides automatic fallback in environments where <span class="tt">window.caches</span> is restricted (e.g. data URLs or privacy modes).</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="bglnetwork-streaming-fetch"></a>
-<span class="tt">BglNetwork</span> (Streaming Fetch)</h2>
-<ul>
-<li>Employs <span class="tt">ReadableStream</span> reader to read incoming binary chunks incrementally.</li>
-<li>Calculates instantaneous network throughput ( \(\text{MB/s}\)) and percentage completion.</li>
-<li>Dispatches real-time progress callbacks to <span class="tt">BglLoadingScreen</span> for smooth progress bar updates.</li>
+<li><b>Strict Content Security Policy &amp; Delegated DOM Events (<span class="tt">web/index.html</span>, <span class="tt">web/app.js</span>)</b>: Enforces <span class="tt">script-src-attr 'none'</span>, <span class="tt">object-src 'none'</span>, <span class="tt">base-uri 'none'</span>, <span class="tt">form-action 'none'</span>, <span class="tt">no-referrer</span> policy, and explicit <span class="tt">data-action</span> / <span class="tt">data-change</span> / <span class="tt">data-input</span> allowlist dispatch without inline script handlers or HTML injection.</li>
+<li><b><span class="tt">BglNetwork</span> (Streaming Fetch &amp; URL Policy)</b>: Uses <span class="tt">BglNetwork.validateAssetUrl</span> to enforce HTTPS/loopback origins, block embedded credentials or <span class="tt">file:</span>/<span class="tt">javascript:</span>/<span class="tt">data:image/svg+xml</span> payloads, bound downloads at <span class="tt">128 MiB</span> with <span class="tt">60s</span> <span class="tt">AbortController</span> timeouts, and stream chunks via <span class="tt">ReadableStream</span> with instantaneous throughput metrics ( \(\text{MB/s}\)).</li>
 </ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="input--multi-touch-gesture-controls"></a>
@@ -394,13 +398,16 @@ Cross-Browser &amp; Hardware Compatibility</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft"><b>Apple Safari (macOS / iOS)</b>  </td><td class="markdownTableBodyCenter">WebGPU (WebGPU API)  </td><td class="markdownTableBodyCenter">Cook-Torrance PBR (WGSL)  </td><td class="markdownTableBodyLeft">Touch gestures, responsive viewport  </td></tr>
 </table>
+<blockquote class="doxtable">
+<p><b>Note:</b> The browser runtime uses the full native WebGPU Cook-Torrance PBR, Weather, Mipmap, POM, and Multi-Level LOD pipeline paired with <span class="tt">bgl_engine.wasm</span>. The desktop Compute-Shader 2-Level BVH Ray Tracing &amp; Path Tracing suite is gated to <span class="tt">BGL_PLATFORM_NATIVE</span> (<span class="tt">wgpu-native</span>) because it leverages native storage/bindless adapter extensions (<span class="tt">128</span>-slot <span class="tt">binding_array</span>), while WebAssembly builds keep standard raster shadows, GTAO, and IBL. </p>
+</blockquote>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="automated-verification--test-suites"></a>
 Automated Verification &amp; Test Suites</h1>
 <p>The web runtime is verified by three complementary automated test suites:</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1-web-runtime-unit-tests-teststest_web_unitjs"></a>
 1. Web Runtime Unit Tests (<span class="tt">tests/test_web_unit.js</span>)</h2>
-<p>Dedicated, high-speed unit test suite executing <b>72 isolated unit tests</b> covering all algorithmic, mathematical, and parser components: </p><div class="fragment"><div class="line">node tests/test_web_unit.js</div>
+<p>Dedicated, high-speed unit test suite executing <b>82 isolated unit tests</b> covering all algorithmic, mathematical, security, and parser components: </p><div class="fragment"><div class="line">node tests/test_web_unit.js</div>
 </div><!-- fragment --><ul>
 <li><b>Matrix Math</b>: 4x4 identity, multiplication associativity, perspective projection \([0, 1]\) depth mapping, lookAt view matrices, inverse-transpose normal matrices, and degenerate matrix fallbacks.</li>
 <li><b>glTF 2.0 / GLB Parsing</b>: Magic header (<span class="tt">0x46546C67</span>), truncated buffer security, chunk length bounds checking, AABB extents and telemetry calculation.</li>
@@ -413,7 +420,7 @@ Automated Verification &amp; Test Suites</h1>
 2. WebGPU Pipeline Test (<span class="tt">tests/test_webgpu_path.js</span>)</h2>
 <p>Simulates standard W3C WebGPU device, command encoder, and WGSL pipelines: </p><div class="fragment"><div class="line">node tests/test_webgpu_path.js</div>
 </div><!-- fragment --><ul>
-<li>Tests: Ingestion of <span class="tt">ToyCar.glb</span> and <span class="tt">Sponza.glb</span>, Cook-Torrance GGX functions, 7-slot PBR bind groups, 4-byte index buffer alignment, 512-byte UBO layout, zero-allocation render loop, and GPU buffer destruction.</li>
+<li>Tests: Ingestion of <span class="tt">ToyCar.glb</span>, <span class="tt">Sponza.glb</span>, <span class="tt">RobotExpressive.glb</span>, and <span class="tt">Soldier.glb</span>, Cook-Torrance GGX functions, 7-slot PBR bind groups, normal-map mip renormalization (<span class="tt">mipmapNormalPipeline</span>), camera-dependent per-frame back-to-front <span class="tt">BLEND</span> draw ordering, <span class="tt">line-list</span> 3D AABB wireframe overlay (<span class="tt">bboxPipeline</span>), 4-byte index buffer alignment, 512-byte UBO layout, zero-allocation render loop, <span class="tt">bgl_engine.wasm</span> ABI checks, and GPU buffer/context teardown.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md3-multi-browser-end-to-end-test-teststest_browsers_e2epy"></a>
 3. Multi-Browser End-to-End Test (<span class="tt">tests/test_browsers_e2e.py</span>)</h2>

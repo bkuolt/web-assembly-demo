@@ -1,0 +1,7 @@
+<map id="bgl::ui::ButtonDesc" name="bgl::ui::ButtonDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,312,139,429"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="34,144,110,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,214,75,295,70,294,71,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="8,5,136,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="73,107,75,144,70,144,72,112"/>
+</map>

@@ -4,5 +4,5 @@ var DrawHelpers_8hpp =
     [ "bgl::gpu::PreparedDrawBindings", "structbgl_1_1gpu_1_1PreparedDrawBindings.html", "structbgl_1_1gpu_1_1PreparedDrawBindings" ],
     [ "bgl::gpu::VertexAndInstanceLayoutStorage", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage" ],
     [ "bgl::gpu::FillVertexAndInstanceLayouts", "namespacebgl_1_1gpu.html#a0b1cbc75f2b5daf9115b6c234fc2aa00", null ],
-    [ "bgl::gpu::PopulatePerDrawMorphAndSkin", "namespacebgl_1_1gpu.html#a2391d369b49529e9aae13e0e3d4df9c4", null ]
+    [ "bgl::gpu::PopulatePerDrawMorphAndSkin", "namespacebgl_1_1gpu.html#a1423cc256a9ee15a8e7206fce9ec32a8", null ]
 ];

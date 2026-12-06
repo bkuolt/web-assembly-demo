@@ -1,0 +1,5 @@
+<map id="bgl::ui::ScrollData" name="bgl::ui::ScrollData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,285,137,446"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1ui_1_1UiRect.html" title="Screen&#45;space axis&#45;aligned rectangle in logical pixels." alt="" coords="20,5,122,167"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,164,74,268,69,267,70,169"/>
+</map>

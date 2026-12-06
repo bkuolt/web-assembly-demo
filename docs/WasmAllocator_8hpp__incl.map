@@ -1,0 +1,9 @@
+<map id="src/wasm/WasmAllocator.hpp" name="src/wasm/WasmAllocator.hpp">
+<area shape="rect" id="Node000001" title="Freestanding 16&#45;byte aligned free&#45;list heap allocator over imported WebAssembly linear memory." alt="" coords="26,5,238,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,75,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,33,70,73,66,69,113,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="99,81,165,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="134,32,134,66,130,64,130,36"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="188,81,246,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="148,31,193,70,188,71,146,36"/>
+</map>

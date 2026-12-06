@@ -1,0 +1,7 @@
+<map id="bgl::rhi::cmd::DrawIndirect" name="bgl::rhi::cmd::DrawIndirect">
+<area shape="rect" id="Node000001" title="Indirect non&#45;indexed draw command reading DrawIndirectArgs from a GPU buffer." alt="" coords="5,849,188,921"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="16,419,178,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,773,99,833,94,832,95,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="16,5,178,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="97,358,99,419,94,419,96,364"/>
+</map>

@@ -1,11 +1,20 @@
 <map id="src/wasm/wasm_bridge.cpp" name="src/wasm/wasm_bridge.cpp">
-<area shape="rect" id="Node000001" title="Standalone C++23 WebAssembly engine bridge compiled via Emscripten to web/dist/bgl_engine...." alt="" coords="64,5,266,33"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,61,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="143,36,71,75,68,71,140,31"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="85,81,154,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="159,32,138,69,134,66,155,35"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="179,81,244,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="175,31,198,68,193,68,172,36"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="268,81,326,109"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="189,31,263,73,258,74,188,36"/>
+<area shape="rect" id="Node000001" title="Standalone C++23 WebAssembly engine bridge compiled via Emscripten to web/dist/bgl_engine...." alt="" coords="201,5,403,33"/>
+<area shape="rect" id="Node000002" href="$WasmAllocator_8hpp.html" title="Freestanding 16&#45;byte aligned free&#45;list heap allocator over imported WebAssembly linear memory." alt="" coords="75,157,265,184"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="303,31,298,70,290,91,279,110,253,134,223,152,221,147,250,130,275,107,285,89,292,69,300,35"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="267,232,337,260"/>
+<area shape="poly" id="edge10_Node000001_Node000003" title=" " alt="" coords="304,32,305,217,299,216,300,35"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,232,71,260"/>
+<area shape="poly" id="edge11_Node000001_Node000004" title=" " alt="" coords="199,34,107,53,70,67,47,83,30,114,25,150,27,186,33,217,27,217,22,187,20,150,25,113,43,79,67,62,106,48,203,30"/>
+<area shape="rect" id="Node000006" href="$WasmGltfScanner_8hpp.html" title="Freestanding, zero&#45;libc glTF 2.0 / GLB v2 header validator and top&#45;level JSON array counter." alt="" coords="57,81,264,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="275,35,201,76,198,71,279,32"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="390,81,446,109"/>
+<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="323,31,387,72,382,73,322,36"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="194,182,268,224,263,225,193,187"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="148,187,76,227,73,222,145,183"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="141,232,199,260"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="172,183,172,218,168,215,168,187"/>
+<area shape="poly" id="edge6_Node000006_Node000002" title=" " alt="" coords="164,107,169,142,164,141,161,112"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="204,107,244,126,263,139,279,155,295,185,302,219,297,216,290,187,275,158,259,143,241,130,204,112"/>
+<area shape="poly" id="edge8_Node000006_Node000004" title=" " alt="" coords="126,111,95,131,65,158,51,187,43,218,38,216,46,185,61,155,92,126,130,107"/>
 </map>

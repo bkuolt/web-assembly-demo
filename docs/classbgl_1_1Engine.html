@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('classbgl_1_1Engine.html','','classbgl_1_1Engine-member
 </div><!--header-->
 <div class="contents">
 
-<p>Owns the window, WebGPU device, renderer, camera, and active scene.  
+<p>Owns the window, RHI device, renderer, camera, and active scene.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Engine_8hpp_source.html">/home/bastian/code/bgl-wasm/include/bgl/Engine.hpp</a>&gt;</code></p>
@@ -121,16 +121,18 @@ Classes</h2></td></tr>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a35cc0fb2eb75a7bb0d4a23d94b78a70a" id="r_a35cc0fb2eb75a7bb0d4a23d94b78a70a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35cc0fb2eb75a7bb0d4a23d94b78a70a">Engine</a> (const Engine &amp;)=delete</td></tr>
 <tr class="memitem:abc35d77911d1c9637a390bad3266280e" id="r_abc35d77911d1c9637a390bad3266280e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc35d77911d1c9637a390bad3266280e">~Engine</a> ()</td></tr>
-<tr class="memitem:a27639656f5f4d92cd2af5fb48b387c4b" id="r_a27639656f5f4d92cd2af5fb48b387c4b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27639656f5f4d92cd2af5fb48b387c4b">BeginGui</a> ()</td></tr>
-<tr class="memdesc:a27639656f5f4d92cd2af5fb48b387c4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens the per-frame immediate-mode GUI bracket (called automatically around <span class="tt"><a class="el" href="classbgl_1_1App.html#ac9395ae217518c67dadcc70d8bd49139" title="Called once per frame inside the GUI bracket (BeginGui() / EndGui()).">App::OnGui()</a></span>).  <br /></td></tr>
 <tr class="memitem:ab6d75d571ef19b46f8de57c8f32079b5" id="r_ab6d75d571ef19b46f8de57c8f32079b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1Entity.html">Entity</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6d75d571ef19b46f8de57c8f32079b5">CreateEntity</a> (std::string_view name)</td></tr>
 <tr class="memdesc:ab6d75d571ef19b46f8de57c8f32079b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an empty entity in the active scene (creates an empty scene automatically if none is loaded).  <br /></td></tr>
-<tr class="memitem:ae67acb9dea386feecbfe9507e7117c05" id="r_ae67acb9dea386feecbfe9507e7117c05"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae67acb9dea386feecbfe9507e7117c05">EndGui</a> ()</td></tr>
-<tr class="memdesc:ae67acb9dea386feecbfe9507e7117c05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the per-frame immediate-mode GUI bracket (called automatically around <span class="tt"><a class="el" href="classbgl_1_1App.html#ac9395ae217518c67dadcc70d8bd49139" title="Called once per frame inside the GUI bracket (BeginGui() / EndGui()).">App::OnGui()</a></span>).  <br /></td></tr>
+<tr class="memitem:a4f12d62d725b189044ef6d714a49e3a7" id="r_a4f12d62d725b189044ef6d714a49e3a7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f12d62d725b189044ef6d714a49e3a7">DrawBillboard</a> (const <a class="el" href="namespacebgl.html#a518f1abfafd4c930f3a5789374e34052">Billboard</a> &amp;billboard)</td></tr>
+<tr class="memdesc:a4f12d62d725b189044ef6d714a49e3a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 3D camera-facing <span class="tt"><a class="el" href="namespacebgl.html#a518f1abfafd4c930f3a5789374e34052" title="3D world-space camera-facing quad rendered in the HDR transparent pass.">Billboard</a></span> (or <span class="tt"><a class="el" href="namespacebgl.html#a87478c90450239810b20a3c1ea15fb43" title="3D billboard paired with a SpriteAnimator controller.">AnimatedBillboard</a></span>) for rendering in the HDR transparent pass.  <br /></td></tr>
+<tr class="memitem:a4fdc09202321f759ee63be81a2506eb5" id="r_a4fdc09202321f759ee63be81a2506eb5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fdc09202321f759ee63be81a2506eb5">DrawSprite</a> (const <a class="el" href="namespacebgl.html#a601315429a3d32ca744b66409998b05a">Sprite</a> &amp;sprite)</td></tr>
+<tr class="memdesc:a4fdc09202321f759ee63be81a2506eb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 2D screen-space <span class="tt"><a class="el" href="namespacebgl.html#a601315429a3d32ca744b66409998b05a" title="2D screen-space quad sprite rendered in the swapchain 2D pass.">Sprite</a></span> (or <span class="tt"><a class="el" href="namespacebgl.html#afbf89b3211e48b3c2fcc03fbb48dbde7" title="2D sprite paired with a SpriteAnimator controller.">AnimatedSprite</a></span>) for rendering in the current frame.  <br /></td></tr>
 <tr class="memitem:a0fb2e6aba6935de89113f8b07de5025f" id="r_a0fb2e6aba6935de89113f8b07de5025f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1Entity.html">Entity</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0fb2e6aba6935de89113f8b07de5025f">FindEntity</a> (std::string_view name)</td></tr>
 <tr class="memdesc:a0fb2e6aba6935de89113f8b07de5025f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the first entity matching <span class="tt">name</span> in the active scene.  <br /></td></tr>
 <tr class="memitem:ac8a106f4de4655e36acfdeab15db81e3" id="r_ac8a106f4de4655e36acfdeab15db81e3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8a106f4de4655e36acfdeab15db81e3">FrameAll</a> () noexcept</td></tr>
 <tr class="memdesc:ac8a106f4de4655e36acfdeab15db81e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the camera target and distance so the whole active scene fits comfortably in view.  <br /></td></tr>
+<tr class="memitem:ae3e2e61a0a24b463ea39c06a0c62176d" id="r_ae3e2e61a0a24b463ea39c06a0c62176d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">BackendType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3e2e61a0a24b463ea39c06a0c62176d">GetBackend</a> () const noexcept</td></tr>
+<tr class="memdesc:ae3e2e61a0a24b463ea39c06a0c62176d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the active RHI backend selected at runtime.  <br /></td></tr>
 <tr class="memitem:a784b40770996828bb068f7835820b726" id="r_a784b40770996828bb068f7835820b726"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="namespacebgl.html#a350223c180734ade06e88ded18df18d8">Camera</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a784b40770996828bb068f7835820b726">GetCamera</a> () const noexcept</td></tr>
 <tr class="memdesc:a784b40770996828bb068f7835820b726"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns read-only access to the interactive orbit/fly camera.  <br /></td></tr>
 <tr class="memitem:a0f7f46ded88c373d8e58c62f1e66f9b6" id="r_a0f7f46ded88c373d8e58c62f1e66f9b6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl.html#a350223c180734ade06e88ded18df18d8">Camera</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f7f46ded88c373d8e58c62f1e66f9b6">GetCamera</a> () noexcept</td></tr>
@@ -139,10 +141,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9d3dd09b5d7f415c797e8976017f1a90"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the current drawable viewport height in pixels.  <br /></td></tr>
 <tr class="memitem:a2c0721098a2ded910ceabed2d7760a5d" id="r_a2c0721098a2ded910ceabed2d7760a5d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c0721098a2ded910ceabed2d7760a5d">IsRunning</a> () const noexcept</td></tr>
 <tr class="memdesc:a2c0721098a2ded910ceabed2d7760a5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks whether the engine loop is still active.  <br /></td></tr>
-<tr class="memitem:a813fc34ac5696ab9771ed8295654c013" id="r_a813fc34ac5696ab9771ed8295654c013"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a813fc34ac5696ab9771ed8295654c013">LoadModel</a> (std::span&lt; const uint8_t &gt; data, std::string_view name=&quot;memory.glb&quot;)</td></tr>
-<tr class="memdesc:a813fc34ac5696ab9771ed8295654c013"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a glTF 2.0/2.1 or GLB asset from an in-memory byte buffer and makes it the active scene.  <br /></td></tr>
+<tr class="memitem:abf9ab0b984dd69274a0f1243343dd43c" id="r_abf9ab0b984dd69274a0f1243343dd43c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf9ab0b984dd69274a0f1243343dd43c">LoadModel</a> (std::span&lt; const uint8_t &gt; data, std::string_view name=&quot;memory://memory.glb&quot;)</td></tr>
+<tr class="memdesc:abf9ab0b984dd69274a0f1243343dd43c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a glTF 2.0/2.1 or GLB asset from an in-memory byte buffer and makes it the active scene.  <br /></td></tr>
 <tr class="memitem:ae6bcbdc443b2eb008ee66e341b2730b3" id="r_ae6bcbdc443b2eb008ee66e341b2730b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6bcbdc443b2eb008ee66e341b2730b3">LoadModel</a> (std::string_view pathOrUrl)</td></tr>
 <tr class="memdesc:ae6bcbdc443b2eb008ee66e341b2730b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a glTF 2.0/2.1 or GLB asset from a file path, <span class="tt"><a href="file://">file://</a></span> URI, or <span class="tt">http(s)://</span> URL.  <br /></td></tr>
+<tr class="memitem:a43158bc4de36fb9a8831bb15f96af091" id="r_a43158bc4de36fb9a8831bb15f96af091"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; std::shared_ptr&lt; <a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">SpriteTexture</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43158bc4de36fb9a8831bb15f96af091">LoadSpriteTexture</a> (std::span&lt; const uint8_t &gt; data, std::string_view formatHint={}, bool nearestFilter=false)</td></tr>
+<tr class="memdesc:a43158bc4de36fb9a8831bb15f96af091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes raw PNG, JPEG, WebP, or KTX2 image bytes into a <span class="tt"><a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e" title="CPU RGBA texture handle uploaded lazily to the RHI GPU backend.">SpriteTexture</a></span>.  <br /></td></tr>
+<tr class="memitem:a1bdbe8410d78047e7e5f603369dc22eb" id="r_a1bdbe8410d78047e7e5f603369dc22eb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; std::shared_ptr&lt; <a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">SpriteTexture</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bdbe8410d78047e7e5f603369dc22eb">LoadSpriteTexture</a> (std::string_view pathOrUrl, bool nearestFilter=false)</td></tr>
+<tr class="memdesc:a1bdbe8410d78047e7e5f603369dc22eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a 2D texture (PNG, JPEG, WebP, or KTX2) from path/URL into a <span class="tt"><a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e" title="CPU RGBA texture handle uploaded lazily to the RHI GPU backend.">SpriteTexture</a></span>.  <br /></td></tr>
 <tr class="memitem:a54247918949083114b7680fe417370d6" id="r_a54247918949083114b7680fe417370d6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a35cc0fb2eb75a7bb0d4a23d94b78a70a">Engine</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54247918949083114b7680fe417370d6">operator=</a> (const <a class="el" href="#a35cc0fb2eb75a7bb0d4a23d94b78a70a">Engine</a> &amp;)=delete</td></tr>
 <tr class="memitem:a937f98be2c3a56bd7d3845536ab91825" id="r_a937f98be2c3a56bd7d3845536ab91825"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a937f98be2c3a56bd7d3845536ab91825">PollEvents</a> ()</td></tr>
 <tr class="memdesc:a937f98be2c3a56bd7d3845536ab91825"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pumps pending window, keyboard, mouse, and file-drop events for the current frame.  <br /></td></tr>
@@ -166,7 +172,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a567c10a126bf2188b5f4b10915bf28f2" id="r_a567c10a126bf2188b5f4b10915bf28f2"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; std::unique_ptr&lt; <a class="el" href="#a35cc0fb2eb75a7bb0d4a23d94b78a70a">Engine</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a567c10a126bf2188b5f4b10915bf28f2">Create</a> (const <a class="el" href="structbgl_1_1EngineConfig.html">EngineConfig</a> &amp;config={})</td></tr>
-<tr class="memdesc:a567c10a126bf2188b5f4b10915bf28f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the native/WASM window, initializes WebGPU, and configures pipelines.  <br /></td></tr>
+<tr class="memdesc:a567c10a126bf2188b5f4b10915bf28f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the native/WASM window, initializes the RHI backend, and configures pipelines.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -178,8 +184,8 @@ Private Attributes</h2></td></tr>
 <tr class="memdesc:a446079e431dcfbf13423627877d225e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal Pimpl state inheriting <span class="tt"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html" title="Window + GPU + scene + render-sequence runtime shared by the viewer and the public bgl::Engine.">engine::EngineCore</a></span>.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Owns the window, WebGPU device, renderer, camera, and active scene. </p>
-<p>Instantiate with <span class="tt"><a class="el" href="#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes WebGPU, and configures pipelines.">Engine::Create()</a></span>. </p>
+<div class="textblock"><p>Owns the window, RHI device, renderer, camera, and active scene. </p>
+<p>Instantiate with <span class="tt"><a class="el" href="#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes the RHI backend, and configures pipelines.">Engine::Create()</a></span>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="abc35d77911d1c9637a390bad3266280e" name="abc35d77911d1c9637a390bad3266280e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abc35d77911d1c9637a390bad3266280e">&#9670;&#160;</a></span>~Engine()</h2>
@@ -249,25 +255,6 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a27639656f5f4d92cd2af5fb48b387c4b" name="a27639656f5f4d92cd2af5fb48b387c4b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a27639656f5f4d92cd2af5fb48b387c4b">&#9670;&#160;</a></span>BeginGui()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::Engine::BeginGui </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Opens the per-frame immediate-mode GUI bracket (called automatically around <span class="tt"><a class="el" href="classbgl_1_1App.html#ac9395ae217518c67dadcc70d8bd49139" title="Called once per frame inside the GUI bracket (BeginGui() / EndGui()).">App::OnGui()</a></span>). </p>
-
-</div>
-</div>
 <a id="a567c10a126bf2188b5f4b10915bf28f2" name="a567c10a126bf2188b5f4b10915bf28f2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a567c10a126bf2188b5f4b10915bf28f2">&#9670;&#160;</a></span>Create()</h2>
 
@@ -291,7 +278,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Creates the native/WASM window, initializes WebGPU, and configures pipelines. </p>
+<p>Creates the native/WASM window, initializes the RHI backend, and configures pipelines. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">config</td><td>Window dimensions, title, and initial render settings. </td></tr>
@@ -328,22 +315,53 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ae67acb9dea386feecbfe9507e7117c05" name="ae67acb9dea386feecbfe9507e7117c05"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae67acb9dea386feecbfe9507e7117c05">&#9670;&#160;</a></span>EndGui()</h2>
+<a id="a4f12d62d725b189044ef6d714a49e3a7" name="a4f12d62d725b189044ef6d714a49e3a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f12d62d725b189044ef6d714a49e3a7">&#9670;&#160;</a></span>DrawBillboard()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void bgl::Engine::EndGui </td>
+          <td class="memname">void bgl::Engine::DrawBillboard </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="namespacebgl.html#a518f1abfafd4c930f3a5789374e34052">Billboard</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>billboard</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Closes the per-frame immediate-mode GUI bracket (called automatically around <span class="tt"><a class="el" href="classbgl_1_1App.html#ac9395ae217518c67dadcc70d8bd49139" title="Called once per frame inside the GUI bracket (BeginGui() / EndGui()).">App::OnGui()</a></span>). </p>
+<p>Enqueues a 3D camera-facing <span class="tt"><a class="el" href="namespacebgl.html#a518f1abfafd4c930f3a5789374e34052" title="3D world-space camera-facing quad rendered in the HDR transparent pass.">Billboard</a></span> (or <span class="tt"><a class="el" href="namespacebgl.html#a87478c90450239810b20a3c1ea15fb43" title="3D billboard paired with a SpriteAnimator controller.">AnimatedBillboard</a></span>) for rendering in the HDR transparent pass. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">billboard</td><td><a class="el" href="namespacebgl.html#a518f1abfafd4c930f3a5789374e34052" title="3D world-space camera-facing quad rendered in the HDR transparent pass.">Billboard</a> descriptor copied into the frame batch. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a4fdc09202321f759ee63be81a2506eb5" name="a4fdc09202321f759ee63be81a2506eb5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fdc09202321f759ee63be81a2506eb5">&#9670;&#160;</a></span>DrawSprite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::Engine::DrawSprite </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="namespacebgl.html#a601315429a3d32ca744b66409998b05a">Sprite</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>sprite</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enqueues a 2D screen-space <span class="tt"><a class="el" href="namespacebgl.html#a601315429a3d32ca744b66409998b05a" title="2D screen-space quad sprite rendered in the swapchain 2D pass.">Sprite</a></span> (or <span class="tt"><a class="el" href="namespacebgl.html#afbf89b3211e48b3c2fcc03fbb48dbde7" title="2D sprite paired with a SpriteAnimator controller.">AnimatedSprite</a></span>) for rendering in the current frame. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sprite</td><td><a class="el" href="namespacebgl.html#a601315429a3d32ca744b66409998b05a" title="2D screen-space quad sprite rendered in the swapchain 2D pass.">Sprite</a> descriptor copied into the frame batch. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -405,6 +423,34 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Moves the camera target and distance so the whole active scene fits comfortably in view. </p>
+
+</div>
+</div>
+<a id="ae3e2e61a0a24b463ea39c06a0c62176d" name="ae3e2e61a0a24b463ea39c06a0c62176d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3e2e61a0a24b463ea39c06a0c62176d">&#9670;&#160;</a></span>GetBackend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">BackendType</a> bgl::Engine::GetBackend </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the active RHI backend selected at runtime. </p>
+<dl class="section return"><dt>Returns</dt><dd>Active <span class="tt"><a class="el" href="namespacebgl.html#a4602c788adb87b9c596eb40c0e823df3" title="Runtime graphics backend selector (Auto, Vulkan, WebGpu).">BackendType</a></span> (<span class="tt">BackendType::Vulkan</span> or <span class="tt">BackendType::WebGpu</span>). </dd></dl>
 
 </div>
 </div>
@@ -520,8 +566,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a813fc34ac5696ab9771ed8295654c013" name="a813fc34ac5696ab9771ed8295654c013"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a813fc34ac5696ab9771ed8295654c013">&#9670;&#160;</a></span>LoadModel() <span class="overload">[1/2]</span></h2>
+<a id="abf9ab0b984dd69274a0f1243343dd43c" name="abf9ab0b984dd69274a0f1243343dd43c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf9ab0b984dd69274a0f1243343dd43c">&#9670;&#160;</a></span>LoadModel() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -537,7 +583,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;memory.glb&quot;</span>&#160;)</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;memory://memory.glb&quot;</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -590,6 +636,90 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Empty <a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260" title="Error-as-value result type returned by fallible public engine operations (std::expected&lt;T,...">Result</a> on success, or an error description string on failure. </dd></dl>
+
+</div>
+</div>
+<a id="a43158bc4de36fb9a8831bb15f96af091" name="a43158bc4de36fb9a8831bb15f96af091"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43158bc4de36fb9a8831bb15f96af091">&#9670;&#160;</a></span>LoadSpriteTexture() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; std::shared_ptr&lt; <a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">SpriteTexture</a> &gt; &gt; bgl::Engine::LoadSpriteTexture </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const uint8_t &gt;</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>formatHint</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>nearestFilter</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Decodes raw PNG, JPEG, WebP, or KTX2 image bytes into a <span class="tt"><a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e" title="CPU RGBA texture handle uploaded lazily to the RHI GPU backend.">SpriteTexture</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>Contiguous view of raw encoded image bytes. </td></tr>
+    <tr><td class="paramname">formatHint</td><td>Optional filename, extension, or MIME type hint for format sniffing. </td></tr>
+    <tr><td class="paramname">nearestFilter</td><td>Uses crisp nearest-neighbor pixel filtering instead of bilinear filtering when true. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Shared texture handle on success, or a human-readable error string. </dd></dl>
+
+</div>
+</div>
+<a id="a1bdbe8410d78047e7e5f603369dc22eb" name="a1bdbe8410d78047e7e5f603369dc22eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1bdbe8410d78047e7e5f603369dc22eb">&#9670;&#160;</a></span>LoadSpriteTexture() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a>&lt; std::shared_ptr&lt; <a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">SpriteTexture</a> &gt; &gt; bgl::Engine::LoadSpriteTexture </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>pathOrUrl</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>nearestFilter</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Loads a 2D texture (PNG, JPEG, WebP, or KTX2) from path/URL into a <span class="tt"><a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e" title="CPU RGBA texture handle uploaded lazily to the RHI GPU backend.">SpriteTexture</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pathOrUrl</td><td>Filesystem path, <span class="tt"><a href="file://">file://</a></span>, <span class="tt">data:</span>, or HTTP/HTTPS resource URI. </td></tr>
+    <tr><td class="paramname">nearestFilter</td><td>Uses crisp nearest-neighbor pixel filtering instead of bilinear filtering when true. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Shared texture handle on success, or a human-readable error string. </dd></dl>
 
 </div>
 </div>

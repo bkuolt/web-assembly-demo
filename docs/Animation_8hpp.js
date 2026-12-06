@@ -4,6 +4,7 @@ var Animation_8hpp =
     [ "bgl::scene::AnimationChannel", "structbgl_1_1scene_1_1AnimationChannel.html", "structbgl_1_1scene_1_1AnimationChannel" ],
     [ "bgl::scene::AnimationSampler", "structbgl_1_1scene_1_1AnimationSampler.html", "structbgl_1_1scene_1_1AnimationSampler" ],
     [ "bgl::scene::MorphTarget", "structbgl_1_1scene_1_1MorphTarget.html", "structbgl_1_1scene_1_1MorphTarget" ],
+    [ "bgl::scene::Skin::NodeGpuBinding", "structbgl_1_1scene_1_1Skin_1_1NodeGpuBinding.html", "structbgl_1_1scene_1_1Skin_1_1NodeGpuBinding" ],
     [ "bgl::scene::Skin", "structbgl_1_1scene_1_1Skin.html", "structbgl_1_1scene_1_1Skin" ],
     [ "bgl::scene::AnimationInterpolation", "namespacebgl_1_1scene.html#ad679fbe8aa4dd201e5b0fa1864f9882f", [
       [ "bgl::scene::AnimationInterpolation::Linear", "namespacebgl_1_1scene.html#ad679fbe8aa4dd201e5b0fa1864f9882fa32a843da6ea40ab3b17a3421ccdf671b", null ],

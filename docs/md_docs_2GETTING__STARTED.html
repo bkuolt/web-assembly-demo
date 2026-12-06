@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -117,21 +117,26 @@ $(function(){initNavTree('md_docs_2GETTING__STARTED.html','',''); });
 <p>From the repository root:</p>
 <div class="fragment"><div class="line">./build/Release/sample_01_hello_engine</div>
 <div class="line">./build/Release/sample_02_entities_and_lights</div>
-</div><!-- fragment --><p>Run the full reference viewer:</p>
+<div class="line">./build/Release/sample_03_sprites_and_billboards</div>
+</div><!-- fragment --><p>Run the full reference viewer (defaults to <span class="tt">--backend auto</span>, preferring native Vulkan 1.3 with automatic fallback to WebGPU):</p>
 <div class="fragment"><div class="line">./build/Release/bgl_viewer</div>
+<div class="line">./build/Release/bgl_viewer --backend vulkan</div>
+<div class="line">./build/Release/bgl_viewer --backend webgpu</div>
+<div class="line">BGL_BACKEND=vulkan ./build/Release/bgl_viewer</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md3-use-bgl-engine-in-your-own-project"></a>
 3. Use bgl Engine in Your Own Project</h1>
 <p>Add the repository as a subdirectory (with Conan dependencies and <span class="tt">third_party/wgpu-native</span> configured):</p>
 <div class="fragment"><div class="line">add_subdirectory(bgl-engine)</div>
 <div class="line">target_link_libraries(my_app PRIVATE bgl::engine)</div>
-</div><!-- fragment --><p>In <span class="tt">main.cpp</span>, include <span class="tt">&lt;<a class="el" href="bgl_8hpp.html" title="Umbrella header of the bgl Engine public API.">bgl/bgl.hpp</a>&gt;</span>, subclass <span class="tt"><a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">bgl::App</a></span>, and finish with <span class="tt"><a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a></span>.</p>
+</div><!-- fragment --><p>In <span class="tt">main.cpp</span>, include <span class="tt">&lt;<a class="el" href="bgl_8hpp.html" title="Umbrella header of the bgl Engine public API.">bgl/bgl.hpp</a>&gt;</span>, subclass <span class="tt"><a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">bgl::App</a></span>, and finish with <span class="tt"><a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a></span>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md4-add-a-new-sample"></a>
 4. Add a New Sample</h1>
 <ol type="1">
-<li>Create <span class="tt">samples/03_my_sample/main.cpp</span> using <span class="tt">#include &lt;<a class="el" href="bgl_8hpp.html" title="Umbrella header of the bgl Engine public API.">bgl/bgl.hpp</a>&gt;</span>.</li>
-<li>Register it in <span class="tt">samples/CMakeLists.txt</span>: <div class="fragment"><div class="line">bgl_add_sample(sample_03_my_sample 03_my_sample/main.cpp)</div>
+<li>Create <span class="tt">samples/04_my_sample/main.cpp</span> using <span class="tt">#include &lt;<a class="el" href="bgl_8hpp.html" title="Umbrella header of the bgl Engine public API.">bgl/bgl.hpp</a>&gt;</span>.</li>
+<li>Register it in <span class="tt">samples/CMakeLists.txt</span>: <div class="fragment"><div class="line">bgl_add_sample(sample_04_my_sample 04_my_sample/main.cpp)</div>
 </div><!-- fragment --></li>
-<li>Build and run <span class="tt">ctest --test-dir build/Release -R LayeringCheck</span> to verify no internal headers were included. </li>
+<li>Build and verify tests &amp; layering rules: <div class="fragment"><div class="line">ctest --test-dir build/Release --output-on-failure -E BrowserE2ETest</div>
+</div><!-- fragment --> </li>
 </ol>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

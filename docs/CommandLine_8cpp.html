@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,23 +103,24 @@ $(function(){initNavTree('CommandLine_8cpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Implementation of command-line parsing and CLI utilities.  
+<p>Table-driven command-line parser and help/format output for <span class="tt">bgl_viewer</span>.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="CommandLine_8hpp_source.html">viewer/CommandLine.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="NetworkFetcher_8hpp_source.html">core/NetworkFetcher.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Version_8hpp_source.html">core/Version.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="TextureDecoder_8hpp_source.html">scene/TextureDecoder.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;charconv&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;format&gt;</code><br />
 <code>#include &lt;iostream&gt;</code><br />
-<code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for CommandLine.cpp:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="CommandLine_8cpp__incl.svg" width="100%" height="499"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="CommandLine_8cpp__incl.svg" width="100%" height="556"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -130,7 +131,7 @@ Namespaces</h2></td></tr>
 <tr class="memdesc:namespacebgl_1_1app"><td class="mdescLeft">&#160;</td><td class="mdescRight">Native SDL2 reference viewer application (<span class="tt">apps/viewer/</span>), async background asset loader, UI controller, and CLI parser. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Implementation of command-line parsing and CLI utilities. </p>
+<div class="textblock"><p>Table-driven command-line parser and help/format output for <span class="tt">bgl_viewer</span>. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

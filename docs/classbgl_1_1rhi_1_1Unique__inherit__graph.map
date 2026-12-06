@@ -1,0 +1,25 @@
+<map id="bgl::rhi::Unique&lt; H &gt;" name="bgl::rhi::Unique&lt; H &gt;">
+<area shape="rect" id="Node000001" title="Move&#45;only RAII owner for an RHI Handle&lt;Tag&gt;." alt="" coords="987,5,1137,457"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="5,530,169,999"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="970,237,896,244,804,256,700,274,590,302,478,340,370,390,318,420,270,453,224,491,182,532,171,546,166,543,179,529,221,487,266,449,316,415,367,385,476,335,588,297,699,269,803,251,896,239,975,234"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="193,530,366,999"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="970,245,838,275,759,297,676,327,593,364,514,410,442,466,409,498,380,532,368,549,363,546,376,529,405,494,438,462,511,406,591,359,674,322,757,292,837,269,975,243"/>
+<area shape="rect" id="Node000004" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="390,530,563,999"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="971,261,886,296,786,343,735,372,685,405,639,442,597,483,560,532,557,529,593,480,635,438,682,401,732,368,783,338,884,291,975,258"/>
+<area shape="rect" id="Node000005" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="587,530,766,999"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="977,288,927,330,874,376,824,427,779,483,751,532,747,529,775,480,820,423,871,372,924,326,973,292"/>
+<area shape="rect" id="Node000006" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="790,530,960,999"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="982,364,954,424,930,482,914,532,910,529,925,480,949,421,978,368"/>
+<area shape="rect" id="Node000007" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="984,530,1177,999"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="1064,470,1066,506,1066,532,1062,529,1061,506,1061,475"/>
+<area shape="rect" id="Node000008" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="1202,530,1378,999"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1147,312,1211,390,1239,434,1262,480,1278,532,1273,530,1257,482,1234,437,1207,393,1146,318"/>
+<area shape="rect" id="Node000009" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="1403,530,1596,999"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1151,261,1227,296,1310,343,1351,372,1390,405,1425,440,1455,480,1480,532,1475,530,1450,483,1421,444,1386,409,1348,377,1307,348,1225,301,1151,267"/>
+<area shape="rect" id="Node000010" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="1619,530,1790,999"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="1151,245,1260,273,1322,293,1387,319,1452,349,1515,386,1573,429,1624,480,1657,531,1652,530,1620,483,1569,433,1512,391,1449,354,1385,324,1321,298,1259,278,1152,251"/>
+<area shape="rect" id="Node000011" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="1814,530,1998,999"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="1151,233,1298,250,1386,266,1479,289,1573,321,1664,362,1750,415,1789,445,1825,480,1845,503,1861,531,1856,530,1840,506,1821,483,1785,450,1747,419,1662,367,1571,326,1477,294,1385,271,1297,255,1152,239"/>
+<area shape="rect" id="Node000012" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="2039,530,2224,999"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="1151,241,1365,274,1495,297,1631,325,1762,357,1880,394,1978,435,2016,456,2045,479,2066,503,2084,532,2079,530,2062,506,2041,483,2013,461,1975,439,1879,399,1760,363,1629,330,1494,302,1364,279,1152,247"/>
+</map>

@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -110,6 +110,12 @@ $(function(){initNavTree('namespacebgl_1_1core.html','',''); });
 Classes</h2></td></tr>
 <tr class="memitem:AABB" id="r_AABB"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1AABB.html">AABB</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Axis-Aligned Bounding Box with min and max bounds.  <a href="structbgl_1_1core_1_1AABB.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AnimatedBillboard" id="r_AnimatedBillboard"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html">AnimatedBillboard</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt"><a class="el" href="structbgl_1_1core_1_1Billboard.html" title="3D world-space camera-facing quad rendered inside the MSAA HDR transparent pass.">Billboard</a></span> bundled with a <span class="tt"><a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html" title="Clip-based timeline controller shared by AnimatedSprite and AnimatedBillboard.">SpriteAnimator</a></span> for animated 3D world sprites/particles/effects.  <a href="classbgl_1_1core_1_1AnimatedBillboard.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AnimatedSprite" id="r_AnimatedSprite"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html">AnimatedSprite</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt"><a class="el" href="structbgl_1_1core_1_1Sprite.html" title="2D screen-space quad sprite rendered in the crisp swapchain pass.">Sprite</a></span> bundled with a <span class="tt"><a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html" title="Clip-based timeline controller shared by AnimatedSprite and AnimatedBillboard.">SpriteAnimator</a></span> that automatically updates UVs per frame.  <a href="classbgl_1_1core_1_1AnimatedSprite.html#details">More...</a><br /></td></tr>
+<tr class="memitem:Billboard" id="r_Billboard"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1Billboard.html">Billboard</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">3D world-space camera-facing quad rendered inside the MSAA HDR transparent pass.  <a href="structbgl_1_1core_1_1Billboard.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Camera" id="r_Camera"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1Camera.html">Camera</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Free-orbit, pan, zoom, and first-person fly camera with bookmarks and bounds framing.  <a href="classbgl_1_1core_1_1Camera.html#details">More...</a><br /></td></tr>
 <tr class="memitem:CameraBookmark" id="r_CameraBookmark"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1CameraBookmark.html">CameraBookmark</a></td></tr>
@@ -129,7 +135,7 @@ Classes</h2></td></tr>
 <tr class="memitem:MemoryTelemetry" id="r_MemoryTelemetry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1MemoryTelemetry.html">MemoryTelemetry</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Live memory consumption telemetry in bytes and megabytes.  <a href="structbgl_1_1core_1_1MemoryTelemetry.html#details">More...</a><br /></td></tr>
 <tr class="memitem:MemoryTracker" id="r_MemoryTracker"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1MemoryTracker.html">MemoryTracker</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe telemetry tracker for process RAM and WebGPU VRAM resources.  <a href="classbgl_1_1core_1_1MemoryTracker.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe telemetry tracker for process RAM and RHI GPU VRAM resources.  <a href="classbgl_1_1core_1_1MemoryTracker.html#details">More...</a><br /></td></tr>
 <tr class="memitem:NetworkFetcher" id="r_NetworkFetcher"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1NetworkFetcher.html">NetworkFetcher</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe URI resolver and synchronous/asynchronous asset downloader for glTF/GLB models, external binary buffers (.bin), and external textures (PNG, JPEG, WebP, KTX2).  <a href="classbgl_1_1core_1_1NetworkFetcher.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Plane" id="r_Plane"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1Plane.html">Plane</a></td></tr>
@@ -140,6 +146,16 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII timer that logs duration upon destruction in microseconds and milliseconds.  <a href="classbgl_1_1core_1_1ScopedTimer.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ScratchArena" id="r_ScratchArena"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1ScratchArena.html">ScratchArena</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">O(1) resettable monotonic buffer resource staging arena for per-frame uploads.  <a href="classbgl_1_1core_1_1ScratchArena.html#details">More...</a><br /></td></tr>
+<tr class="memitem:Sprite" id="r_Sprite"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1Sprite.html">Sprite</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">2D screen-space quad sprite rendered in the crisp swapchain pass.  <a href="structbgl_1_1core_1_1Sprite.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteAnimator" id="r_SpriteAnimator"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html">SpriteAnimator</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clip-based timeline controller shared by <span class="tt"><a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html" title="Sprite bundled with a SpriteAnimator that automatically updates UVs per frame.">AnimatedSprite</a></span> and <span class="tt"><a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html" title="Billboard bundled with a SpriteAnimator for animated 3D world sprites/particles/effects.">AnimatedBillboard</a></span>.  <a href="classbgl_1_1core_1_1SpriteAnimator.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteClip" id="r_SpriteClip"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1SpriteClip.html">SpriteClip</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Named sequence of <span class="tt"><a class="el" href="structbgl_1_1core_1_1SpriteFrame.html" title="Normalized atlas/sprite-sheet region and frame display duration.">SpriteFrame</a></span> regions representing one animation state.  <a href="structbgl_1_1core_1_1SpriteClip.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteFrame" id="r_SpriteFrame"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1SpriteFrame.html">SpriteFrame</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Normalized atlas/sprite-sheet region and frame display duration.  <a href="structbgl_1_1core_1_1SpriteFrame.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteTexture" id="r_SpriteTexture"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1SpriteTexture.html">SpriteTexture</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">CPU pixel payload &amp; sampler configuration lazily uploaded to the RHI device by <span class="tt">SpriteRenderer</span>.  <a href="structbgl_1_1core_1_1SpriteTexture.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ThreadPool" id="r_ThreadPool"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1core_1_1ThreadPool.html">ThreadPool</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Centralized worker pool preventing thread oversubscription.  <a href="classbgl_1_1core_1_1ThreadPool.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Vertex" id="r_Vertex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1Vertex.html">Vertex</a></td></tr>
@@ -156,19 +172,44 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
+<tr class="memitem:ad7354a6bb8f325eafc70547417a703b4" id="r_ad7354a6bb8f325eafc70547417a703b4"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7354a6bb8f325eafc70547417a703b4">BackendType</a> : uint8_t { <a class="el" href="#ad7354a6bb8f325eafc70547417a703b4a06b9281e396db002010bde1de57262eb">Auto</a> = 0
+, <a class="el" href="#ad7354a6bb8f325eafc70547417a703b4a38625270231b647116c80bcbc4f9d1d8">Vulkan</a> = 1
+, <a class="el" href="#ad7354a6bb8f325eafc70547417a703b4a8abfd9f4edb4b88da95ff837c7264028">WebGpu</a> = 2
+ }</td></tr>
+<tr class="memdesc:ad7354a6bb8f325eafc70547417a703b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runtime graphics RHI backend selection.  <a href="#ad7354a6bb8f325eafc70547417a703b4">More...</a><br /></td></tr>
+<tr class="memitem:a2d393a75e21629c572ce2f0c88711768" id="r_a2d393a75e21629c572ce2f0c88711768"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d393a75e21629c572ce2f0c88711768">BillboardMode</a> : uint8_t { <a class="el" href="#a2d393a75e21629c572ce2f0c88711768a24e5c24fabd1c081d4c729094df0b947">Spherical</a> = 0
+, <a class="el" href="#a2d393a75e21629c572ce2f0c88711768a469b850031d425492d957b1678f9bd0c">CylindricalY</a> = 1
+, <a class="el" href="#a2d393a75e21629c572ce2f0c88711768a358118f555a03985069a407baea608d7">ScreenAligned</a> = 2
+ }</td></tr>
+<tr class="memdesc:a2d393a75e21629c572ce2f0c88711768"><td class="mdescLeft">&#160;</td><td class="mdescRight">Orientation constraint controlling how a 3D billboard faces the active camera.  <a href="#a2d393a75e21629c572ce2f0c88711768">More...</a><br /></td></tr>
 <tr class="memitem:af4d878760fddf2031ed73b81bfc02a15" id="r_af4d878760fddf2031ed73b81bfc02a15"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4d878760fddf2031ed73b81bfc02a15">CameraMode</a> : uint32_t { <a class="el" href="#af4d878760fddf2031ed73b81bfc02a15a76e1ab7a1df8e64fe867b420645c8a68">Orbit</a> = 0
 , <a class="el" href="#af4d878760fddf2031ed73b81bfc02a15aac51deb7d2c3f9663a6df72c7c9b2b51">Fly</a> = 1
  }</td></tr>
 <tr class="memdesc:af4d878760fddf2031ed73b81bfc02a15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Navigation mode of the 3D camera.  <a href="#af4d878760fddf2031ed73b81bfc02a15">More...</a><br /></td></tr>
+<tr class="memitem:a5ece50a0754652da82acc03e43665b01" id="r_a5ece50a0754652da82acc03e43665b01"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ece50a0754652da82acc03e43665b01">SpriteBlendMode</a> : uint8_t { <a class="el" href="#a5ece50a0754652da82acc03e43665b01a6132295fcf5570fb8b0a944ef322a598">Alpha</a> = 0
+, <a class="el" href="#a5ece50a0754652da82acc03e43665b01a3f7b3d8ee7bf0d542bd50821c083888f">Additive</a> = 1
+ }</td></tr>
+<tr class="memdesc:a5ece50a0754652da82acc03e43665b01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alpha compositing mode used when rendering 2D sprites and 3D billboards.  <a href="#a5ece50a0754652da82acc03e43665b01">More...</a><br /></td></tr>
+<tr class="memitem:a63498527cc0b66f68b9aee67a47af779" id="r_a63498527cc0b66f68b9aee67a47af779"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63498527cc0b66f68b9aee67a47af779">SpritePlaybackMode</a> : uint8_t { <a class="el" href="#a63498527cc0b66f68b9aee67a47af779a89d7b10cb4238977d2b523dfd9ea7745">Loop</a> = 0
+, <a class="el" href="#a63498527cc0b66f68b9aee67a47af779ae1a9dc9f23534e63de9df0d540ac1611">Once</a> = 1
+, <a class="el" href="#a63498527cc0b66f68b9aee67a47af779a99e52704462d3580db3528cad7ea9660">PingPong</a> = 2
+ }</td></tr>
+<tr class="memdesc:a63498527cc0b66f68b9aee67a47af779"><td class="mdescLeft">&#160;</td><td class="mdescRight">Playback loop behavior for sprite-sheet animation clips.  <a href="#a63498527cc0b66f68b9aee67a47af779">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aefeb71174797adae689424b53a6a734e" id="r_aefeb71174797adae689424b53a6a734e"><td class="memItemLeft" align="right" valign="top">constexpr std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefeb71174797adae689424b53a6a734e">GetBackendTypeName</a> (<a class="el" href="#ad7354a6bb8f325eafc70547417a703b4">BackendType</a> backend) noexcept</td></tr>
+<tr class="memdesc:aefeb71174797adae689424b53a6a734e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a human-readable identifier for <span class="tt">backend</span>.  <br /></td></tr>
 <tr class="memitem:a3703791732202f5fc5e1d485ce613c97" id="r_a3703791732202f5fc5e1d485ce613c97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3703791732202f5fc5e1d485ce613c97">InitLogging</a> (std::string_view logLevel=&quot;info&quot;)</td></tr>
 <tr class="memdesc:a3703791732202f5fc5e1d485ce613c97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize logger configuration and set log level.  <br /></td></tr>
 <tr class="memitem:a09b3cb013f2df65b339e9d275f08d065" id="r_a09b3cb013f2df65b339e9d275f08d065"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09b3cb013f2df65b339e9d275f08d065">InstallCrashHandler</a> () noexcept</td></tr>
 <tr class="memdesc:a09b3cb013f2df65b339e9d275f08d065"><td class="mdescLeft">&#160;</td><td class="mdescRight">Installs POSIX signal handlers for fatal crash signals.  <br /></td></tr>
+<tr class="memitem:a833bd30b4ca292d4f49b09768bf842a2" id="r_a833bd30b4ca292d4f49b09768bf842a2"><td class="memItemLeft" align="right" valign="top">constexpr std::optional&lt; <a class="el" href="#ad7354a6bb8f325eafc70547417a703b4">BackendType</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a833bd30b4ca292d4f49b09768bf842a2">ParseBackendType</a> (std::string_view value) noexcept</td></tr>
+<tr class="memdesc:a833bd30b4ca292d4f49b09768bf842a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Case-insensitive parser for CLI / environment backend strings (<span class="tt">"auto"</span>, <span class="tt">"vulkan"</span>, <span class="tt">"vk"</span>, <span class="tt">"webgpu"</span>, <span class="tt">"wgpu"</span>).  <br /></td></tr>
 <tr class="memitem:ae9ea42b1d0f51ef2c5a6551059275aa0" id="r_ae9ea42b1d0f51ef2c5a6551059275aa0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9ea42b1d0f51ef2c5a6551059275aa0">PrintStackTrace</a> (std::string_view reason=&quot;&quot;) noexcept</td></tr>
 <tr class="memdesc:ae9ea42b1d0f51ef2c5a6551059275aa0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Captures and prints the current callstack to standard error.  <br /></td></tr>
+<tr class="memitem:abe300811651a002f83ad6192a49230ac" id="r_abe300811651a002f83ad6192a49230ac"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe300811651a002f83ad6192a49230ac">SanitizeForLog</a> (std::string_view input)</td></tr>
+<tr class="memdesc:abe300811651a002f83ad6192a49230ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escape ASCII control characters (CR/LF/ESC/NUL) and truncate untrusted strings before logging (CWE-117).  <br /></td></tr>
 <tr class="memitem:a0ffb0a4d96c97a1956c1474f2d887a33" id="r_a0ffb0a4d96c97a1956c1474f2d887a33"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ffb0a4d96c97a1956c1474f2d887a33">TriggerTestCrash</a> (int signalType=0)</td></tr>
 <tr class="memdesc:a0ffb0a4d96c97a1956c1474f2d887a33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deliberately triggers an intentional crash for testing signal handling.  <br /></td></tr>
 <tr class="memitem:aacb5e6b0021b652ade1752a18efada04" id="r_aacb5e6b0021b652ade1752a18efada04"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacb5e6b0021b652ade1752a18efada04">UninstallCrashHandler</a> () noexcept</td></tr>
@@ -226,6 +267,70 @@ template&lt;typename T&gt; </div>
 </div>
 </div>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="ad7354a6bb8f325eafc70547417a703b4" name="ad7354a6bb8f325eafc70547417a703b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7354a6bb8f325eafc70547417a703b4">&#9670;&#160;</a></span>BackendType</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ad7354a6bb8f325eafc70547417a703b4">bgl::core::BackendType</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Runtime graphics RHI backend selection. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad7354a6bb8f325eafc70547417a703b4a06b9281e396db002010bde1de57262eb" name="ad7354a6bb8f325eafc70547417a703b4a06b9281e396db002010bde1de57262eb"></a>Auto&#160;</td><td class="fielddoc"><p>Automatically select the preferred native backend (with graceful fallback). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad7354a6bb8f325eafc70547417a703b4a38625270231b647116c80bcbc4f9d1d8" name="ad7354a6bb8f325eafc70547417a703b4a38625270231b647116c80bcbc4f9d1d8"></a>Vulkan&#160;</td><td class="fielddoc"><p>Hardware Vulkan 1.3 backend (Vulkan-Hpp + VMA). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad7354a6bb8f325eafc70547417a703b4a8abfd9f4edb4b88da95ff837c7264028" name="ad7354a6bb8f325eafc70547417a703b4a8abfd9f4edb4b88da95ff837c7264028"></a>WebGpu&#160;</td><td class="fielddoc"><p>WebGPU backend (wgpu-native on desktop / WebGPU in WASM). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="a2d393a75e21629c572ce2f0c88711768" name="a2d393a75e21629c572ce2f0c88711768"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d393a75e21629c572ce2f0c88711768">&#9670;&#160;</a></span>BillboardMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a2d393a75e21629c572ce2f0c88711768">bgl::core::BillboardMode</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Orientation constraint controlling how a 3D billboard faces the active camera. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2d393a75e21629c572ce2f0c88711768a24e5c24fabd1c081d4c729094df0b947" name="a2d393a75e21629c572ce2f0c88711768a24e5c24fabd1c081d4c729094df0b947"></a>Spherical&#160;</td><td class="fielddoc"><p>Full 3D rotation toward camera position (flares, particles, orbs). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a2d393a75e21629c572ce2f0c88711768a469b850031d425492d957b1678f9bd0c" name="a2d393a75e21629c572ce2f0c88711768a469b850031d425492d957b1678f9bd0c"></a>CylindricalY&#160;</td><td class="fielddoc"><p>Locks world +Y vertical axis and rotates horizontally toward camera (trees, characters). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a2d393a75e21629c572ce2f0c88711768a358118f555a03985069a407baea608d7" name="a2d393a75e21629c572ce2f0c88711768a358118f555a03985069a407baea608d7"></a>ScreenAligned&#160;</td><td class="fielddoc"><p>Parallel to camera image plane using camera Right and Up axes (floating icons, markers). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="af4d878760fddf2031ed73b81bfc02a15" name="af4d878760fddf2031ed73b81bfc02a15"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af4d878760fddf2031ed73b81bfc02a15">&#9670;&#160;</a></span>CameraMode</h2>
 
@@ -256,7 +361,96 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a5ece50a0754652da82acc03e43665b01" name="a5ece50a0754652da82acc03e43665b01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ece50a0754652da82acc03e43665b01">&#9670;&#160;</a></span>SpriteBlendMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a5ece50a0754652da82acc03e43665b01">bgl::core::SpriteBlendMode</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Alpha compositing mode used when rendering 2D sprites and 3D billboards. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5ece50a0754652da82acc03e43665b01a6132295fcf5570fb8b0a944ef322a598" name="a5ece50a0754652da82acc03e43665b01a6132295fcf5570fb8b0a944ef322a598"></a>Alpha&#160;</td><td class="fielddoc"><p>Standard SrcAlpha / OneMinusSrcAlpha blending. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a5ece50a0754652da82acc03e43665b01a3f7b3d8ee7bf0d542bd50821c083888f" name="a5ece50a0754652da82acc03e43665b01a3f7b3d8ee7bf0d542bd50821c083888f"></a>Additive&#160;</td><td class="fielddoc"><p>Glowing additive SrcAlpha / One blending (feeds HDR bloom cleanly in 3D). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="a63498527cc0b66f68b9aee67a47af779" name="a63498527cc0b66f68b9aee67a47af779"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63498527cc0b66f68b9aee67a47af779">&#9670;&#160;</a></span>SpritePlaybackMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a63498527cc0b66f68b9aee67a47af779">bgl::core::SpritePlaybackMode</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Playback loop behavior for sprite-sheet animation clips. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a63498527cc0b66f68b9aee67a47af779a89d7b10cb4238977d2b523dfd9ea7745" name="a63498527cc0b66f68b9aee67a47af779a89d7b10cb4238977d2b523dfd9ea7745"></a>Loop&#160;</td><td class="fielddoc"><p>Wraps continuously back to frame 0 after reaching the final frame. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a63498527cc0b66f68b9aee67a47af779ae1a9dc9f23534e63de9df0d540ac1611" name="a63498527cc0b66f68b9aee67a47af779ae1a9dc9f23534e63de9df0d540ac1611"></a>Once&#160;</td><td class="fielddoc"><p>Plays once cleanly and freezes at the last frame (<span class="tt">IsFinished() == true</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a63498527cc0b66f68b9aee67a47af779a99e52704462d3580db3528cad7ea9660" name="a63498527cc0b66f68b9aee67a47af779a99e52704462d3580db3528cad7ea9660"></a>PingPong&#160;</td><td class="fielddoc"><p>Bounces forward and backward smoothly between first and last frames. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aefeb71174797adae689424b53a6a734e" name="aefeb71174797adae689424b53a6a734e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefeb71174797adae689424b53a6a734e">&#9670;&#160;</a></span>GetBackendTypeName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view bgl::core::GetBackendTypeName </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ad7354a6bb8f325eafc70547417a703b4">BackendType</a></td>          <td class="paramname"><span class="paramname"><em>backend</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a human-readable identifier for <span class="tt">backend</span>. </p>
+
+</div>
+</div>
 <a id="a3703791732202f5fc5e1d485ce613c97" name="a3703791732202f5fc5e1d485ce613c97"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3703791732202f5fc5e1d485ce613c97">&#9670;&#160;</a></span>InitLogging()</h2>
 
@@ -310,6 +504,33 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a833bd30b4ca292d4f49b09768bf842a2" name="a833bd30b4ca292d4f49b09768bf842a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a833bd30b4ca292d4f49b09768bf842a2">&#9670;&#160;</a></span>ParseBackendType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="#ad7354a6bb8f325eafc70547417a703b4">BackendType</a> &gt; bgl::core::ParseBackendType </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Case-insensitive parser for CLI / environment backend strings (<span class="tt">"auto"</span>, <span class="tt">"vulkan"</span>, <span class="tt">"vk"</span>, <span class="tt">"webgpu"</span>, <span class="tt">"wgpu"</span>). </p>
+
+</div>
+</div>
 <a id="ae9ea42b1d0f51ef2c5a6551059275aa0" name="ae9ea42b1d0f51ef2c5a6551059275aa0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae9ea42b1d0f51ef2c5a6551059275aa0">&#9670;&#160;</a></span>PrintStackTrace()</h2>
 
@@ -340,6 +561,40 @@ template&lt;typename T&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="abe300811651a002f83ad6192a49230ac" name="abe300811651a002f83ad6192a49230ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe300811651a002f83ad6192a49230ac">&#9670;&#160;</a></span>SanitizeForLog()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string bgl::core::SanitizeForLog </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>input</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Escape ASCII control characters (CR/LF/ESC/NUL) and truncate untrusted strings before logging (CWE-117). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">input</td><td>Raw string such as a dropped URI or parsed glTF node name. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Sanitized printable ASCII/UTF-8 string safe for structured single-line logs. </dd></dl>
 
 </div>
 </div>

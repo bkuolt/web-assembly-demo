@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['pipelinelayouthandle_0',['PipelineLayoutHandle',['../namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60',1,'bgl::gpu']]]
+  ['nodepayload_0',['NodePayload',['../namespacebgl_1_1ui.html#a31192b5e4094d081f2401f7660d68608',1,'bgl::ui']]]
 ];

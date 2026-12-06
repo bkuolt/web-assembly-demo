@@ -1,6 +1,6 @@
 var classbgl_1_1core_1_1MemoryPool =
 [
-    [ "Node", "unionbgl_1_1core_1_1MemoryPool_1_1Node.html", "unionbgl_1_1core_1_1MemoryPool_1_1Node" ],
+    [ "Node", "structbgl_1_1core_1_1MemoryPool_1_1Node.html", "structbgl_1_1core_1_1MemoryPool_1_1Node" ],
     [ "MemoryPool", "classbgl_1_1core_1_1MemoryPool.html#a0435b218ee2f71a2480002dfc79f83c7", null ],
     [ "~MemoryPool", "classbgl_1_1core_1_1MemoryPool.html#aa3671fbb063181a7213c9ca9fdc99874", null ],
     [ "MemoryPool", "classbgl_1_1core_1_1MemoryPool.html#a4de907d42065c5fb419ec1c11537fe4a", null ],

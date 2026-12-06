@@ -1,6 +1,7 @@
 var classbgl_1_1scene_1_1QuadtreeNode =
 [
     [ "QuadtreeNode", "classbgl_1_1scene_1_1QuadtreeNode.html#a7186243ded24e6d085b9ee6b6028a575", null ],
+    [ "CountSubtreeItems", "classbgl_1_1scene_1_1QuadtreeNode.html#a6ae81bab5b446ced492d1dd643b084cd", null ],
     [ "ExtractRelocatedItems", "classbgl_1_1scene_1_1QuadtreeNode.html#a911787394ffa25cae346b352be056464", null ],
     [ "ForceInsert", "classbgl_1_1scene_1_1QuadtreeNode.html#aead6d1f3642cebbd3cb671259be8564b", null ],
     [ "GetBounds", "classbgl_1_1scene_1_1QuadtreeNode.html#a74b573ae04cf19f930803902bd682cf7", null ],

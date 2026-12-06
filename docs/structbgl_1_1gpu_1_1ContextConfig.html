@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,35 +103,65 @@ $(function(){initNavTree('structbgl_1_1gpu_1_1ContextConfig.html','','structbgl_
 </div><!--header-->
 <div class="contents">
 
-<p>Window and surface configuration for WebGPU setup.  
+<p>Window, surface, MSAA, and runtime backend configuration for <span class="tt"><a class="el" href="classbgl_1_1gpu_1_1Context.html" title="RAII Manager for rhi::Device, Swapchain/Headless Surface, MSAA HDR targets, and Frame RenderPass enco...">gpu::Context</a></span>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Context_8hpp_source.html">gpu/Context.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for bgl::gpu::ContextConfig:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="structbgl_1_1gpu_1_1ContextConfig__coll__graph.svg" width="178" height="172"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="structbgl_1_1gpu_1_1ContextConfig__coll__graph.svg" width="178" height="479"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a31e4cde5e721dc5c5d4a74cb4c1dff72" id="r_a31e4cde5e721dc5c5d4a74cb4c1dff72"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31e4cde5e721dc5c5d4a74cb4c1dff72">canvasId</a> {&quot;#canvas&quot;}</td></tr>
+<tr class="memitem:a2966d5bcbba1e298c0b2a3bcc8c5ff7d" id="r_a2966d5bcbba1e298c0b2a3bcc8c5ff7d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">rhi::BackendType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2966d5bcbba1e298c0b2a3bcc8c5ff7d">backend</a> {rhi::BackendType::Auto}</td></tr>
+<tr class="memitem:ac86f3ad89a2be198c375107e3df00724" id="r_ac86f3ad89a2be198c375107e3df00724"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac86f3ad89a2be198c375107e3df00724">canvasId</a> {&quot;#canvas&quot;}</td></tr>
+<tr class="memitem:a20413ab937290d0b09a075d47c3f3fca" id="r_a20413ab937290d0b09a075d47c3f3fca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20413ab937290d0b09a075d47c3f3fca">enableValidation</a> {false}</td></tr>
 <tr class="memitem:a69a9cd3d54432728beb577adaf9c297a" id="r_a69a9cd3d54432728beb577adaf9c297a"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69a9cd3d54432728beb577adaf9c297a">height</a> {720}</td></tr>
 <tr class="memitem:ab27100bd0ed1ed0e7f93d7aab05482a6" id="r_ab27100bd0ed1ed0e7f93d7aab05482a6"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab27100bd0ed1ed0e7f93d7aab05482a6">nativeWindowHandle</a> {nullptr}</td></tr>
 <tr class="memitem:a7e7e818acf307b26ef1b8b072fa9111b" id="r_a7e7e818acf307b26ef1b8b072fa9111b"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e7e818acf307b26ef1b8b072fa9111b">sampleCount</a> {4}</td></tr>
 <tr class="memitem:a3d8c2b86d0a36e312b1d5d4542eae456" id="r_a3d8c2b86d0a36e312b1d5d4542eae456"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d8c2b86d0a36e312b1d5d4542eae456">width</a> {1280}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Window and surface configuration for WebGPU setup. </p>
+<div class="textblock"><p>Window, surface, MSAA, and runtime backend configuration for <span class="tt"><a class="el" href="classbgl_1_1gpu_1_1Context.html" title="RAII Manager for rhi::Device, Swapchain/Headless Surface, MSAA HDR targets, and Frame RenderPass enco...">gpu::Context</a></span>. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a31e4cde5e721dc5c5d4a74cb4c1dff72" name="a31e4cde5e721dc5c5d4a74cb4c1dff72"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a31e4cde5e721dc5c5d4a74cb4c1dff72">&#9670;&#160;</a></span>canvasId</h2>
+<a id="a2966d5bcbba1e298c0b2a3bcc8c5ff7d" name="a2966d5bcbba1e298c0b2a3bcc8c5ff7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2966d5bcbba1e298c0b2a3bcc8c5ff7d">&#9670;&#160;</a></span>backend</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const char* bgl::gpu::ContextConfig::canvasId {&quot;#canvas&quot;}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">rhi::BackendType</a> bgl::gpu::ContextConfig::backend {rhi::BackendType::Auto}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac86f3ad89a2be198c375107e3df00724" name="ac86f3ad89a2be198c375107e3df00724"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac86f3ad89a2be198c375107e3df00724">&#9670;&#160;</a></span>canvasId</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view bgl::gpu::ContextConfig::canvasId {&quot;#canvas&quot;}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a20413ab937290d0b09a075d47c3f3fca" name="a20413ab937290d0b09a075d47c3f3fca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20413ab937290d0b09a075d47c3f3fca">&#9670;&#160;</a></span>enableValidation</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::gpu::ContextConfig::enableValidation {false}</td>
         </tr>
       </table>
 </div><div class="memdoc">

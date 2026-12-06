@@ -1,0 +1,9 @@
+<map id="bgl::rhi::RenderPassColorAttachment" name="bgl::rhi::RenderPassColorAttachment">
+<area shape="rect" id="Node000001" title="Color attachment configuration for a RenderPassDesc." alt="" coords="84,871,256,983"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="5,419,167,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="76,773,85,812,96,846,101,857,96,857,91,848,80,813,75,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="5,5,167,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="86,358,89,419,84,419,86,364"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Color.html" title="Linear RGBA clear color specification." alt="" coords="191,528,288,667"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="237,665,229,754,209,848,206,857,201,854,204,847,223,753,234,669"/>
+</map>

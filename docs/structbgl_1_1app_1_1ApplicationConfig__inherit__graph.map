@@ -1,0 +1,5 @@
+<map id="bgl::app::ApplicationConfig" name="bgl::app::ApplicationConfig">
+<area shape="rect" id="Node000001" title="Startup window geometry, RHI backend, asset URI, and initial rendering/atmosphere settings for Applic..." alt="" coords="5,5,194,413"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1app_1_1CliOptions.html" title="Parsed bgl_viewer startup configuration extended with CLI execution flags." alt="" coords="20,461,180,756"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,425,102,461,97,461,99,430"/>
+</map>

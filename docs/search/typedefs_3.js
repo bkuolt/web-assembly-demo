@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['devicehandle_0',['DeviceHandle',['../namespacebgl_1_1gpu.html#a0b71751d741df699763eb8449cefb6ec',1,'bgl::gpu']]]
+  ['encodercommand_0',['EncoderCommand',['../namespacebgl_1_1rhi_1_1cmd.html#ae8dd2483abc1d3378a814cb30ef92ac6',1,'bgl::rhi::cmd']]]
 ];

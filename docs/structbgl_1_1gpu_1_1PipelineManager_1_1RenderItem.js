@@ -8,7 +8,7 @@ var structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem =
     [ "lodLevel", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a05bdca6c91294ef1de3d0957a068f2a0", null ],
     [ "lodTransition", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a9538ce918320ae68d147b3a993af0279", null ],
     [ "materialIndex", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a6d12f93d36fd19f1654396495d7bc754", null ],
-    [ "node", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#acf22f3d96079d7bf0e3422af2edee81f", null ],
+    [ "node", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a08843c31ebe6c163dfaaefb08ec3989c", null ],
     [ "primitiveIndex", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a15273d02c7160fa69071d25772cb4825", null ],
     [ "worldTransform", "structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a29498c45711a889a1ff25dcaaa2c1e0a", null ]
 ];

@@ -1,0 +1,7 @@
+<map id="bgl::ui::BadgeDesc" name="bgl::ui::BadgeDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,289,137,429"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="33,144,109,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,214,74,272,69,272,70,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="7,5,135,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="72,107,74,144,69,144,71,112"/>
+</map>

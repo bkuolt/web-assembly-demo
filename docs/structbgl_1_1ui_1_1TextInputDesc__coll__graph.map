@@ -1,0 +1,7 @@
+<map id="bgl::ui::TextInputDesc" name="bgl::ui::TextInputDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,356,156,540"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="43,144,118,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,214,83,340,78,339,80,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="17,5,144,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="81,107,83,144,78,144,80,112"/>
+</map>

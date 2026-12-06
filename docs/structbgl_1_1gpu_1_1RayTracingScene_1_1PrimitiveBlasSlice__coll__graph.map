@@ -1,0 +1,5 @@
+<map id="bgl::gpu::RayTracingScene::PrimitiveBlasSlice" name="bgl::gpu::RayTracingScene::PrimitiveBlasSlice">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,419,186,575"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1core_1_1AABB.html" title="Axis&#45;Aligned Bounding Box with min and max bounds." alt="" coords="37,5,155,346"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,343,98,402,93,401,95,348"/>
+</map>

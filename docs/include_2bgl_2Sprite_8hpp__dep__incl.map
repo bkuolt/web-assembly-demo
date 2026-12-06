@@ -1,0 +1,29 @@
+<map id="include/bgl/Sprite.hpp" name="include/bgl/Sprite.hpp">
+<area shape="rect" id="Node000001" title="Public 2D Sprite, AnimatedSprite, SpriteClip, and 3D Billboard types for bgl::Engine." alt="" coords="297,5,460,33"/>
+<area shape="rect" id="Node000002" href="$Engine_8hpp.html" title="Public facade of the bgl Engine: window, rendering, model loading, camera and settings." alt="" coords="452,81,620,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="420,37,511,80,505,81,420,43"/>
+<area shape="rect" id="Node000004" href="$bgl_8hpp.html" title="Umbrella header of the bgl Engine public API." alt="" coords="224,232,368,260"/>
+<area shape="poly" id="edge15_Node000001_Node000004" title=" " alt="" coords="371,46,303,233,298,230,366,49"/>
+<area shape="rect" id="Node000003" href="$App_8hpp.html" title="Base class with lifecycle hooks (OnStart/OnUpdate/...) and the BGL_RUN entry&#45;point macro." alt="" coords="389,157,538,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="515,118,478,158,475,154,510,121"/>
+<area shape="poly" id="edge8_Node000002_Node000004" title=" " alt="" coords="467,115,424,134,379,159,336,197,307,234,303,230,333,193,376,154,421,129,472,113"/>
+<area shape="rect" id="Node000009" href="$Engine_8cpp.html" title="Public bgl::Engine facade implementation delegating to Engine::Impl." alt="" coords="560,232,723,260"/>
+<area shape="poly" id="edge9_Node000002_Node000009" title=" " alt="" coords="555,119,635,232,629,231,552,123"/>
+<area shape="rect" id="Node000010" href="$EngineImpl_8hpp.html" title="Internal Pimpl implementation of bgl::Engine backed by engine::EngineCore." alt="" coords="695,157,888,184"/>
+<area shape="poly" id="edge10_Node000002_Node000010" title=" " alt="" coords="596,111,749,156,743,156,596,116"/>
+<area shape="rect" id="Node000012" href="$Entity_8cpp.html" title="Implementation of bgl::Entity and Engine::CreateEntity / FindEntity." alt="" coords="962,232,1118,260"/>
+<area shape="poly" id="edge14_Node000002_Node000012" title=" " alt="" coords="635,99,765,117,835,133,902,154,939,171,973,192,1027,233,1022,231,970,196,936,176,900,159,833,138,764,122,636,105"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="422,190,327,234,325,229,418,192"/>
+<area shape="rect" id="Node000008" href="$App_8cpp.html" title="Implementation of bgl::RunApp main loop driving bgl::App lifecycle hooks." alt="" coords="392,232,536,260"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="466,198,466,233,462,230,462,202"/>
+<area shape="rect" id="Node000005" href="$samples_201__hello__engine_2main_8cpp.html" title=" " alt="" coords="5,308,192,353"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="253,266,152,310,150,305,247,267"/>
+<area shape="rect" id="Node000006" href="$samples_202__entities__and__lights_2main_8cpp.html" title=" " alt="" coords="216,308,376,353"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="298,274,298,309,294,306,294,278"/>
+<area shape="rect" id="Node000007" href="$samples_203__sprites__and__billboards_2main_8cpp.html" title=" " alt="" coords="400,308,587,353"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="342,264,443,307,438,307,341,269"/>
+<area shape="poly" id="edge11_Node000010_Node000009" title=" " alt="" coords="754,191,669,234,667,229,749,192"/>
+<area shape="rect" id="Node000011" href="$EngineImpl_8cpp.html" title="Implementation of bgl::Engine::Impl: settings diffing, SDL event pumping, camera controls,..." alt="" coords="746,232,939,260"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="811,195,836,233,831,231,809,200"/>
+<area shape="poly" id="edge13_Node000010_Node000012" title=" " alt="" coords="851,186,998,232,993,232,850,192"/>
+</map>

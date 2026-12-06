@@ -1,0 +1,5 @@
+<map id="bgl::core::AnimatedSprite" name="bgl::core::AnimatedSprite">
+<area shape="rect" id="Node000001" title="Sprite bundled with a SpriteAnimator that automatically updates UVs per frame." alt="" coords="7,461,183,801"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1core_1_1Sprite.html" title="2D screen&#45;space quad sprite rendered in the crisp swapchain pass." alt="" coords="5,5,184,413"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,425,97,461,92,460,94,430"/>
+</map>

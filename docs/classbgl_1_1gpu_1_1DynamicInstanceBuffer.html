@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('classbgl_1_1gpu_1_1DynamicInstanceBuffer.html','','cla
 </div><!--header-->
 <div class="contents">
 
-<p>Dynamic WebGPU slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.  
+<p>Dynamic RHI slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="DrawHelpers_8hpp_source.html">gpu/DrawHelpers.hpp</a>&gt;</code></p>
@@ -119,13 +119,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a27d00aee5095dba3daf013ce827c2ebc" id="r_a27d00aee5095dba3daf013ce827c2ebc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27d00aee5095dba3daf013ce827c2ebc">DynamicInstanceBuffer</a> (const DynamicInstanceBuffer &amp;)=delete</td></tr>
 <tr class="memitem:a79bc6ed24d1ec7bd326043edc1e35bb9" id="r_a79bc6ed24d1ec7bd326043edc1e35bb9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79bc6ed24d1ec7bd326043edc1e35bb9">DynamicInstanceBuffer</a> (DynamicInstanceBuffer &amp;&amp;other) noexcept</td></tr>
 <tr class="memitem:a76bf4e7f0f3c6f320b5c4b55d6a2ad56" id="r_a76bf4e7f0f3c6f320b5c4b55d6a2ad56"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76bf4e7f0f3c6f320b5c4b55d6a2ad56">~DynamicInstanceBuffer</a> ()</td></tr>
-<tr class="memitem:a7f7978af5f8260383152766fde33b48d" id="r_a7f7978af5f8260383152766fde33b48d"><td class="memItemLeft" align="right" valign="top">WGPUBuffer&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f7978af5f8260383152766fde33b48d">GetBuffer</a> () const noexcept</td></tr>
+<tr class="memitem:aeca749bdec154caae60799f91c504619" id="r_aeca749bdec154caae60799f91c504619"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a099a4c903b835fc1a505b71a65b09bb1">rhi::BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeca749bdec154caae60799f91c504619">GetBuffer</a> () const noexcept</td></tr>
 <tr class="memitem:a9d2125755e217fe79c8c34ddb030bff5" id="r_a9d2125755e217fe79c8c34ddb030bff5"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d2125755e217fe79c8c34ddb030bff5">GetCapacityBytes</a> () const noexcept</td></tr>
-<tr class="memitem:af94a45c2717ffddf0ac1c09eab7a7faf" id="r_af94a45c2717ffddf0ac1c09eab7a7faf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af94a45c2717ffddf0ac1c09eab7a7faf">Initialize</a> (WGPUDevice device, size_t initialInstanceCapacity=256, std::string_view label=&quot;DynamicInstanceBuffer&quot;)</td></tr>
+<tr class="memitem:a449a01ba201bbfbf0ffeb8450d106a29" id="r_a449a01ba201bbfbf0ffeb8450d106a29"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a449a01ba201bbfbf0ffeb8450d106a29">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, size_t initialInstanceCapacity=256, std::string_view label=&quot;DynamicInstanceBuffer&quot;)</td></tr>
 <tr class="memitem:aaebc59e1b12e3c327d13b8080a9add37" id="r_aaebc59e1b12e3c327d13b8080a9add37"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a7792c565d897c5dfbbbd0a8185285e4d">DynamicInstanceBuffer</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaebc59e1b12e3c327d13b8080a9add37">operator=</a> (const <a class="el" href="#a7792c565d897c5dfbbbd0a8185285e4d">DynamicInstanceBuffer</a> &amp;)=delete</td></tr>
 <tr class="memitem:a0afc2aced79b9833bdeb0902efc2336e" id="r_a0afc2aced79b9833bdeb0902efc2336e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a7792c565d897c5dfbbbd0a8185285e4d">DynamicInstanceBuffer</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0afc2aced79b9833bdeb0902efc2336e">operator=</a> (<a class="el" href="#a7792c565d897c5dfbbbd0a8185285e4d">DynamicInstanceBuffer</a> &amp;&amp;other) noexcept</td></tr>
 <tr class="memitem:a3d586b1ec118c1dbf6869f1c8815d038" id="r_a3d586b1ec118c1dbf6869f1c8815d038"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d586b1ec118c1dbf6869f1c8815d038">Shutdown</a> () noexcept</td></tr>
-<tr class="memitem:a687cc9173fc8dc09b5131ecd7e66a48d" id="r_a687cc9173fc8dc09b5131ecd7e66a48d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a687cc9173fc8dc09b5131ecd7e66a48d">Upload</a> (WGPUQueue queue, std::span&lt; const glm::mat4 &gt; instances)</td></tr>
+<tr class="memitem:af5bc059dd39de65e46748fd2857a2323" id="r_af5bc059dd39de65e46748fd2857a2323"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5bc059dd39de65e46748fd2857a2323">Upload</a> (std::span&lt; const glm::mat4 &gt; instances)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -134,21 +134,20 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a0cb4d9525e3317b82a108e74fa2559ee" id="r_a0cb4d9525e3317b82a108e74fa2559ee"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cb4d9525e3317b82a108e74fa2559ee">EnsureCapacityBytes</a> (WGPUQueue queue, size_t newCapacityBytes, bool mappedIdentity)</td></tr>
+<tr class="memitem:ae83bda8ce7b964f81e15f6ea213f3dba" id="r_ae83bda8ce7b964f81e15f6ea213f3dba"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae83bda8ce7b964f81e15f6ea213f3dba">EnsureCapacityBytes</a> (size_t newCapacityBytes)</td></tr>
 <tr class="memitem:a0fe27ed4e853e8307955edf825f0ea04" id="r_a0fe27ed4e853e8307955edf825f0ea04"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0fe27ed4e853e8307955edf825f0ea04">MoveFrom</a> (<a class="el" href="#a7792c565d897c5dfbbbd0a8185285e4d">DynamicInstanceBuffer</a> &amp;other) noexcept</td></tr>
 <tr class="memitem:a94d5110cf95c0e646c4b4a432a1b42f5" id="r_a94d5110cf95c0e646c4b4a432a1b42f5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94d5110cf95c0e646c4b4a432a1b42f5">ReleaseBuffer</a> () noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a6ccd6474cfb675e4f20db99331474c49" id="r_a6ccd6474cfb675e4f20db99331474c49"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ccd6474cfb675e4f20db99331474c49">buffer_</a> {}</td></tr>
+<tr class="memitem:a6ccd6474cfb675e4f20db99331474c49" id="r_a6ccd6474cfb675e4f20db99331474c49"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ccd6474cfb675e4f20db99331474c49">buffer_</a> {}</td></tr>
 <tr class="memitem:a25779d4909c552cf19661e04b44cfae4" id="r_a25779d4909c552cf19661e04b44cfae4"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25779d4909c552cf19661e04b44cfae4">capacityBytes_</a> {0}</td></tr>
-<tr class="memitem:af24805a700ca45ecff8ccc148f39dae7" id="r_af24805a700ca45ecff8ccc148f39dae7"><td class="memItemLeft" align="right" valign="top">WGPUDevice&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af24805a700ca45ecff8ccc148f39dae7">device_</a> {nullptr}</td></tr>
+<tr class="memitem:abb06c02d17ecae75ea6599a0dcddc93c" id="r_abb06c02d17ecae75ea6599a0dcddc93c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb06c02d17ecae75ea6599a0dcddc93c">device_</a> {nullptr}</td></tr>
 <tr class="memitem:ac2a9bda5c320dd3b0a99b1c07b2e55f0" id="r_ac2a9bda5c320dd3b0a99b1c07b2e55f0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2a9bda5c320dd3b0a99b1c07b2e55f0">identityWritten_</a> {false}</td></tr>
 <tr class="memitem:a7f3f1fa00ec9aa7e52559690edcfec6d" id="r_a7f3f1fa00ec9aa7e52559690edcfec6d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f3f1fa00ec9aa7e52559690edcfec6d">label_</a> {&quot;DynamicInstanceBuffer&quot;}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Dynamic WebGPU slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0. </p>
-<p>Keeping <span class="tt">glm::mat4(1.0f)</span> at byte offset 0 allows non-instanced draws (<span class="tt">startIdx = 0</span>) and batched instanced draws (<span class="tt">startIdx &gt;= 1</span>) to share the same 2-slot pipeline without <span class="tt">firstInstance</span> indirect draw extensions. </p>
+<div class="textblock"><p>Dynamic RHI slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a7792c565d897c5dfbbbd0a8185285e4d" name="a7792c565d897c5dfbbbd0a8185285e4d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7792c565d897c5dfbbbd0a8185285e4d">&#9670;&#160;</a></span>DynamicInstanceBuffer() <span class="overload">[1/3]</span></h2>
@@ -251,8 +250,8 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a0cb4d9525e3317b82a108e74fa2559ee" name="a0cb4d9525e3317b82a108e74fa2559ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0cb4d9525e3317b82a108e74fa2559ee">&#9670;&#160;</a></span>EnsureCapacityBytes()</h2>
+<a id="ae83bda8ce7b964f81e15f6ea213f3dba" name="ae83bda8ce7b964f81e15f6ea213f3dba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae83bda8ce7b964f81e15f6ea213f3dba">&#9670;&#160;</a></span>EnsureCapacityBytes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -263,17 +262,8 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::DynamicInstanceBuffer::EnsureCapacityBytes </td>
           <td>(</td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>newCapacityBytes</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>newCapacityBytes</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>mappedIdentity</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -285,8 +275,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a7f7978af5f8260383152766fde33b48d" name="a7f7978af5f8260383152766fde33b48d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f7978af5f8260383152766fde33b48d">&#9670;&#160;</a></span>GetBuffer()</h2>
+<a id="aeca749bdec154caae60799f91c504619" name="aeca749bdec154caae60799f91c504619"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeca749bdec154caae60799f91c504619">&#9670;&#160;</a></span>GetBuffer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -295,7 +285,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUBuffer bgl::gpu::DynamicInstanceBuffer::GetBuffer </td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a099a4c903b835fc1a505b71a65b09bb1">rhi::BufferHandle</a> bgl::gpu::DynamicInstanceBuffer::GetBuffer </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -385,8 +375,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="af94a45c2717ffddf0ac1c09eab7a7faf" name="af94a45c2717ffddf0ac1c09eab7a7faf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af94a45c2717ffddf0ac1c09eab7a7faf">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="a449a01ba201bbfbf0ffeb8450d106a29" name="a449a01ba201bbfbf0ffeb8450d106a29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a449a01ba201bbfbf0ffeb8450d106a29">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -397,7 +387,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::DynamicInstanceBuffer::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -544,8 +534,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a687cc9173fc8dc09b5131ecd7e66a48d" name="a687cc9173fc8dc09b5131ecd7e66a48d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a687cc9173fc8dc09b5131ecd7e66a48d">&#9670;&#160;</a></span>Upload()</h2>
+<a id="af5bc059dd39de65e46748fd2857a2323" name="af5bc059dd39de65e46748fd2857a2323"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5bc059dd39de65e46748fd2857a2323">&#9670;&#160;</a></span>Upload()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -556,12 +546,8 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::DynamicInstanceBuffer::Upload </td>
           <td>(</td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype">std::span&lt; const glm::mat4 &gt;</td>          <td class="paramname"><span class="paramname"><em>instances</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">std::span&lt; const glm::mat4 &gt;</td>          <td class="paramname"><span class="paramname"><em>instances</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -584,7 +570,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::DynamicInstanceBuffer::buffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::DynamicInstanceBuffer::buffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -618,8 +604,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="af24805a700ca45ecff8ccc148f39dae7" name="af24805a700ca45ecff8ccc148f39dae7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af24805a700ca45ecff8ccc148f39dae7">&#9670;&#160;</a></span>device_</h2>
+<a id="abb06c02d17ecae75ea6599a0dcddc93c" name="abb06c02d17ecae75ea6599a0dcddc93c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb06c02d17ecae75ea6599a0dcddc93c">&#9670;&#160;</a></span>device_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -628,7 +614,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUDevice bgl::gpu::DynamicInstanceBuffer::device_ {nullptr}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a>* bgl::gpu::DynamicInstanceBuffer::device_ {nullptr}</td>
         </tr>
       </table>
   </td>

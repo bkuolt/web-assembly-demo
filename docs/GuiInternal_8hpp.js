@@ -1,7 +1,6 @@
 var GuiInternal_8hpp =
 [
-    [ "bgl::engine::ActiveOrRegisteredGui", "namespacebgl_1_1engine.html#a3cc0dd6df25bf16bf6f99bedc5038efa", null ],
-    [ "bgl::engine::g_currentGui", "namespacebgl_1_1engine.html#a6682e9727bb1949aee3cc33eba1562f6", null ],
-    [ "bgl::engine::g_currentViewportWidth", "namespacebgl_1_1engine.html#a4f4b622ee02e8fb65c4c858b572f82b0", null ],
-    [ "bgl::engine::g_registeredEngineGui", "namespacebgl_1_1engine.html#a62782399f64823bc6b17e9b0810d8be6", null ]
+    [ "bgl::gui::detail::GuiAnchor", "structbgl_1_1gui_1_1detail_1_1GuiAnchor.html", "structbgl_1_1gui_1_1detail_1_1GuiAnchor" ],
+    [ "bgl::engine::ActiveUiContext", "namespacebgl_1_1engine.html#af3ff237abd67db11e4cb16007fe663be", null ],
+    [ "bgl::engine::g_registeredGuiAnchor", "namespacebgl_1_1engine.html#a37271c3e9ebcefaf4d2713638a2e5977", null ]
 ];

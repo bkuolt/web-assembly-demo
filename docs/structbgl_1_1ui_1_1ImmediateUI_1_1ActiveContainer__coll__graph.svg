@@ -146,22 +146,26 @@ var sectionId = 'dynsection-0';
 <g id="Node000003" class="node">
 <title>Node3</title>
 <g id="a_Node000003"><a xlink:href="structbgl_1_1ui_1_1UiRect.html" target="_top" xlink:title="Screen&#45;space axis&#45;aligned rectangle in pixels.">
-<polygon fill="white" stroke="none" points="223.5,-469.12 147.25,-469.12 147.25,-364.62 223.5,-364.62 223.5,-469.12"/>
-<text xml:space="preserve" text-anchor="start" x="151.25" y="-455.62" font-family="Helvetica,sans-Serif" font-size="10.00">bgl::ui::UiRect</text>
+<polygon fill="white" stroke="none" points="223.5,-485.88 147.25,-485.88 147.25,-347.88 223.5,-347.88 223.5,-485.88"/>
+<text xml:space="preserve" text-anchor="start" x="151.25" y="-472.38" font-family="Helvetica,sans-Serif" font-size="10.00">bgl::ui::UiRect</text>
+<text xml:space="preserve" text-anchor="start" x="152.69" y="-455.62" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text xml:space="preserve" text-anchor="start" x="166.38" y="-455.62" font-family="Helvetica,sans-Serif" font-size="10.00">h</text>
 <text xml:space="preserve" text-anchor="start" x="152.69" y="-438.88" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text xml:space="preserve" text-anchor="start" x="166.38" y="-438.88" font-family="Helvetica,sans-Serif" font-size="10.00">h</text>
+<text xml:space="preserve" text-anchor="start" x="166.38" y="-438.88" font-family="Helvetica,sans-Serif" font-size="10.00">w</text>
 <text xml:space="preserve" text-anchor="start" x="152.69" y="-422.12" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text xml:space="preserve" text-anchor="start" x="166.38" y="-422.12" font-family="Helvetica,sans-Serif" font-size="10.00">w</text>
+<text xml:space="preserve" text-anchor="start" x="166.38" y="-422.12" font-family="Helvetica,sans-Serif" font-size="10.00">x</text>
 <text xml:space="preserve" text-anchor="start" x="152.69" y="-405.38" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text xml:space="preserve" text-anchor="start" x="166.38" y="-405.38" font-family="Helvetica,sans-Serif" font-size="10.00">x</text>
+<text xml:space="preserve" text-anchor="start" x="166.38" y="-405.38" font-family="Helvetica,sans-Serif" font-size="10.00">y</text>
 <text xml:space="preserve" text-anchor="start" x="152.69" y="-388.62" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text xml:space="preserve" text-anchor="start" x="166.38" y="-388.62" font-family="Helvetica,sans-Serif" font-size="10.00">y</text>
+<text xml:space="preserve" text-anchor="start" x="166.38" y="-388.62" font-family="Helvetica,sans-Serif" font-size="10.00">Contains()</text>
 <text xml:space="preserve" text-anchor="start" x="152.69" y="-371.88" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
 <text xml:space="preserve" text-anchor="start" x="166.38" y="-371.88" font-family="Helvetica,sans-Serif" font-size="10.00">Contains()</text>
-<polygon fill="#666666" stroke="#666666" points="147.25,-450.38 147.25,-450.38 223.5,-450.38 223.5,-450.38 147.25,-450.38"/>
-<polygon fill="#666666" stroke="#666666" points="147.25,-383.38 147.25,-383.38 164.38,-383.38 164.38,-383.38 147.25,-383.38"/>
-<polygon fill="#666666" stroke="#666666" points="164.38,-383.38 164.38,-383.38 223.5,-383.38 223.5,-383.38 164.38,-383.38"/>
-<polygon fill="none" stroke="#666666" points="147.25,-364.62 147.25,-469.12 223.5,-469.12 223.5,-364.62 147.25,-364.62"/>
+<text xml:space="preserve" text-anchor="start" x="152.69" y="-355.12" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text xml:space="preserve" text-anchor="start" x="166.38" y="-355.12" font-family="Helvetica,sans-Serif" font-size="10.00">Intersect()</text>
+<polygon fill="#666666" stroke="#666666" points="147.25,-467.12 147.25,-467.12 223.5,-467.12 223.5,-467.12 147.25,-467.12"/>
+<polygon fill="#666666" stroke="#666666" points="147.25,-400.12 147.25,-400.12 164.38,-400.12 164.38,-400.12 147.25,-400.12"/>
+<polygon fill="#666666" stroke="#666666" points="164.38,-400.12 164.38,-400.12 223.5,-400.12 223.5,-400.12 164.38,-400.12"/>
+<polygon fill="none" stroke="#666666" points="147.25,-347.88 147.25,-485.88 223.5,-485.88 223.5,-347.88 147.25,-347.88"/>
 </a>
 </g>
 </g>
@@ -169,8 +173,8 @@ var sectionId = 'dynsection-0';
 <g id="edge2_Node000001_Node000003" class="edge">
 <title>Node3&#45;&gt;Node1</title>
 <g id="a_edge2_Node000001_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M174.89,-364.71C168.24,-332.25 159.31,-288.7 150.81,-247.23"/>
-<polygon fill="none" stroke="#63b8ff" points="150.78,-247.08 145.66,-242.01 148.37,-235.33 153.49,-240.4 150.78,-247.08"/>
+<path fill="none" stroke="#63b8ff" d="M171.46,-347.97C165.32,-318.02 157.89,-281.79 150.77,-247.04"/>
+<polygon fill="none" stroke="#63b8ff" points="150.76,-246.96 145.63,-241.89 148.35,-235.2 153.47,-240.28 150.76,-246.96"/>
 </a>
 </g>
 <text xml:space="preserve" text-anchor="start" x="157.88" y="-258.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="grey">+boxRect</text>

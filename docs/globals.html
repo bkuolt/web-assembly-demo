@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -102,7 +102,7 @@ $(function(){initNavTree('globals.html','',''); });
 <div class="textblock">Here is a list of all file members with links to the files they belong to:</div>
 
 <h3 class="doxsection"><a id="index__5F" name="index__5F"></a>- _ -</h3><ul>
-<li>__heap_base&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a50b99839d37451f95dcc7cef2f92c67c">wasm_bridge.cpp</a></li>
+<li>__heap_base&#160;:&#160;<a class="el" href="WasmAllocator_8hpp.html#a50b99839d37451f95dcc7cef2f92c67c">WasmAllocator.hpp</a></li>
 </ul>
 
 
@@ -114,12 +114,20 @@ $(function(){initNavTree('globals.html','',''); });
 <li>bgl_camera_pan()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a343ba80d88dbea15317611388f47832b">wasm_bridge.cpp</a></li>
 <li>bgl_camera_restore_bookmark()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#ac18fa5df7856ecdf5f2c9d9a8e81c15e">wasm_bridge.cpp</a></li>
 <li>bgl_camera_save_bookmark()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a6c4e97d673859dc03fa2ed769a2cef13">wasm_bridge.cpp</a></li>
+<li>bgl_camera_set()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#ab1e033515a8f43659ebd00f9d20b648f">wasm_bridge.cpp</a></li>
 <li>bgl_camera_zoom()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a1d03f955c6ea29f76cb1b5c159250741">wasm_bridge.cpp</a></li>
 <li>bgl_clear_selection()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#aacd1c040f7c09a803a0a5efb610dca13">wasm_bridge.cpp</a></li>
 <li>BGL_CONCAT&#160;:&#160;<a class="el" href="Log_8hpp.html#a8c497580b49bf4fd57b6e9b2883c1669">Log.hpp</a></li>
 <li>BGL_CONCAT_INNER&#160;:&#160;<a class="el" href="Log_8hpp.html#a69eb72195e792276c7f56a2e4e2bbc63">Log.hpp</a></li>
 <li>bgl_gamepad_state()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a346050c9dc2f6413cc85faa925a9629c">wasm_bridge.cpp</a></li>
+<li>bgl_get_active_camera()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#aff797d1730677483604beaaf825fe230">wasm_bridge.cpp</a></li>
 <li>bgl_get_camera_count()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a5b9e68a8e90222482e0a644b8fa31f4c">wasm_bridge.cpp</a></li>
+<li>bgl_get_camera_distance()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a9f4767066bd54366048a0d01966812b9">wasm_bridge.cpp</a></li>
+<li>bgl_get_camera_pitch()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a9dd3ee83a488840c8965947ab57a49b4">wasm_bridge.cpp</a></li>
+<li>bgl_get_camera_yaw()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#aac32e24b629ce3fc8d4352b1892261ec">wasm_bridge.cpp</a></li>
+<li>bgl_get_selected_node()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#aaceaadaad58d8ad793a313674eb05b8c">wasm_bridge.cpp</a></li>
+<li>bgl_get_state_flags()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a7b2de3f97a61acafe7eaaba50a361cf7">wasm_bridge.cpp</a></li>
+<li>BGL_GPU_SPIRV_EMBEDDED&#160;:&#160;<a class="el" href="ShaderManager_8cpp.html#a1b1f259b1c7cfec1725e05edfa772829">ShaderManager.cpp</a></li>
 <li>bgl_init()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a52366d0bc0e8d5ad71e764d4c16bc332">wasm_bridge.cpp</a></li>
 <li>bgl_load_file_buffer()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#ac41cd3bb1cb56827c2b674e5b9f7302d">wasm_bridge.cpp</a></li>
 <li>BGL_LOG_DEBUG&#160;:&#160;<a class="el" href="Log_8hpp.html#a17d166aeb696707cb922aeccb1bac0f9">Log.hpp</a></li>
@@ -143,6 +151,7 @@ $(function(){initNavTree('globals.html','',''); });
 <li>bgl_set_lens_flare_intensity()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a70ce197c1bbc236081daa8b0c2f9c4f3">wasm_bridge.cpp</a></li>
 <li>bgl_set_lod_bias()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a3c4935b7da0906ab00cd3ac3fb34b7d4">wasm_bridge.cpp</a></li>
 <li>bgl_set_parallax_scale()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a4de0783f2e94d80c71259132e0dcf952">wasm_bridge.cpp</a></li>
+<li>bgl_set_show_bbox()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#ad9b40e5e44f157c8809f7b7cb062b534">wasm_bridge.cpp</a></li>
 <li>bgl_set_ssao_intensity()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a9ff9b3b319bdd33e8e3a8efc2c81be24">wasm_bridge.cpp</a></li>
 <li>bgl_set_time_of_day()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#acb7eb28d3fb2ea13f61815aaf8b3a16b">wasm_bridge.cpp</a></li>
 <li>bgl_set_turntable_speed()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#aa90ac08d2efffa7cef3f50065521addb">wasm_bridge.cpp</a></li>
@@ -168,19 +177,19 @@ $(function(){initNavTree('globals.html','',''); });
 <li>bgl_toggle_skybox()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#ac6fd5db03ca692e8cb376b901e67cc3f">wasm_bridge.cpp</a></li>
 <li>bgl_toggle_ssao()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#a7f1b17d62b5c7b8e351d669ef29c0ac7">wasm_bridge.cpp</a></li>
 <li>bgl_toggle_turntable()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#ac0334721fbfdd7c4c97fa2336c8eb5e4">wasm_bridge.cpp</a></li>
-<li>BGL_UI_SHADER_EMBEDDED&#160;:&#160;<a class="el" href="ImmediateUIGpu_8cpp.html#a7f2a98d434af32fb1abb6efc67b1d0e8">ImmediateUIGpu.cpp</a></li>
+<li>BGL_UI_SPIRV_EMBEDDED&#160;:&#160;<a class="el" href="UiGpu_8cpp.html#a4d583082f7dff6b16171d69ea94b376c">UiGpu.cpp</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_f" name="index_f"></a>- f -</h3><ul>
 <li>free()&#160;:&#160;<a class="el" href="wasm__bridge_8cpp.html#afbedc913aa4651b3c3b4b3aecd9b4711">wasm_bridge.cpp</a></li>
-<li>FT_Face&#160;:&#160;<a class="el" href="FontAtlas_8hpp.html#a7eba045ee20968354fa1bff0f69740fa">FontAtlas.hpp</a></li>
-<li>FT_Library&#160;:&#160;<a class="el" href="FontAtlas_8hpp.html#a92857f8bf079b7b9ef5d3ce74cf89ef5">FontAtlas.hpp</a></li>
+<li>FT_Face&#160;:&#160;<a class="el" href="UiFontAtlas_8hpp.html#a7eba045ee20968354fa1bff0f69740fa">UiFontAtlas.hpp</a></li>
+<li>FT_Library&#160;:&#160;<a class="el" href="UiFontAtlas_8hpp.html#a92857f8bf079b7b9ef5d3ce74cf89ef5">UiFontAtlas.hpp</a>, <a class="el" href="UiFontLibrary_8hpp.html#a92857f8bf079b7b9ef5d3ce74cf89ef5">UiFontLibrary.hpp</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_h" name="index_h"></a>- h -</h3><ul>
-<li>hb_font_t&#160;:&#160;<a class="el" href="FontAtlas_8hpp.html#a42d25f92deea355808af04ec20060cb6">FontAtlas.hpp</a></li>
+<li>hb_font_t&#160;:&#160;<a class="el" href="UiFontAtlas_8hpp.html#a42d25f92deea355808af04ec20060cb6">UiFontAtlas.hpp</a></li>
 </ul>
 
 

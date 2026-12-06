@@ -1,0 +1,13 @@
+<map id="bgl::rhi::Unique&lt; H &gt;" name="bgl::rhi::Unique&lt; H &gt;">
+<area shape="rect" id="Node000001" title="Move&#45;only RAII owner for an RHI Handle&lt;Tag&gt;." alt="" coords="120,704,270,1134"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="61,542,216,631"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="146,628,158,688,153,688,146,633"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="5,151,205,469"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="125,466,134,525,129,525,124,471"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="229,274,366,346"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="274,362,220,470,172,543,167,541,215,467,276,357"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="288,5,307,78"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="298,75,300,257,295,256,297,80"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="240,550,261,622"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="246,620,236,688,231,686,244,625"/>
+</map>

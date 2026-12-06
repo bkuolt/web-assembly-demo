@@ -47,7 +47,7 @@
   </g>
 </defs>
 <script type="application/ecmascript">
-var viewWidth = 2536;
+var viewWidth = 3247;
 var viewHeight = 382;
 var sectionId = 'dynsection-1';
 </script>
@@ -58,16 +58,16 @@ var sectionId = 'dynsection-1';
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="System RAM (resident set size) and WebGPU VRAM allocation telemetry tracker.">
-<polygon fill="#999999" stroke="#666666" points="1543.88,-374 1391.38,-374 1391.38,-353.25 1543.88,-353.25 1543.88,-374"/>
-<text xml:space="preserve" text-anchor="middle" x="1467.62" y="-360.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/MemoryTracker.hpp</text>
+<g id="a_Node000001"><a xlink:title="System RAM (resident set size) and RHI GPU VRAM allocation telemetry tracker.">
+<polygon fill="#999999" stroke="#666666" points="1969.88,-374 1817.38,-374 1817.38,-353.25 1969.88,-353.25 1969.88,-374"/>
+<text xml:space="preserve" text-anchor="middle" x="1893.62" y="-360.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/MemoryTracker.hpp</text>
 </a>
 </g>
 </g>
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, WebGPU pipeline and scene orchestration.">
+<g id="a_Node000002"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration.">
 <polygon fill="white" stroke="#666666" points="153.25,-27.12 0,-27.12 0,-6.38 153.25,-6.38 153.25,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="76.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.cpp</text>
 </a>
@@ -77,8 +77,8 @@ var sectionId = 'dynsection-1';
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1379.96,-363.3C1111.15,-364.21 316.62,-357.88 316.62,-251.12 316.62,-251.12 316.62,-251.12 316.62,-135.62 316.62,-90.89 180.57,-46.69 113.34,-27.59"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1379.71,-366.8 1389.7,-363.26 1379.69,-359.8 1379.71,-366.8"/>
+<path fill="none" stroke="#63b8ff" d="M1805.62,-361.25C1559.65,-357.12 868.28,-343.45 642.62,-317.25 491.88,-299.75 307.62,-402.89 307.62,-251.12 307.62,-251.12 307.62,-251.12 307.62,-135.62 307.62,-92.06 175.65,-47.01 111.21,-27.61"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1805.42,-364.75 1815.48,-361.41 1805.54,-357.75 1805.42,-364.75"/>
 </a>
 </g>
 </g>
@@ -86,8 +86,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000003" class="node">
 <title>Node3</title>
 <g id="a_Node000003"><a xlink:href="Application_8hpp.html" target="_top" xlink:title="Application lifecycle, event loop, UI&#45;Bridge, and drag&#45;and&#45;drop file ingestion.">
-<polygon fill="white" stroke="#666666" points="702.62,-90.25 548.62,-90.25 548.62,-69.5 702.62,-69.5 702.62,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="625.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.hpp</text>
+<polygon fill="white" stroke="#666666" points="704.62,-90.25 550.62,-90.25 550.62,-69.5 704.62,-69.5 704.62,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="627.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.hpp</text>
 </a>
 </g>
 </g>
@@ -95,8 +95,8 @@ var sectionId = 'dynsection-1';
 <g id="edge2_Node000001_Node000003" class="edge">
 <title>Node1&#45;&gt;Node3</title>
 <g id="a_edge2_Node000001_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1379.82,-359.82C1167.49,-351.87 643.62,-324.79 643.62,-251.12 643.62,-251.12 643.62,-251.12 643.62,-192.38 643.62,-154.33 633.29,-109.92 628.28,-90.63"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1379.58,-363.31 1389.7,-360.18 1379.84,-356.32 1379.58,-363.31"/>
+<path fill="none" stroke="#63b8ff" d="M1805.88,-360.52C1600.55,-355.27 1093.41,-340.32 924.62,-317.25 794.08,-299.4 635.62,-382.89 635.62,-251.12 635.62,-251.12 635.62,-251.12 635.62,-192.38 635.62,-154.72 631.03,-110.11 628.81,-90.7"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1805.6,-364.01 1815.69,-360.77 1805.78,-357.01 1805.6,-364.01"/>
 </a>
 </g>
 </g>
@@ -104,8 +104,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000009" class="node">
 <title>Node9</title>
 <g id="a_Node000009"><a xlink:href="MemoryTracker_8cpp.html" target="_top" xlink:title="Implementation of OS resident memory querying and VRAM tracking.">
-<polygon fill="white" stroke="#666666" points="1595.5,-317.25 1443.75,-317.25 1443.75,-296.5 1595.5,-296.5 1595.5,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1519.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/MemoryTracker.cpp</text>
+<polygon fill="white" stroke="#666666" points="2021.5,-317.25 1869.75,-317.25 1869.75,-296.5 2021.5,-296.5 2021.5,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1945.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/MemoryTracker.cpp</text>
 </a>
 </g>
 </g>
@@ -113,8 +113,8 @@ var sectionId = 'dynsection-1';
 <g id="edge9_Node000001_Node000009" class="edge">
 <title>Node1&#45;&gt;Node9</title>
 <g id="a_edge9_Node000001_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1484.82,-344.52C1493.36,-335.53 1503.33,-325.03 1510.41,-317.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1482.31,-342.08 1477.96,-351.74 1487.39,-346.9 1482.31,-342.08"/>
+<path fill="none" stroke="#63b8ff" d="M1910.82,-344.52C1919.36,-335.53 1929.33,-325.03 1936.41,-317.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1908.31,-342.08 1903.96,-351.74 1913.39,-346.9 1908.31,-342.08"/>
 </a>
 </g>
 </g>
@@ -122,8 +122,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000010" class="node">
 <title>Node10</title>
 <g id="a_Node000010"><a xlink:href="AabbRenderer_8cpp.html" target="_top" xlink:title="Implementation of batched 3D wireframe bounding box renderer for Scene and Quadtree spatial partition...">
-<polygon fill="white" stroke="#666666" points="1756,-317.25 1613.25,-317.25 1613.25,-296.5 1756,-296.5 1756,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1684.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/AabbRenderer.cpp</text>
+<polygon fill="white" stroke="#666666" points="2182,-317.25 2039.25,-317.25 2039.25,-296.5 2182,-296.5 2182,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="2110.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/AabbRenderer.cpp</text>
 </a>
 </g>
 </g>
@@ -131,8 +131,8 @@ var sectionId = 'dynsection-1';
 <g id="edge10_Node000001_Node000010" class="edge">
 <title>Node1&#45;&gt;Node10</title>
 <g id="a_edge10_Node000001_Node000010"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1517.74,-349.98C1556.62,-340.17 1609.75,-326.77 1645.53,-317.74"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1516.98,-346.56 1508.14,-352.4 1518.69,-353.35 1516.98,-346.56"/>
+<path fill="none" stroke="#63b8ff" d="M1943.74,-349.98C1982.62,-340.17 2035.75,-326.77 2071.53,-317.74"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1942.98,-346.56 1934.14,-352.4 1944.69,-353.35 1942.98,-346.56"/>
 </a>
 </g>
 </g>
@@ -140,8 +140,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000011" class="node">
 <title>Node11</title>
 <g id="a_Node000011"><a xlink:href="DrawHelpers_8hpp.html" target="_top" xlink:title="Shared helpers for populating per&#45;draw uniforms, GPU skinning SSBOs, and morph weights across passes.">
-<polygon fill="white" stroke="#666666" points="1349.75,-317.25 1211.5,-317.25 1211.5,-296.5 1349.75,-296.5 1349.75,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1280.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/DrawHelpers.hpp</text>
+<polygon fill="white" stroke="#666666" points="1214.75,-317.25 1076.5,-317.25 1076.5,-296.5 1214.75,-296.5 1214.75,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1145.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/DrawHelpers.hpp</text>
 </a>
 </g>
 </g>
@@ -149,170 +149,242 @@ var sectionId = 'dynsection-1';
 <g id="edge11_Node000001_Node000011" class="edge">
 <title>Node1&#45;&gt;Node11</title>
 <g id="a_edge11_Node000001_Node000011"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1423.33,-349.66C1389.84,-339.85 1344.58,-326.6 1314.08,-317.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1422.16,-352.96 1432.74,-352.41 1424.13,-346.24 1422.16,-352.96"/>
+<path fill="none" stroke="#63b8ff" d="M1805.66,-356.19C1655.3,-345.18 1351.91,-322.97 1215.2,-312.97"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1805.35,-359.67 1815.58,-356.91 1805.86,-352.69 1805.35,-359.67"/>
 </a>
 </g>
 </g>
 <!-- Node12 -->
 <g id="Node000012" class="node">
 <title>Node12</title>
-<g id="a_Node000012"><a xlink:href="Pipeline_8cpp.html" target="_top" xlink:title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding.">
-<polygon fill="white" stroke="#666666" points="856.38,-147 742.88,-147 742.88,-126.25 856.38,-126.25 856.38,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="799.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.cpp</text>
+<g id="a_Node000012"><a xlink:href="Pipeline_8cpp.html" target="_top" xlink:title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding via bgl::rhi...">
+<polygon fill="white" stroke="#666666" points="1605.38,-147 1491.88,-147 1491.88,-126.25 1605.38,-126.25 1605.38,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="1548.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node12 -->
-<g id="edge36_Node000001_Node000012" class="edge">
+<g id="edge42_Node000001_Node000012" class="edge">
 <title>Node1&#45;&gt;Node12</title>
-<g id="a_edge36_Node000001_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1379.75,-357.57C1313.68,-352.03 1221.54,-340.61 1143.62,-317.25 1030.99,-283.48 1007.67,-260.4 904.62,-203.75 871.21,-185.38 833.81,-160.8 813.91,-147.38"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1379.18,-361.03 1389.43,-358.35 1379.75,-354.05 1379.18,-361.03"/>
+<g id="a_edge42_Node000001_Node000012"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1873.9,-345.53C1865.42,-337.51 1855.83,-327.49 1848.62,-317.25 1810.59,-263.19 1836.93,-223.42 1784.62,-183 1757.27,-161.86 1666.4,-149.07 1605.74,-142.68"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1871.31,-347.91 1881.06,-352.05 1876.03,-342.73 1871.31,-347.91"/>
 </a>
 </g>
 </g>
 <!-- Node21 -->
 <g id="Node000021" class="node">
 <title>Node21</title>
-<g id="a_Node000021"><a xlink:href="PipelineEffects_8cpp.html" target="_top" xlink:title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines.">
-<polygon fill="white" stroke="#666666" points="1813.88,-147 1667.38,-147 1667.38,-126.25 1813.88,-126.25 1813.88,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="1740.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineEffects.cpp</text>
+<g id="a_Node000021"><a xlink:href="PipelineEffects_8cpp.html" target="_top" xlink:title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines ...">
+<polygon fill="white" stroke="#666666" points="841.88,-147 695.38,-147 695.38,-126.25 841.88,-126.25 841.88,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="768.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineEffects.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node21 -->
-<g id="edge37_Node000001_Node000021" class="edge">
+<g id="edge43_Node000001_Node000021" class="edge">
 <title>Node1&#45;&gt;Node21</title>
-<g id="a_edge37_Node000001_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1448.79,-344.9C1436.73,-331.34 1425.01,-312.33 1434.62,-296.5 1490.03,-205.31 1616.63,-164.09 1688.42,-147.45"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1446.03,-347.08 1455.49,-351.85 1451.07,-342.22 1446.03,-347.08"/>
+<g id="a_edge43_Node000001_Node000021"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1805.48,-360.69C1593.15,-355.67 1065.17,-340.95 988.62,-317.25 896.48,-288.73 869.64,-274.09 803.62,-203.75 787.63,-186.7 776.82,-160.94 771.82,-147.14"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1805.29,-364.18 1815.37,-360.92 1805.45,-357.19 1805.29,-364.18"/>
 </a>
 </g>
 </g>
 <!-- Node25 -->
 <g id="Node000025" class="node">
 <title>Node25</title>
-<g id="a_Node000025"><a xlink:href="PipelineScene_8cpp.html" target="_top" xlink:title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding.">
-<polygon fill="white" stroke="#666666" points="1649,-147 1506.25,-147 1506.25,-126.25 1649,-126.25 1649,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="1577.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineScene.cpp</text>
+<g id="a_Node000025"><a xlink:href="PipelineScene_8cpp.html" target="_top" xlink:title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding via bgl::rhi.">
+<polygon fill="white" stroke="#666666" points="1839,-147 1696.25,-147 1696.25,-126.25 1839,-126.25 1839,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="1767.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineScene.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node25 -->
-<g id="edge38_Node000001_Node000025" class="edge">
+<g id="edge44_Node000001_Node000025" class="edge">
 <title>Node1&#45;&gt;Node25</title>
-<g id="a_edge38_Node000001_Node000025"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1432.81,-347.31C1420.67,-340.07 1408.4,-330.13 1401.62,-317.25 1380.09,-276.31 1369.01,-253.24 1439.62,-183 1457.86,-164.86 1483.48,-153.97 1507.69,-147.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1431.07,-350.35 1441.52,-352.04 1434.41,-344.19 1431.07,-350.35"/>
-</a>
-</g>
-</g>
-<!-- Node26 -->
-<g id="Node000026" class="node">
-<title>Node26</title>
-<g id="a_Node000026"><a xlink:href="ShadowPass_8cpp.html" target="_top" xlink:title="Implementation of directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
-<polygon fill="white" stroke="#666666" points="1176.88,-203.75 1042.38,-203.75 1042.38,-183 1176.88,-183 1176.88,-203.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1109.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node26 -->
-<g id="edge40_Node000001_Node000026" class="edge">
-<title>Node1&#45;&gt;Node26</title>
-<g id="a_edge40_Node000001_Node000026"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1379.65,-356.28C1326.94,-350.37 1259.37,-339 1202.62,-317.25 1158.47,-300.32 1136.4,-301.38 1112.62,-260.5 1102.34,-242.82 1104.91,-217.76 1107.43,-204.13"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1379.18,-359.75 1389.49,-357.34 1379.92,-352.79 1379.18,-359.75"/>
+<g id="a_edge44_Node000001_Node000025"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1877.87,-343.82C1871.86,-335.98 1865.33,-326.53 1860.62,-317.25 1832.28,-261.37 1851.54,-235.68 1817.62,-183 1808.24,-168.41 1792.99,-155.53 1781.8,-147.25"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1875.11,-345.97 1884.08,-351.6 1880.58,-341.6 1875.11,-345.97"/>
 </a>
 </g>
 </g>
 <!-- Node28 -->
 <g id="Node000028" class="node">
 <title>Node28</title>
-<g id="a_Node000028"><a xlink:href="GpuCuller_8cpp.html" target="_top" xlink:title="Implementation of WebGPU Compute&#45;shader&#45;driven Frustum &amp; Spatial Bounding Culling.">
-<polygon fill="white" stroke="#666666" points="1895.5,-317.25 1773.75,-317.25 1773.75,-296.5 1895.5,-296.5 1895.5,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1834.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/GpuCuller.cpp</text>
+<g id="a_Node000028"><a xlink:href="RayTracingPassPipelines_8cpp.html" target="_top" xlink:title="Pipeline compilation, bind group layouts, lifecycle, and shader hot&#45;reload for RayTracingPass.">
+<polygon fill="white" stroke="#666666" points="1775.5,-203.75 1581.75,-203.75 1581.75,-183 1775.5,-183 1775.5,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1678.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPassPipelines.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node28 -->
-<g id="edge34_Node000001_Node000028" class="edge">
+<g id="edge46_Node000001_Node000028" class="edge">
 <title>Node1&#45;&gt;Node28</title>
-<g id="a_edge34_Node000001_Node000028"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1544.73,-351.12C1612.76,-340.97 1710.6,-326.38 1773.39,-317.01"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1544.53,-347.61 1535.16,-352.55 1545.57,-354.54 1544.53,-347.61"/>
+<g id="a_edge46_Node000001_Node000028"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1851.63,-348.98C1831.78,-341.4 1808.38,-330.74 1789.62,-317.25 1742.49,-283.33 1700.63,-226.44 1685.07,-203.94"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1850.22,-352.19 1860.82,-352.36 1852.64,-345.62 1850.22,-352.19"/>
 </a>
 </g>
 </g>
 <!-- Node29 -->
 <g id="Node000029" class="node">
 <title>Node29</title>
-<g id="a_Node000029"><a xlink:href="GpuRayPicker_8cpp.html" target="_top" xlink:title="Implementation of WebGPU Compute&#45;shader&#45;driven parallel Ray&#45;Bounding &amp; Geometry Picking.">
-<polygon fill="white" stroke="#666666" points="2055.25,-317.25 1914,-317.25 1914,-296.5 2055.25,-296.5 2055.25,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1984.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/GpuRayPicker.cpp</text>
+<g id="a_Node000029"><a xlink:href="RayTracingPassTargets_8cpp.html" target="_top" xlink:title="Offscreen G&#45;Buffer, RT denoiser target allocation, release, and bind group management.">
+<polygon fill="white" stroke="#666666" points="1564,-203.75 1379.25,-203.75 1379.25,-183 1564,-183 1564,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1471.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPassTargets.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node29 -->
-<g id="edge35_Node000001_Node000029" class="edge">
+<g id="edge47_Node000001_Node000029" class="edge">
 <title>Node1&#45;&gt;Node29</title>
-<g id="a_edge35_Node000001_Node000029"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1555.53,-353.84C1643.81,-344.94 1783.69,-330.61 1904.62,-317.25 1907.54,-316.93 1910.52,-316.59 1913.53,-316.26"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1555.34,-350.34 1545.74,-354.83 1556.04,-357.31 1555.34,-350.34"/>
+<g id="a_edge47_Node000001_Node000029"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1852.01,-349.3C1825.65,-340.64 1790.93,-328.84 1760.62,-317.25 1659.29,-278.48 1540.87,-225.74 1493.16,-204.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1850.73,-352.56 1861.32,-352.33 1852.9,-345.9 1850.73,-352.56"/>
 </a>
 </g>
 </g>
 <!-- Node30 -->
 <g id="Node000030" class="node">
 <title>Node30</title>
-<g id="a_Node000030"><a xlink:href="PostProcessPass_8cpp.html" target="_top" xlink:title="Implementation of Depth Linearization, Half&#45;Res GTAO, 5&#45;Mip Bloom Pyramid, GPU Auto&#45;Exposure,...">
-<polygon fill="white" stroke="#666666" points="2228,-317.25 2073.25,-317.25 2073.25,-296.5 2228,-296.5 2228,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="2150.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PostProcessPass.cpp</text>
+<g id="a_Node000030"><a xlink:href="ShadowPass_8cpp.html" target="_top" xlink:title="Implementation of directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
+<polygon fill="white" stroke="#666666" points="1023.88,-203.75 889.38,-203.75 889.38,-183 1023.88,-183 1023.88,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="956.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node30 -->
-<g id="edge39_Node000001_Node000030" class="edge">
+<g id="edge49_Node000001_Node000030" class="edge">
 <title>Node1&#45;&gt;Node30</title>
-<g id="a_edge39_Node000001_Node000030"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1555.34,-356.86C1671.79,-349 1883.82,-333.97 2064.62,-317.25 2067.32,-317 2070.06,-316.74 2072.82,-316.47"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1555.28,-353.36 1545.54,-357.52 1555.75,-360.34 1555.28,-353.36"/>
-</a>
-</g>
-</g>
-<!-- Node31 -->
-<g id="Node000031" class="node">
-<title>Node31</title>
-<g id="a_Node000031"><a xlink:href="Scene_8cpp.html" target="_top" xlink:title="Implementation of Scene graph hierarchy transforms, WebGPU resource cleanup, and multithreaded MikkTS...">
-<polygon fill="white" stroke="#666666" points="2360.75,-317.25 2246.5,-317.25 2246.5,-296.5 2360.75,-296.5 2360.75,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="2303.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/scene/Scene.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node31 -->
-<g id="edge41_Node000001_Node000031" class="edge">
-<title>Node1&#45;&gt;Node31</title>
-<g id="a_edge41_Node000001_Node000031"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1555.48,-359.73C1698.49,-354.51 1990.43,-341.7 2236.62,-317.25 2239.78,-316.94 2243.02,-316.59 2246.28,-316.21"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1555.57,-356.23 1545.7,-360.08 1555.82,-363.22 1555.57,-356.23"/>
+<g id="a_edge49_Node000001_Node000030"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1805.43,-362.39C1621.89,-361.16 1204.55,-354.23 1067.62,-317.25 1014.13,-302.81 985.54,-307.76 956.62,-260.5 945.96,-243.07 950.13,-217.91 953.65,-204.2"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1805.37,-365.89 1815.39,-362.45 1805.42,-358.89 1805.37,-365.89"/>
 </a>
 </g>
 </g>
 <!-- Node32 -->
 <g id="Node000032" class="node">
 <title>Node32</title>
-<g id="a_Node000032"><a xlink:href="ImmediateUIGpu_8cpp.html" target="_top" xlink:title="WebGPU shader/pipeline/buffer setup, multi&#45;font bind&#45;group management, and batched submission for Imm...">
-<polygon fill="white" stroke="#666666" points="2528,-317.25 2379.25,-317.25 2379.25,-296.5 2528,-296.5 2528,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="2453.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/ui/ImmediateUIGpu.cpp</text>
+<g id="a_Node000032"><a xlink:href="GpuCuller_8cpp.html" target="_top" xlink:title="Implementation of Compute&#45;shader&#45;driven Frustum &amp; Spatial Bounding Culling via bgl::rhi.">
+<polygon fill="white" stroke="#666666" points="2321.5,-317.25 2199.75,-317.25 2199.75,-296.5 2321.5,-296.5 2321.5,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="2260.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/GpuCuller.cpp</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node32 -->
-<g id="edge42_Node000001_Node000032" class="edge">
+<g id="edge40_Node000001_Node000032" class="edge">
 <title>Node1&#45;&gt;Node32</title>
-<g id="a_edge42_Node000001_Node000032"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1555.64,-359.98C1717.15,-354.72 2071.63,-341.35 2369.62,-317.25 2372.7,-317 2375.83,-316.73 2378.99,-316.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1555.74,-356.47 1545.86,-360.29 1555.97,-363.47 1555.74,-356.47"/>
+<g id="a_edge40_Node000001_Node000032"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1970.73,-351.12C2038.76,-340.97 2136.6,-326.38 2199.39,-317.01"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1970.53,-347.61 1961.16,-352.55 1971.57,-354.54 1970.53,-347.61"/>
+</a>
+</g>
+</g>
+<!-- Node33 -->
+<g id="Node000033" class="node">
+<title>Node33</title>
+<g id="a_Node000033"><a xlink:href="GpuRayPicker_8cpp.html" target="_top" xlink:title="Implementation of Compute&#45;shader&#45;driven parallel Ray&#45;Bounding &amp; Geometry Picking via bgl::rhi.">
+<polygon fill="white" stroke="#666666" points="2481.25,-317.25 2340,-317.25 2340,-296.5 2481.25,-296.5 2481.25,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="2410.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/GpuRayPicker.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node33 -->
+<g id="edge41_Node000001_Node000033" class="edge">
+<title>Node1&#45;&gt;Node33</title>
+<g id="a_edge41_Node000001_Node000033"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1981.53,-353.84C2069.81,-344.94 2209.69,-330.61 2330.62,-317.25 2333.54,-316.93 2336.52,-316.59 2339.53,-316.26"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1981.34,-350.34 1971.74,-354.83 1982.04,-357.31 1981.34,-350.34"/>
+</a>
+</g>
+</g>
+<!-- Node34 -->
+<g id="Node000034" class="node">
+<title>Node34</title>
+<g id="a_Node000034"><a xlink:href="PostProcessPass_8cpp.html" target="_top" xlink:title="Implementation of Depth Linearization, Half&#45;Res GTAO, 5&#45;Mip Bloom Pyramid, GPU Auto&#45;Exposure,...">
+<polygon fill="white" stroke="#666666" points="2654,-317.25 2499.25,-317.25 2499.25,-296.5 2654,-296.5 2654,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="2576.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PostProcessPass.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node34 -->
+<g id="edge45_Node000001_Node000034" class="edge">
+<title>Node1&#45;&gt;Node34</title>
+<g id="a_edge45_Node000001_Node000034"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1981.34,-356.86C2097.79,-349 2309.82,-333.97 2490.62,-317.25 2493.32,-317 2496.06,-316.74 2498.82,-316.47"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1981.28,-353.36 1971.54,-357.52 1981.75,-360.34 1981.28,-353.36"/>
+</a>
+</g>
+</g>
+<!-- Node35 -->
+<g id="Node000035" class="node">
+<title>Node35</title>
+<g id="a_Node000035"><a xlink:href="RayTracingScene_8cpp.html" target="_top" xlink:title="GPU buffer uploads, material/geometry packing, and bindless bind groups for RayTracingScene.">
+<polygon fill="white" stroke="#666666" points="2829.12,-317.25 2672.12,-317.25 2672.12,-296.5 2829.12,-296.5 2829.12,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="2750.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingScene.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node35 -->
+<g id="edge48_Node000001_Node000035" class="edge">
+<title>Node1&#45;&gt;Node35</title>
+<g id="a_edge48_Node000001_Node000035"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1981.39,-358.8C2124.29,-352.26 2416.06,-337.65 2662.62,-317.25 2665.69,-317 2668.81,-316.73 2671.96,-316.44"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1981.46,-355.29 1971.63,-359.24 1981.77,-362.28 1981.46,-355.29"/>
+</a>
+</g>
+</g>
+<!-- Node36 -->
+<g id="Node000036" class="node">
+<title>Node36</title>
+<g id="a_Node000036"><a xlink:href="SpriteRenderer_8cpp.html" target="_top" xlink:title="Batched RHI implementation of SpriteRenderer for 2D sprites and 3D HDR billboards.">
+<polygon fill="white" stroke="#666666" points="2993.88,-317.25 2847.38,-317.25 2847.38,-296.5 2993.88,-296.5 2993.88,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="2920.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/SpriteRenderer.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node36 -->
+<g id="edge50_Node000001_Node000036" class="edge">
+<title>Node1&#45;&gt;Node36</title>
+<g id="a_edge50_Node000001_Node000036"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1981.73,-360.33C2148.98,-355.55 2523.91,-342.77 2838.62,-317.25 2841.34,-317.03 2844.1,-316.79 2846.89,-316.54"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1981.7,-356.83 1971.81,-360.61 1981.9,-363.83 1981.7,-356.83"/>
+</a>
+</g>
+</g>
+<!-- Node37 -->
+<g id="Node000037" class="node">
+<title>Node37</title>
+<g id="a_Node000037"><a xlink:href="Scene_8cpp.html" target="_top" xlink:title="Scene graph hierarchy transforms, RHI GPU resource cleanup, and node/light queries.">
+<polygon fill="white" stroke="#666666" points="3125.75,-317.25 3011.5,-317.25 3011.5,-296.5 3125.75,-296.5 3125.75,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="3068.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/scene/Scene.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node37 -->
+<g id="edge51_Node000001_Node000037" class="edge">
+<title>Node1&#45;&gt;Node37</title>
+<g id="a_edge51_Node000001_Node000037"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1981.55,-362.02C2169.39,-360.06 2623.64,-351.83 3002.62,-317.25 3005.39,-317 3008.22,-316.71 3011.07,-316.4"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1981.58,-358.52 1971.61,-362.12 1981.65,-365.52 1981.58,-358.52"/>
+</a>
+</g>
+</g>
+<!-- Node38 -->
+<g id="Node000038" class="node">
+<title>Node38</title>
+<g id="a_Node000038"><a xlink:href="UiGpu_8cpp.html" target="_top" xlink:title="RHI shader/pipeline/buffer setup, multi&#45;font management, theme helpers, and dirty&#45;aware GPU upload.">
+<polygon fill="white" stroke="#666666" points="3239.38,-317.25 3143.88,-317.25 3143.88,-296.5 3239.38,-296.5 3239.38,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="3191.62" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/ui/UiGpu.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node38 -->
+<g id="edge52_Node000001_Node000038" class="edge">
+<title>Node1&#45;&gt;Node38</title>
+<g id="a_edge52_Node000001_Node000038"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1981.6,-363.22C2185.08,-363.77 2703.75,-360.39 3134.62,-317.25 3137.52,-316.96 3140.49,-316.62 3143.48,-316.23"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1981.63,-359.72 1971.62,-363.19 1981.61,-366.72 1981.63,-359.72"/>
 </a>
 </g>
 </g>
@@ -320,17 +392,17 @@ var sectionId = 'dynsection-1';
 <g id="edge3_Node000003_Node000002" class="edge">
 <title>Node3&#45;&gt;Node2</title>
 <g id="a_edge3_Node000003_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M536.81,-72.47C443.22,-65.18 291.65,-51.87 161.62,-33.5 149.89,-31.84 137.3,-29.71 125.5,-27.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="536.46,-75.95 546.7,-73.23 537,-68.97 536.46,-75.95"/>
+<path fill="none" stroke="#63b8ff" d="M538.84,-72.52C444.88,-65.26 292.4,-51.95 161.62,-33.5 149.88,-31.84 137.3,-29.71 125.5,-27.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="538.54,-76.01 548.78,-73.28 539.07,-69.03 538.54,-76.01"/>
 </a>
 </g>
 </g>
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
-<polygon fill="white" stroke="#666666" points="490.62,-27.12 312.62,-27.12 312.62,-6.38 490.62,-6.38 490.62,-27.12"/>
-<text xml:space="preserve" text-anchor="middle" x="401.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationInput.cpp</text>
+<g id="a_Node000004"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
+<polygon fill="white" stroke="#666666" points="1027.62,-27.12 849.62,-27.12 849.62,-6.38 1027.62,-6.38 1027.62,-27.12"/>
+<text xml:space="preserve" text-anchor="middle" x="938.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationInput.cpp</text>
 </a>
 </g>
 </g>
@@ -338,8 +410,8 @@ var sectionId = 'dynsection-1';
 <g id="edge4_Node000003_Node000004" class="edge">
 <title>Node3&#45;&gt;Node4</title>
 <g id="a_edge4_Node000003_Node000004"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M578.57,-66.03C536.51,-54.56 475.78,-37.99 437.53,-27.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="577.61,-69.4 588.18,-68.66 579.45,-62.65 577.61,-69.4"/>
+<path fill="none" stroke="#63b8ff" d="M688.87,-66.84C747.27,-55.36 834.14,-38.29 888.52,-27.6"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="688.21,-63.4 679.08,-68.76 689.56,-70.27 688.21,-63.4"/>
 </a>
 </g>
 </g>
@@ -347,9 +419,9 @@ var sectionId = 'dynsection-1';
 <g id="Node000005" class="node">
 <title>Node5</title>
 <g id="a_Node000005"><a xlink:href="ApplicationModelLoader_8cpp.html" target="_top" xlink:title="Built&#45;in glTF model preset catalog, async/sync scene loading, node selection, and camera framing.">
-<polygon fill="white" stroke="#666666" points="672.12,-33.5 509.12,-33.5 509.12,0 672.12,0 672.12,-33.5"/>
-<text xml:space="preserve" text-anchor="start" x="517.12" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationModel</text>
-<text xml:space="preserve" text-anchor="middle" x="590.62" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">Loader.cpp</text>
+<polygon fill="white" stroke="#666666" points="334.12,-33.5 171.12,-33.5 171.12,0 334.12,0 334.12,-33.5"/>
+<text xml:space="preserve" text-anchor="start" x="179.12" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationModel</text>
+<text xml:space="preserve" text-anchor="middle" x="252.62" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">Loader.cpp</text>
 </a>
 </g>
 </g>
@@ -357,17 +429,17 @@ var sectionId = 'dynsection-1';
 <g id="edge5_Node000003_Node000005" class="edge">
 <title>Node3&#45;&gt;Node5</title>
 <g id="a_edge5_Node000003_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M614.39,-59.26C609.72,-51.1 604.37,-41.75 599.92,-33.98"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="611.24,-60.8 619.25,-67.74 617.32,-57.32 611.24,-60.8"/>
+<path fill="none" stroke="#63b8ff" d="M552.73,-67.27C495.23,-58.29 413.86,-45.4 342.62,-33.5 339.97,-33.06 337.26,-32.6 334.53,-32.14"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="551.99,-70.7 562.41,-68.78 553.07,-63.78 551.99,-70.7"/>
 </a>
 </g>
 </g>
 <!-- Node6 -->
 <g id="Node000006" class="node">
 <title>Node6</title>
-<g id="a_Node000006"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Native in&#45;engine studio overlay panels, telemetry sparklines, model selector, and loading progress UI...">
-<polygon fill="white" stroke="#666666" points="853.5,-27.12 689.75,-27.12 689.75,-6.38 853.5,-6.38 853.5,-27.12"/>
-<text xml:space="preserve" text-anchor="middle" x="771.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationUI.cpp</text>
+<g id="a_Node000006"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Retained&#45;mode studio overlay panels, telemetry sparklines, model selector, and loading progress UI.">
+<polygon fill="white" stroke="#666666" points="515.5,-27.12 351.75,-27.12 351.75,-6.38 515.5,-6.38 515.5,-27.12"/>
+<text xml:space="preserve" text-anchor="middle" x="433.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationUI.cpp</text>
 </a>
 </g>
 </g>
@@ -375,8 +447,8 @@ var sectionId = 'dynsection-1';
 <g id="edge6_Node000003_Node000006" class="edge">
 <title>Node3&#45;&gt;Node6</title>
 <g id="a_edge6_Node000003_Node000006"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M659.69,-64.62C686.89,-53.22 724.3,-37.56 748.23,-27.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="658.35,-61.38 650.48,-68.47 661.05,-67.84 658.35,-61.38"/>
+<path fill="none" stroke="#63b8ff" d="M585.7,-65.67C549.33,-54.2 497.5,-37.87 464.72,-27.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="584.42,-68.93 595.01,-68.6 586.53,-62.26 584.42,-68.93"/>
 </a>
 </g>
 </g>
@@ -384,8 +456,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000007" class="node">
 <title>Node7</title>
 <g id="a_Node000007"><a xlink:href="WebExports_8cpp.html" target="_top" xlink:title="Emscripten HTML5 main loop and C&#45;ABI exports for the WebAssembly viewer build.">
-<polygon fill="white" stroke="#666666" points="1027.75,-27.12 871.5,-27.12 871.5,-6.38 1027.75,-6.38 1027.75,-27.12"/>
-<text xml:space="preserve" text-anchor="middle" x="949.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/WebExports.cpp</text>
+<polygon fill="white" stroke="#666666" points="689.75,-27.12 533.5,-27.12 533.5,-6.38 689.75,-6.38 689.75,-27.12"/>
+<text xml:space="preserve" text-anchor="middle" x="611.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/WebExports.cpp</text>
 </a>
 </g>
 </g>
@@ -393,8 +465,8 @@ var sectionId = 'dynsection-1';
 <g id="edge7_Node000003_Node000007" class="edge">
 <title>Node3&#45;&gt;Node7</title>
 <g id="a_edge7_Node000003_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M688.68,-66.98C749.52,-55.5 840.54,-38.33 897.43,-27.6"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="688.35,-63.48 679.17,-68.77 689.64,-70.36 688.35,-63.48"/>
+<path fill="none" stroke="#63b8ff" d="M622.15,-57.95C619.43,-47.56 616.28,-35.52 614.14,-27.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="618.75,-58.8 624.67,-67.59 625.52,-57.03 618.75,-58.8"/>
 </a>
 </g>
 </g>
@@ -402,8 +474,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000008" class="node">
 <title>Node8</title>
 <g id="a_Node000008"><a xlink:href="apps_2viewer_2main_8cpp.html" target="_top" xlink:title="Entrypoint for the native desktop bgl_viewer application.">
-<polygon fill="white" stroke="#666666" points="294.25,-27.12 171,-27.12 171,-6.38 294.25,-6.38 294.25,-27.12"/>
-<text xml:space="preserve" text-anchor="middle" x="232.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/main.cpp</text>
+<polygon fill="white" stroke="#666666" points="831.25,-27.12 708,-27.12 708,-6.38 831.25,-6.38 831.25,-27.12"/>
+<text xml:space="preserve" text-anchor="middle" x="769.62" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/main.cpp</text>
 </a>
 </g>
 </g>
@@ -411,8 +483,8 @@ var sectionId = 'dynsection-1';
 <g id="edge8_Node000003_Node000008" class="edge">
 <title>Node3&#45;&gt;Node8</title>
 <g id="a_edge8_Node000003_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M536.86,-68.27C472.02,-60.06 382.1,-47.71 303.62,-33.5 294.18,-31.79 284.09,-29.71 274.56,-27.62"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="536.4,-71.74 546.75,-69.51 537.27,-64.79 536.4,-71.74"/>
+<path fill="none" stroke="#63b8ff" d="M660.75,-64.62C687.21,-53.22 723.6,-37.56 746.87,-27.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="659.63,-61.29 651.83,-68.46 662.4,-67.72 659.63,-61.29"/>
 </a>
 </g>
 </g>
@@ -420,17 +492,17 @@ var sectionId = 'dynsection-1';
 <g id="edge12_Node000011_Node000012" class="edge">
 <title>Node11&#45;&gt;Node12</title>
 <g id="a_edge12_Node000011_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1228.28,-293.32C1194.91,-284.93 1150.9,-273.14 1112.62,-260.5 1001.76,-223.89 873.08,-169.49 822.09,-147.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1227.15,-296.65 1237.7,-295.67 1228.84,-289.85 1227.15,-296.65"/>
+<path fill="none" stroke="#63b8ff" d="M1148.97,-284.97C1154.67,-256.87 1169.06,-207.58 1202.62,-183 1253.24,-145.93 1420.46,-155.41 1482.62,-147 1485.49,-146.61 1488.43,-146.21 1491.39,-145.8"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1145.54,-284.28 1147.2,-294.74 1152.43,-285.53 1145.54,-284.28"/>
 </a>
 </g>
 </g>
 <!-- Node13 -->
 <g id="Node000013" class="node">
 <title>Node13</title>
-<g id="a_Node000013"><a xlink:href="Pipeline_8hpp.html" target="_top" xlink:title="Hardware WebGPU RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral,...">
-<polygon fill="white" stroke="#666666" points="1310.75,-203.75 1196.5,-203.75 1196.5,-183 1310.75,-183 1310.75,-203.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1253.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.hpp</text>
+<g id="a_Node000013"><a xlink:href="Pipeline_8hpp.html" target="_top" xlink:title="Backend&#45;agnostic RHI RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral...">
+<polygon fill="white" stroke="#666666" points="1155.75,-203.75 1041.5,-203.75 1041.5,-183 1155.75,-183 1155.75,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1098.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.hpp</text>
 </a>
 </g>
 </g>
@@ -438,8 +510,8 @@ var sectionId = 'dynsection-1';
 <g id="edge13_Node000011_Node000013" class="edge">
 <title>Node11&#45;&gt;Node13</title>
 <g id="a_edge13_Node000011_Node000013"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1284.52,-285.01C1286.2,-271.78 1286.92,-254.45 1282.62,-239.75 1278.64,-226.11 1269.16,-212.67 1262.12,-204"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1281.09,-284.3 1282.99,-294.73 1288,-285.4 1281.09,-284.3"/>
+<path fill="none" stroke="#63b8ff" d="M1141.26,-285.33C1138.06,-272.01 1133.13,-254.47 1126.62,-239.75 1120.86,-226.71 1111.9,-212.94 1105.67,-204.04"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1137.75,-285.71 1143.37,-294.69 1144.58,-284.17 1137.75,-285.71"/>
 </a>
 </g>
 </g>
@@ -447,8 +519,8 @@ var sectionId = 'dynsection-1';
 <g id="edge28_Node000011_Node000021" class="edge">
 <title>Node11&#45;&gt;Node21</title>
 <g id="a_edge28_Node000011_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1300.28,-288.63C1335.61,-258.01 1409,-196.09 1439.62,-183 1460.16,-174.23 1584.76,-157.26 1667.08,-146.75"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1298.16,-285.84 1292.92,-295.04 1302.76,-291.12 1298.16,-285.84"/>
+<path fill="none" stroke="#63b8ff" d="M1064.69,-301.5C1016.45,-296.29 955.16,-284.98 905.62,-260.5 847.19,-231.62 794.89,-170.74 776.05,-147.2"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1064.22,-304.98 1074.52,-302.49 1064.92,-298.01 1064.22,-304.98"/>
 </a>
 </g>
 </g>
@@ -456,8 +528,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000024" class="node">
 <title>Node24</title>
 <g id="a_Node000024"><a xlink:href="PipelineRender_8cpp.html" target="_top" xlink:title="Clustered Forward+ light culling, shadow/opaque/transparent frame preparation, and draw dispatch enco...">
-<polygon fill="white" stroke="#666666" points="1488.25,-147 1341,-147 1341,-126.25 1488.25,-126.25 1488.25,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="1414.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineRender.cpp</text>
+<polygon fill="white" stroke="#666666" points="1007.25,-147 860,-147 860,-126.25 1007.25,-126.25 1007.25,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="933.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineRender.cpp</text>
 </a>
 </g>
 </g>
@@ -465,8 +537,17 @@ var sectionId = 'dynsection-1';
 <g id="edge29_Node000011_Node000024" class="edge">
 <title>Node11&#45;&gt;Node24</title>
 <g id="a_edge29_Node000011_Node000024"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1291.8,-286.22C1306.59,-261.03 1334.24,-216.58 1363.62,-183 1375.49,-169.44 1391.24,-155.99 1402.09,-147.29"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1288.86,-284.33 1286.88,-294.74 1294.92,-287.83 1288.86,-284.33"/>
+<path fill="none" stroke="#63b8ff" d="M1065,-301.98C999.94,-293.81 913.94,-270.21 880.62,-203.75 869.42,-181.39 896.47,-159.57 915.9,-147.43"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1064.24,-305.42 1074.57,-303.08 1065.03,-298.46 1064.24,-305.42"/>
+</a>
+</g>
+</g>
+<!-- Node26 -->
+<g id="Node000026" class="node">
+<title>Node26</title>
+<g id="a_Node000026"><a xlink:href="RayTracingPass_8hpp.html" target="_top" xlink:title="Desktop Hybrid Ray Tracing (G&#45;Buffer, RT Shadows, RTAO, RT Reflections, Temporal/À&#45;Trous Denoiser,...">
+<polygon fill="white" stroke="#666666" points="1361.75,-260.5 1211.5,-260.5 1211.5,-239.75 1361.75,-239.75 1361.75,-260.5"/>
+<text xml:space="preserve" text-anchor="middle" x="1286.62" y="-247" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPass.hpp</text>
 </a>
 </g>
 </g>
@@ -474,26 +555,44 @@ var sectionId = 'dynsection-1';
 <g id="edge30_Node000011_Node000026" class="edge">
 <title>Node11&#45;&gt;Node26</title>
 <g id="a_edge30_Node000011_Node000026"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1200.09,-297.28C1174.34,-290.83 1147.61,-279.68 1128.62,-260.5 1113.33,-245.05 1110.18,-218.15 1109.64,-203.88"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1199.04,-300.63 1209.57,-299.43 1200.59,-293.8 1199.04,-300.63"/>
+<path fill="none" stroke="#63b8ff" d="M1181.39,-291.99C1206.46,-282.25 1239.35,-269.48 1261.64,-260.83"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1180.3,-288.66 1172.24,-295.54 1182.83,-295.18 1180.3,-288.66"/>
 </a>
 </g>
 </g>
-<!-- Node27 -->
-<g id="Node000027" class="node">
-<title>Node27</title>
-<g id="a_Node000027"><a xlink:href="ShadowPass_8hpp.html" target="_top" xlink:title="Directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
-<polygon fill="white" stroke="#666666" points="1273.25,-260.5 1138,-260.5 1138,-239.75 1273.25,-239.75 1273.25,-260.5"/>
-<text xml:space="preserve" text-anchor="middle" x="1205.62" y="-247" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.hpp</text>
+<!-- Node11&#45;&gt;Node28 -->
+<g id="edge35_Node000011_Node000028" class="edge">
+<title>Node11&#45;&gt;Node28</title>
+<g id="a_edge35_Node000011_Node000028"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1206.37,-293.84C1251.68,-284.81 1315.06,-272.07 1370.62,-260.5 1464.19,-241.02 1573.54,-217.32 1633.52,-204.24"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1205.87,-290.37 1196.75,-295.75 1207.24,-297.23 1205.87,-290.37"/>
 </a>
 </g>
 </g>
-<!-- Node11&#45;&gt;Node27 -->
-<g id="edge31_Node000011_Node000027" class="edge">
-<title>Node11&#45;&gt;Node27</title>
-<g id="a_edge31_Node000011_Node000027"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1258.11,-289.44C1245.32,-280.11 1229.76,-268.75 1218.92,-260.83"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1255.85,-292.13 1265.99,-295.19 1259.98,-286.47 1255.85,-292.13"/>
+<!-- Node11&#45;&gt;Node30 -->
+<g id="edge36_Node000011_Node000030" class="edge">
+<title>Node11&#45;&gt;Node30</title>
+<g id="a_edge36_Node000011_Node000030"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1065.19,-302.37C1032.47,-296.89 996.75,-285.09 972.62,-260.5 957.57,-245.16 955.83,-218.21 956.09,-203.91"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1064.25,-305.77 1074.65,-303.77 1065.27,-298.84 1064.25,-305.77"/>
+</a>
+</g>
+</g>
+<!-- Node31 -->
+<g id="Node000031" class="node">
+<title>Node31</title>
+<g id="a_Node000031"><a xlink:href="ShadowPass_8hpp.html" target="_top" xlink:title="Directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
+<polygon fill="white" stroke="#666666" points="1117.25,-260.5 982,-260.5 982,-239.75 1117.25,-239.75 1117.25,-260.5"/>
+<text xml:space="preserve" text-anchor="middle" x="1049.62" y="-247" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.hpp</text>
+</a>
+</g>
+</g>
+<!-- Node11&#45;&gt;Node31 -->
+<g id="edge37_Node000011_Node000031" class="edge">
+<title>Node11&#45;&gt;Node31</title>
+<g id="a_edge37_Node000011_Node000031"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1118.71,-290.53C1102.01,-281 1081.07,-269.06 1066.64,-260.83"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1116.73,-293.42 1127.15,-295.34 1120.19,-287.34 1116.73,-293.42"/>
 </a>
 </g>
 </g>
@@ -501,17 +600,17 @@ var sectionId = 'dynsection-1';
 <g id="edge22_Node000013_Node000012" class="edge">
 <title>Node13&#45;&gt;Node12</title>
 <g id="a_edge22_Node000013_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1184.74,-182.93C1041.72,-165.21 1003.99,-164.61 865.62,-147 862.75,-146.63 859.82,-146.25 856.85,-145.86"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1184.28,-186.4 1194.63,-184.16 1185.14,-179.45 1184.28,-186.4"/>
+<path fill="none" stroke="#63b8ff" d="M1167.11,-183.31C1167.95,-183.21 1168.79,-183.1 1169.62,-183 1308.6,-165.83 1343.74,-164.85 1482.62,-147 1485.49,-146.63 1488.43,-146.25 1491.4,-145.85"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1166.95,-179.8 1157.47,-184.53 1167.83,-186.75 1166.95,-179.8"/>
 </a>
 </g>
 </g>
 <!-- Node14 -->
 <g id="Node000014" class="node">
 <title>Node14</title>
-<g id="a_Node000014"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, WebGPU context, scene loading, picking, sun/time&#45;of&#45;day and t...">
-<polygon fill="white" stroke="#666666" points="1020.5,-147 874.75,-147 874.75,-126.25 1020.5,-126.25 1020.5,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="947.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.hpp</text>
+<g id="a_Node000014"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, RHI graphics context, scene loading, picking,...">
+<polygon fill="white" stroke="#666666" points="1171.5,-147 1025.75,-147 1025.75,-126.25 1171.5,-126.25 1171.5,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="1098.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.hpp</text>
 </a>
 </g>
 </g>
@@ -519,8 +618,8 @@ var sectionId = 'dynsection-1';
 <g id="edge14_Node000013_Node000014" class="edge">
 <title>Node13&#45;&gt;Node14</title>
 <g id="a_edge14_Node000013_Node000014"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1187.5,-180.54C1132.33,-170.67 1054.62,-156.77 1002.76,-147.49"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1186.61,-183.94 1197.08,-182.26 1187.85,-177.05 1186.61,-183.94"/>
+<path fill="none" stroke="#63b8ff" d="M1098.62,-171.13C1098.62,-162.91 1098.62,-153.93 1098.62,-147.33"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1095.13,-171.07 1098.63,-181.07 1102.13,-171.07 1095.13,-171.07"/>
 </a>
 </g>
 </g>
@@ -528,17 +627,17 @@ var sectionId = 'dynsection-1';
 <g id="edge23_Node000013_Node000021" class="edge">
 <title>Node13&#45;&gt;Node21</title>
 <g id="a_edge23_Node000013_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1322.12,-184.7C1402.48,-175.68 1539.73,-160.28 1657.62,-147 1660.8,-146.64 1664.03,-146.28 1667.3,-145.91"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1322.21,-181.16 1312.67,-185.76 1322.99,-188.12 1322.21,-181.16"/>
+<path fill="none" stroke="#63b8ff" d="M1029.94,-180.98C970.26,-171.08 884.7,-156.88 827.95,-147.47"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1029.21,-184.41 1039.65,-182.59 1030.36,-177.5 1029.21,-184.41"/>
 </a>
 </g>
 </g>
 <!-- Node22 -->
 <g id="Node000022" class="node">
 <title>Node22</title>
-<g id="a_Node000022"><a xlink:href="PipelineIBL_8cpp.html" target="_top" xlink:title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance.">
-<polygon fill="white" stroke="#666666" points="1166.88,-147 1038.38,-147 1038.38,-126.25 1166.88,-126.25 1166.88,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="1102.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineIBL.cpp</text>
+<g id="a_Node000022"><a xlink:href="PipelineIBL_8cpp.html" target="_top" xlink:title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance via bgl::rhi...">
+<polygon fill="white" stroke="#666666" points="1317.88,-147 1189.38,-147 1189.38,-126.25 1317.88,-126.25 1317.88,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="1253.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineIBL.cpp</text>
 </a>
 </g>
 </g>
@@ -546,8 +645,8 @@ var sectionId = 'dynsection-1';
 <g id="edge24_Node000013_Node000022" class="edge">
 <title>Node13&#45;&gt;Node22</title>
 <g id="a_edge24_Node000013_Node000022"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1216.08,-178.76C1189.23,-169.03 1153.73,-156.15 1129.64,-147.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1214.61,-181.95 1225.21,-182.07 1217,-175.37 1214.61,-181.95"/>
+<path fill="none" stroke="#63b8ff" d="M1137.17,-178.76C1164.73,-169.03 1201.17,-156.15 1225.89,-147.42"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1136.03,-175.45 1127.76,-182.08 1138.36,-182.05 1136.03,-175.45"/>
 </a>
 </g>
 </g>
@@ -555,8 +654,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000023" class="node">
 <title>Node23</title>
 <g id="a_Node000023"><a xlink:href="PipelineMath_8cpp.html" target="_top" xlink:title="Pure CPU shading, weather, diurnal sun, LOD heatmap, and blending helpers for PipelineManager.">
-<polygon fill="white" stroke="#666666" points="1322.75,-147 1184.5,-147 1184.5,-126.25 1322.75,-126.25 1322.75,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="1253.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineMath.cpp</text>
+<polygon fill="white" stroke="#666666" points="1473.75,-147 1335.5,-147 1335.5,-126.25 1473.75,-126.25 1473.75,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="1404.62" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineMath.cpp</text>
 </a>
 </g>
 </g>
@@ -564,8 +663,8 @@ var sectionId = 'dynsection-1';
 <g id="edge25_Node000013_Node000023" class="edge">
 <title>Node13&#45;&gt;Node23</title>
 <g id="a_edge25_Node000013_Node000023"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1253.62,-171.13C1253.62,-162.91 1253.62,-153.93 1253.62,-147.33"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1250.13,-171.07 1253.63,-181.07 1257.13,-171.07 1250.13,-171.07"/>
+<path fill="none" stroke="#63b8ff" d="M1164.75,-180.54C1219.92,-170.67 1297.63,-156.77 1349.49,-147.49"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1164.4,-177.05 1155.17,-182.26 1165.64,-183.94 1164.4,-177.05"/>
 </a>
 </g>
 </g>
@@ -573,8 +672,8 @@ var sectionId = 'dynsection-1';
 <g id="edge26_Node000013_Node000024" class="edge">
 <title>Node13&#45;&gt;Node24</title>
 <g id="a_edge26_Node000013_Node000024"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1293.28,-178.89C1321.95,-169.14 1360.02,-156.19 1385.82,-147.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1292.18,-175.57 1283.84,-182.1 1294.44,-182.19 1292.18,-175.57"/>
+<path fill="none" stroke="#63b8ff" d="M1058.38,-179.02C1028.95,-169.26 989.7,-156.23 963.15,-147.42"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1057.1,-182.28 1067.69,-182.11 1059.3,-175.64 1057.1,-182.28"/>
 </a>
 </g>
 </g>
@@ -582,8 +681,8 @@ var sectionId = 'dynsection-1';
 <g id="edge27_Node000013_Node000025" class="edge">
 <title>Node13&#45;&gt;Node25</title>
 <g id="a_edge27_Node000013_Node000025"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1322.16,-180.79C1380.66,-170.91 1463.87,-156.85 1519.24,-147.49"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1321.95,-177.28 1312.67,-182.4 1323.11,-184.18 1321.95,-177.28"/>
+<path fill="none" stroke="#63b8ff" d="M1167.27,-186.09C1179.06,-185.04 1191.2,-183.97 1202.62,-183 1379.85,-167.9 1588.47,-151.5 1695.81,-143.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1167.26,-182.58 1157.61,-186.96 1167.88,-189.55 1167.26,-182.58"/>
 </a>
 </g>
 </g>
@@ -591,17 +690,17 @@ var sectionId = 'dynsection-1';
 <g id="edge15_Node000014_Node000003" class="edge">
 <title>Node14&#45;&gt;Node3</title>
 <g id="a_edge15_Node000014_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M878.4,-123.86C820.33,-113.98 738.33,-100.04 683.64,-90.74"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="877.75,-127.29 888.19,-125.52 878.92,-120.39 877.75,-127.29"/>
+<path fill="none" stroke="#63b8ff" d="M1014.03,-125.79C926.25,-115.59 790.15,-99.77 705.1,-89.88"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1013.45,-129.25 1023.79,-126.93 1014.26,-122.29 1013.45,-129.25"/>
 </a>
 </g>
 </g>
 <!-- Node15 -->
 <g id="Node000015" class="node">
 <title>Node15</title>
-<g id="a_Node000015"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/WebGPU initialization, scene loading,...">
-<polygon fill="white" stroke="#666666" points="1324.12,-90.25 1179.12,-90.25 1179.12,-69.5 1324.12,-69.5 1324.12,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1251.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.cpp</text>
+<g id="a_Node000015"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/RHI initialization, scene loading, picking,...">
+<polygon fill="white" stroke="#666666" points="1338.12,-90.25 1193.12,-90.25 1193.12,-69.5 1338.12,-69.5 1338.12,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1265.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.cpp</text>
 </a>
 </g>
 </g>
@@ -609,8 +708,8 @@ var sectionId = 'dynsection-1';
 <g id="edge16_Node000014_Node000015" class="edge">
 <title>Node14&#45;&gt;Node15</title>
 <g id="a_edge16_Node000014_Node000015"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1013.32,-123.79C1068.13,-113.92 1145.33,-100.02 1196.85,-90.74"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1013.04,-120.29 1003.81,-125.51 1014.28,-127.18 1013.04,-120.29"/>
+<path fill="none" stroke="#63b8ff" d="M1139.36,-122.27C1169.14,-112.51 1208.87,-99.48 1235.75,-90.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1138.33,-118.92 1129.92,-125.37 1140.51,-125.58 1138.33,-118.92"/>
 </a>
 </g>
 </g>
@@ -618,8 +717,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000016" class="node">
 <title>Node16</title>
 <g id="a_Node000016"><a xlink:href="EngineCoreScene_8cpp.html" target="_top" xlink:title="Scene loading, node selection/picking, camera cycling, and diurnal sun controls for EngineCore.">
-<polygon fill="white" stroke="#666666" points="1516.75,-90.25 1342.5,-90.25 1342.5,-69.5 1516.75,-69.5 1516.75,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1429.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCoreScene.cpp</text>
+<polygon fill="white" stroke="#666666" points="1530.75,-90.25 1356.5,-90.25 1356.5,-69.5 1530.75,-69.5 1530.75,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1443.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCoreScene.cpp</text>
 </a>
 </g>
 </g>
@@ -627,8 +726,8 @@ var sectionId = 'dynsection-1';
 <g id="edge17_Node000014_Node000016" class="edge">
 <title>Node14&#45;&gt;Node16</title>
 <g id="a_edge17_Node000014_Node000016"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1032.23,-125.95C1145.39,-113.07 1264.2,-99.6 1342.62,-90.72"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1031.99,-122.46 1022.45,-127.07 1032.78,-129.41 1031.99,-122.46"/>
+<path fill="none" stroke="#63b8ff" d="M1172.01,-123.98C1234.28,-114.1 1322.63,-100.08 1381.46,-90.74"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1171.53,-120.51 1162.2,-125.54 1172.62,-127.43 1171.53,-120.51"/>
 </a>
 </g>
 </g>
@@ -636,8 +735,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000017" class="node">
 <title>Node17</title>
 <g id="a_Node000017"><a xlink:href="EngineImpl_8hpp.html" target="_top" xlink:title="Internal Pimpl implementation of bgl::Engine backed by engine::EngineCore.">
-<polygon fill="white" stroke="#666666" points="1161.12,-90.25 1016.12,-90.25 1016.12,-69.5 1161.12,-69.5 1161.12,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1088.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineImpl.hpp</text>
+<polygon fill="white" stroke="#666666" points="1175.12,-90.25 1030.12,-90.25 1030.12,-69.5 1175.12,-69.5 1175.12,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1102.62" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineImpl.hpp</text>
 </a>
 </g>
 </g>
@@ -645,8 +744,8 @@ var sectionId = 'dynsection-1';
 <g id="edge18_Node000014_Node000017" class="edge">
 <title>Node14&#45;&gt;Node17</title>
 <g id="a_edge18_Node000014_Node000017"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M983.39,-121.74C1008.46,-112 1041.35,-99.23 1063.64,-90.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="982.3,-118.41 974.24,-125.29 984.83,-124.93 982.3,-118.41"/>
+<path fill="none" stroke="#63b8ff" d="M1100.18,-114.38C1100.78,-106.16 1101.43,-97.18 1101.92,-90.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1096.69,-114.1 1099.45,-124.33 1103.67,-114.61 1096.69,-114.1"/>
 </a>
 </g>
 </g>
@@ -663,8 +762,8 @@ var sectionId = 'dynsection-1';
 <g id="edge19_Node000017_Node000018" class="edge">
 <title>Node17&#45;&gt;Node18</title>
 <g id="a_edge19_Node000017_Node000018"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1094.69,-58.29C1097.77,-47.83 1101.37,-35.61 1103.8,-27.34"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1091.41,-57.02 1091.94,-67.6 1098.13,-59 1091.41,-57.02"/>
+<path fill="none" stroke="#63b8ff" d="M1104.02,-57.61C1104.69,-47.3 1105.47,-35.43 1106,-27.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1100.53,-57.34 1103.37,-67.54 1107.51,-57.79 1100.53,-57.34"/>
 </a>
 </g>
 </g>
@@ -681,8 +780,8 @@ var sectionId = 'dynsection-1';
 <g id="edge20_Node000017_Node000019" class="edge">
 <title>Node17&#45;&gt;Node19</title>
 <g id="a_edge20_Node000017_Node000019"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1126.38,-65.22C1158,-53.78 1202.35,-37.74 1230.54,-27.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1125.41,-61.85 1117.2,-68.54 1127.8,-68.43 1125.41,-61.85"/>
+<path fill="none" stroke="#63b8ff" d="M1138.02,-64.92C1166.96,-53.5 1207.16,-37.65 1232.78,-27.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1136.96,-61.57 1128.94,-68.5 1139.52,-68.09 1136.96,-61.57"/>
 </a>
 </g>
 </g>
@@ -699,26 +798,71 @@ var sectionId = 'dynsection-1';
 <g id="edge21_Node000017_Node000020" class="edge">
 <title>Node17&#45;&gt;Node20</title>
 <g id="a_edge21_Node000017_Node000020"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1158.94,-67.11C1209.15,-58.46 1278.2,-46.08 1338.62,-33.5 1347.28,-31.7 1356.53,-29.62 1365.31,-27.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1158.65,-63.61 1149.38,-68.74 1159.83,-70.5 1158.65,-63.61"/>
+<path fill="none" stroke="#63b8ff" d="M1168.17,-67.02C1215.61,-58.25 1281.21,-45.76 1338.62,-33.5 1347.16,-31.68 1356.27,-29.61 1364.94,-27.6"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1167.81,-63.52 1158.61,-68.78 1169.08,-70.41 1167.81,-63.52"/>
 </a>
 </g>
 </g>
-<!-- Node27&#45;&gt;Node13 -->
-<g id="edge32_Node000027_Node000013" class="edge">
-<title>Node27&#45;&gt;Node13</title>
-<g id="a_edge32_Node000027_Node000013"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1221.74,-230.74C1229.57,-221.81 1238.65,-211.45 1245.12,-204.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1219.16,-228.37 1215.2,-238.2 1224.43,-232.99 1219.16,-228.37"/>
+<!-- Node26&#45;&gt;Node13 -->
+<g id="edge31_Node000026_Node000013" class="edge">
+<title>Node26&#45;&gt;Node13</title>
+<g id="a_edge31_Node000026_Node000013"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1242.09,-236.16C1208.42,-226.35 1162.92,-213.1 1132.26,-204.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1240.98,-239.48 1251.56,-238.91 1242.94,-232.76 1240.98,-239.48"/>
 </a>
 </g>
 </g>
-<!-- Node27&#45;&gt;Node26 -->
-<g id="edge33_Node000027_Node000026" class="edge">
-<title>Node27&#45;&gt;Node26</title>
-<g id="a_edge33_Node000027_Node000026"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1178.71,-233.78C1162.01,-224.25 1141.07,-212.31 1126.64,-204.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1176.73,-236.67 1187.15,-238.59 1180.19,-230.59 1176.73,-236.67"/>
+<!-- Node27 -->
+<g id="Node000027" class="node">
+<title>Node27</title>
+<g id="a_Node000027"><a xlink:href="RayTracingPass_8cpp.html" target="_top" xlink:title="Execution of Desktop G&#45;Buffer, RT Shadows, RTAO, RT Reflections, Denoisers, and Path Tracer via bgl::...">
+<polygon fill="white" stroke="#666666" points="1361.38,-203.75 1211.88,-203.75 1211.88,-183 1361.38,-183 1361.38,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1286.62" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPass.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node26&#45;&gt;Node27 -->
+<g id="edge32_Node000026_Node000027" class="edge">
+<title>Node26&#45;&gt;Node27</title>
+<g id="a_edge32_Node000026_Node000027"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1286.62,-227.88C1286.62,-219.66 1286.62,-210.68 1286.62,-204.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1283.13,-227.82 1286.63,-237.82 1290.13,-227.82 1283.13,-227.82"/>
+</a>
+</g>
+</g>
+<!-- Node26&#45;&gt;Node28 -->
+<g id="edge33_Node000026_Node000028" class="edge">
+<title>Node26&#45;&gt;Node28</title>
+<g id="a_edge33_Node000026_Node000028"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1368.26,-237.72C1439.09,-227.83 1540.59,-213.65 1608,-204.24"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1368.08,-234.21 1358.66,-239.06 1369.05,-241.15 1368.08,-234.21"/>
+</a>
+</g>
+</g>
+<!-- Node26&#45;&gt;Node29 -->
+<g id="edge34_Node000026_Node000029" class="edge">
+<title>Node26&#45;&gt;Node29</title>
+<g id="a_edge34_Node000026_Node000029"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1330.45,-236.16C1363.58,-226.35 1408.36,-213.1 1438.53,-204.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1329.75,-232.71 1321.15,-238.91 1331.73,-239.43 1329.75,-232.71"/>
+</a>
+</g>
+</g>
+<!-- Node31&#45;&gt;Node13 -->
+<g id="edge38_Node000031_Node000013" class="edge">
+<title>Node31&#45;&gt;Node13</title>
+<g id="a_edge38_Node000031_Node000013"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1065.83,-231.02C1073.87,-222.03 1083.27,-211.53 1089.94,-204.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1063.46,-228.42 1059.39,-238.21 1068.67,-233.09 1063.46,-228.42"/>
+</a>
+</g>
+</g>
+<!-- Node31&#45;&gt;Node30 -->
+<g id="edge39_Node000031_Node000030" class="edge">
+<title>Node31&#45;&gt;Node30</title>
+<g id="a_edge39_Node000031_Node000030"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1023.09,-233.51C1006.99,-224.03 986.95,-212.23 973.11,-204.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1021.3,-236.51 1031.69,-238.57 1024.85,-230.48 1021.3,-236.51"/>
 </a>
 </g>
 </g>

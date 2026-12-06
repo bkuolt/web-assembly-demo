@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,29 +103,62 @@ $(function(){initNavTree('functions_func.html','',''); });
 
 <h3 class="doxsection"><a id="index_a" name="index_a"></a>- a -</h3><ul>
 <li>AabbRenderer()&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#ac60eb88190f7b0cd49cb8c149da38ea9">bgl::gpu::AabbRenderer</a></li>
+<li>AbortFrame()&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1Context.html#a21784f340262687b058738f666b6f576">bgl::gpu::Context</a></li>
+<li>AcquireNextSurfaceView()&#160;:&#160;<a class="el" href="classbgl_1_1rhi_1_1Device.html#addcded38fd1417a92dfba6b88b0c3521">bgl::rhi::Device</a>, <a class="el" href="classbgl_1_1rhi_1_1IDeviceBackend.html#a8ae91a3f681e48cd2740740b0f28726e">bgl::rhi::IDeviceBackend</a></li>
 <li>ActivateScene()&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a7955208ad11f5ed469a13ef322ec7e59">bgl::engine::EngineCore</a></li>
-<li>ActiveFontSlot()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#aa8dc9ee8e7a068a87ebcec7dc9ecb78c">bgl::ui::ImmediateUI</a></li>
-<li>AddFallbackFromFile()&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#af4cacf3b97865e861b54394729c098fd">bgl::text::FontAtlas</a></li>
-<li>AddFallbackFromMemory()&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a0fe3be6c0ffb0284f61d9f750db72dab">bgl::text::FontAtlas</a></li>
+<li>ActiveClipName()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html#a59c58c2717a0ffaa3dc1f3cc80fd9ddf">bgl::core::AnimatedBillboard</a>, <a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html#af958aa43fe3938feb72dab941b07586c">bgl::core::AnimatedSprite</a>, <a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html#a9fb42dc8f347af92364168bc349950ff">bgl::core::SpriteAnimator</a></li>
+<li>ActiveCount()&#160;:&#160;<a class="el" href="classbgl_1_1rhi_1_1SlotPool.html#a68ea58ac0e7e08f834cdf279f70fc346">bgl::rhi::SlotPool&lt; T, Tag &gt;</a></li>
+<li>AddButton()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a85b0356523ee3eac1a912b317137797b">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#ab80e4d46cf743f366a84b943fc174a4b">bgl::ui::UiWidget</a></li>
+<li>AddCheckbox()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#aa3d90e9a136c07718b044bac7dfb835f">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a2529276547448617776a39e2b57006fc">bgl::ui::UiWidget</a></li>
+<li>AddClip()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html#aa33f317ebe68e5fdde40359f01253792">bgl::core::AnimatedBillboard</a>, <a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html#a3d5b5497a74652d06c801a0491fdd9f7">bgl::core::AnimatedSprite</a>, <a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html#a3b626810c21aa4069f9e9bfd9c4785db">bgl::core::SpriteAnimator</a></li>
+<li>AddColorPicker()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#af5eb5a9f3843513ac94928fb6a51d3b7">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a48b2cad3992834ae13320c650c329cf6">bgl::ui::UiWidget</a></li>
+<li>AddContainer()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a9b6a7aa2381d615625f3badd76e3af2a">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a13103416d8db6cf0a1c2f69b17070fbc">bgl::ui::UiWidget</a></li>
+<li>AddDropdown()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#ab827c706bd323cf92be3f7904a99aba8">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a260b128c0a85709b9468548c8ee47a7a">bgl::ui::UiWidget</a></li>
+<li>AddFallbackFromFile()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a0b0ef22c586728b5eb13c77741633ef4">bgl::ui::font::FontAtlas</a></li>
+<li>AddFallbackFromMemory()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a12c0d88b1c07d2dec4d1a3af8cfc1ae5">bgl::ui::font::FontAtlas</a></li>
+<li>AddGroup()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a284e7f8e39456cdb42a75054e3021343">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a38665f2d3ff63b80ba154f6ff53d3eb1">bgl::ui::UiWidget</a></li>
+<li>Additive()&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1BlendState.html#a61aa236afbf1652fe12dbeab3f77f8c5">bgl::rhi::BlendState</a></li>
+<li>AddLabel()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#ac9a4adf27ffa2c963c6a84c24a229ac3">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a660ba27ee74771e6eefb29915db7a529">bgl::ui::UiWidget</a></li>
 <li>AddLight()&#160;:&#160;<a class="el" href="classbgl_1_1Entity.html#a3ca0fffa43a48b4cc03838137c34c5ed">bgl::Entity</a></li>
 <li>AddMouseMotion()&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1InputState.html#a4915ac6755edf0630371686c51cdd237">bgl::engine::InputState</a></li>
-<li>AddressOf()&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1Handle.html#a90356ee8225436e671f856cfdb8b5877">bgl::gpu::Handle&lt; T, Deleter &gt;</a></li>
+<li>AddOption()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a37d174020bc8adf6cf1438b4bc7d5d0f">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a2c9a97d3b29486ac2729c3d1f816771c">bgl::ui::UiWidget</a></li>
+<li>AddOptionGroup()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a006a8fd0de5c931ec0841b70e6e8ed4f">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#ac962982cf083f9cd624e5115db97b160">bgl::ui::UiWidget</a></li>
+<li>AddPanel()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a7f90120d28b07b039c51e3187ccd93e7">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a84338f12128b9f5c3510205bffd4bf2d">bgl::ui::UiWidget</a></li>
+<li>AddPixelFrame()&#160;:&#160;<a class="el" href="structbgl_1_1core_1_1SpriteClip.html#ac850f7cc921589db29da14df38cdf789">bgl::core::SpriteClip</a></li>
+<li>AddProgress()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#ad42602904a4df24b185efc1f82923c41">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a8bfcb602e544c9aeed05f8de320a76f3">bgl::ui::UiWidget</a></li>
+<li>AddScrollArea()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#ad9c16b093da74197c2003a716cb54222">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#afa6f56fd3135351a1cf1f4a13caea035">bgl::ui::UiWidget</a></li>
+<li>AddSearchBox()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a491509a99db65324598f721ca182434f">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a9a740aeb48798c3dfdae32c73cccbb5d">bgl::ui::UiWidget</a></li>
+<li>AddSection()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a2731f6aa2a87a7bcff73ce9932108e23">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a1349cc14584525cc3cb5df9796725271">bgl::ui::UiWidget</a></li>
+<li>AddSeparator()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a8885d338b3dfcc1ed43de284f81d2e7d">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a46e03d11d7d0852223281dc780b05867">bgl::ui::UiWidget</a></li>
+<li>AddSlider()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a7e8b93903c32af99edb9370c9e6a26c2">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#aaddbc60ad7e269a351d94edbd20e8460">bgl::ui::UiWidget</a></li>
+<li>AddSparkline()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a73b9e6e935981f19006fa6deae064f32">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#af1bce5970c1541305426193684bd2b57">bgl::ui::UiWidget</a></li>
+<li>AddTab()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a5de7841435975e6b18d4bf0a8adb5c83">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#afe47ed7e470adf24f489586aa2fe9f8a">bgl::ui::UiWidget</a></li>
+<li>AddTabs()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#ac5895e15b1e2ab775b30a3eacd4bf106">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#ac4cc5756b7c0febfaf3995f1a7c0b7ce">bgl::ui::UiWidget</a></li>
+<li>AddTextInput()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#adcea8869f02e27e58474825633f72b6c">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a7b000d20b745932a2931c278da78d901">bgl::ui::UiWidget</a></li>
+<li>AddToggle()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a899042c4e674bf53e09330de4b60b6ef">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#ac526e9234d0a0cb90f9f805bcde57e47">bgl::ui::UiWidget</a></li>
+<li>AddTreeNode()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#a3941d005a1c828c172eb9559f3449388">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#af45fb29809a3bd636d0ef79b5fb040ce">bgl::ui::UiWidget</a></li>
+<li>AddVec3Edit()&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#ac424b3dca7aea0094020bf0d9aec5bc4">bgl::gui::Widget</a>, <a class="el" href="classbgl_1_1ui_1_1UiWidget.html#a323e0c0cf50a7c6beb9b63c108a33fec">bgl::ui::UiWidget</a></li>
 <li>AddWheel()&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1InputState.html#aab313a7610a11b5af2313b760b35b443">bgl::engine::InputState</a></li>
 <li>AdjustExposure()&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a0b43ede8f6b00bed5a74e0c8cdf5e3d1">bgl::app::Application</a></li>
-<li>AdvanceCursor()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#af9a25d5f1eba86eeeea79b8611b56e82">bgl::ui::ImmediateUI</a></li>
 <li>AdvanceWeatherTime()&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#af209483135dc6fa5bfd595c2c9954df9">bgl::gpu::PipelineManager</a></li>
 <li>Allocate()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1MemoryPool.html#a12731635e7611e1449071145b2026f1e">bgl::core::MemoryPool&lt; T, BlockSize &gt;</a></li>
 <li>AllocatedCount()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1MemoryPool.html#abbc2b17643c31656f606406ba8611222">bgl::core::MemoryPool&lt; T, BlockSize &gt;</a></li>
 <li>AllocateNewBlock()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1MemoryPool.html#a452f2160b4438a20ee6975b930224c36">bgl::core::MemoryPool&lt; T, BlockSize &gt;</a></li>
+<li>AllocateNode()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a1e00ca96e36e3ae68a7408f50b0b3c69">bgl::ui::UiContext</a></li>
+<li>AlphaBlend()&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1BlendState.html#a9d95ba8d623aca95445ae77056b1118c">bgl::rhi::BlendState</a></li>
+<li>Animator()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html#a6bef50bc14b5485402b43b58ddf75a1b">bgl::core::AnimatedBillboard</a>, <a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html#a7b252e7b4d4778473fe95b3d51206488">bgl::core::AnimatedSprite</a></li>
 <li>AppendAABBLines()&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#aed9b8636df41d4928016fb8826de72a7">bgl::gpu::AabbRenderer</a>, <a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#abbfadda6659a403147b02c98de30cae0">bgl::gpu::PipelineManager</a></li>
+<li>AppendChild()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a552528e9440e6a1b8b5379b95e7d7015">bgl::ui::UiContext</a></li>
 <li>Application()&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#ae89271cdb23d909b092db7e63086ca5d">bgl::app::Application</a></li>
 <li>ApplyDeadzone()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1Gamepad.html#ad11ff9e2aaba95288e162e4977d0a6f1">bgl::core::Gamepad</a></li>
+<li>ApplyLoadedFontSlot()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a0d706c0be6a4c05d1d7bc5e2fc9e25b6">bgl::ui::UiContext</a></li>
 <li>ApplyMorphTargets()&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a405ac806eacee72d6254f377117fa320">bgl::scene::MeshPrimitive</a></li>
 <li>ApplyMorphWeights()&#160;:&#160;<a class="el" href="classbgl_1_1scene_1_1SceneNode.html#a50525a84c1ab5946a2b71bac3f4c18cc">bgl::scene::SceneNode</a></li>
 <li>ApplyPs5ResponseCurve()&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1Gamepad.html#a9160c6cd00168c1b85162e5fa1263e4a">bgl::core::Gamepad</a></li>
 <li>ApplySettings()&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#a38044b0ed07d60cdf2f0fc20dde3f388">bgl::Engine::Impl</a></li>
+<li>ApplySliderValue()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a12cfa98b83bffdaf276b0f634938b6e1">bgl::ui::UiContext</a></li>
 <li>ApplyToneMappingCPU()&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#a5b3c661c55f25bb13ef8b550986e3835">bgl::gpu::PipelineManager</a></li>
-<li>AreHoverEffectsEnabled()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a7d94fbb9e39d9b1f132053d5302a6c8f">bgl::ui::ImmediateUI</a></li>
+<li>AreHoverEffectsEnabled()&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#adfea07a49c698dcf78dc82c2b1602b13">bgl::ui::UiContext</a></li>
 <li>AssetManager()&#160;:&#160;<a class="el" href="classbgl_1_1scene_1_1AssetManager.html#aca664e17d0be490951cf87ac8d808c0e">bgl::scene::AssetManager</a></li>
 <li>At()&#160;:&#160;<a class="el" href="structbgl_1_1core_1_1Ray.html#adf34ba3545c98b98e2118d5a21c434a8">bgl::core::Ray</a></li>
 </ul>

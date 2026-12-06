@@ -1,0 +1,13 @@
+<map id="bgl::ui::SparklineDesc" name="bgl::ui::SparklineDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="65,458,217,620"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="39,313,115,385"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="90,383,111,442,106,442,88,388"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,151,133,240"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="73,253,78,313,73,313,72,258"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="142,313,281,385"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="200,383,179,444,175,442,197,387"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="157,159,275,232"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="215,244,215,314,210,313,214,249"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="206,5,225,78"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="216,75,218,143,213,142,215,80"/>
+</map>

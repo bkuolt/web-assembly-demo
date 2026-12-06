@@ -1,0 +1,9 @@
+<map id="bgl::core::SpriteTexture" name="bgl::core::SpriteTexture">
+<area shape="rect" id="Node000001" title="CPU pixel payload &amp; sampler configuration lazily uploaded to the RHI device by SpriteRenderer." alt="" coords="5,441,166,715"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="8,296,163,368"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,365,88,425,83,424,85,370"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="27,151,144,223"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="86,235,88,296,83,296,85,240"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="76,5,95,78"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="86,75,88,134,83,133,85,80"/>
+</map>

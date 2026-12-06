@@ -1,0 +1,7 @@
+<map id="bgl::gpu::SpriteRenderer::DrawBatch" name="bgl::gpu::SpriteRenderer::DrawBatch">
+<area shape="rect" id="Node000001" title=" " alt="" coords="34,861,202,1017"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1gpu_1_1Handle.html" title=" " alt="" coords="5,503,230,788"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,785,120,845,115,844,117,790"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1gpu_1_1Handle.html" title="Move&#45;only RAII wrapper parameterized by a custom release function Deleter." alt="" coords="46,5,190,430"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="118,442,120,503,115,502,118,447"/>
+</map>

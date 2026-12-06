@@ -1,0 +1,25 @@
+var namespacebgl_1_1wasm__detail =
+[
+    [ "BlockHeader", "structbgl_1_1wasm__detail_1_1BlockHeader.html", "structbgl_1_1wasm__detail_1_1BlockHeader" ],
+    [ "ByteSpan", "structbgl_1_1wasm__detail_1_1ByteSpan.html", "structbgl_1_1wasm__detail_1_1ByteSpan" ],
+    [ "AlignUp", "namespacebgl_1_1wasm__detail.html#a1c548b91994be0b9f2180aa26825ef5c", null ],
+    [ "CoalesceAndReclaim", "namespacebgl_1_1wasm__detail.html#a2939a811e7d72708aa8879535b5131b4", null ],
+    [ "CountArrayAtBracket", "namespacebgl_1_1wasm__detail.html#a8bf1c9d330c1e7889cc2ac85da8922c0", null ],
+    [ "CountArrayElementsForKey", "namespacebgl_1_1wasm__detail.html#a5521f1667f7a97fe3430a8ba8a9561ec", null ],
+    [ "CurrentMemoryEndBytes", "namespacebgl_1_1wasm__detail.html#a104de90f4690866afba1ae8ad21de767", null ],
+    [ "EnsureHeapCapacity", "namespacebgl_1_1wasm__detail.html#aef628aa02483de8e9133243a47ca07ba", null ],
+    [ "ExtractGltfJsonSlice", "namespacebgl_1_1wasm__detail.html#a940173d0e1b0697079860a9981c19f2e", null ],
+    [ "IsJsonWhitespace", "namespacebgl_1_1wasm__detail.html#a0525b1c0766fe612183449df9316961d", null ],
+    [ "IsRangeInWasmMemory", "namespacebgl_1_1wasm__detail.html#a8ebb29e4efbe0b1261c62b70d5212852", null ],
+    [ "ReadU32LE", "namespacebgl_1_1wasm__detail.html#a69da8423fa3a5ec6c3182bc34a18ad38", null ],
+    [ "SkipWhitespace", "namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e", null ],
+    [ "SpanStartsWith", "namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425", null ],
+    [ "SplitFreeBlock", "namespacebgl_1_1wasm__detail.html#a8f29a146d33674ff7fc404ce0d9a344d", null ],
+    [ "WasmFree", "namespacebgl_1_1wasm__detail.html#ac8f1f16cc687a93bd4e688906a3c46ca", null ],
+    [ "WasmMalloc", "namespacebgl_1_1wasm__detail.html#af2afb47d11a5fbc196ff77106edab90b", null ],
+    [ "gHeapHead", "namespacebgl_1_1wasm__detail.html#a6c726fe7119a2cb4a62303290a675009", null ],
+    [ "gHeapTail", "namespacebgl_1_1wasm__detail.html#a481be28bfac8c08426b15527f03512f5", null ],
+    [ "gHeapTop", "namespacebgl_1_1wasm__detail.html#ae13d0609d91ff9cfbeed707b6f346227", null ],
+    [ "kBlockMagic", "namespacebgl_1_1wasm__detail.html#a1c5f13ba97ea5cdee15c6004eb3d1785", null ],
+    [ "kPageSizeBytes", "namespacebgl_1_1wasm__detail.html#a6295254f3fe76476910f95d99bf56e5b", null ]
+];

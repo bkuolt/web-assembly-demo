@@ -1,0 +1,7 @@
+<map id="bgl::gui::TextInputDesc" name="bgl::gui::TextInputDesc">
+<area shape="rect" id="Node000001" title="Configuration for a single&#45;line UTF&#45;8 text input or search box widget." alt="" coords="5,356,164,540"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="47,144,122,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,214,87,340,82,339,84,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="21,5,148,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="85,107,87,144,82,144,84,112"/>
+</map>

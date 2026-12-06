@@ -1,0 +1,20 @@
+<map id="bgl::gpu::SpriteRenderer::PassBuffers" name="bgl::gpu::SpriteRenderer::PassBuffers">
+<area shape="rect" id="Node000001" title=" " alt="" coords="111,1793,278,1972"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="13,1207,176,1676"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="149,1673,173,1777,168,1777,147,1678"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1rhi_1_1Unique.html" title="Move&#45;only RAII owner for an RHI Handle&lt;Tag&gt;." alt="" coords="120,704,270,1134"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="133,1151,134,1158,125,1207,120,1206,129,1157,134,1146"/>
+<area shape="rect" id="Node000009" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="201,1207,394,1676"/>
+<area shape="poly" id="edge9_Node000009_Node000003" title=" " alt="" coords="253,1146,257,1157,267,1207,261,1207,252,1158,253,1151"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="61,542,216,631"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="146,628,158,688,153,688,146,633"/>
+<area shape="rect" id="Node000005" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="5,151,205,469"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="124,466,134,525,129,525,125,471"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="229,274,366,346"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="274,362,220,470,172,543,167,541,215,467,276,357"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="288,5,307,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="298,75,300,257,295,256,297,80"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="240,550,261,622"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="245,620,236,688,231,687,244,625"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="245,1673,222,1778,217,1776,241,1677"/>
+</map>

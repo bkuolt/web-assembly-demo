@@ -1,0 +1,7 @@
+<map id="src/ui/font/UiEmbeddedFont.hpp" name="src/ui/font/UiEmbeddedFont.hpp">
+<area shape="rect" id="Node000001" title="Built&#45;in TrueType font data for zero&#45;dependency standalone text rendering." alt="" coords="46,5,276,33"/>
+<area shape="rect" id="Node000002" href="$UiGpu_8cpp.html" title="RHI shader/pipeline/buffer setup, multi&#45;font management, theme helpers, and dirty&#45;aware GPU upload." alt="" coords="5,81,133,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="136,42,87,83,84,78,130,43"/>
+<area shape="rect" id="Node000003" href="$UiFontAtlas_8cpp.html" title="Dynamic GPU Font Atlas powered by FreeType 2 and HarfBuzz text shaping." alt="" coords="157,81,349,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="190,40,239,81,234,81,188,45"/>
+</map>

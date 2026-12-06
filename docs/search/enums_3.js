@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['environment_0',['Environment',['../namespacebgl.html#a29a0e0e2138536f94942cb01230e7543',1,'bgl']]],
-  ['environmentpreset_1',['EnvironmentPreset',['../namespacebgl_1_1gpu.html#a4aa0cbce83e4125f178c689ff1bafef5',1,'bgl::gpu']]]
+  ['debugview_0',['DebugView',['../namespacebgl.html#a84bfcdfd23de36e04bfb948d1ac61172',1,'bgl']]],
+  ['debugviewmode_1',['DebugViewMode',['../namespacebgl_1_1gpu.html#a0842198743fc3d049a0dd160e851695b',1,'bgl::gpu']]]
 ];

@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.3.0</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,13 +103,15 @@ $(function(){initNavTree('ImmediateUIGpu_8cpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>WebGPU shader/pipeline/buffer setup, multi-font bind-group management, and batched submission for ImmediateUI.  
+<p>RHI shader/pipeline/buffer setup, multi-font bind-group management, and batched submission for ImmediateUI.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="Log_8hpp_source.html">core/Log.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="MemoryTracker_8hpp_source.html">core/MemoryTracker.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Device_8hpp_source.html">rhi/Device.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ImmediateUI_8hpp_source.html">ui/ImmediateUI.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;glm/gtc/matrix_transform.hpp&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ImmediateUIGpu.cpp:</div>
@@ -127,9 +129,10 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a7f2a98d434af32fb1abb6efc67b1d0e8" id="r_a7f2a98d434af32fb1abb6efc67b1d0e8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f2a98d434af32fb1abb6efc67b1d0e8">BGL_UI_SHADER_EMBEDDED</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memitem:a4d583082f7dff6b16171d69ea94b376c" id="r_a4d583082f7dff6b16171d69ea94b376c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d583082f7dff6b16171d69ea94b376c">BGL_UI_SPIRV_EMBEDDED</a>&#160;&#160;&#160;1</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>WebGPU shader/pipeline/buffer setup, multi-font bind-group management, and batched submission for ImmediateUI. </p>
+<div class="textblock"><p>RHI shader/pipeline/buffer setup, multi-font bind-group management, and batched submission for ImmediateUI. </p>
 </div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a7f2a98d434af32fb1abb6efc67b1d0e8" name="a7f2a98d434af32fb1abb6efc67b1d0e8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7f2a98d434af32fb1abb6efc67b1d0e8">&#9670;&#160;</a></span>BGL_UI_SHADER_EMBEDDED</h2>
@@ -139,6 +142,20 @@ Macros</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define BGL_UI_SHADER_EMBEDDED&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4d583082f7dff6b16171d69ea94b376c" name="a4d583082f7dff6b16171d69ea94b376c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d583082f7dff6b16171d69ea94b376c">&#9670;&#160;</a></span>BGL_UI_SPIRV_EMBEDDED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BGL_UI_SPIRV_EMBEDDED&#160;&#160;&#160;1</td>
         </tr>
       </table>
 </div><div class="memdoc">

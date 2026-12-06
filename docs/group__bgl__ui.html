@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>bgl Engine: SDF Custom UI Studio &amp; HUD (&lt;tt&gt;libbgl_ui&lt;/tt&gt;)</title>
+<title>bgl Engine: SDF Custom UI Studio, Font Engine &amp; HUD (&lt;tt&gt;libbgl_ui&lt;/tt&gt;)</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -99,20 +99,20 @@ $(function(){initNavTree('group__bgl__ui.html','',''); });
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">SDF Custom UI Studio &amp; HUD (<span class="tt">libbgl_ui</span>) </div></div>
+  <div class="headertitle"><div class="title">SDF Custom UI Studio, Font Engine &amp; HUD (<span class="tt">libbgl_ui</span>) </div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Single-batch 2D analytical SDF immediate-mode UI studio with frosted glassmorphic backdrop sampling and telemetry overlay.  
+<p>Retained-mode 2D analytical SDF UI tree (<span class="tt">UiContext</span>, <span class="tt">UiWidget</span>), FreeType2/HarfBuzz/fontconfig font engine (<span class="tt">UiFontLibrary</span>, <span class="tt">UiFontAtlas</span>, <span class="tt">UiTextShaper</span>), frosted glassmorphic backdrop sampling, dialogs, and telemetry HUD.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:bgl_3A_3Aui" id="r_bgl_3A_3Aui"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui.html">bgl::ui</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1ui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immediate-mode SDF studio widgets, scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1ui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retained-mode SDF studio widgets (<span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiContext.html" title="Persistent Retained-Mode SDF UI context with generational SlotPool, 2-pass layout,...">UiContext</a></span>, <span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html" title="Copyable generational handle referencing a persistent node inside a UiContext.">UiWidget</a></span>), FreeType2/HarfBuzz font &amp; atlas subsystem (<span class="tt"><a class="el" href="namespacebgl_1_1ui_1_1font.html">bgl::ui::font</a></span>), tabs, dialogs, toasts, and telemetry HUD. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<p>Single-batch 2D analytical SDF immediate-mode UI studio with frosted glassmorphic backdrop sampling and telemetry overlay. </p>
+<p>Retained-mode 2D analytical SDF UI tree (<span class="tt">UiContext</span>, <span class="tt">UiWidget</span>), FreeType2/HarfBuzz/fontconfig font engine (<span class="tt">UiFontLibrary</span>, <span class="tt">UiFontAtlas</span>, <span class="tt">UiTextShaper</span>), frosted glassmorphic backdrop sampling, dialogs, and telemetry HUD. </p>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

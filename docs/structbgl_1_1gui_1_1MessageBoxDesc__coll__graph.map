@@ -1,0 +1,14 @@
+<map id="bgl::gui::MessageBoxDesc" name="bgl::gui::MessageBoxDesc">
+<area shape="rect" id="Node000001" title="Configuration for a queued modal message box with optional collapsible details and checkbox." alt="" coords="139,500,320,707"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="209,168,285,240"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="269,237,281,263,283,276,281,289,278,383,267,477,265,485,260,483,262,476,273,383,276,289,277,276,276,265,269,242"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="74,334,249,406"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="214,242,201,265,178,319,173,317,196,263,217,238"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="183,5,311,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="247,107,249,168,244,167,246,112"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="173,404,197,484,192,484,171,409"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,168,123,240"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="67,252,81,288,97,311,118,333,113,335,93,315,76,290,67,257"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="55,14,74,86"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="64,83,67,151,62,151,64,89"/>
+</map>

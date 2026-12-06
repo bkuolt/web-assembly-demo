@@ -1,9 +1,11 @@
 <map id="src/core/Log.cpp" name="src/core/Log.cpp">
-<area shape="rect" id="Node000001" title="Implementation of logging initialisation for bgl::core." alt="" coords="226,5,352,33"/>
+<area shape="rect" id="Node000001" title="Implementation of logging initialisation for bgl::core." alt="" coords="258,5,384,33"/>
 <area shape="rect" id="Node000002" href="$Log_8hpp.html" title="Structured logging utilities with spdlog and scoped microsecond timers." alt="" coords="162,90,266,117"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="279,32,238,80,234,76,274,35"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="290,81,437,126"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="301,31,336,70,331,69,300,36"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="306,32,244,82,241,78,301,35"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="290,90,351,117"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="322,31,323,75,318,73,319,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="375,81,522,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="342,31,405,72,399,72,341,36"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="5,174,71,201"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="187,120,81,169,79,164,185,115"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="95,174,218,201"/>

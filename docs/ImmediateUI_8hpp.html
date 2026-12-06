@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.3.0</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,10 +103,12 @@ $(function(){initNavTree('ImmediateUI_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>C++23 Immediate Mode GUI (IMGUI) with std::pmr per-frame arena allocation, multi-font FreeType SDF rendering, optional hover animations across all widgets, modals (MessageBox, LoadingScreen, Tooltips), and single-batch WebGPU rendering.  
+<p>C++23 Immediate Mode GUI (IMGUI) with std::pmr per-frame arena allocation, multi-font FreeType SDF rendering, optional hover animations across all widgets, modals (MessageBox, LoadingScreen, Tooltips), and single-batch RHI rendering.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="src_2core_2Types_8hpp_source.html">core/Types.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Handle_8hpp_source.html">gpu/Handle.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="CommandList_8hpp_source.html">rhi/CommandList.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Handles_8hpp_source.html">rhi/Handles.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="src_2rhi_2Types_8hpp_source.html">rhi/Types.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="FontAtlas_8hpp_source.html">text/FontAtlas.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="FontLibrary_8hpp_source.html">text/FontLibrary.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="TextShaper_8hpp_source.html">text/TextShaper.hpp</a>&quot;</code><br />
@@ -121,7 +123,6 @@ $(function(){initNavTree('ImmediateUI_8hpp.html','',''); });
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;unordered_map&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &lt;webgpu/webgpu.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ImmediateUI.hpp:</div>
 <div class="dyncontent">
@@ -140,13 +141,15 @@ Classes</h2></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActiveContainer" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActiveContainer"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveContainer.html">bgl::ui::ImmediateUI::ActiveContainer</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActiveGroup" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActiveGroup"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveGroup.html">bgl::ui::ImmediateUI::ActiveGroup</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActivePanel" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActivePanel"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActivePanel.html">bgl::ui::ImmediateUI::ActivePanel</a></td></tr>
+<tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActiveScroll" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AActiveScroll"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveScroll.html">bgl::ui::ImmediateUI::ActiveScroll</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AContainerOptions" id="r_bgl_3A_3Aui_3A_3AContainerOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ContainerOptions.html">bgl::ui::ContainerOptions</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Layout and visual styling options for <span class="tt"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a12d7148a7ba2d2c62c5576a67a530a72" title="Opens a nestable layout container (vertical or horizontal/grid) with optional card/hover styling.">ImmediateUI::BeginContainer()</a></span>.  <a href="structbgl_1_1ui_1_1ContainerOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3ADrawCommand" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3ADrawCommand"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1DrawCommand.html">bgl::ui::ImmediateUI::DrawCommand</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AFontSlot" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AFontSlot"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html">bgl::ui::ImmediateUI::FontSlot</a></td></tr>
+<tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AHoverEntry" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AHoverEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEntry.html">bgl::ui::ImmediateUI::HoverEntry</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3AHoverEval" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3AHoverEval"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEval.html">bgl::ui::ImmediateUI::HoverEval</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI" id="r_bgl_3A_3Aui_3A_3AImmediateUI"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">bgl::ui::ImmediateUI</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases, optional animated hover highlights across every widget, frosted-glass modals/loading screens, and WebGPU draw-call batching.  <a href="classbgl_1_1ui_1_1ImmediateUI.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases, optional animated hover highlights across every widget, frosted-glass modals/loading screens, and RHI draw-call batching.  <a href="classbgl_1_1ui_1_1ImmediateUI.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3APanelOptions" id="r_bgl_3A_3Aui_3A_3APanelOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1PanelOptions.html">bgl::ui::PanelOptions</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Styling and behavior options for <span class="tt"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#aab48d0f8e788586fa95a8b13185b0ae2" title="Opens an in-flow glassmorphic panel card at the current layout cursor.">ImmediateUI::BeginPanel()</a></span>.  <a href="structbgl_1_1ui_1_1PanelOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Aui_3A_3AImmediateUI_3A_3APendingColorOverlay" id="r_bgl_3A_3Aui_3A_3AImmediateUI_3A_3APendingColorOverlay"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingColorOverlay.html">bgl::ui::ImmediateUI::PendingColorOverlay</a></td></tr>
@@ -177,16 +180,24 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacebgl_1_1ui.html#acf687c01bf076f965046e121261e8800ac1b5fa03ecdb95d4a45dd1c40b02527f">bgl::ui::Horizontal</a> = 1
  }</td></tr>
 <tr class="memdesc:acf687c01bf076f965046e121261e8800"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flow direction for widgets placed inside a <span class="tt">BeginContainer</span>/<span class="tt">EndContainer</span> block.  <a href="namespacebgl_1_1ui.html#acf687c01bf076f965046e121261e8800">More...</a><br /></td></tr>
-<tr class="memitem:a63a3f1eba6d19d01e236834b7757a362" id="r_a63a3f1eba6d19d01e236834b7757a362"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362">bgl::ui::MessageBoxType</a> : uint8_t { <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a4059b0251f66a18cb56f544728796875">bgl::ui::Info</a> = 0
+<tr class="memitem:a63a3f1eba6d19d01e236834b7757a362" id="r_a63a3f1eba6d19d01e236834b7757a362"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362">bgl::ui::MessageBoxType</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a4059b0251f66a18cb56f544728796875">bgl::ui::Info</a> = 0
 , <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a0eaadb4fcb48a0a0ed7bc9868be9fbaa">bgl::ui::Warning</a> = 1
 , <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a902b0d55fddef6f8d651fe1035b7d4bd">bgl::ui::Error</a> = 2
 , <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a70d9be9b139893aa6c69b5e77e614311">bgl::ui::Confirm</a> = 3
+, <br />
+&#160;&#160;<a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a4059b0251f66a18cb56f544728796875">bgl::ui::Info</a> = 0
+, <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a0eaadb4fcb48a0a0ed7bc9868be9fbaa">bgl::ui::Warning</a> = 1
+, <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a902b0d55fddef6f8d651fe1035b7d4bd">bgl::ui::Error</a> = 2
+, <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a70d9be9b139893aa6c69b5e77e614311">bgl::ui::Confirm</a> = 3
+<br />
  }</td></tr>
 <tr class="memdesc:a63a3f1eba6d19d01e236834b7757a362"><td class="mdescLeft">&#160;</td><td class="mdescRight">Semantic severity and accent style for frosted-glass modal message boxes.  <a href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a55755990388dffcb919c9419fc58a9dd" id="r_a55755990388dffcb919c9419fc58a9dd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a55755990388dffcb919c9419fc58a9dd">bgl::ui::UI::BeginContainer</a> (std::string_view id, const <a class="el" href="structbgl_1_1ui_1_1ContainerOptions.html">ContainerOptions</a> &amp;options={})</td></tr>
+<tr class="memitem:ad36156c0640fdba5761d836e8af67f72" id="r_ad36156c0640fdba5761d836e8af67f72"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ad36156c0640fdba5761d836e8af67f72">bgl::ui::UI::BeginDisabled</a> (bool disabled=true)</td></tr>
 <tr class="memitem:a7c4aeca700d99817ef445018c45318d9" id="r_a7c4aeca700d99817ef445018c45318d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a7c4aeca700d99817ef445018c45318d9">bgl::ui::UI::BeginGroup</a> (std::string_view label={}, bool border=true)</td></tr>
 <tr class="memitem:a387d51e017cd41433a658c018c6eafda" id="r_a387d51e017cd41433a658c018c6eafda"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a387d51e017cd41433a658c018c6eafda">bgl::ui::UI::BeginPanel</a> (std::string_view id, float x, float y, float width, float height=0.0f, std::string_view title={}, const <a class="el" href="structbgl_1_1ui_1_1PanelOptions.html">PanelOptions</a> &amp;options={})</td></tr>
 <tr class="memitem:ac3f090e45e894f1ec12aaa9d236bfa17" id="r_ac3f090e45e894f1ec12aaa9d236bfa17"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ac3f090e45e894f1ec12aaa9d236bfa17">bgl::ui::UI::BeginPanel</a> (std::string_view title, const <a class="el" href="structbgl_1_1ui_1_1PanelOptions.html">PanelOptions</a> &amp;options={})</td></tr>
@@ -197,6 +208,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ae5d27699058a48f475b57e8ba5f3cc4c" id="r_ae5d27699058a48f475b57e8ba5f3cc4c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ae5d27699058a48f475b57e8ba5f3cc4c">bgl::ui::UI::ColorEdit3</a> (std::string_view label, glm::vec3 &amp;color)</td></tr>
 <tr class="memitem:a5a8d7585eccca901699e2ca714087692" id="r_a5a8d7585eccca901699e2ca714087692"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a5a8d7585eccca901699e2ca714087692">bgl::ui::UI::Dropdown</a> (std::string_view label, std::span&lt; const char *const &gt; options, size_t &amp;selectedIndex)</td></tr>
 <tr class="memitem:ad6b05d6a19fd9704eb67fb827467bc37" id="r_ad6b05d6a19fd9704eb67fb827467bc37"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ad6b05d6a19fd9704eb67fb827467bc37">bgl::ui::UI::EndContainer</a> ()</td></tr>
+<tr class="memitem:ac7f6a1fd6a2f7c28696c809b900d6aad" id="r_ac7f6a1fd6a2f7c28696c809b900d6aad"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ac7f6a1fd6a2f7c28696c809b900d6aad">bgl::ui::UI::EndDisabled</a> ()</td></tr>
 <tr class="memitem:ad0ba0fdd3530ff0c7c7b2397b7e120e8" id="r_ad0ba0fdd3530ff0c7c7b2397b7e120e8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ad0ba0fdd3530ff0c7c7b2397b7e120e8">bgl::ui::UI::EndGroup</a> ()</td></tr>
 <tr class="memitem:ac403e98cf78ae56ad6bba59cb2509d29" id="r_ac403e98cf78ae56ad6bba59cb2509d29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ac403e98cf78ae56ad6bba59cb2509d29">bgl::ui::UI::EndPanel</a> ()</td></tr>
 <tr class="memitem:af2e8b3783373be6b9c56b3ae72e2d8fc" id="r_af2e8b3783373be6b9c56b3ae72e2d8fc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#af2e8b3783373be6b9c56b3ae72e2d8fc">bgl::ui::UI::EndScrollArea</a> ()</td></tr>
@@ -210,9 +222,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a76b51bbe3e8a3505738373ae4131e075" id="r_a76b51bbe3e8a3505738373ae4131e075"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a76b51bbe3e8a3505738373ae4131e075">bgl::ui::UI::OptionGroup</a> (std::string_view label, std::span&lt; const std::string_view &gt; options, size_t &amp;selectedIndex, bool horizontal=false)</td></tr>
 <tr class="memitem:ac514e4330104e712c06847e5507b12d4" id="r_ac514e4330104e712c06847e5507b12d4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ac514e4330104e712c06847e5507b12d4">bgl::ui::UI::PopFont</a> ()</td></tr>
 <tr class="memitem:a599c1288fbf3d8222c201cc074ab0273" id="r_a599c1288fbf3d8222c201cc074ab0273"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a599c1288fbf3d8222c201cc074ab0273">bgl::ui::UI::PopHover</a> ()</td></tr>
+<tr class="memitem:a73bf8dd1dbd4f5a0df9e7eb4464baa12" id="r_a73bf8dd1dbd4f5a0df9e7eb4464baa12"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a73bf8dd1dbd4f5a0df9e7eb4464baa12">bgl::ui::UI::PopId</a> ()</td></tr>
 <tr class="memitem:adca421aa3c54bac3db05cebc8aa50df7" id="r_adca421aa3c54bac3db05cebc8aa50df7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#adca421aa3c54bac3db05cebc8aa50df7">bgl::ui::UI::ProgressBar</a> (float fraction, std::string_view statusText={}, float height=18.0f, const glm::vec4 &amp;fillColor=glm::vec4{0.0f})</td></tr>
 <tr class="memitem:a0121b580161a3cad591fabe917d16cbc" id="r_a0121b580161a3cad591fabe917d16cbc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a0121b580161a3cad591fabe917d16cbc">bgl::ui::UI::PushFont</a> (std::string_view slotName)</td></tr>
 <tr class="memitem:af705545c6b18028588e82470f60ddd2a" id="r_af705545c6b18028588e82470f60ddd2a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#af705545c6b18028588e82470f60ddd2a">bgl::ui::UI::PushHover</a> (bool enabled)</td></tr>
+<tr class="memitem:a4847732555a3766b9bd621e26b77d323" id="r_a4847732555a3766b9bd621e26b77d323"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a4847732555a3766b9bd621e26b77d323">bgl::ui::UI::PushId</a> (int intId)</td></tr>
+<tr class="memitem:ade33fee76eeb26bb9222749ccfa1b670" id="r_ade33fee76eeb26bb9222749ccfa1b670"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#ade33fee76eeb26bb9222749ccfa1b670">bgl::ui::UI::PushId</a> (std::string_view id)</td></tr>
 <tr class="memitem:a1f81d0b97175837a8127e33be6a12f22" id="r_a1f81d0b97175837a8127e33be6a12f22"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a1f81d0b97175837a8127e33be6a12f22">bgl::ui::UI::Separator</a> ()</td></tr>
 <tr class="memitem:a17b78b97dbf02a18ff94c210e2e971a1" id="r_a17b78b97dbf02a18ff94c210e2e971a1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#a17b78b97dbf02a18ff94c210e2e971a1">bgl::ui::UI::SetContext</a> (<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ImmediateUI</a> *ctx) noexcept</td></tr>
 <tr class="memitem:af569261bdbd1807ded6b4c9cfd61b992" id="r_af569261bdbd1807ded6b4c9cfd61b992"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#af569261bdbd1807ded6b4c9cfd61b992">bgl::ui::UI::SliderFloat</a> (std::string_view label, float &amp;value, float minVal, float maxVal, std::string_view valueFormat=&quot;{:.2f}&quot;)</td></tr>
@@ -221,7 +236,7 @@ Functions</h2></td></tr>
 <tr class="memitem:afd31717f1286a4365d05a28d0effe196" id="r_afd31717f1286a4365d05a28d0effe196"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui_1_1UI.html#afd31717f1286a4365d05a28d0effe196">bgl::ui::UI::Tooltip</a> (std::string_view <a class="el" href="namespacebgl_1_1text.html">text</a>)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>C++23 Immediate Mode GUI (IMGUI) with std::pmr per-frame arena allocation, multi-font FreeType SDF rendering, optional hover animations across all widgets, modals (MessageBox, LoadingScreen, Tooltips), and single-batch WebGPU rendering. </p>
+<div class="textblock"><p>C++23 Immediate Mode GUI (IMGUI) with std::pmr per-frame arena allocation, multi-font FreeType SDF rendering, optional hover animations across all widgets, modals (MessageBox, LoadingScreen, Tooltips), and single-batch RHI rendering. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

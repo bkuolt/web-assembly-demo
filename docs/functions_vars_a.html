@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -102,68 +102,130 @@ $(function(){initNavTree('functions_vars_a.html','',''); });
 <div class="textblock">Here is a list of all variables with links to the classes they belong to:</div>
 
 <h3 class="doxsection"><a id="index_a" name="index_a"></a>- a -</h3><ul>
+<li>a&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1Color.html#a863dc62b26865716731394be8483b552">bgl::rhi::Color</a></li>
 <li>aabb&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1QuadtreeItem.html#a12cbf5f8c8e305a10486b88601407a81">bgl::scene::QuadtreeItem</a></li>
 <li>aabbBindGroup_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#aff23d937af4a25a4671611acc22c20e8">bgl::gpu::AabbRenderer</a></li>
 <li>aabbBindGroupLayout_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#a296800890a30bd6f30e746c7934da2a6">bgl::gpu::AabbRenderer</a></li>
 <li>aabbFrameByteOffset_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#a6250a28ac80f4ae4ca329f76f1753c8c">bgl::gpu::AabbRenderer</a></li>
+<li>aabbMax&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RtBvhNode.html#a82335c77a4ec1995ea6e15bd7c72fe23">bgl::gpu::RtBvhNode</a>, <a class="el" href="structbgl_1_1gpu_1_1RtInstance.html#ad5c6f615af30f92391a08867d3aa1629">bgl::gpu::RtInstance</a></li>
+<li>aabbMin&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RtBvhNode.html#affc2be0411e795c719b793250627a0e7">bgl::gpu::RtBvhNode</a>, <a class="el" href="structbgl_1_1gpu_1_1RtInstance.html#aad54030af4588a70c3cdea70e290f8bd">bgl::gpu::RtInstance</a></li>
 <li>aabbPipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#a40c8c99709fb69bcc78dd52a2f28e203">bgl::gpu::AabbRenderer</a></li>
 <li>aabbPipelineLayout_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#ae19f345c942915b52505ac22e4c8ac64">bgl::gpu::AabbRenderer</a></li>
 <li>aabbRenderer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#aa7bf94264d6a7f2976a49566a59d85ea">bgl::gpu::PipelineManager</a></li>
 <li>aabbUniformBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#af14a13b1146deb80f7e37a79b29dff78">bgl::gpu::AabbRenderer</a></li>
+<li>aabbUniformSlot_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#ab90c8ae5c80769e170add0bf7832c2f7">bgl::gpu::AabbRenderer</a></li>
 <li>aabbVertexBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#a570421a9b67c0fbd2bf7f066552d70f5">bgl::gpu::AabbRenderer</a></li>
 <li>aabbVertexBufferSize_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1AabbRenderer.html#abade13a3079d760f21e6b37d339b0195">bgl::gpu::AabbRenderer</a></li>
 <li>accent&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiStyle.html#a50451ce4059d97d6138591ace91bed35">bgl::ui::UiStyle</a></li>
-<li>active&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PersistentLoadingState.html#a9eaae4aeccf70b2bd6cd15a8b3327ebf">bgl::ui::ImmediateUI::PersistentLoadingState</a></li>
+<li>accentBar&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1PanelDesc.html#a534095bf53ea749f46e2e9538d87d68b">bgl::gui::PanelDesc</a>, <a class="el" href="structbgl_1_1ui_1_1PanelData.html#a532704b0e205d5869624b9d0527f83ad">bgl::ui::PanelData</a>, <a class="el" href="structbgl_1_1ui_1_1PanelDesc.html#a51cddb14774bb664acb7665e536ff5d2">bgl::ui::PanelDesc</a></li>
+<li>accentColor&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1BadgeDesc.html#a7bada305868be17658e0fa927feb37fb">bgl::gui::BadgeDesc</a>, <a class="el" href="structbgl_1_1gui_1_1WidgetStyle.html#a540c59cf1f7e9a02f2dd354d700d5e9e">bgl::gui::WidgetStyle</a>, <a class="el" href="structbgl_1_1ui_1_1BadgeData.html#a822aaa394d38ae7cbf21028e3fee7be2">bgl::ui::BadgeData</a>, <a class="el" href="structbgl_1_1ui_1_1BadgeDesc.html#a36fc89e804c19e7f63af49f79ff3e066">bgl::ui::BadgeDesc</a>, <a class="el" href="structbgl_1_1ui_1_1WidgetStyle.html#a408c6efe5f9ee413d66a912fa48b2304">bgl::ui::WidgetStyle</a></li>
+<li>accentColorPicker_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#ae4b051bcc743edcbd03770546a31576f">bgl::app::Application</a></li>
+<li>actionBtnHovered&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiContext_1_1PersistentLoadingState.html#a8715cf0f0e6667ec8b1128fbeb8d091e">bgl::ui::UiContext::PersistentLoadingState</a></li>
+<li>actionBtnHoverMix&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiContext_1_1PersistentLoadingState.html#a0d590a8c2b30cfadc3ede3a9413832ba">bgl::ui::UiContext::PersistentLoadingState</a></li>
+<li>actionBtnRect&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiContext_1_1PersistentLoadingState.html#a754c4d2ae86d95a26312dd2cc65b41cd">bgl::ui::UiContext::PersistentLoadingState</a></li>
+<li>active&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RtPassStats.html#a33725e37063c9a948bfeb0c0348fa855">bgl::gpu::RtPassStats</a>, <a class="el" href="structbgl_1_1ui_1_1UiContext_1_1PersistentLoadingState.html#aca0b2e79c99344047440ebe9bde9b09f">bgl::ui::UiContext::PersistentLoadingState</a></li>
 <li>activeAnimationIndex&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Scene.html#afa60040e76108c0485f6c1d14568f40f">bgl::scene::Scene</a></li>
+<li>activeButtonId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a23f038edbe9c3e29752f8d4c2001e744">bgl::ui::UiContext</a></li>
 <li>activeCameraIndex_&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#af6158e7dc4a9a0a88e43628a7c6eaa8c">bgl::engine::EngineCore</a></li>
-<li>activeColorHueId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a93e7afb9be21058e8671bf65b48b0b62">bgl::ui::ImmediateUI</a></li>
-<li>activeColorSvId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#ae359a4734fa6bd3be985dcd321f7d309">bgl::ui::ImmediateUI</a></li>
-<li>activeDragWindowId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#aab54a4953a50c620e57dfa373b2aee0d">bgl::ui::ImmediateUI</a></li>
-<li>activeDropdownScrollId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a0c97a77eab0b2b3965e3d0c3cdf12298">bgl::ui::ImmediateUI</a></li>
-<li>activeFontSlot_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#ac4053d608719223b26c8d887fe5ffd09">bgl::ui::ImmediateUI</a></li>
+<li>activeClip_&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html#ae82d476e486f7057a0044fda21a64b81">bgl::core::SpriteAnimator</a></li>
+<li>activeColor&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1WidgetStyle.html#a3443e941089a94df3d7cda01679e4218">bgl::gui::WidgetStyle</a>, <a class="el" href="structbgl_1_1ui_1_1WidgetStyle.html#a6a08475575dbc820715564b6b08b913b">bgl::ui::WidgetStyle</a></li>
+<li>activeColorHueId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#adef31467634008f2ef93747c02391e7b">bgl::ui::UiContext</a></li>
+<li>activeColorSvId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a2fdc0a151345c8783217e211a5cc706c">bgl::ui::UiContext</a></li>
+<li>activeCount_&#160;:&#160;<a class="el" href="classbgl_1_1rhi_1_1SlotPool.html#aa047e9993af3663db6a1fb9fcf26c1bf">bgl::rhi::SlotPool&lt; T, Tag &gt;</a></li>
+<li>activeDragWindowId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#ab41155043d6561bfbcfa89338581139b">bgl::ui::UiContext</a></li>
+<li>activeDropdownScrollId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#ac7c5ed7bd0294e8993e2d22eccbd8535">bgl::ui::UiContext</a></li>
 <li>activeLoad_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a5432c8dbe1649db28c104d0db3ebcd29">bgl::app::Application</a></li>
-<li>activePopupRect_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#ae2bcdfdc60267918e25652ab5f26022a">bgl::ui::ImmediateUI</a></li>
+<li>activeModalPressedBtn_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a2bf740b2bbb39cb87a6239ea8fc3d266">bgl::ui::UiContext</a></li>
+<li>activeNodeCount_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#aa2446c40aedbd6453e1cfd6c30bb08d6">bgl::ui::UiContext</a></li>
 <li>activePunctualLightCount_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#a4a3f0b84b60e617e468dc4713f1d01bc">bgl::gpu::PipelineManager</a></li>
+<li>activeResizePanelId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a0dbb91a474091b03e0174bdf997ca2ca">bgl::ui::UiContext</a></li>
 <li>activeScene_&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a902afcfff0fdc8a74d3802b474b3b163">bgl::engine::EngineCore</a></li>
-<li>activeScrollbarId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#ad8da652fb7508e6c094c01640bd0192d">bgl::ui::ImmediateUI</a></li>
-<li>activeScrollId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a1b26e8bd3e7bcbbd74ea5daafe760b48">bgl::ui::ImmediateUI</a></li>
-<li>activeSliderId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a6a59c72cb33b009a08dbbfb83bee0d46">bgl::ui::ImmediateUI</a></li>
+<li>activeScrollbarId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a5d16d2d02c990c80300ae8191419c7cb">bgl::ui::UiContext</a></li>
+<li>activeSliderId_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a47fdbb30b79c4233f03252bdcb906756">bgl::ui::UiContext</a></li>
 <li>activeSounds_&#160;:&#160;<a class="el" href="classbgl_1_1audio_1_1SoundEngine.html#a702e6f6edaccceeb71c043e208d4af90">bgl::audio::SoundEngine</a></li>
-<li>adapter_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1Context.html#a2e8e4e0107759e8a8ed5cd6c2c2879d8">bgl::gpu::Context</a></li>
-<li>advance&#160;:&#160;<a class="el" href="structbgl_1_1text_1_1GlyphInfo.html#a8b942f04c31460b24cf4fa20f710107a">bgl::text::GlyphInfo</a></li>
+<li>activeStudioTab_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a5e8f52763838329f76933ea225eac78c">bgl::app::Application</a></li>
+<li>activeTab&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1TabsDesc.html#aed1fb0ad539ea1f44d0582bdacbcf742">bgl::gui::TabsDesc</a>, <a class="el" href="structbgl_1_1ui_1_1TabBarData.html#af520357457277121664113f50ca50334">bgl::ui::TabBarData</a>, <a class="el" href="structbgl_1_1ui_1_1TabsDesc.html#ac56baaf3f54c6eb709aae64013cce308">bgl::ui::TabsDesc</a></li>
+<li>activeVec3Axis_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#aafc86a2a5e2a29b5cc9d84c9342c9ee6">bgl::ui::UiContext</a></li>
+<li>activeVec3Id_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#aac0c8e0fd25344f6ada3fdeaa6e3db6e">bgl::ui::UiContext</a></li>
+<li>addressModeU&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1SamplerDesc.html#a6130fedfa3b3620c86f1c6622647da89">bgl::rhi::SamplerDesc</a></li>
+<li>addressModeV&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1SamplerDesc.html#a7cb71ba49dfcfcbb4d7d05e3611e636d">bgl::rhi::SamplerDesc</a></li>
+<li>addressModeW&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1SamplerDesc.html#aa95652805a022e68942eadccf14c8974">bgl::rhi::SamplerDesc</a></li>
+<li>advance&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1font_1_1GlyphInfo.html#a17a4b360b1645596f593bd44d4247f45">bgl::ui::font::GlyphInfo</a></li>
+<li>ageSec&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiContext_1_1QueuedToast.html#a4280dcee73b4468c2c17e371733f3be3">bgl::ui::UiContext::QueuedToast</a></li>
+<li>align&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1ContainerDesc.html#ac26f1d937ff0df06be0af1d6d2015978">bgl::gui::ContainerDesc</a>, <a class="el" href="structbgl_1_1gui_1_1TextStyle.html#a9481e9766c4ba8ce3dd4ab14bd6a0a15">bgl::gui::TextStyle</a>, <a class="el" href="structbgl_1_1ui_1_1CachedText.html#a61ffa14c01605adac5cb3b61c7ebe536">bgl::ui::CachedText</a>, <a class="el" href="structbgl_1_1ui_1_1ContainerData.html#a665c100a8e882483a3bbf932081d6ebc">bgl::ui::ContainerData</a>, <a class="el" href="structbgl_1_1ui_1_1ContainerDesc.html#abf70a7e77465202fad80b1d95ed28abb">bgl::ui::ContainerDesc</a>, <a class="el" href="structbgl_1_1ui_1_1font_1_1TextShapeOptions.html#aea579010180d57c9fb3cf78bb30a22e0">bgl::ui::font::TextShapeOptions</a>, <a class="el" href="structbgl_1_1ui_1_1TextStyle.html#a874060fc14980c6b37154b5e68569ba9">bgl::ui::TextStyle</a></li>
+<li>alive&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1TimestampMapState.html#a3150f28b7a457e7771f7c7a3d9354e53">bgl::gpu::RayTracingPass::TimestampMapState</a>, <a class="el" href="structbgl_1_1ui_1_1UiContext_1_1NodeSlot.html#a309bde09ed2d6b77153c3ba8792d660a">bgl::ui::UiContext::NodeSlot</a></li>
 <li>allNodes&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Scene.html#ab3795a3bea941d00e156fa6ce4b8662d">bgl::scene::Scene</a></li>
 <li>allocatedCount_&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1MemoryPool.html#ab649588cdbaf192c358bf262dd52ed2c">bgl::core::MemoryPool&lt; T, BlockSize &gt;</a></li>
+<li>allowDeselect&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1OptionGroupDesc.html#abb10a05db197fa151e8bbe1eb8d78df1">bgl::gui::OptionGroupDesc</a>, <a class="el" href="structbgl_1_1ui_1_1OptionGroupData.html#a6a17584e560a9f4a072aa02188ebd51c">bgl::ui::OptionGroupData</a>, <a class="el" href="structbgl_1_1ui_1_1OptionGroupDesc.html#a6811c62b98d1a6c1fe491ede5da28798">bgl::ui::OptionGroupDesc</a></li>
+<li>alpha&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1LoadingBannerDesc.html#a1528f92bce42ece1fe5ce9cfeab45b29">bgl::gui::LoadingBannerDesc</a>, <a class="el" href="structbgl_1_1rhi_1_1BlendState.html#aeb953a0b1883a623f9f6ebb23a6eba0b">bgl::rhi::BlendState</a>, <a class="el" href="structbgl_1_1ui_1_1LoadingBannerData.html#a1069621850e4ec6624d4871b7a0ad2ff">bgl::ui::LoadingBannerData</a>, <a class="el" href="structbgl_1_1ui_1_1LoadingBannerDesc.html#aa33ef0bb8ff181a97c9e93aba20b7257">bgl::ui::LoadingBannerDesc</a>, <a class="el" href="structbgl_1_1ui_1_1UiContext_1_1PersistentLoadingState.html#a96a45b0d29deaa2bc3337fbb6ba32401">bgl::ui::UiContext::PersistentLoadingState</a></li>
 <li>alphaCutoff&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1MaterialUniforms.html#aa209fe002b26bf3498819ebc900ddc84">bgl::gpu::MaterialUniforms</a>, <a class="el" href="structbgl_1_1scene_1_1Material.html#a320ee0cd3660de02f343d009c2d48e63">bgl::scene::Material</a></li>
 <li>alphaMode&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1MaterialUniforms.html#a0a65f54fa5686b795393434b8de71931">bgl::gpu::MaterialUniforms</a>, <a class="el" href="structbgl_1_1scene_1_1Material.html#a42d97b8c153ea6d800e4927741e12cb2">bgl::scene::Material</a></li>
-<li>ambientOcclusionEnabled&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1OverlayStats.html#a256149375e9cbc1f68e0767aa526db5b">bgl::ui::OverlayStats</a></li>
+<li>alphaToCoverageEnabled&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1RenderPipelineDesc.html#a423a18a858c0aa8065f36945735cb327">bgl::rhi::RenderPipelineDesc</a></li>
+<li>ambientOcclusion&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RtConfig.html#a60eca29b49bda5e7445fe5880c598afe">bgl::gpu::RtConfig</a></li>
+<li>ambientOcclusionEnabled&#160;:&#160;<a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#afa872489b69a63962287c549c3ad4b6e">bgl::app::Application::HudTelemetryStats</a></li>
 <li>ambientOcclusionEnabled_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#ab1d3341ca0ebdbcd2f783bea6a650ec0">bgl::gpu::PipelineManager</a></li>
-<li>anchorRect&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingColorOverlay.html#a383634dc93353930c04733b2894988bb">bgl::ui::ImmediateUI::PendingColorOverlay</a>, <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingDropdownOverlay.html#a3b36144561fb86027d4e85b598f6280c">bgl::ui::ImmediateUI::PendingDropdownOverlay</a></li>
+<li>anchor&#160;:&#160;<a class="el" href="structbgl_1_1core_1_1Billboard.html#a51c7076963d40e04cd329e7ae89de010">bgl::core::Billboard</a>, <a class="el" href="structbgl_1_1core_1_1Sprite.html#a454f28f720b95626ddc528d44f43c000">bgl::core::Sprite</a>, <a class="el" href="structbgl_1_1gui_1_1PanelDesc.html#acedadb4848e164eed151e4ecded26535">bgl::gui::PanelDesc</a>, <a class="el" href="structbgl_1_1gui_1_1WindowDesc.html#a4812a1678a2397b348cdfd9d8f7a1135">bgl::gui::WindowDesc</a>, <a class="el" href="structbgl_1_1ui_1_1PanelData.html#a7e9b4f8bb8216fae9202fe785d7c21cd">bgl::ui::PanelData</a>, <a class="el" href="structbgl_1_1ui_1_1PanelDesc.html#a23437c8156792bce07a978c59ac84424">bgl::ui::PanelDesc</a>, <a class="el" href="structbgl_1_1ui_1_1WindowData.html#ae42a91f53c484326d2aa7e282e32503e">bgl::ui::WindowData</a>, <a class="el" href="structbgl_1_1ui_1_1WindowDesc.html#a1eb47ea9d6c9947b7b73e351c008ab79">bgl::ui::WindowDesc</a></li>
+<li>anchor_&#160;:&#160;<a class="el" href="classbgl_1_1gui_1_1Widget.html#aaa3ab3b5d3979d189e755264c56e928d">bgl::gui::Widget</a></li>
+<li>anchorRect&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1DropdownData.html#a7af4e613692726b27b92747fe460be23">bgl::ui::DropdownData</a></li>
+<li>anchorsCheck_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#aa435ad59f463b263e329a7e4a700e6b6">bgl::app::Application</a></li>
+<li>anim&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1ToggleData.html#a559278f13070e421a71c2171718d0ad8">bgl::ui::ToggleData</a></li>
 <li>animationPlaying&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Scene.html#ad4c6600c4356582fea4a980ac63e0b12">bgl::scene::Scene</a></li>
 <li>animations&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Scene.html#ab4377de4e6c0e2322371ca55c3b1f637">bgl::scene::Scene</a></li>
 <li>animationTime&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Scene.html#a094658e994a0cceaa72f711cc1043ce0">bgl::scene::Scene</a></li>
+<li>animator_&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html#a84978aac80a335e60dd1522a22b37b87">bgl::core::AnimatedBillboard</a>, <a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html#a9ccf5655e38199a02f2b17928b2af3bd">bgl::core::AnimatedSprite</a></li>
 <li>anisotropyRotation&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Material.html#a43fee4f9a5152e0a5043068c7115703d">bgl::scene::Material</a></li>
 <li>anisotropyStrength&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Material.html#a410fb33a27ac16f6593ab67b9781ee93">bgl::scene::Material</a></li>
+<li>aoBgs_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a4c42d13e425b6e59cf3427a4767c7464">bgl::gpu::RayTracingPass</a></li>
+<li>aoFinalTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ac9eaedd1493ca0639fc5b56537366991">bgl::gpu::RayTracingPass</a></li>
+<li>aoFinalView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a6f6a626277866033d90134097734243e">bgl::gpu::RayTracingPass</a></li>
+<li>aoHistoryTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a1e0fee10ac8eaa80d46f31ba7c162125">bgl::gpu::RayTracingPass</a></li>
+<li>aoHistoryView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a082ef597eec150e424ea3a7cbb445f9f">bgl::gpu::RayTracingPass</a></li>
 <li>aoIntensity_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#a1ff29eeb639d509960eb142025bc25d7">bgl::gpu::PipelineManager</a></li>
+<li>aoPipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a4c0ff846a04ed623792a4705d2e84810">bgl::gpu::RayTracingPass</a></li>
+<li>aoRadius&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RtConfig.html#a0ff3a57d9125f2da4694f13da0c1d906">bgl::gpu::RtConfig</a></li>
+<li>aoRawTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ad3283dbb1841790115bae1b96f2ae45c">bgl::gpu::RayTracingPass</a></li>
+<li>aoRawView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a3ee796ca52e5df200de119b82c8a4872">bgl::gpu::RayTracingPass</a></li>
+<li>aoScratchTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#afb023a3da8a922a633c2d7279298f5dc">bgl::gpu::RayTracingPass</a></li>
+<li>aoScratchView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ae880b8fde521d2c7b03ec0f15c156ff4">bgl::gpu::RayTracingPass</a></li>
+<li>aoTraceBg_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a2d0c8bcf0af272ac7f7ffa0e6aff986c">bgl::gpu::RayTracingPass</a></li>
 <li>applied_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#a5380190cc5edfafa2a30d0cd411fea03">bgl::Engine::Impl</a></li>
-<li>arenaBacking_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a7bde4760376f542ce00e72c49c067508">bgl::ui::ImmediateUI</a></li>
-<li>ascender_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a2906835d2a63d11c26180d96b1b77e9f">bgl::text::FontAtlas</a></li>
+<li>arena_&#160;:&#160;<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html#a81e928c7cc05744ffce774c3442be880">bgl::rhi::CommandEncoder</a></li>
+<li>arrayLayerCount&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1TextureViewDesc.html#ab5f3ca806732286e202725ff10f4a8dd">bgl::rhi::TextureViewDesc</a></li>
+<li>arrayStride&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1VertexBufferLayout.html#af362b1b0dfe6b25c2214b4a7f170d316">bgl::rhi::VertexBufferLayout</a></li>
+<li>ascender_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#ada6ffd33185bec7364379cfb977f1527">bgl::ui::font::FontAtlas</a></li>
+<li>aspect&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1TextureCopyLocation.html#a665dc0c4ca22dd568d22376fa244c70b">bgl::rhi::TextureCopyLocation</a>, <a class="el" href="structbgl_1_1rhi_1_1TextureViewDesc.html#ab9baede8ae642881637ca540454c94aa">bgl::rhi::TextureViewDesc</a>, <a class="el" href="structbgl_1_1rhi_1_1TextureWriteInfo.html#a2bd0ab80cb0bb2de4604d0752a1ad479">bgl::rhi::TextureWriteInfo</a></li>
 <li>assetManager_&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a31a1b37edc65b8e2c6ce027a472de3a6">bgl::engine::EngineCore</a>, <a class="el" href="classbgl_1_1scene_1_1FastGltfLoader.html#abbff1771c7f4014fdae5ba697ce8ea5a">bgl::scene::FastGltfLoader</a></li>
-<li>assetPath&#160;:&#160;<a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a832f4653cc84fd9fc3bd00a2fff69368">bgl::app::ApplicationConfig</a>, <a class="el" href="structbgl_1_1app_1_1CliOptions.html#a1d04b64182e2e12898321cc9cdcb8560">bgl::app::CliOptions</a></li>
-<li>atlas&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html#afbeefb679031b85d564785be4f3dbb58">bgl::ui::ImmediateUI::FontSlot</a></li>
-<li>atlasDim_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a0a02e02ccaa8c33c42d82e34df101a7b">bgl::text::FontAtlas</a></li>
+<li>assetPath&#160;:&#160;<a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a832f4653cc84fd9fc3bd00a2fff69368">bgl::app::ApplicationConfig</a></li>
+<li>atlas&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiContext_1_1FontSlot.html#ab136802e67a5b0f9b2060c6eb4f0d2c0">bgl::ui::UiContext::FontSlot</a></li>
+<li>atlasDim_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#af89ae7e81691f62ed2c5a093abeb34b7">bgl::ui::font::FontAtlas</a></li>
+<li>atlasEpoch&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1CachedText.html#aac35a42517c6574f0a834a121ccacef3">bgl::ui::CachedText</a>, <a class="el" href="structbgl_1_1ui_1_1UiContext_1_1ShaperCacheKey.html#a06686f5293f763f47c9096824cb4b4da">bgl::ui::UiContext::ShaperCacheKey</a></li>
+<li>atlasEpoch_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a8765b0b652136fe784aed9cad87b02d0">bgl::ui::font::FontAtlas</a>, <a class="el" href="classbgl_1_1ui_1_1UiContext.html#a47a9008dc1774ef60ab2883e5b0cbf38">bgl::ui::UiContext</a></li>
 <li>atomicCounterBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1GpuCuller.html#a663d246da90c6c1f11f351e70aa430e2">bgl::gpu::GpuCuller</a></li>
+<li>atrous1&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1DenoisePassLabels.html#a45b658f5c5c94165c48a02c053ab091d">bgl::gpu::RayTracingPass::DenoisePassLabels</a></li>
+<li>atrous16Pipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ae2c433304018b95689f85a43bb3a9d56">bgl::gpu::RayTracingPass</a></li>
+<li>atrous2&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1DenoisePassLabels.html#a7364865d1383c21f4bd5441542343112">bgl::gpu::RayTracingPass::DenoisePassLabels</a></li>
+<li>atrous3&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1DenoisePassLabels.html#ada478373b0fbaa31c918c7eae259010b">bgl::gpu::RayTracingPass::DenoisePassLabels</a></li>
+<li>atrous8Pipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a60ceb5144599e132468f6d1e6337c4e2">bgl::gpu::RayTracingPass</a></li>
+<li>atrousStep1&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1DenoiseBindGroupSet.html#aa3fbe87ebe55710bab24a5684a036b2d">bgl::gpu::RayTracingPass::DenoiseBindGroupSet</a></li>
+<li>atrousStep2&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1DenoiseBindGroupSet.html#a17a7e97c44ec30275c35da487e08df35">bgl::gpu::RayTracingPass::DenoiseBindGroupSet</a></li>
+<li>atrousStep3&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1RayTracingPass_1_1DenoiseBindGroupSet.html#a8264e5d2542859f9a227766f4630b04d">bgl::gpu::RayTracingPass::DenoiseBindGroupSet</a></li>
 <li>attenuationColor&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1MaterialUniforms.html#a07394027a9fd8485feb58c9f8f0eed5d">bgl::gpu::MaterialUniforms</a>, <a class="el" href="structbgl_1_1scene_1_1Material.html#a635b82824798e5af15579e337ee556b1">bgl::scene::Material</a></li>
 <li>attenuationDistance&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1MaterialUniforms.html#a2bbb40bdca9cd63654e4477f006c902a">bgl::gpu::MaterialUniforms</a>, <a class="el" href="structbgl_1_1scene_1_1Material.html#aa4caab0ba1ebd99d7cec08602d617518">bgl::scene::Material</a></li>
+<li>attributes&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1VertexBufferLayout.html#ad33d710061f071d77bf1c3e66f6e85eb">bgl::rhi::VertexBufferLayout</a></li>
 <li>autoExpBgl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#aabfae12124e45359a855c61bd4770e02">bgl::gpu::PostProcessPass</a></li>
 <li>autoExpBindGroup_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a99c68d2205184104863e8d649e3b9097">bgl::gpu::PostProcessPass</a></li>
 <li>autoExpPipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a416b66e1f472bfca2f7788582858028a">bgl::gpu::PostProcessPass</a></li>
 <li>autoExpPl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a83786e0ce78340b041dcdac1eae4bd67">bgl::gpu::PostProcessPass</a></li>
+<li>autoExpToggle_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a72da16947dc6da08b025db45e57e7734">bgl::app::Application</a></li>
 <li>autoExpUniformBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#aaa2099407c27196512ee8a7179e4bad4">bgl::gpu::PostProcessPass</a></li>
+<li>autoFadeOnComplete&#160;:&#160;<a class="el" href="structbgl_1_1gui_1_1LoadingScreenDesc.html#ae25d69cc95b246da7b805e4a91a2afe3">bgl::gui::LoadingScreenDesc</a>, <a class="el" href="structbgl_1_1ui_1_1LoadingScreenDesc.html#aa3ca3034216d7d4a12135444c21d5251">bgl::ui::LoadingScreenDesc</a>, <a class="el" href="structbgl_1_1ui_1_1UiContext_1_1PersistentLoadingState.html#a6aa07ff9c5225675d5b5e0c9b7c7d74a">bgl::ui::UiContext::PersistentLoadingState</a></li>
 <li>autoLod&#160;:&#160;<a class="el" href="structbgl_1_1RenderSettings.html#a81d0910d0a4297ed037f0d53d11c118c">bgl::RenderSettings</a></li>
-<li>autoLodEnabled&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1OverlayStats.html#a85579c33406f29ce3da8e08c84d51cd4">bgl::ui::OverlayStats</a></li>
+<li>autoLodEnabled&#160;:&#160;<a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a7ece08b714fe67173cdbc740bde39416">bgl::app::Application::HudTelemetryStats</a></li>
 <li>autoLodEnabled_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#aa166003f05ff81f6808ce62b7067bf77">bgl::gpu::PipelineManager</a></li>
 <li>autoOrbit_&#160;:&#160;<a class="el" href="classHelloEngine.html#af08de7cc4eeba2de96e92c360715f23b">HelloEngine</a></li>
 <li>auxColor&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiVertex.html#aa2bfbb2f79428fcf60ed0f1252a5fe87">bgl::ui::UiVertex</a></li>
+<li>axisCaches&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1Vec3EditData.html#aef36a21ac111af590b767064c815dc64">bgl::ui::Vec3EditData</a></li>
+<li>axisRects&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1Vec3EditData.html#ad2be069cb7ffa5222e9be22dc61bc042">bgl::ui::Vec3EditData</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

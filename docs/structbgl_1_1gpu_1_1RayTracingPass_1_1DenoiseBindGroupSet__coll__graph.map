@@ -1,0 +1,23 @@
+<map id="bgl::gpu::RayTracingPass::DenoiseBindGroupSet" name="bgl::gpu::RayTracingPass::DenoiseBindGroupSet">
+<area shape="rect" id="Node000001" title=" " alt="" coords="135,1998,306,2087"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="320,1796,513,1902"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="366,1901,279,1988,276,1984,361,1903"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="125,1254,318,1723"/>
+<area shape="poly" id="edge11_Node000001_Node000003" title=" " alt="" coords="212,1721,213,1902,217,1981,212,1980,207,1902,208,1725"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="289,1720,320,1770,330,1784,324,1784,315,1774,288,1726"/>
+<area shape="rect" id="Node000004" href="$classbgl_1_1rhi_1_1Unique.html" title="Move&#45;only RAII owner for an RHI Handle&lt;Tag&gt;." alt="" coords="147,751,296,1181"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="222,1193,224,1255,219,1254,221,1198"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="84,589,240,678"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="169,675,183,735,177,735,170,681"/>
+<area shape="rect" id="Node000006" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="179,151,379,469"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="280,471,272,519,252,566,244,578,239,576,247,564,267,517,281,466"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="5,274,142,346"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="57,363,49,406,44,459,47,513,54,539,64,564,87,591,81,593,59,566,49,541,42,514,38,458,44,405,58,357"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="242,5,260,78"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="241,56,169,152,103,260,98,258,165,149,243,51"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="361,493,472,565"/>
+<area shape="poly" id="edge10_Node000010_Node000008" title=" " alt="" coords="259,44,288,57,325,79,363,110,393,149,411,191,424,234,432,279,436,324,435,408,428,476,423,475,430,407,431,324,427,280,419,235,406,192,389,152,359,114,322,84,286,62,261,49"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="263,598,284,670"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="269,667,261,735,255,734,268,672"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="417,578,419,714,419,1490,419,1797,414,1796,414,1490,414,714,416,583"/>
+</map>

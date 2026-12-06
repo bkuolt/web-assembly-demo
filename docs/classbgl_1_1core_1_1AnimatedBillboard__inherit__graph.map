@@ -1,0 +1,5 @@
+<map id="bgl::core::AnimatedBillboard" name="bgl::core::AnimatedBillboard">
+<area shape="rect" id="Node000001" title="Billboard bundled with a SpriteAnimator for animated 3D world sprites/particles/effects." alt="" coords="5,505,201,846"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1core_1_1Billboard.html" title="3D world&#45;space camera&#45;facing quad rendered inside the MSAA HDR transparent pass." alt="" coords="14,5,193,457"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,470,106,506,101,505,103,475"/>
+</map>

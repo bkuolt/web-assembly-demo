@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -114,9 +114,9 @@ Collaboration diagram for bgl::scene::TextureGpuResource:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a2e947dc49139e911708181b93819f005" id="r_a2e947dc49139e911708181b93819f005"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1scene.html#a91409fcea1c840e2af4903866d170426">KtxTranscodeTarget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e947dc49139e911708181b93819f005">format</a> {<a class="el" href="namespacebgl_1_1scene.html#a91409fcea1c840e2af4903866d170426ad3a5d94f17ce8a251f41aad24fed45db">KtxTranscodeTarget::Rgba32</a>}</td></tr>
 <tr class="memitem:a0ca154ab5c5f9a85a485c9b31c8231b8" id="r_a0ca154ab5c5f9a85a485c9b31c8231b8"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ca154ab5c5f9a85a485c9b31c8231b8">height</a> {0}</td></tr>
-<tr class="memitem:a3575337d52d7a900224bdba7506dfa5a" id="r_a3575337d52d7a900224bdba7506dfa5a"><td class="memItemLeft" align="right" valign="top">WGPUSampler&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3575337d52d7a900224bdba7506dfa5a">sampler</a> {nullptr}</td></tr>
-<tr class="memitem:aeca49eb60df73c43a2c629daa8fb7f1f" id="r_aeca49eb60df73c43a2c629daa8fb7f1f"><td class="memItemLeft" align="right" valign="top">WGPUTexture&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeca49eb60df73c43a2c629daa8fb7f1f">texture</a> {nullptr}</td></tr>
-<tr class="memitem:a9105e02b82873309e0ab88b80ac40328" id="r_a9105e02b82873309e0ab88b80ac40328"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9105e02b82873309e0ab88b80ac40328">view</a> {nullptr}</td></tr>
+<tr class="memitem:a72b336a8b1116cb93881b7d75bb37d5e" id="r_a72b336a8b1116cb93881b7d75bb37d5e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72b336a8b1116cb93881b7d75bb37d5e">sampler</a> {}</td></tr>
+<tr class="memitem:aa54f1fbd796027881901b67b7f741893" id="r_aa54f1fbd796027881901b67b7f741893"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa54f1fbd796027881901b67b7f741893">texture</a> {}</td></tr>
+<tr class="memitem:a544d00a3b03ea719b51670b453e31c05" id="r_a544d00a3b03ea719b51670b453e31c05"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a544d00a3b03ea719b51670b453e31c05">view</a> {}</td></tr>
 <tr class="memitem:a62f32e48eef8e5af0a0c51f37f4332db" id="r_a62f32e48eef8e5af0a0c51f37f4332db"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62f32e48eef8e5af0a0c51f37f4332db">vramBytes</a> {0}</td></tr>
 <tr class="memitem:a5e3ccec6055cb5e0735c98b6bf0681b6" id="r_a5e3ccec6055cb5e0735c98b6bf0681b6"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e3ccec6055cb5e0735c98b6bf0681b6">width</a> {0}</td></tr>
 </table>
@@ -149,42 +149,42 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a3575337d52d7a900224bdba7506dfa5a" name="a3575337d52d7a900224bdba7506dfa5a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3575337d52d7a900224bdba7506dfa5a">&#9670;&#160;</a></span>sampler</h2>
+<a id="a72b336a8b1116cb93881b7d75bb37d5e" name="a72b336a8b1116cb93881b7d75bb37d5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72b336a8b1116cb93881b7d75bb37d5e">&#9670;&#160;</a></span>sampler</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUSampler bgl::scene::TextureGpuResource::sampler {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a> bgl::scene::TextureGpuResource::sampler {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="aeca49eb60df73c43a2c629daa8fb7f1f" name="aeca49eb60df73c43a2c629daa8fb7f1f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeca49eb60df73c43a2c629daa8fb7f1f">&#9670;&#160;</a></span>texture</h2>
+<a id="aa54f1fbd796027881901b67b7f741893" name="aa54f1fbd796027881901b67b7f741893"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa54f1fbd796027881901b67b7f741893">&#9670;&#160;</a></span>texture</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTexture bgl::scene::TextureGpuResource::texture {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a> bgl::scene::TextureGpuResource::texture {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a9105e02b82873309e0ab88b80ac40328" name="a9105e02b82873309e0ab88b80ac40328"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9105e02b82873309e0ab88b80ac40328">&#9670;&#160;</a></span>view</h2>
+<a id="a544d00a3b03ea719b51670b453e31c05" name="a544d00a3b03ea719b51670b453e31c05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a544d00a3b03ea719b51670b453e31c05">&#9670;&#160;</a></span>view</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::scene::TextureGpuResource::view {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a> bgl::scene::TextureGpuResource::view {}</td>
         </tr>
       </table>
 </div><div class="memdoc">

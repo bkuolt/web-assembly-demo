@@ -1,0 +1,7 @@
+<map id="bgl::ui::SectionDesc" name="bgl::ui::SectionDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,289,144,384"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="37,144,112,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="76,214,77,273,72,272,74,218"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="11,5,138,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="75,107,77,144,72,144,74,112"/>
+</map>

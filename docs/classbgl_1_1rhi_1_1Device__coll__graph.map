@@ -1,0 +1,13 @@
+<map id="bgl::rhi::Device" name="bgl::rhi::Device">
+<area shape="rect" id="Node000001" title="High&#45;level, value&#45;semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu)." alt="" coords="110,1039,308,1469"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="128,877,291,966"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="210,963,212,1023,207,1022,209,968"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1rhi_1_1IDeviceBackend.html" title="Internal control&#45;plane contract for hardware graphics backends." alt="" coords="5,396,213,804"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="173,801,193,861,188,861,173,806"/>
+<area shape="rect" id="Node000004" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="9,5,209,323"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="109,336,112,397,107,396,109,341"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="238,564,384,636"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="296,648,226,878,221,876,294,653"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="301,128,320,200"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="311,198,313,548,308,547,310,203"/>
+</map>

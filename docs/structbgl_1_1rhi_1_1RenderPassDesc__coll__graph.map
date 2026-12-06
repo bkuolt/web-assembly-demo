@@ -1,0 +1,21 @@
+<map id="bgl::rhi::RenderPassDesc" name="bgl::rhi::RenderPassDesc">
+<area shape="rect" id="Node000001" title="Graphics render pass descriptor passed to CommandEncoder::BeginRenderPass()." alt="" coords="97,1241,268,1335"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="26,1087,140,1159"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,1157,148,1226,143,1227,103,1162"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,882,160,972"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="83,984,85,1088,80,1087,82,989"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="164,1078,407,1168"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="260,1166,223,1228,219,1225,256,1169"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1RenderPassColorAttachment.html" title="Color attachment configuration for a RenderPassDesc." alt="" coords="191,871,364,983"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="281,980,285,1062,280,1061,278,985"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="66,419,228,776"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="145,773,157,812,173,846,182,860,177,861,168,849,152,814,145,778"/>
+<area shape="rect" id="Node000007" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="66,5,228,346"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="147,358,149,419,144,419,146,364"/>
+<area shape="rect" id="Node000008" href="$structbgl_1_1rhi_1_1Color.html" title="Linear RGBA clear color specification." alt="" coords="251,528,349,667"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="296,664,285,855,280,854,294,669"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="388,891,495,963"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="420,975,398,1017,370,1056,346,1081,342,1077,366,1053,394,1015,417,979"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="432,561,451,634"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="443,631,444,875,439,874,440,635"/>
+</map>

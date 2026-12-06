@@ -3,6 +3,7 @@ var classbgl_1_1engine_1_1InputState =
     [ "AddMouseMotion", "classbgl_1_1engine_1_1InputState.html#a4915ac6755edf0630371686c51cdd237", null ],
     [ "AddWheel", "classbgl_1_1engine_1_1InputState.html#aab313a7610a11b5af2313b760b35b443", null ],
     [ "BeginFrame", "classbgl_1_1engine_1_1InputState.html#a0c214dc6b9195b0faa30426174371394", null ],
+    [ "ClearButtons", "classbgl_1_1engine_1_1InputState.html#a0d8465305cfa2393ab116092c68d0442", null ],
     [ "Get", "classbgl_1_1engine_1_1InputState.html#a7bb9a7c8e863021ae137003f849e7706", null ],
     [ "Index", "classbgl_1_1engine_1_1InputState.html#a147f5bd10924519b1bfe3b988401e36f", null ],
     [ "IsKeyDown", "classbgl_1_1engine_1_1InputState.html#a177800c3b35c7d7bd11fc5e421f0015d", null ],

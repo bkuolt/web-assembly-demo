@@ -1,0 +1,3 @@
+<map id="bgl::rhi::cmd::SetScissorRect" name="bgl::rhi::cmd::SetScissorRect">
+<area shape="rect" id="Node000001" title="Updates the active scissor rectangle inside a render pass." alt="" coords="5,5,201,145"/>
+</map>

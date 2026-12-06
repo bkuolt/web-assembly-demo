@@ -1,0 +1,20 @@
+<map id="bgl::rhi::cmd::CopyTextureToBuffer" name="bgl::rhi::cmd::CopyTextureToBuffer">
+<area shape="rect" id="Node000001" title="Texture&#45;to&#45;buffer readback copy command." alt="" coords="404,1039,585,1128"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1TextureCopyLocation.html" title="Texture subresource copy endpoint for CommandEncoder::CopyTextureTo*." alt="" coords="395,860,594,955"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="496,952,497,1024,492,1021,493,956"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="402,419,564,776"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="491,773,495,844,490,842,488,778"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="308,5,470,346"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="447,357,452,369,462,419,457,418,447,370,447,362"/>
+<area shape="rect" id="Node000007" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="216,419,378,776"/>
+<area shape="poly" id="edge7_Node000007_Node000004" title=" " alt="" coords="312,358,312,370,303,420,298,418,307,369,311,363"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1Origin3D.html" title="3D texel coordinate offset for texture writes and copies." alt="" coords="588,539,708,656"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="634,653,607,739,587,783,565,826,550,849,546,845,560,824,583,781,602,737,631,657"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1rhi_1_1BufferCopyLocation.html" title="Buffer copy endpoint with texel layout for CommandEncoder::CopyTextureToBuffer." alt="" coords="181,871,371,944"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="321,941,429,1028,424,1029,319,946"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="286,773,282,856,277,854,284,778"/>
+<area shape="rect" id="Node000008" href="$structbgl_1_1rhi_1_1TextureDataLayout.html" title="Linear memory stride and slice layout for texture transfers." alt="" coords="5,539,192,656"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="125,653,168,735,218,824,241,858,236,858,214,826,163,738,125,658"/>
+<area shape="rect" id="Node000009" href="$structbgl_1_1rhi_1_1Extent3D.html" title="3D texture dimensions (width, height, depthOrArrayLayers)." alt="" coords="619,849,776,966"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="633,965,560,1030,557,1026,629,967"/>
+</map>

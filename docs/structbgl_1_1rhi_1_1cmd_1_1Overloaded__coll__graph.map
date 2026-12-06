@@ -1,0 +1,5 @@
+<map id="bgl::rhi::cmd::Overloaded&lt; Ts &gt;" name="bgl::rhi::cmd::Overloaded&lt; Ts &gt;">
+<area shape="rect" id="Node000001" title="C++20/23 visitor helper combining multiple callable lambdas for exhaustive std::visit dispatch." alt="" coords="5,126,180,215"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="75,5,110,78"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,91,95,126,90,125,91,95"/>
+</map>

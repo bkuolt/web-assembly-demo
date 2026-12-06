@@ -1,0 +1,20 @@
+<map id="bgl::rhi::BindGroupEntry" name="bgl::rhi::BindGroupEntry">
+<area shape="rect" id="Node000001" title="Concrete resource binding inside a BindGroupDesc." alt="" coords="233,1361,398,1545"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="5,800,167,1157"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="143,1154,172,1222,202,1286,239,1347,233,1347,197,1289,167,1224,142,1160"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="175,5,336,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="164,272,134,318,109,371,92,423,80,478,66,590,62,700,66,800,61,800,57,700,60,590,75,477,87,422,104,369,129,316,166,267"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="175,800,336,1157"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="252,358,254,370,255,801,250,800,249,370,251,363"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="360,419,522,776"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="345,265,384,315,414,369,430,419,425,419,409,371,380,318,346,270"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="262,1155,277,1287,288,1345,283,1344,272,1288,259,1159"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="420,773,389,1019,349,1288,339,1345,334,1343,344,1287,384,1018,418,778"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="498,1181,645,1288"/>
+<area shape="poly" id="edge8_Node000006_Node000005" title=" " alt="" coords="427,773,431,867,440,965,461,1063,476,1111,495,1156,501,1168,496,1167,490,1159,471,1113,456,1064,435,965,425,867,426,778"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="513,1286,413,1373,410,1369,508,1289"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="572,561,680,634"/>
+<area shape="poly" id="edge9_Node000006_Node000007" title=" " alt="" coords="624,647,579,1182,573,1181,620,650"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="644,139,662,212"/>
+<area shape="poly" id="edge10_Node000007_Node000008" title=" " alt="" coords="652,209,632,545,627,544,650,214"/>
+</map>

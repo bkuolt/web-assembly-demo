@@ -1,0 +1,27 @@
+var structbgl_1_1ui_1_1UiNode =
+[
+    [ "dirty", "structbgl_1_1ui_1_1UiNode.html#af4b1d882a57034b75ac99ad4439f32d9", null ],
+    [ "effectiveEnabled", "structbgl_1_1ui_1_1UiNode.html#a034c0d1953a452d2e9ef5494d2202c64", null ],
+    [ "effectiveFontSlot", "structbgl_1_1ui_1_1UiNode.html#a9f224444d7022d4de9bd8f2dc06c9be5", null ],
+    [ "enabled", "structbgl_1_1ui_1_1UiNode.html#a68b1f06859643f646e3b54729c641a42", null ],
+    [ "firstChild", "structbgl_1_1ui_1_1UiNode.html#a92dca64626f4a222ef48a1deabf89cc0", null ],
+    [ "fontSlot", "structbgl_1_1ui_1_1UiNode.html#a09498482cb93cee2e2a86225e082c608", null ],
+    [ "hasExplicitFont", "structbgl_1_1ui_1_1UiNode.html#a020f465894bf0a2bf97870630e597631", null ],
+    [ "hasStyleOverride", "structbgl_1_1ui_1_1UiNode.html#a799974535c4db127007ad40db4f4c259", null ],
+    [ "hovered", "structbgl_1_1ui_1_1UiNode.html#aa31b53138dc3f225e6dcd7c30ef3a715", null ],
+    [ "hoverEffects", "structbgl_1_1ui_1_1UiNode.html#a0de9afd9e2f2014fa1b31f7b1313d864", null ],
+    [ "hoverMix", "structbgl_1_1ui_1_1UiNode.html#a924280414bbdfbc81724af5db645cbf0", null ],
+    [ "id", "structbgl_1_1ui_1_1UiNode.html#af8a18a9813e886acd33c44243ed817b7", null ],
+    [ "kind", "structbgl_1_1ui_1_1UiNode.html#a0fd3483aec4137557ad7442277d45b42", null ],
+    [ "lastChild", "structbgl_1_1ui_1_1UiNode.html#a51277a49b0517b020115e61fcd95c870", null ],
+    [ "nextSibling", "structbgl_1_1ui_1_1UiNode.html#a20f0b9e46ecbe2981bc1650ef4cf8444", null ],
+    [ "parent", "structbgl_1_1ui_1_1UiNode.html#a7a48283e40577ace02800d743d6df4a9", null ],
+    [ "payload", "structbgl_1_1ui_1_1UiNode.html#a4ef027e5c1f8ebbe49ec928991670bcc", null ],
+    [ "prevSibling", "structbgl_1_1ui_1_1UiNode.html#abff939b0ccce599d123b996208324c46", null ],
+    [ "rect", "structbgl_1_1ui_1_1UiNode.html#ac934a04e15c65d6f5a0f9e4200ede824", null ],
+    [ "styleOverride", "structbgl_1_1ui_1_1UiNode.html#ae7cd6edb6c3ec7abfbf59716762af347", null ],
+    [ "syncCallback", "structbgl_1_1ui_1_1UiNode.html#a7a35a9c7f8c09476c927d7e67a682ccf", null ],
+    [ "tag", "structbgl_1_1ui_1_1UiNode.html#a69f04a592ea54388cb3c2acf8ea087a3", null ],
+    [ "tooltip", "structbgl_1_1ui_1_1UiNode.html#afe8b6470a3ac4feecd25128369910589", null ],
+    [ "visible", "structbgl_1_1ui_1_1UiNode.html#a4451a68e781e5619452491b802b050bd", null ]
+];

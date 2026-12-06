@@ -1,13 +1,5 @@
 var searchData=
 [
-  ['camera_2ecpp_0',['Camera.cpp',['../Camera_8cpp.html',1,'']]],
-  ['camera_2ehpp_1',['Camera.hpp',['../Camera_8hpp.html',1,'']]],
-  ['changelog_2emd_2',['CHANGELOG.md',['../CHANGELOG_8md.html',1,'']]],
-  ['cheatsheet_2emd_3',['CHEATSHEET.md',['../CHEATSHEET_8md.html',1,'']]],
-  ['commandline_2ecpp_4',['CommandLine.cpp',['../CommandLine_8cpp.html',1,'']]],
-  ['commandline_2ehpp_5',['CommandLine.hpp',['../CommandLine_8hpp.html',1,'']]],
-  ['context_2ecpp_6',['Context.cpp',['../Context_8cpp.html',1,'']]],
-  ['context_2ehpp_7',['Context.hpp',['../Context_8hpp.html',1,'']]],
-  ['crashhandler_2ecpp_8',['CrashHandler.cpp',['../CrashHandler_8cpp.html',1,'']]],
-  ['crashhandler_2ehpp_9',['CrashHandler.hpp',['../CrashHandler_8hpp.html',1,'']]]
+  ['backend_2ehpp_0',['Backend.hpp',['../Backend_8hpp.html',1,'']]],
+  ['bgl_2ehpp_1',['bgl.hpp',['../bgl_8hpp.html',1,'']]]
 ];

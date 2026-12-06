@@ -1,0 +1,7 @@
+<map id="bgl::gui::TreeNodeDesc" name="bgl::gui::TreeNodeDesc">
+<area shape="rect" id="Node000001" title="Configuration for a collapsible, selectable hierarchy tree node." alt="" coords="5,312,165,496"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="47,144,123,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,213,88,295,83,294,84,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="21,5,149,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="85,107,88,144,83,144,85,112"/>
+</map>

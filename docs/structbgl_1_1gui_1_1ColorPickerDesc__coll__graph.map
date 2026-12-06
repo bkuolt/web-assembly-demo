@@ -1,0 +1,7 @@
+<map id="bgl::gui::ColorPickerDesc" name="bgl::gui::ColorPickerDesc">
+<area shape="rect" id="Node000001" title="Configuration for an RGB swatch opening an interactive HSV popup picker." alt="" coords="5,312,177,473"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="53,144,129,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,214,94,295,89,294,90,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="27,5,155,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="92,107,94,144,89,144,91,112"/>
+</map>

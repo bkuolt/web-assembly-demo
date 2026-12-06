@@ -1,0 +1,7 @@
+<map id="bgl::rhi::cmd::CopyBufferToBuffer" name="bgl::rhi::cmd::CopyBufferToBuffer">
+<area shape="rect" id="Node000001" title="Buffer&#45;to&#45;buffer GPU copy command." alt="" coords="5,871,177,1005"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="10,419,172,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,773,94,855,89,854,90,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="10,5,172,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="91,358,94,419,89,419,91,364"/>
+</map>

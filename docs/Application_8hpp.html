@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -107,10 +107,11 @@ $(function(){initNavTree('Application_8hpp.html','',''); });
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="MemoryTracker_8hpp_source.html">core/MemoryTracker.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="EngineCore_8hpp_source.html">engine/EngineCore.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="DebugOverlay_8hpp_source.html">ui/DebugOverlay.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ImmediateUI_8hpp_source.html">ui/ImmediateUI.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="UiContext_8hpp_source.html">ui/UiContext.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ApplicationConfig_8hpp_source.html">viewer/ApplicationConfig.hpp</a>&quot;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;span&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -133,10 +134,10 @@ This graph shows which files directly or indirectly include this file:</div>
 Classes</h2></td></tr>
 <tr class="memitem:bgl_3A_3Aapp_3A_3AApplication" id="r_bgl_3A_3Aapp_3A_3AApplication"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1app_1_1Application.html">bgl::app::Application</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Main engine application runtime coordinating rendering, physics, audio, and inputs.  <a href="classbgl_1_1app_1_1Application.html#details">More...</a><br /></td></tr>
-<tr class="memitem:bgl_3A_3Aapp_3A_3AApplicationConfig" id="r_bgl_3A_3Aapp_3A_3AApplicationConfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html">bgl::app::ApplicationConfig</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Startup parameters and initial rendering states.  <a href="structbgl_1_1app_1_1ApplicationConfig.html#details">More...</a><br /></td></tr>
+<tr class="memitem:bgl_3A_3Aapp_3A_3AApplication_3A_3AHudTelemetryStats" id="r_bgl_3A_3Aapp_3A_3AApplication_3A_3AHudTelemetryStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html">bgl::app::Application::HudTelemetryStats</a></td></tr>
 <tr class="memitem:bgl_3A_3Aapp_3A_3AModelPresetEntry" id="r_bgl_3A_3Aapp_3A_3AModelPresetEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ModelPresetEntry.html">bgl::app::ModelPresetEntry</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Descriptor for a built-in local or remote glTF/GLB sample model in the viewer dropdown.  <a href="structbgl_1_1app_1_1ModelPresetEntry.html#details">More...</a><br /></td></tr>
+<tr class="memitem:bgl_3A_3Aapp_3A_3AApplication_3A_3ASceneNodeButtonEntry" id="r_bgl_3A_3Aapp_3A_3AApplication_3A_3ASceneNodeButtonEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1SceneNodeButtonEntry.html">bgl::app::Application::SceneNodeButtonEntry</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>

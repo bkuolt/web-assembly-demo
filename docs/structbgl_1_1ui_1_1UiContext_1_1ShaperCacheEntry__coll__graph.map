@@ -1,0 +1,19 @@
+<map id="bgl::ui::UiContext::ShaperCacheEntry" name="bgl::ui::UiContext::ShaperCacheEntry">
+<area shape="rect" id="Node000001" title=" " alt="" coords="126,844,263,933"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1ui_1_1UiContext_1_1ShaperCacheKey.html" title=" " alt="" coords="5,570,133,771"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="120,768,149,819,156,830,151,829,145,821,118,773"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="157,634,232,707"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="196,705,197,828,192,827,193,708"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="129,408,257,497"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="195,509,197,635,192,634,192,514"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1ui_1_1font_1_1TextLayout.html" title="Output of text shaping containing layout quads and text bounding box." alt="" coords="262,634,426,707"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="330,705,301,763,263,822,254,834,250,830,259,818,297,760,326,708"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="280,408,415,497"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="348,494,347,618,342,617,346,499"/>
+<area shape="rect" id="Node000007" href="$structbgl_1_1ui_1_1font_1_1TextQuad.html" title="2D Quad representing a single shaped glyph or solid rect to be rendered." alt="" coords="203,151,357,335"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="291,332,308,383,312,393,306,392,303,385,291,337"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="381,206,499,279"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="424,290,388,385,375,409,371,407,383,383,421,295"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="430,5,449,78"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="441,75,442,190,437,189,439,80"/>
+</map>

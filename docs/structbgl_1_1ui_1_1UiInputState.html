@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,28 +103,220 @@ $(function(){initNavTree('structbgl_1_1ui_1_1UiInputState.html','','structbgl_1_
 </div><!--header-->
 <div class="contents">
 
-<p>Per-frame mouse state passed to <a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#ae2395e56bd3fe12376d8b11f6125f6bb" title="Resets the std::pmr::monotonic_buffer_resource arena and begins a new UI frame.">ImmediateUI::BeginFrame()</a>.  
+<p>Per-frame pointer and navigation input passed to <span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiContext.html#a6238131c55654b239c8ca9a2299ea82d" title="Advances bindings, layout (if dirty), pointer hit-testing/interactions, animations,...">UiContext::Update()</a></span>.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="ImmediateUI_8hpp_source.html">ui/ImmediateUI.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="UiTypes_8hpp_source.html">ui/UiTypes.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for bgl::ui::UiInputState:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="structbgl_1_1ui_1_1UiInputState__coll__graph.svg" width="151" height="195"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="structbgl_1_1ui_1_1UiInputState__coll__graph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a3b6f624038f7bda12921eb4848b47575" id="r_a3b6f624038f7bda12921eb4848b47575"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b6f624038f7bda12921eb4848b47575">BeginFrame</a> () noexcept</td></tr>
+<tr class="memdesc:a3b6f624038f7bda12921eb4848b47575"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets all transient per-frame edge flags and text buffers at the start of a frame.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
+<tr class="memitem:a7d982d8ab54839ad9f6d23c2d87625ed" id="r_a7d982d8ab54839ad9f6d23c2d87625ed"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d982d8ab54839ad9f6d23c2d87625ed">backspacePressed</a> {false}</td></tr>
+<tr class="memitem:a451dc2f1cc2ea559af433dcedd94f840" id="r_a451dc2f1cc2ea559af433dcedd94f840"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a451dc2f1cc2ea559af433dcedd94f840">copyPressed</a> {false}</td></tr>
+<tr class="memitem:a6a67037e2a91e89d5e919e17891e3db7" id="r_a6a67037e2a91e89d5e919e17891e3db7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a67037e2a91e89d5e919e17891e3db7">cutPressed</a> {false}</td></tr>
+<tr class="memitem:aa60f840083d8fa4df0d81670ab8fe8d4" id="r_aa60f840083d8fa4df0d81670ab8fe8d4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa60f840083d8fa4df0d81670ab8fe8d4">deletePressed</a> {false}</td></tr>
+<tr class="memitem:a3a199a2c8c6035a2a1f655340ad929a1" id="r_a3a199a2c8c6035a2a1f655340ad929a1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a199a2c8c6035a2a1f655340ad929a1">endPressed</a> {false}</td></tr>
+<tr class="memitem:a0ec950933ab7c658ca551e0b4c704e5f" id="r_a0ec950933ab7c658ca551e0b4c704e5f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ec950933ab7c658ca551e0b4c704e5f">enterPressed</a> {false}</td></tr>
+<tr class="memitem:a246c6678c1f335fc161467e51a41e634" id="r_a246c6678c1f335fc161467e51a41e634"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a246c6678c1f335fc161467e51a41e634">escapePressed</a> {false}</td></tr>
+<tr class="memitem:afa0b37089bfc9973685609246511efe6" id="r_afa0b37089bfc9973685609246511efe6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa0b37089bfc9973685609246511efe6">homePressed</a> {false}</td></tr>
+<tr class="memitem:a0a1df059943f50b442bd90a720c86d5e" id="r_a0a1df059943f50b442bd90a720c86d5e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a1df059943f50b442bd90a720c86d5e">leftDoubleClick</a> {false}</td></tr>
+<tr class="memitem:a8ed7303a7e033f02f8f7e8d65fa466a3" id="r_a8ed7303a7e033f02f8f7e8d65fa466a3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ed7303a7e033f02f8f7e8d65fa466a3">leftPressed</a> {false}</td></tr>
 <tr class="memitem:a8400e7ca3d61eca641788d24d3b1a14f" id="r_a8400e7ca3d61eca641788d24d3b1a14f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8400e7ca3d61eca641788d24d3b1a14f">mouseDown</a> {false}</td></tr>
 <tr class="memitem:ab75062d9a5b421aa2ff7d4ac7c645df1" id="r_ab75062d9a5b421aa2ff7d4ac7c645df1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab75062d9a5b421aa2ff7d4ac7c645df1">mousePressed</a> {false}</td></tr>
 <tr class="memitem:a47265ac4deb515e7f330749377c854b4" id="r_a47265ac4deb515e7f330749377c854b4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47265ac4deb515e7f330749377c854b4">mouseReleased</a> {false}</td></tr>
 <tr class="memitem:a86cc8dabee7f32dad79641b115a8ca1f" id="r_a86cc8dabee7f32dad79641b115a8ca1f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86cc8dabee7f32dad79641b115a8ca1f">mouseX</a> {0.0f}</td></tr>
 <tr class="memitem:a0d81060c523506f0667a1da3dae723c0" id="r_a0d81060c523506f0667a1da3dae723c0"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d81060c523506f0667a1da3dae723c0">mouseY</a> {0.0f}</td></tr>
+<tr class="memitem:a84e03bd6f4aeaafef4b5c3710fa3813f" id="r_a84e03bd6f4aeaafef4b5c3710fa3813f"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84e03bd6f4aeaafef4b5c3710fa3813f">pasteTextUtf8</a> {}</td></tr>
+<tr class="memitem:a9b028ea6760afbad2e4e926a45b742dd" id="r_a9b028ea6760afbad2e4e926a45b742dd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b028ea6760afbad2e4e926a45b742dd">rightMousePressed</a> {false}</td></tr>
+<tr class="memitem:ae4ec1caf46ff146d27b54610db514f4c" id="r_ae4ec1caf46ff146d27b54610db514f4c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4ec1caf46ff146d27b54610db514f4c">rightMouseReleased</a> {false}</td></tr>
+<tr class="memitem:ab9dbb87bfa8bcbd3b91c017ec0f81e42" id="r_ab9dbb87bfa8bcbd3b91c017ec0f81e42"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9dbb87bfa8bcbd3b91c017ec0f81e42">rightPressed</a> {false}</td></tr>
+<tr class="memitem:aa63e4a397829d961172052872ecd7457" id="r_aa63e4a397829d961172052872ecd7457"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa63e4a397829d961172052872ecd7457">selectAllPressed</a> {false}</td></tr>
+<tr class="memitem:ab62c7f0168e610aef7e13690942f3f80" id="r_ab62c7f0168e610aef7e13690942f3f80"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab62c7f0168e610aef7e13690942f3f80">shiftHeld</a> {false}</td></tr>
+<tr class="memitem:a7aca621a1a9ead391ad0559273d62b7a" id="r_a7aca621a1a9ead391ad0559273d62b7a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7aca621a1a9ead391ad0559273d62b7a">spacePressed</a> {false}</td></tr>
+<tr class="memitem:acaa255ae2272d8fecc4ac16c22a62153" id="r_acaa255ae2272d8fecc4ac16c22a62153"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaa255ae2272d8fecc4ac16c22a62153">tabPressed</a> {false}</td></tr>
+<tr class="memitem:a16d7d06d86b5f4b356c9fe36ca0966d9" id="r_a16d7d06d86b5f4b356c9fe36ca0966d9"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16d7d06d86b5f4b356c9fe36ca0966d9">textInputUtf8</a> {}</td></tr>
 <tr class="memitem:a7245125f4e61d2b6a414560bc81d0516" id="r_a7245125f4e61d2b6a414560bc81d0516"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7245125f4e61d2b6a414560bc81d0516">wheelDelta</a> {0.0f}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Per-frame mouse state passed to <a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#ae2395e56bd3fe12376d8b11f6125f6bb" title="Resets the std::pmr::monotonic_buffer_resource arena and begins a new UI frame.">ImmediateUI::BeginFrame()</a>. </p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<div class="textblock"><p>Per-frame pointer and navigation input passed to <span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiContext.html#a6238131c55654b239c8ca9a2299ea82d" title="Advances bindings, layout (if dirty), pointer hit-testing/interactions, animations,...">UiContext::Update()</a></span>. </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a3b6f624038f7bda12921eb4848b47575" name="a3b6f624038f7bda12921eb4848b47575"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b6f624038f7bda12921eb4848b47575">&#9670;&#160;</a></span>BeginFrame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::UiInputState::BeginFrame </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Resets all transient per-frame edge flags and text buffers at the start of a frame. </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a7d982d8ab54839ad9f6d23c2d87625ed" name="a7d982d8ab54839ad9f6d23c2d87625ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d982d8ab54839ad9f6d23c2d87625ed">&#9670;&#160;</a></span>backspacePressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::backspacePressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a451dc2f1cc2ea559af433dcedd94f840" name="a451dc2f1cc2ea559af433dcedd94f840"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a451dc2f1cc2ea559af433dcedd94f840">&#9670;&#160;</a></span>copyPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::copyPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6a67037e2a91e89d5e919e17891e3db7" name="a6a67037e2a91e89d5e919e17891e3db7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a67037e2a91e89d5e919e17891e3db7">&#9670;&#160;</a></span>cutPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::cutPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa60f840083d8fa4df0d81670ab8fe8d4" name="aa60f840083d8fa4df0d81670ab8fe8d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa60f840083d8fa4df0d81670ab8fe8d4">&#9670;&#160;</a></span>deletePressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::deletePressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3a199a2c8c6035a2a1f655340ad929a1" name="a3a199a2c8c6035a2a1f655340ad929a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a199a2c8c6035a2a1f655340ad929a1">&#9670;&#160;</a></span>endPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::endPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0ec950933ab7c658ca551e0b4c704e5f" name="a0ec950933ab7c658ca551e0b4c704e5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ec950933ab7c658ca551e0b4c704e5f">&#9670;&#160;</a></span>enterPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::enterPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a246c6678c1f335fc161467e51a41e634" name="a246c6678c1f335fc161467e51a41e634"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a246c6678c1f335fc161467e51a41e634">&#9670;&#160;</a></span>escapePressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::escapePressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afa0b37089bfc9973685609246511efe6" name="afa0b37089bfc9973685609246511efe6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa0b37089bfc9973685609246511efe6">&#9670;&#160;</a></span>homePressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::homePressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0a1df059943f50b442bd90a720c86d5e" name="a0a1df059943f50b442bd90a720c86d5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a1df059943f50b442bd90a720c86d5e">&#9670;&#160;</a></span>leftDoubleClick</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::leftDoubleClick {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8ed7303a7e033f02f8f7e8d65fa466a3" name="a8ed7303a7e033f02f8f7e8d65fa466a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ed7303a7e033f02f8f7e8d65fa466a3">&#9670;&#160;</a></span>leftPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::leftPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a8400e7ca3d61eca641788d24d3b1a14f" name="a8400e7ca3d61eca641788d24d3b1a14f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8400e7ca3d61eca641788d24d3b1a14f">&#9670;&#160;</a></span>mouseDown</h2>
 
@@ -195,6 +387,132 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a84e03bd6f4aeaafef4b5c3710fa3813f" name="a84e03bd6f4aeaafef4b5c3710fa3813f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84e03bd6f4aeaafef4b5c3710fa3813f">&#9670;&#160;</a></span>pasteTextUtf8</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string bgl::ui::UiInputState::pasteTextUtf8 {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9b028ea6760afbad2e4e926a45b742dd" name="a9b028ea6760afbad2e4e926a45b742dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b028ea6760afbad2e4e926a45b742dd">&#9670;&#160;</a></span>rightMousePressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::rightMousePressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae4ec1caf46ff146d27b54610db514f4c" name="ae4ec1caf46ff146d27b54610db514f4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4ec1caf46ff146d27b54610db514f4c">&#9670;&#160;</a></span>rightMouseReleased</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::rightMouseReleased {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab9dbb87bfa8bcbd3b91c017ec0f81e42" name="ab9dbb87bfa8bcbd3b91c017ec0f81e42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9dbb87bfa8bcbd3b91c017ec0f81e42">&#9670;&#160;</a></span>rightPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::rightPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa63e4a397829d961172052872ecd7457" name="aa63e4a397829d961172052872ecd7457"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa63e4a397829d961172052872ecd7457">&#9670;&#160;</a></span>selectAllPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::selectAllPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab62c7f0168e610aef7e13690942f3f80" name="ab62c7f0168e610aef7e13690942f3f80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab62c7f0168e610aef7e13690942f3f80">&#9670;&#160;</a></span>shiftHeld</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::shiftHeld {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7aca621a1a9ead391ad0559273d62b7a" name="a7aca621a1a9ead391ad0559273d62b7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7aca621a1a9ead391ad0559273d62b7a">&#9670;&#160;</a></span>spacePressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::spacePressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acaa255ae2272d8fecc4ac16c22a62153" name="acaa255ae2272d8fecc4ac16c22a62153"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acaa255ae2272d8fecc4ac16c22a62153">&#9670;&#160;</a></span>tabPressed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::UiInputState::tabPressed {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a16d7d06d86b5f4b356c9fe36ca0966d9" name="a16d7d06d86b5f4b356c9fe36ca0966d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16d7d06d86b5f4b356c9fe36ca0966d9">&#9670;&#160;</a></span>textInputUtf8</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string bgl::ui::UiInputState::textInputUtf8 {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7245125f4e61d2b6a414560bc81d0516" name="a7245125f4e61d2b6a414560bc81d0516"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7245125f4e61d2b6a414560bc81d0516">&#9670;&#160;</a></span>wheelDelta</h2>
 
@@ -210,7 +528,7 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>src/ui/<a class="el" href="ImmediateUI_8hpp_source.html">ImmediateUI.hpp</a></li>
+<li>src/ui/<a class="el" href="UiTypes_8hpp_source.html">UiTypes.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

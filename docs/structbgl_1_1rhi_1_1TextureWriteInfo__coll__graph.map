@@ -1,0 +1,9 @@
+<map id="bgl::rhi::TextureWriteInfo" name="bgl::rhi::TextureWriteInfo">
+<area shape="rect" id="Node000001" title="Destination mip and texel origin for Device::WriteTexture()." alt="" coords="83,849,255,944"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="5,419,167,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="137,773,154,833,149,833,134,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="5,5,167,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="86,358,89,419,84,419,86,364"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Origin3D.html" title="3D texel coordinate offset for texture writes and copies." alt="" coords="191,539,312,656"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="253,653,247,738,237,783,223,826,219,836,215,832,218,824,232,781,241,737,250,658"/>
+</map>

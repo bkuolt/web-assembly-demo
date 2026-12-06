@@ -9,6 +9,7 @@ var structbgl_1_1core_1_1AABB =
     [ "GetSize", "structbgl_1_1core_1_1AABB.html#abedf50a8192ea70f5a42518847c14497", null ],
     [ "Intersects", "structbgl_1_1core_1_1AABB.html#a088903ddfa7423b73287d9ffc3d7e4a5", null ],
     [ "Intersects", "structbgl_1_1core_1_1AABB.html#afd2c68e18252637bd4bac232d9207f3d", null ],
+    [ "IsValid", "structbgl_1_1core_1_1AABB.html#a8e4bdf95175197e5f227f5c8a24bfa15", null ],
     [ "Size", "structbgl_1_1core_1_1AABB.html#ae4530de4afbca5d6e08b764019695360", null ],
     [ "Transformed", "structbgl_1_1core_1_1AABB.html#a2d7e7c03eb76697d9f3385629cae4506", null ],
     [ "maxBound", "structbgl_1_1core_1_1AABB.html#ad27e4b9f5f2b074c07111e7ecec1cf1b", null ],

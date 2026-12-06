@@ -1,0 +1,7 @@
+<map id="bgl::rhi::cmd::SetVertexBuffer" name="bgl::rhi::cmd::SetVertexBuffer">
+<area shape="rect" id="Node000001" title="Binds a vertex buffer slice to slot." alt="" coords="5,849,168,983"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="6,419,168,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,773,89,833,84,832,86,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="6,5,168,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="87,358,89,419,84,419,86,364"/>
+</map>

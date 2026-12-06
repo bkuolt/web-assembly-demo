@@ -1,0 +1,7 @@
+<map id="bgl::rhi::ComputePassDesc" name="bgl::rhi::ComputePassDesc">
+<area shape="rect" id="Node000001" title="Compute pass descriptor passed to CommandEncoder::BeginComputePass()." alt="" coords="5,289,189,362"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="40,144,154,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,214,100,273,95,272,96,218"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="20,5,174,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="98,107,100,145,95,144,97,112"/>
+</map>

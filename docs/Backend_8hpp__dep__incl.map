@@ -1,0 +1,174 @@
+<map id="src/rhi/Backend.hpp" name="src/rhi/Backend.hpp">
+<area shape="rect" id="Node000001" title="Internal polymorphic backend interface implemented by VulkanBackend and WebGpuBackend." alt="" coords="4381,5,4529,33"/>
+<area shape="rect" id="Node000002" href="$Device_8hpp.html" title="Modern C++23 Render Hardware Interface (RHI) Device facade hiding Vulkan 1.3 and WebGPU backends." alt="" coords="1826,81,1964,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="4365,25,1965,94,1965,89,4367,21"/>
+<area shape="rect" id="Node000058" href="$VulkanCommon_8hpp.html" title="Internal shared declarations, Vulkan&#45;Hpp / VMA configuration, resource records, and enum conversion h..." alt="" coords="4334,81,4576,109"/>
+<area shape="poly" id="edge90_Node000001_Node000058" title=" " alt="" coords="4457,47,4457,82,4453,79,4453,51"/>
+<area shape="rect" id="Node000065" href="$WebGpuCommon_8hpp.html" title="Internal shared declarations, wgpu&#45;native RAII wrappers, resource records, and enum conversion helper..." alt="" coords="5686,81,5947,109"/>
+<area shape="poly" id="edge97_Node000001_Node000065" title=" " alt="" coords="4545,23,5688,86,5683,87,4545,28"/>
+<area shape="rect" id="Node000003" href="$AabbRenderer_8hpp.html" title="Batched 3D wireframe bounding box renderer for Scene and Quadtree spatial partitions." alt="" coords="1417,157,1608,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1809,113,1582,159,1581,153,1814,111"/>
+<area shape="rect" id="Node000005" href="$Pipeline_8hpp.html" title="Backend&#45;agnostic RHI RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral..." alt="" coords="1170,384,1322,411"/>
+<area shape="poly" id="edge49_Node000002_Node000005" title=" " alt="" coords="1808,102,1578,123,1464,139,1383,159,1348,173,1323,186,1301,205,1280,234,1262,273,1252,315,1247,385,1243,381,1247,315,1257,272,1275,231,1298,201,1320,182,1346,168,1381,154,1463,134,1578,118,1813,100"/>
+<area shape="rect" id="Node000026" href="$Context_8hpp.html" title="Backend&#45;agnostic GPU Context managing rhi::Device, swapchain presentation, and 4x MSAA HDR render tar..." alt="" coords="3318,157,3469,184"/>
+<area shape="poly" id="edge25_Node000002_Node000026" title=" " alt="" coords="1980,94,2209,98,2538,107,2919,125,3307,154,3320,158,3315,158,3307,159,2919,131,2538,113,2209,103,1980,99"/>
+<area shape="rect" id="Node000028" href="$DrawHelpers_8hpp.html" title="Shared helpers for populating per&#45;draw uniforms, GPU skinning SSBOs, and morph weights across passes." alt="" coords="1290,232,1474,260"/>
+<area shape="poly" id="edge28_Node000002_Node000028" title=" " alt="" coords="1808,96,1703,101,1583,110,1526,118,1476,128,1435,142,1406,159,1394,175,1387,195,1383,233,1379,230,1382,193,1389,172,1403,155,1433,137,1474,123,1525,112,1583,104,1703,95,1813,95"/>
+<area shape="rect" id="Node000029" href="$RayTracingPass_8hpp.html" title="Desktop Hybrid Ray Tracing (G&#45;Buffer, RT Shadows, RTAO, RT Reflections, Temporal/À&#45;Trous Denoiser,..." alt="" coords="362,308,562,336"/>
+<area shape="poly" id="edge59_Node000002_Node000029" title=" " alt="" coords="1809,99,942,119,470,136,298,147,197,159,90,176,70,183,50,194,32,210,13,234,8,246,13,258,35,275,69,288,111,299,159,307,263,316,364,320,359,323,263,322,158,312,110,304,67,294,33,280,9,262,3,247,9,231,28,207,47,190,68,178,89,171,196,154,298,142,470,131,942,114,1813,96"/>
+<area shape="rect" id="Node000034" href="$ShadowPass_8hpp.html" title="Directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing." alt="" coords="1549,308,1729,336"/>
+<area shape="poly" id="edge66_Node000002_Node000034" title=" " alt="" coords="1808,109,1727,130,1694,143,1673,158,1668,170,1673,183,1691,199,1713,209,1765,220,1787,224,1803,231,1810,243,1803,261,1788,278,1770,292,1729,310,1728,305,1767,287,1784,274,1798,259,1805,243,1800,235,1785,229,1764,225,1712,214,1688,203,1669,186,1663,170,1669,155,1691,139,1726,125,1813,107"/>
+<area shape="rect" id="Node000035" href="$GpuCuller_8hpp.html" title="Compute&#45;shader&#45;driven Frustum &amp; Spatial Bounding Culling via bgl::rhi." alt="" coords="1052,157,1215,184"/>
+<area shape="poly" id="edge43_Node000002_Node000035" title=" " alt="" coords="1808,104,1553,128,1234,159,1216,161,1215,156,1233,154,1552,123,1813,102"/>
+<area shape="rect" id="Node000037" href="$GpuRayPicker_8hpp.html" title="Compute&#45;shader&#45;driven parallel Ray&#45;Bounding &amp; Geometry Picking via bgl::rhi." alt="" coords="796,157,986,184"/>
+<area shape="poly" id="edge46_Node000002_Node000037" title=" " alt="" coords="1808,103,1041,159,987,164,986,158,1040,154,1812,100"/>
+<area shape="rect" id="Node000039" href="$PostProcessHelpers_8hpp.html" title="Internal shared uniform structs and pass helpers for PostProcessPass translation units." alt="" coords="3066,157,3295,184"/>
+<area shape="poly" id="edge50_Node000002_Node000039" title=" " alt="" coords="1979,97,2438,117,2743,133,3054,154,3069,158,3063,158,3054,159,2743,139,2437,122,1979,102"/>
+<area shape="rect" id="Node000043" href="$PostProcessPass_8hpp.html" title="Fullscreen HDR Tonemapping, Depth Linearization, Half&#45;Res GTAO, 5&#45;Mip Bloom, GPU Auto&#45;Exposure,..." alt="" coords="1903,157,2111,184"/>
+<area shape="poly" id="edge54_Node000002_Node000043" title=" " alt="" coords="1928,115,1990,157,1985,156,1927,120"/>
+<area shape="rect" id="Node000044" href="$RayTracingScene_8hpp.html" title="Desktop 2&#45;level BVH (BLAS + TLAS), geometry/material storage pools, and bindless texture registry via..." alt="" coords="209,157,419,184"/>
+<area shape="poly" id="edge60_Node000002_Node000044" title=" " alt="" coords="1810,103,420,167,419,162,1811,97"/>
+<area shape="rect" id="Node000047" href="$ShaderManager_8cpp.html" title="Implementation of modular WGSL shader #embed storage, #include preprocessor, and hot&#45;reload tracker." alt="" coords="2135,157,2335,184"/>
+<area shape="poly" id="edge65_Node000002_Node000047" title=" " alt="" coords="1971,110,2176,156,2171,156,1971,115"/>
+<area shape="rect" id="Node000048" href="$Skybox_8hpp.html" title="HDR Environment Cubemap &amp; Procedural Atmospheric Skybox with 4x MSAA RGBA16Float RHI pipeline." alt="" coords="3493,157,3641,184"/>
+<area shape="poly" id="edge67_Node000002_Node000048" title=" " alt="" coords="1980,94,2235,96,2606,104,3039,122,3263,136,3482,154,3496,158,3490,158,3482,159,3263,142,3039,128,2606,110,2235,101,1980,99"/>
+<area shape="rect" id="Node000050" href="$SpriteRenderer_8hpp.html" title="Batched RHI renderer for 2D screen sprites and depth&#45;sorted 3D camera&#45;facing HDR billboards." alt="" coords="1684,157,1880,184"/>
+<area shape="poly" id="edge70_Node000002_Node000050" title=" " alt="" coords="1865,116,1803,159,1801,154,1860,118"/>
+<area shape="rect" id="Node000052" href="$Uniforms_8hpp.html" title="Shared GPU uniform buffer contracts and dynamic UBO ring&#45;buffer helper." alt="" coords="612,157,773,184"/>
+<area shape="poly" id="edge73_Node000002_Node000052" title=" " alt="" coords="1808,99,1371,119,1080,136,785,159,774,160,772,155,784,154,1080,130,1371,113,1813,98"/>
+<area shape="rect" id="Node000054" href="$Device_8cpp.html" title="Runtime RHI backend selection (Auto, Vulkan, WebGpu) and RAII resource factory methods." alt="" coords="2360,157,2497,184"/>
+<area shape="poly" id="edge86_Node000002_Node000054" title=" " alt="" coords="1980,104,2347,154,2362,158,2357,159,2347,159,1980,110"/>
+<area shape="rect" id="Node000055" href="$Scene_8cpp.html" title="Scene graph hierarchy transforms, RHI GPU resource cleanup, and node/light queries." alt="" coords="2522,157,2674,184"/>
+<area shape="poly" id="edge87_Node000002_Node000055" title=" " alt="" coords="1979,101,2218,123,2509,154,2524,158,2519,158,2508,159,2217,128,1980,106"/>
+<area shape="rect" id="Node000056" href="$UiGpu_8cpp.html" title="RHI shader/pipeline/buffer setup, multi&#45;font management, theme helpers, and dirty&#45;aware GPU upload." alt="" coords="2698,157,2825,184"/>
+<area shape="poly" id="edge88_Node000002_Node000056" title=" " alt="" coords="1980,98,2291,117,2488,133,2686,154,2700,158,2695,158,2685,159,2488,139,2291,122,1980,103"/>
+<area shape="rect" id="Node000057" href="$UiFontAtlas_8cpp.html" title="Dynamic GPU Font Atlas powered by FreeType 2 and HarfBuzz text shaping." alt="" coords="2850,157,3042,184"/>
+<area shape="poly" id="edge89_Node000002_Node000057" title=" " alt="" coords="1980,97,2352,118,2838,154,2852,158,2847,158,2838,159,2352,123,1980,103"/>
+<area shape="rect" id="Node000004" href="$AabbRenderer_8cpp.html" title="Implementation of batched 3D wireframe bounding box renderer for Scene and Quadtree spatial partition..." alt="" coords="1599,232,1789,260"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1559,188,1664,232,1659,232,1559,193"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1511,197,1504,231,1488,262,1442,306,1389,341,1336,368,1289,386,1288,381,1333,363,1386,337,1439,302,1484,258,1499,229,1508,201"/>
+<area shape="rect" id="Node000006" href="$EngineCore_8hpp.html" title="Reusable engine runtime: native window, RHI graphics context, scene loading, picking,..." alt="" coords="2622,459,2816,487"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1337,401,1486,409,2624,466,2619,468,1486,414,1337,406"/>
+<area shape="rect" id="Node000020" href="$Pipeline_8cpp.html" title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding via bgl::rhi..." alt="" coords="1362,459,1513,487"/>
+<area shape="poly" id="edge19_Node000005_Node000020" title=" " alt="" coords="1294,415,1406,459,1401,459,1294,420"/>
+<area shape="rect" id="Node000021" href="$PipelineEffects_8cpp.html" title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines ..." alt="" coords="1537,459,1733,487"/>
+<area shape="poly" id="edge20_Node000005_Node000021" title=" " alt="" coords="1331,412,1568,459,1562,459,1331,417"/>
+<area shape="rect" id="Node000022" href="$PipelineIBL_8cpp.html" title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance via bgl::rhi..." alt="" coords="959,459,1130,487"/>
+<area shape="poly" id="edge21_Node000005_Node000022" title=" " alt="" coords="1198,416,1081,461,1080,456,1193,418"/>
+<area shape="rect" id="Node000023" href="$PipelineMath_8cpp.html" title="Pure CPU shading, weather, diurnal sun, LOD heatmap, and blending helpers for PipelineManager." alt="" coords="1154,459,1338,487"/>
+<area shape="poly" id="edge22_Node000005_Node000023" title=" " alt="" coords="1248,425,1248,461,1244,457,1244,429"/>
+<area shape="rect" id="Node000024" href="$PipelineRender_8cpp.html" title="Clustered Forward+ light culling, shadow/opaque/transparent frame preparation, and draw dispatch enco..." alt="" coords="524,459,720,487"/>
+<area shape="poly" id="edge23_Node000005_Node000024" title=" " alt="" coords="1151,413,733,462,721,463,720,458,732,457,1157,411"/>
+<area shape="rect" id="Node000025" href="$PipelineScene_8cpp.html" title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding via bgl::rhi." alt="" coords="744,459,934,487"/>
+<area shape="poly" id="edge24_Node000005_Node000025" title=" " alt="" coords="1155,415,913,461,912,456,1160,414"/>
+<area shape="rect" id="Node000007" href="$Application_8hpp.html" title="Application lifecycle, event loop, UI&#45;Bridge, and drag&#45;and&#45;drop file ingestion." alt="" coords="2204,535,2410,563"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="2633,490,2382,537,2381,532,2627,491"/>
+<area shape="rect" id="Node000014" href="$EngineCore_8cpp.html" title="Reusable engine runtime implementation: SDL2/RHI initialization, scene loading, picking,..." alt="" coords="2504,535,2697,563"/>
+<area shape="poly" id="edge13_Node000006_Node000014" title=" " alt="" coords="2688,495,2622,537,2621,532,2683,496"/>
+<area shape="rect" id="Node000015" href="$EngineCoreScene_8cpp.html" title="Scene loading, node selection/picking, camera cycling, and diurnal sun controls for EngineCore." alt="" coords="2722,535,2954,563"/>
+<area shape="poly" id="edge14_Node000006_Node000015" title=" " alt="" coords="2754,493,2819,535,2814,534,2752,498"/>
+<area shape="rect" id="Node000016" href="$EngineImpl_8hpp.html" title="Internal Pimpl implementation of bgl::Engine backed by engine::EngineCore." alt="" coords="3013,535,3206,563"/>
+<area shape="poly" id="edge15_Node000006_Node000016" title=" " alt="" coords="2805,488,3042,534,3037,534,2804,493"/>
+<area shape="rect" id="Node000008" href="$Application_8cpp.html" title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration." alt="" coords="1466,619,1671,647"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="2192,558,1955,582,1683,613,1635,621,1634,616,1683,608,1955,576,2186,559"/>
+<area shape="rect" id="Node000009" href="$ApplicationInput_8cpp.html" title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer." alt="" coords="1695,619,1932,647"/>
+<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="2215,566,1894,621,1893,616,2210,566"/>
+<area shape="rect" id="Node000010" href="$ApplicationModelLoader_8cpp.html" title="Built&#45;in glTF model preset catalog, async/sync scene loading, node selection, and camera framing." alt="" coords="1957,611,2174,655"/>
+<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="2257,568,2130,613,2129,607,2251,569"/>
+<area shape="rect" id="Node000011" href="$ApplicationUI_8cpp.html" title="Retained&#45;mode studio overlay panels, telemetry sparklines, model selector, and loading progress UI." alt="" coords="2198,619,2416,647"/>
+<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="2309,577,2309,621,2305,617,2305,580"/>
+<area shape="rect" id="Node000012" href="$WebExports_8cpp.html" title="Emscripten HTML5 main loop and C&#45;ABI exports for the WebAssembly viewer build." alt="" coords="2440,619,2649,647"/>
+<area shape="poly" id="edge11_Node000007_Node000012" title=" " alt="" coords="2360,566,2509,619,2504,618,2359,571"/>
+<area shape="rect" id="Node000013" href="$apps_2viewer_2main_8cpp.html" title="Entrypoint for the native desktop bgl_viewer application." alt="" coords="2673,619,2837,647"/>
+<area shape="poly" id="edge12_Node000007_Node000013" title=" " alt="" coords="2406,563,2661,608,2701,619,2695,618,2660,613,2405,568"/>
+<area shape="rect" id="Node000017" href="$Engine_8cpp.html" title="Public bgl::Engine facade implementation delegating to Engine::Impl." alt="" coords="2861,619,3025,647"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="3072,569,2970,621,2969,616,3067,571"/>
+<area shape="rect" id="Node000018" href="$EngineImpl_8cpp.html" title="Implementation of bgl::Engine::Impl: settings diffing, SDL event pumping, camera controls,..." alt="" coords="3048,619,3241,647"/>
+<area shape="poly" id="edge17_Node000016_Node000018" title=" " alt="" coords="3123,575,3141,620,3137,617,3120,579"/>
+<area shape="rect" id="Node000019" href="$Entity_8cpp.html" title="Implementation of bgl::Entity and Engine::CreateEntity / FindEntity." alt="" coords="3264,619,3419,647"/>
+<area shape="poly" id="edge18_Node000016_Node000019" title=" " alt="" coords="3161,566,3307,619,3302,618,3161,571"/>
+<area shape="poly" id="edge26_Node000026_Node000006" title=" " alt="" coords="3387,197,3371,232,3346,262,3284,307,3216,346,3145,378,3073,404,2934,442,2817,463,2816,458,2932,437,3071,399,3143,373,3214,341,3281,303,3343,258,3367,229,3383,200"/>
+<area shape="rect" id="Node000027" href="$Context_8cpp.html" title="Backend&#45;agnostic GPU Context managing rhi::Device, swapchain/headless presentation,..." alt="" coords="3183,232,3333,260"/>
+<area shape="poly" id="edge27_Node000026_Node000027" title=" " alt="" coords="3359,191,3283,234,3281,229,3353,193"/>
+<area shape="poly" id="edge30_Node000028_Node000005" title=" " alt="" coords="1362,270,1259,385,1256,381,1357,273"/>
+<area shape="poly" id="edge29_Node000028_Node000020" title=" " alt="" coords="1380,273,1380,339,1384,375,1394,410,1408,436,1426,460,1421,458,1404,439,1389,412,1379,376,1375,339,1377,278"/>
+<area shape="poly" id="edge31_Node000028_Node000021" title=" " alt="" coords="1394,272,1430,341,1456,377,1487,409,1533,438,1583,459,1578,458,1531,442,1484,413,1452,381,1426,343,1391,277"/>
+<area shape="poly" id="edge32_Node000028_Node000024" title=" " alt="" coords="1308,265,1137,314,1033,348,932,386,907,400,881,414,790,442,703,461,702,456,789,437,879,409,905,395,930,381,1032,343,1135,309,1313,263"/>
+<area shape="poly" id="edge33_Node000028_Node000029" title=" " alt="" coords="1271,257,1227,263,562,315,562,310,1227,257,1277,256"/>
+<area shape="rect" id="Node000031" href="$RayTracingPassPipelines_8cpp.html" title="Pipeline compilation, bind group layouts, lifecycle, and shader hot&#45;reload for RayTracingPass." alt="" coords="610,384,868,411"/>
+<area shape="poly" id="edge38_Node000028_Node000031" title=" " alt="" coords="1278,264,1169,285,1048,311,900,350,781,386,779,380,899,344,1046,305,1168,280,1283,262"/>
+<area shape="rect" id="Node000033" href="$ShadowPass_8cpp.html" title="Implementation of directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing." alt="" coords="1497,384,1677,411"/>
+<area shape="poly" id="edge39_Node000028_Node000033" title=" " alt="" coords="1413,267,1572,383,1566,383,1411,272"/>
+<area shape="poly" id="edge40_Node000028_Node000034" title=" " alt="" coords="1442,262,1596,307,1590,308,1442,267"/>
+<area shape="poly" id="edge34_Node000029_Node000005" title=" " alt="" coords="577,330,890,356,1158,381,1172,385,1166,385,1157,386,889,361,577,335"/>
+<area shape="rect" id="Node000030" href="$RayTracingPass_8cpp.html" title="Execution of Desktop G&#45;Buffer, RT Shadows, RTAO, RT Reflections, Denoisers, and Path Tracer via bgl::..." alt="" coords="253,459,452,487"/>
+<area shape="poly" id="edge35_Node000029_Node000030" title=" " alt="" coords="381,343,354,361,331,385,325,403,328,423,345,459,340,458,323,424,320,403,326,382,351,356,386,340"/>
+<area shape="poly" id="edge36_Node000029_Node000031" title=" " alt="" coords="526,337,692,382,687,384,526,343"/>
+<area shape="rect" id="Node000032" href="$RayTracingPassTargets_8cpp.html" title="Offscreen G&#45;Buffer, RT denoiser target allocation, release, and bind group management." alt="" coords="340,384,586,411"/>
+<area shape="poly" id="edge37_Node000029_Node000032" title=" " alt="" coords="464,349,465,384,460,382,461,354"/>
+<area shape="poly" id="edge41_Node000034_Node000005" title=" " alt="" coords="1551,340,1317,386,1316,380,1556,339"/>
+<area shape="poly" id="edge42_Node000034_Node000033" title=" " alt="" coords="1623,347,1598,385,1595,381,1619,350"/>
+<area shape="poly" id="edge45_Node000035_Node000005" title=" " alt="" coords="1089,190,1066,207,1049,223,1040,240,1043,259,1058,282,1076,302,1119,337,1166,363,1209,383,1203,383,1163,368,1116,341,1072,306,1053,285,1038,261,1034,239,1045,219,1063,203,1085,193"/>
+<area shape="rect" id="Node000036" href="$GpuCuller_8cpp.html" title="Implementation of Compute&#45;shader&#45;driven Frustum &amp; Spatial Bounding Culling via bgl::rhi." alt="" coords="1053,232,1215,260"/>
+<area shape="poly" id="edge44_Node000035_Node000036" title=" " alt="" coords="1135,198,1136,233,1132,230,1132,202"/>
+<area shape="poly" id="edge48_Node000037_Node000005" title=" " alt="" coords="832,192,807,206,784,222,773,240,774,249,779,258,803,280,842,301,891,320,946,336,1064,364,1172,385,1167,385,1063,369,945,342,889,325,840,306,800,285,774,262,768,250,768,238,780,218,804,201,836,189"/>
+<area shape="rect" id="Node000038" href="$GpuRayPicker_8cpp.html" title="Implementation of Compute&#45;shader&#45;driven parallel Ray&#45;Bounding &amp; Geometry Picking via bgl::rhi." alt="" coords="789,232,977,260"/>
+<area shape="poly" id="edge47_Node000037_Node000038" title=" " alt="" coords="890,198,887,233,882,230,886,202"/>
+<area shape="rect" id="Node000040" href="$PostProcessPass_8cpp.html" title="Implementation of Depth Linearization, Half&#45;Res GTAO, 5&#45;Mip Bloom Pyramid, GPU Auto&#45;Exposure,..." alt="" coords="2232,232,2438,260"/>
+<area shape="poly" id="edge51_Node000039_Node000040" title=" " alt="" coords="3048,185,2439,239,2438,234,3053,184"/>
+<area shape="rect" id="Node000041" href="$PostProcessPassRender_8cpp.html" title="Per&#45;frame pass execution and uniform upload for PostProcessPass (Depth, GTAO, Bloom,..." alt="" coords="2559,232,2810,260"/>
+<area shape="poly" id="edge52_Node000039_Node000041" title=" " alt="" coords="3073,188,2774,234,2773,229,3079,187"/>
+<area shape="rect" id="Node000042" href="$PostProcessPassTargets_8cpp.html" title="PostProcessPass shader pipeline compilation, resolution target resizing, and tonemap/DoF helpers." alt="" coords="2882,232,3135,260"/>
+<area shape="poly" id="edge53_Node000039_Node000042" title=" " alt="" coords="3138,190,3040,234,3038,229,3133,192"/>
+<area shape="poly" id="edge55_Node000043_Node000005" title=" " alt="" coords="2040,191,2058,207,2072,224,2078,243,2072,262,2057,273,2033,284,1962,305,1865,324,1752,342,1516,372,1323,392,1322,387,1515,367,1752,337,1864,319,1960,300,2031,279,2054,269,2068,258,2073,243,2068,226,2055,210,2039,196"/>
+<area shape="poly" id="edge56_Node000043_Node000040" title=" " alt="" coords="2081,186,2279,232,2273,232,2081,191"/>
+<area shape="poly" id="edge57_Node000043_Node000041" title=" " alt="" coords="2126,182,2565,231,2560,232,2126,187"/>
+<area shape="poly" id="edge58_Node000043_Node000042" title=" " alt="" coords="2127,182,2884,236,2879,237,2127,187"/>
+<area shape="poly" id="edge61_Node000044_Node000005" title=" " alt="" coords="315,197,324,231,331,246,341,258,383,271,476,289,745,328,1158,381,1172,385,1166,385,1157,386,744,334,475,294,382,276,338,262,326,248,319,232,314,202"/>
+<area shape="poly" id="edge62_Node000044_Node000029" title=" " alt="" coords="191,176,119,184,55,199,34,210,21,223,20,239,32,258,53,274,84,287,169,305,267,315,363,320,359,322,267,320,168,311,82,292,50,279,28,262,15,240,17,221,30,206,53,194,118,179,195,172"/>
+<area shape="rect" id="Node000045" href="$RayTracingScene_8cpp.html" title="GPU buffer uploads, material/geometry packing, and bindless bind groups for RayTracingScene." alt="" coords="352,232,561,260"/>
+<area shape="poly" id="edge63_Node000044_Node000045" title=" " alt="" coords="352,189,434,231,429,233,353,194"/>
+<area shape="rect" id="Node000046" href="$RayTracingSceneBvh_8cpp.html" title="Binned&#45;SAH BVH2 builders (BLAS + TLAS) and CPU ray traversal for RayTracingScene." alt="" coords="42,232,276,260"/>
+<area shape="poly" id="edge64_Node000044_Node000046" title=" " alt="" coords="271,193,188,234,185,230,274,189"/>
+<area shape="poly" id="edge68_Node000048_Node000006" title=" " alt="" coords="3576,197,3579,231,3575,247,3568,262,3519,317,3470,353,3418,374,3364,385,3244,394,3176,400,3101,414,2952,443,2817,463,2816,458,2951,438,3100,409,3175,395,3244,388,3364,380,3417,369,3467,348,3516,313,3564,258,3570,245,3573,230,3573,201"/>
+<area shape="rect" id="Node000049" href="$Skybox_8cpp.html" title="Implementation of HDR Environment Cubemap &amp; Procedural Atmospheric Skybox with 4x MSAA RHI pipeline." alt="" coords="3407,232,3554,260"/>
+<area shape="poly" id="edge69_Node000048_Node000049" title=" " alt="" coords="3543,193,3497,234,3495,229,3538,196"/>
+<area shape="poly" id="edge71_Node000050_Node000006" title=" " alt="" coords="1874,185,1970,204,2070,230,2257,289,2437,355,2691,459,2686,458,2435,360,2255,294,2069,235,1969,210,1874,190"/>
+<area shape="rect" id="Node000051" href="$SpriteRenderer_8cpp.html" title="Batched RHI implementation of SpriteRenderer for 2D sprites and 3D HDR billboards." alt="" coords="1863,232,2058,260"/>
+<area shape="poly" id="edge72_Node000050_Node000051" title=" " alt="" coords="1828,188,1931,232,1926,232,1827,193"/>
+<area shape="poly" id="edge75_Node000052_Node000005" title=" " alt="" coords="709,195,734,229,767,268,807,305,853,333,1172,384,1167,386,852,338,804,309,763,271,730,233,708,200"/>
+<area shape="poly" id="edge74_Node000052_Node000028" title=" " alt="" coords="788,182,1291,235,1287,238,788,187"/>
+<area shape="poly" id="edge83_Node000052_Node000029" title=" " alt="" coords="666,193,574,262,489,310,486,305,571,258,662,196"/>
+<area shape="poly" id="edge85_Node000052_Node000034" title=" " alt="" coords="788,182,895,189,986,189,1143,183,1218,183,1297,189,1385,203,1487,230,1527,246,1566,266,1625,308,1620,307,1563,271,1525,251,1485,235,1383,208,1296,194,1217,188,1143,189,987,194,895,194,789,187"/>
+<area shape="poly" id="edge84_Node000052_Node000045" title=" " alt="" coords="634,191,500,234,498,229,638,188"/>
+<area shape="rect" id="Node000053" href="$PipelineHelpers_8hpp.html" title="Internal helper functions shared across PipelineManager translation units." alt="" coords="943,384,1146,411"/>
+<area shape="poly" id="edge76_Node000052_Node000053" title=" " alt="" coords="682,197,673,230,666,266,669,303,674,319,684,334,695,341,716,348,781,361,945,385,940,386,780,367,715,353,693,345,680,338,669,321,663,304,661,266,668,229,679,201"/>
+<area shape="poly" id="edge77_Node000053_Node000020" title=" " alt="" coords="1130,412,1370,459,1364,459,1130,417"/>
+<area shape="poly" id="edge78_Node000053_Node000021" title=" " alt="" coords="1161,411,1539,459,1534,460,1161,416"/>
+<area shape="poly" id="edge79_Node000053_Node000022" title=" " alt="" coords="1046,425,1047,461,1042,457,1043,429"/>
+<area shape="poly" id="edge80_Node000053_Node000024" title=" " alt="" coords="951,415,698,461,697,456,956,414"/>
+<area shape="poly" id="edge81_Node000053_Node000025" title=" " alt="" coords="996,416,877,461,875,456,991,418"/>
+<area shape="poly" id="edge82_Node000053_Node000030" title=" " alt="" coords="926,413,453,464,452,459,929,409"/>
+<area shape="rect" id="Node000059" href="$VulkanBackend_8cpp.html" title="Native Vulkan 1.3 instance, physical device, logical device, VMA allocator, and swapchain lifecycle i..." alt="" coords="3664,157,3902,184"/>
+<area shape="poly" id="edge91_Node000058_Node000059" title=" " alt="" coords="4317,111,3902,159,3902,154,4322,111"/>
+<area shape="rect" id="Node000060" href="$VulkanCommand_8cpp.html" title="Command stream replay, automatic per&#45;subresource Synchronization2 barrier insertion,..." alt="" coords="3926,157,4176,184"/>
+<area shape="poly" id="edge92_Node000058_Node000060" title=" " alt="" coords="4370,112,4124,159,4123,153,4365,112"/>
+<area shape="rect" id="Node000061" href="$VulkanPipelines_8cpp.html" title="Descriptor set layouts, descriptor pools/sets (including bindless arrays), pipeline layouts,..." alt="" coords="4200,157,4441,184"/>
+<area shape="poly" id="edge93_Node000058_Node000061" title=" " alt="" coords="4421,115,4345,159,4343,154,4415,117"/>
+<area shape="rect" id="Node000062" href="$VulkanResources_8cpp.html" title="Buffer, image, view, sampler, SPIR&#45;V shader, and query pool allocation, staging uploads,..." alt="" coords="4465,157,4714,184"/>
+<area shape="poly" id="edge94_Node000058_Node000062" title=" " alt="" coords="4493,114,4569,157,4563,156,4492,119"/>
+<area shape="rect" id="Node000063" href="$VulkanSwapchain_8cpp.html" title="KHR swapchain creation, resize/out&#45;of&#45;date recovery, frame acquire/present, and semaphore lifecycle f..." alt="" coords="4738,157,4991,184"/>
+<area shape="poly" id="edge95_Node000058_Node000063" title=" " alt="" coords="4544,109,4793,156,4788,156,4543,115"/>
+<area shape="rect" id="Node000064" href="$VulkanTypes_8cpp.html" title="Conversion helpers mapping backend&#45;agnostic bgl::rhi enums and usage flags to native Vulkan 1...." alt="" coords="5015,157,5234,184"/>
+<area shape="poly" id="edge96_Node000058_Node000064" title=" " alt="" coords="4590,108,5017,157,5012,157,4590,114"/>
+<area shape="rect" id="Node000066" href="$WebGpuBackend_8cpp.html" title="WebGPU instance, SDL2 surface, adapter/device negotiation, and swapchain lifecycle for bgl::rhi." alt="" coords="5258,157,5514,184"/>
+<area shape="poly" id="edge98_Node000065_Node000066" title=" " alt="" coords="5726,112,5464,159,5463,153,5721,112"/>
+<area shape="rect" id="Node000067" href="$WebGpuCommand_8cpp.html" title="Command stream replay (RenderPassRecord, ComputePassRecord, copies, query resolves) and device pollin..." alt="" coords="5538,157,5807,184"/>
+<area shape="poly" id="edge99_Node000065_Node000067" title=" " alt="" coords="5780,115,5699,159,5697,154,5775,117"/>
+<area shape="rect" id="Node000068" href="$WebGpuPipelines_8cpp.html" title="Bind group layouts, pipeline layouts, bind groups (including bindless arrays), and render/compute pip..." alt="" coords="5830,157,6091,184"/>
+<area shape="poly" id="edge100_Node000065_Node000068" title=" " alt="" coords="5856,113,5938,157,5932,156,5855,119"/>
+<area shape="rect" id="Node000069" href="$WebGpuResources_8cpp.html" title="Buffer, texture, view, sampler, WGSL/SPIR&#45;V shader, and query set allocation, queue uploads,..." alt="" coords="6114,157,6383,184"/>
+<area shape="poly" id="edge101_Node000065_Node000069" title=" " alt="" coords="5909,109,6173,156,6168,156,5909,115"/>
+<area shape="rect" id="Node000070" href="$WebGpuTypes_8cpp.html" title="Conversion helpers mapping backend&#45;agnostic bgl::rhi enums and strings to native WebGPU (wgpu&#45;native)..." alt="" coords="6407,157,6645,184"/>
+<area shape="poly" id="edge102_Node000065_Node000070" title=" " alt="" coords="5959,108,6409,157,6404,157,5959,114"/>
+</map>

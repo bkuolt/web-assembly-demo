@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,9 +103,9 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="master-specification--architecture-guide-bgl-engine"></a></p>
-<p><b>Project:</b> Modular C++23 WebGPU &amp; glTF 2.0/2.1 High-Performance Renderer (<span class="tt"><a class="el" href="namespacebgl.html" title="Root namespace containing all bgl-Engine version constants and modular subsystems.">bgl</a></span>-Engine) <br  />
+<p><b>Project:</b> Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 High-Performance Renderer (<span class="tt"><a class="el" href="namespacebgl.html" title="Root namespace containing all bgl-Engine version constants and modular subsystems.">bgl</a></span>-Engine) <br  />
  <b>Target Environments:</b> Linux (amd64) Desktop (<span class="tt">bgl_viewer</span>) &amp; WebAssembly (<span class="tt">wasm32-unknown-emscripten</span>) <br  />
- <b>Version:</b> <span class="tt">1.0.0</span></p>
+ <b>Version:</b> <span class="tt">1.4.0</span></p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md1-core-architectural-directives"></a>
 1. Core Architectural Directives</h1>
@@ -114,12 +114,13 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 <li>All C++ code must reside within the root namespace <span class="tt"><a class="el" href="namespacebgl.html" title="Root namespace containing all bgl-Engine version constants and modular subsystems.">bgl</a></span>.</li>
 <li>Modules are strictly organized as:<ul>
 <li><span class="tt"><a class="el" href="namespacebgl_1_1core.html" title="Math types, AABB/Frustum/Ray primitives, camera controller, memory pools, thread pool,...">bgl::core</a></span>: Math, types, AABB (Arvo algorithm), Ray (Möller-Trumbore), Plane, Frustum, Camera, block-based memory pools, PMR staging arenas, MemoryTracker (RSS RAM / atomic VRAM), POSIX signal handling, C++23 <span class="tt">std::stacktrace</span> crash diagnosis, NetworkFetcher (HTTP/HTTPS/data/file with progress &amp; cancellation), logging.</li>
-<li><span class="tt"><a class="el" href="namespacebgl_1_1gpu.html" title="Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessin...">bgl::gpu</a></span>: WebGPU device context (<span class="tt">Context</span>), RAII <span class="tt">Handle&lt;&gt;</span> wrappers, split Opaque/Skybox/Transparent+Transmission HDR passes, modular <span class="tt">.wgsl</span> shader pipeline (<span class="tt">ShaderManager</span> with <span class="tt">#include</span>/<span class="tt">#pragma once</span>, <span class="tt">#embed</span>, and hot-reload), procedural atmospheric skybox (<span class="tt">Skybox</span>), HDR post-processing pipeline (<span class="tt">PostProcessPass</span> / <span class="tt">PostProcessPassRender</span>: depth linearization, half-res GTAO + bilateral blur, 5-mip Bloom, GPU auto-exposure, Hi-Z SSR, DoF, God Rays, chromatic aberration, 5 color grading presets, Khronos PBR Neutral/AgX/ACES tonemapping, FXAA 3.11), Directional PCF Shadow Mapping (<span class="tt">ShadowPass</span>), True HDR IBL (<span class="tt">PipelineIBL</span>), <span class="tt">PipelineRender</span> / <span class="tt">PipelineEffects</span> / <span class="tt">PipelineScene</span>, <span class="tt">DynamicUniformRing&lt;PerDrawUniforms&gt;</span>, <span class="tt">DynamicInstanceBuffer</span> (<span class="tt">EXT_mesh_gpu_instancing</span>), selection outline passes, GPU compute culling (<span class="tt">GpuCuller</span>) and picking (<span class="tt">GpuRayPicker</span>), batched 3D wireframe bounding box pipelines (<span class="tt">AabbRenderer</span>).</li>
+<li><span class="tt"><a class="el" href="namespacebgl_1_1rhi.html" title="Backend-agnostic C++23 Render Hardware Interface (Device, CommandEncoder, RenderPassEncoder,...">bgl::rhi</a></span> (<span class="tt">src/rhi/</span>, <span class="tt">libbgl_rhi.so</span>): Backend-agnostic C++23 Render Hardware Interface (<span class="tt">Device</span>, <span class="tt">CommandEncoder</span>, generational <span class="tt">Handle&lt;Tag&gt;</span> / <span class="tt">Unique&lt;H&gt;</span>, <span class="tt">SlotPool</span>) with runtime-selectable <b>Vulkan 1.3</b> (<span class="tt">vulkan.hpp</span> + VMA) and <b>WebGPU</b> (<span class="tt">wgpu-native</span>) backends. Raw <span class="tt">&lt;vulkan/vulkan.hpp&gt;</span>, <span class="tt">&lt;vk_mem_alloc.h&gt;</span>, and <span class="tt">&lt;webgpu/webgpu.h&gt;</span> headers are strictly confined to <span class="tt">src/rhi/</span>.</li>
+<li><span class="tt"><a class="el" href="namespacebgl_1_1gpu.html" title="RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tr...">bgl::gpu</a></span>: RHI-backed GPU device context (<span class="tt">Context</span>), RAII <span class="tt">Unique*</span> handles, split Opaque/Skybox/Transparent+Transmission HDR passes, modular <span class="tt">.wgsl</span> + <span class="tt">#embed</span> <span class="tt">.spv</span> shader pipeline (<span class="tt">ShaderManager</span> with <span class="tt">#include</span>/<span class="tt">#pragma once</span>, <span class="tt">#embed</span>, and hot-reload), procedural atmospheric skybox (<span class="tt">Skybox</span>), HDR post-processing pipeline (<span class="tt">PostProcessPass</span> / <span class="tt">PostProcessPassRender</span> / <span class="tt">PostProcessPassTargets</span>: depth linearization, half-res GTAO + bilateral blur, 5-mip Bloom, GPU auto-exposure, Hi-Z SSR, DoF, God Rays, chromatic aberration, 5 color grading presets, Khronos PBR Neutral/AgX/ACES tonemapping, FXAA 3.11), Desktop Compute-Shader 2-Level SAH BVH Hybrid Ray Tracing &amp; Progressive Path Tracer (<span class="tt">RayTracingScene</span> / <span class="tt">RayTracingSceneBvh</span>, <span class="tt">RayTracingPass</span> / <span class="tt">RayTracingPassPipelines</span> / <span class="tt">RayTracingPassTargets</span> with 128-slot bindless textures, G-Buffer, RT Shadows, RTAO, GGX Reflections, Temporal/À-Trous denoisers, <span class="tt">QuerySetHandle</span> GPU timing; no-op on <span class="tt">BGL_PLATFORM_WASM</span>), Directional PCF Shadow Mapping (<span class="tt">ShadowPass</span>), True HDR IBL (<span class="tt">PipelineIBL</span>), <span class="tt">PipelineRender</span> / <span class="tt">PipelineEffects</span> / <span class="tt">PipelineScene</span>, <span class="tt">DynamicUniformRing&lt;PerDrawUniforms&gt;</span>, <span class="tt">DynamicInstanceBuffer</span> (<span class="tt">EXT_mesh_gpu_instancing</span>), <span class="tt">SpriteRenderer</span> (2D sprites &amp; 3D HDR billboards), selection outline passes, GPU compute culling (<span class="tt">GpuCuller</span>) and picking (<span class="tt">GpuRayPicker</span>), batched 3D wireframe bounding box pipelines (<span class="tt">AabbRenderer</span>).</li>
 <li><span class="tt"><a class="el" href="namespacebgl_1_1scene.html" title="glTF 2.0/2.1 loader, CPU/GPU scene graph nodes, animation/skinning/morph evaluators,...">bgl::scene</a></span>: High-speed multithreaded glTF ingestion (<span class="tt">FastGltfLoader</span> + <span class="tt">FastGltfParser</span> with multi-stage progress &amp; cooperative cancellation), modular texture decoders (PNG, JPEG, WebP, KTX2 Basis Universal, Radiance HDR, OpenEXR), 16x anisotropic filtering, GPU mip-map generation (<span class="tt">mipgen.wgsl</span>), dynamic spatial Quadtree partitioning (<span class="tt">Quadtree::Refit()</span>, loose bounds, Hi-Z <span class="tt">OcclusionBuffer</span>), Möller-Trumbore ray picking.</li>
-<li><span class="tt"><a class="el" href="namespacebgl_1_1text.html" title="FreeType 2 rasterizer, Dynamic RGBA8 font atlas, HarfBuzz shaper, embedded fallback font,...">bgl::text</a></span>: Dynamic RGBA8 alpha &amp; SDF font atlas, FreeType 2 glyph rasterization, HarfBuzz Unicode text shaping, 2D batched quad renderer.</li>
-<li><span class="tt"><a class="el" href="namespacebgl_1_1ui.html" title="Immediate-mode SDF studio widgets, scroll areas, interactive HSV picker, frosted loading banner,...">bgl::ui</a></span>: Single-batch 2D analytical SDF immediate-mode UI studio (<span class="tt">ImmediateUI</span> + <span class="tt">ImmediateUIWidgets</span>) with frosted glassmorphic backdrop blur, scrollable dropdown/progress/loading banner widgets, HSV <span class="tt">ColorEdit3</span>, plus <span class="tt">DebugOverlay</span> HUD telemetry.</li>
+<li><span class="tt">bgl::text</span>: Dynamic RGBA8 alpha &amp; SDF font atlas, FreeType 2 glyph rasterization, HarfBuzz Unicode text shaping, 2D batched quad renderer.</li>
+<li><span class="tt"><a class="el" href="namespacebgl_1_1ui.html" title="Retained-mode SDF studio widgets (UiContext, UiWidget), FreeType2/HarfBuzz font &amp; atlas subsystem (bg...">bgl::ui</a></span>: Retained-mode 2D analytical SDF UI tree (<span class="tt">UiContext</span> + generational <span class="tt">UiWidget</span> handles split across <span class="tt"><a class="el" href="UiTypes_8hpp.html" title="Core data types, descriptors, generational node IDs, and node storage for the retained-mode UI.">UiTypes.hpp</a></span>, <span class="tt"><a class="el" href="UiTree_8cpp.html" title="Generational SlotPool node allocation, tree manipulation, dirty propagation, and UiWidget handle API.">UiTree.cpp</a></span>, <span class="tt"><a class="el" href="UiBuilder_8cpp.html" title="Retained-mode geometry batch builder and SDF primitive emitters.">UiBuilder.cpp</a></span>, <span class="tt"><a class="el" href="UiLayout_8cpp.html" title="Two-pass retained UI tree layout engine, viewport anchoring, and HarfBuzz text shaping cache.">UiLayout.cpp</a></span>, <span class="tt"><a class="el" href="UiInput_8cpp.html" title="Binding synchronization, reverse-Z hit testing, pointer interactions, and animation ticking.">UiInput.cpp</a></span>, <span class="tt"><a class="el" href="UiOverlays_8cpp.html" title="Retained UI overlays: dropdown popups, HSV color picker popup, queued modals, loading screens,...">UiOverlays.cpp</a></span>, <span class="tt"><a class="el" href="UiGpu_8cpp.html" title="RHI shader/pipeline/buffer setup, multi-font management, theme helpers, and dirty-aware GPU upload.">UiGpu.cpp</a></span>) with frosted glassmorphic backdrop blur, two-pass layout, scrollable dropdowns, progress/loading banners, HSV <span class="tt">ColorEdit3</span>, modals, and <span class="tt">DebugOverlay</span> HUD telemetry.</li>
 <li><span class="tt"><a class="el" href="namespacebgl_1_1audio.html" title="3D audio playback and listener management built atop miniaudio.">bgl::audio</a></span>: 3D spatial sound engine via <span class="tt">miniaudio</span>.</li>
-<li><span class="tt"><a class="el" href="namespacebgl_1_1engine.html" title="Reusable engine runtime (EngineCore), input state, entity scene-graph operations, and Pimpl internals...">bgl::engine</a></span> &amp; <span class="tt"><a class="el" href="namespacebgl.html" title="Root namespace containing all bgl-Engine version constants and modular subsystems.">bgl</a></span> (<span class="tt">include/bgl/</span>, <span class="tt">src/engine/</span>): Backend-free public engine SDK (<span class="tt">Engine</span>, <span class="tt">App</span>, <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Immediate-mode debug UI helpers (Begin, End, Label, Button, Checkbox, Slider).">bgl::gui</a></span>, <span class="tt">Entity</span>) and reusable <span class="tt">EngineCore</span> runtime.</li>
+<li><span class="tt"><a class="el" href="namespacebgl_1_1engine.html" title="Reusable engine runtime (EngineCore), input state, entity scene-graph operations, and Pimpl internals...">bgl::engine</a></span> &amp; <span class="tt"><a class="el" href="namespacebgl.html" title="Root namespace containing all bgl-Engine version constants and modular subsystems.">bgl</a></span> (<span class="tt">include/bgl/</span>, <span class="tt">src/engine/</span>): Backend-free public engine SDK (<span class="tt">Engine</span>, <span class="tt">App</span>, <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span>, <span class="tt">Entity</span>) and reusable <span class="tt">EngineCore</span> runtime.</li>
 <li><span class="tt"><a class="el" href="namespacebgl_1_1app.html" title="Native SDL2 reference viewer application (apps/viewer/), async background asset loader,...">bgl::app</a></span> (<span class="tt">apps/viewer/</span>): Reference viewer application inheriting from <span class="tt">EngineCore</span>, asynchronous glTF preset downloader/loader &amp; node picking (<span class="tt">ApplicationModelLoader</span>), per-section SDF UI studio builders (<span class="tt">ApplicationUI</span>), CLI argument parser (<span class="tt">CommandLine</span>), and runtime event loop.</li>
 </ul>
 </li>
@@ -128,7 +129,7 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 <li><b>Modern C++23 Standard:</b><ul>
 <li>Strict 100% C++23 (<span class="tt">-std=c++23</span>).</li>
 <li>No exceptions across module or C-ABI boundaries: use <span class="tt"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed" title="Standardized result type without throwing exceptions across module boundaries.">bgl::core::Result</a>&lt;T&gt;</span> (<span class="tt">std::expected&lt;T, std::string&gt;</span>).</li>
-<li>Use <span class="tt">std::span</span> for zero-copy memory buffers, <span class="tt">std::string_view</span> for string parameters, <span class="tt">constexpr</span> for static computations, <span class="tt">std::format</span> for type-safe formatting, and strict RAII for all WebGPU and OS handles.</li>
+<li>Use <span class="tt">std::span</span> for zero-copy memory buffers, <span class="tt">std::string_view</span> for string parameters, <span class="tt">constexpr</span> for static computations, <span class="tt">std::format</span> for type-safe formatting, and strict RAII for all RHI, GPU, and OS handles.</li>
 </ul>
 </li>
 <li><b>Documentation:</b><ul>
@@ -152,6 +153,7 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 <li><b>Modular Shared Libraries (<span class="tt">.so</span>):</b><ul>
 <li>Built with <span class="tt">-fPIC</span> into distinct dynamic shared libraries:<ul>
 <li><span class="tt">libbgl_core.so</span></li>
+<li><span class="tt">libbgl_rhi.so</span></li>
 <li><span class="tt">libbgl_gpu.so</span></li>
 <li><span class="tt">libbgl_scene.so</span></li>
 <li><span class="tt">libbgl_text.so</span></li>
@@ -164,10 +166,10 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 </ul>
 </li>
 <li><b>Module Layering (<span class="tt">scripts/check_layering.py</span>):</b><ul>
-<li><span class="tt">include/bgl</span> may only include <span class="tt">core/*</span> and <span class="tt">bgl/*</span> — <b>never</b> WebGPU (<span class="tt">WGPU*</span>/<span class="tt">webgpu.h</span>) or <span class="tt">SDL*</span>.</li>
+<li><span class="tt">include/bgl</span> may only include <span class="tt">core/*</span> and <span class="tt">bgl/*</span> — <b>never</b> WebGPU (<span class="tt">WGPU*</span>/<span class="tt">webgpu.h</span>), Vulkan (<span class="tt">vulkan.hpp</span>/<span class="tt">vk_mem_alloc.h</span>), or <span class="tt">SDL*</span>.</li>
 <li><span class="tt">samples</span> may only include <span class="tt">bgl/*</span>.</li>
 <li><span class="tt">src/engine</span> must never include <span class="tt">apps/viewer</span> or reference <span class="tt">Application</span>.</li>
-<li><span class="tt">src/core</span> → <span class="tt">{core}</span>, <span class="tt">src/audio</span> → <span class="tt">{core, audio}</span>, <span class="tt">src/scene</span> → <span class="tt">{core, scene}</span>, <span class="tt">src/gpu</span> → <span class="tt">{core, gpu, scene}</span>, <span class="tt">src/text</span> → <span class="tt">{core, gpu, text}</span>, <span class="tt">src/ui</span> → <span class="tt">{core, gpu, text, ui}</span>.</li>
+<li><span class="tt">src/core</span> → <span class="tt">{core}</span>, <span class="tt">src/rhi</span> → <span class="tt">{core, rhi}</span>, <span class="tt">src/audio</span> → <span class="tt">{core, audio}</span>, <span class="tt">src/scene</span> → <span class="tt">{core, rhi, scene}</span>, <span class="tt">src/gpu</span> → <span class="tt">{core, rhi, gpu, scene}</span>, <span class="tt">src/text</span> → <span class="tt">{core, rhi, text}</span>, <span class="tt">src/ui</span> → <span class="tt">{core, rhi, text, ui}</span>.</li>
 </ul>
 </li>
 </ol>
@@ -185,11 +187,12 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 <li><span class="tt">miniaudio/0.11.25</span> (3D Spatial Audio and Web Audio backend)</li>
 <li><span class="tt">freetype/2.13.2</span> (TrueType font rasterization and glyph metrics)</li>
 <li><span class="tt">harfbuzz/11.4.1</span> (Unicode script and bidirectional text shaping)</li>
+<li><span class="tt">vulkan-headers/1.4.357.0</span> &amp; <span class="tt">vulkan-memory-allocator/3.3.0</span> (Vulkan C++ headers and GPU allocator)</li>
 <li><span class="tt">gtest/1.17.0</span> (Unit testing framework)</li>
 </ul>
 <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md3-webgpu-material--rendering-pipeline"></a>
-3. WebGPU Material &amp; Rendering Pipeline</h1>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md3-rhi-material--rendering-pipeline"></a>
+3. RHI Material &amp; Rendering Pipeline</h1>
 <ul>
 <li><b>4-Group Pipeline &amp; Bind Group Layout</b>:<ul>
 <li><span class="tt">@group(0)</span> (<span class="tt">SceneGlobals</span>): <span class="tt">SceneLightingUniforms</span> (L2 Spherical Harmonics, Forward+ clusters), environment cubemap (<span class="tt">texture_cube&lt;f32&gt;</span>), directional shadow map (<span class="tt">texture_depth_2d</span>) + comparison sampler, Split-Sum BRDF LUT, and <span class="tt">opaqueColorTexture</span> for Snell transmission/refraction.</li>
@@ -202,12 +205,12 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 <li>GGX normal distribution \(D\), Smith-GGX visibility \(V\), Schlick Fresnel \(F\).</li>
 <li>Multi-lobe support for car paint lacquer (<span class="tt">Clearcoat</span>) and fabric microfiber sheen (<span class="tt">Sheen</span>).</li>
 <li>Refractive dielectric transmission for glass (<span class="tt">Transmission</span>, <span class="tt">IOR</span>).</li>
-<li>True HDR IBL with WebGPU compute-generated Split-Sum BRDF LUT ( \(128\times 128\) RGBA16F), pre-filtered GGX specular cubemap mip chains, and \(L_2\) Spherical Harmonics diffuse irradiance.</li>
+<li>True HDR IBL with GPU compute-generated Split-Sum BRDF LUT ( \(128\times 128\) RGBA16F), pre-filtered GGX specular cubemap mip chains, and \(L_2\) Spherical Harmonics diffuse irradiance.</li>
 <li>Forward+ clustered lighting with 16x8x8 frustum clusters ( \(1,024\) clusters) supporting directional, point, and spot lights (<span class="tt">KHR_lights_punctual</span>).</li>
 </ul>
 </li>
-<li><b>Directional PCF Shadow Mapping</b>:<ul>
-<li>\(2048\times 2048\) <span class="tt">Depth32Float</span> shadow map depth pass with slope-scale depth bias and 9-tap \(3\times 3\) percentage-closer filtering.</li>
+<li><b>Directional Shadow Mapping</b>:<ul>
+<li>\(2048\times 2048\) <span class="tt">Depth32Float</span> scene-fitted orthographic shadow map (<span class="tt">ShadowPass</span>) rendering <span class="tt">LOD1</span> proxy meshes with slope-scale depth bias and 12-tap rotated Poisson disk PCF (<span class="tt">LOD0</span>/<span class="tt">LOD1</span>, 1-tap compare at <span class="tt">LOD2</span>/<span class="tt">LOD3</span>).</li>
 </ul>
 </li>
 <li><b>Tonemapping &amp; Post-Processing</b>:<ul>
@@ -246,8 +249,10 @@ $(function(){initNavTree('md_AGENT__INSTRUCTIONS.html','',''); });
 <li><b>K Key</b>: Cycle Skybox Mode (Sharp / Blurred / Hidden).</li>
 <li><b>V Key</b>: Toggle Bump &amp; Tangent-Space Normal Mapping.</li>
 <li><b>L Key</b>: Toggle Trilinear Mipmapping (16x Anisotropic vs Mip 0).</li>
-<li><b>M Key</b>: Toggle Directional Shadow Mapping (2048x2048 PCF).</li>
+<li><b>M Key</b>: Toggle Directional Shadow Mapping (2048x2048 12-tap Poisson PCF).</li>
 <li><b>R Key</b>: Toggle Environment Cubemap Reflections &amp; Specular IBL.</li>
+<li><b>Ctrl+R Key</b>: Toggle Desktop Compute-Shader Hybrid Ray Tracing (RT Shadows, RTAO, 1-Bounce GGX Reflections).</li>
+<li><b>Ctrl+P Key</b>: Toggle Progressive Multi-Bounce Compute Path Tracer.</li>
 <li><b>U Key</b>: Toggle Ambient Occlusion &amp; Micro-Cavity Shading.</li>
 <li><b>X Key</b>: Cycle Tonemapper (Khronos PBR Neutral / AgX / ACES).</li>
 <li><b>Z Key</b>: Toggle Emissive HDR Bloom.</li>

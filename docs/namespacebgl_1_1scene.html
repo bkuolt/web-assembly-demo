@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -137,7 +137,7 @@ Classes</h2></td></tr>
 <tr class="memitem:Mesh" id="r_Mesh"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1scene_1_1Mesh.html">Mesh</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared mesh resource containing one or more mesh primitives.  <a href="structbgl_1_1scene_1_1Mesh.html#details">More...</a><br /></td></tr>
 <tr class="memitem:MeshPrimitive" id="r_MeshPrimitive"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html">MeshPrimitive</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">PMR-backed mesh primitive holding GPU vertices, indices, multi-tier LOD slices, and WebGPU buffers.  <a href="structbgl_1_1scene_1_1MeshPrimitive.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">PMR-backed mesh primitive holding GPU vertices, indices, multi-tier LOD slices, and RHI GPU buffers.  <a href="structbgl_1_1scene_1_1MeshPrimitive.html#details">More...</a><br /></td></tr>
 <tr class="memitem:MorphTarget" id="r_MorphTarget"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1scene_1_1MorphTarget.html">MorphTarget</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delta attributes for morph target blending.  <a href="structbgl_1_1scene_1_1MorphTarget.html#details">More...</a><br /></td></tr>
 <tr class="memitem:OcclusionBuffer" id="r_OcclusionBuffer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1scene_1_1OcclusionBuffer.html">OcclusionBuffer</a></td></tr>
@@ -211,9 +211,23 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad9835de93b296bd9a03e79bce18127a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute 64-bit FNV-1a hash over binary data span.  <br /></td></tr>
 <tr class="memitem:a82e66889df2db0f4159568bb0c769c8f" id="r_a82e66889df2db0f4159568bb0c769c8f"><td class="memItemLeft" align="right" valign="top">constexpr uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82e66889df2db0f4159568bb0c769c8f">Fnv1a64</a> (std::string_view str) noexcept</td></tr>
 <tr class="memdesc:a82e66889df2db0f4159568bb0c769c8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute 64-bit FNV-1a hash over string view.  <br /></td></tr>
+<tr class="memitem:a02e9dd454da9efae7eaaeb94a5101d96" id="r_a02e9dd454da9efae7eaaeb94a5101d96"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1scene_1_1DecodedImage.html">DecodedImage</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02e9dd454da9efae7eaaeb94a5101d96">MakeFallbackWhiteQuad</a> ()</td></tr>
+<tr class="memitem:a519eed57bd9243bd5a9b632376becc12" id="r_a519eed57bd9243bd5a9b632376becc12"><td class="memTemplParams" colspan="2">template&lt;typename Fn&gt; </td></tr>
+<tr class="memitem:a519eed57bd9243bd5a9b632376becc12 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a519eed57bd9243bd5a9b632376becc12">TraverseNodeSubtree</a> (const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &amp;root, Fn &amp;&amp;onNode, uint32_t maxDepth=256u)</td></tr>
+<tr class="memdesc:a519eed57bd9243bd5a9b632376becc12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iteratively traverses a subtree rooted at <span class="tt">root</span> with cycle and depth guards.  <br /></td></tr>
+<tr class="memitem:ad59903179ca700c487d8a7b8a3581fb1" id="r_ad59903179ca700c487d8a7b8a3581fb1"><td class="memTemplParams" colspan="2">template&lt;typename Fn&gt; </td></tr>
+<tr class="memitem:ad59903179ca700c487d8a7b8a3581fb1 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad59903179ca700c487d8a7b8a3581fb1">TraverseSceneNodes</a> (std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &gt; &gt; roots, Fn &amp;&amp;onNode, uint32_t maxDepth=256u)</td></tr>
+<tr class="memdesc:ad59903179ca700c487d8a7b8a3581fb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iteratively traverses all root nodes of a <span class="tt"><a class="el" href="structbgl_1_1scene_1_1Scene.html" title="Root scene representation containing node hierarchy, materials, lights, cameras, and textures.">Scene</a></span> with cycle and depth guards.  <br /></td></tr>
+<tr class="memitem:a847b608ea21d480776c7562c6d3310a9" id="r_a847b608ea21d480776c7562c6d3310a9"><td class="memTemplParams" colspan="2">template&lt;typename Fn&gt; </td></tr>
+<tr class="memitem:a847b608ea21d480776c7562c6d3310a9 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a847b608ea21d480776c7562c6d3310a9">TraverseSceneNodesMutable</a> (std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &gt; &gt; roots, Fn &amp;&amp;onNode, uint32_t maxDepth=256u)</td></tr>
+<tr class="memdesc:a847b608ea21d480776c7562c6d3310a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iteratively traverses mutable root nodes of a <span class="tt"><a class="el" href="structbgl_1_1scene_1_1Scene.html" title="Root scene representation containing node hierarchy, materials, lights, cameras, and textures.">Scene</a></span> with cycle and depth guards.  <br /></td></tr>
+<tr class="memitem:afca8c47973c341457adb8db093591b62" id="r_afca8c47973c341457adb8db093591b62"><td class="memTemplParams" colspan="2">template&lt;typename Fn&gt; </td></tr>
+<tr class="memitem:afca8c47973c341457adb8db093591b62 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afca8c47973c341457adb8db093591b62">TraverseSceneTransforms</a> (std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &gt; &gt; roots, Fn &amp;&amp;onNode, uint32_t maxDepth=256u)</td></tr>
+<tr class="memdesc:afca8c47973c341457adb8db093591b62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iteratively traverses root nodes while accumulating hierarchical world transforms.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:a7799fdc9a70f6789d0f01fcd92a391da" id="r_a7799fdc9a70f6789d0f01fcd92a391da"><td class="memItemLeft" align="right" valign="top">static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7799fdc9a70f6789d0f01fcd92a391da">kMaxKtxMipLevels</a> {16u}</td></tr>
 <tr class="memitem:afefa65a4c834f8779002ddc6cb319eb1" id="r_afefa65a4c834f8779002ddc6cb319eb1"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afefa65a4c834f8779002ddc6cb319eb1">kMaxLODLevels</a> {4}</td></tr>
 <tr class="memitem:a633d7e5aa90cd364a82dcb8504b19440" id="r_a633d7e5aa90cd364a82dcb8504b19440"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a633d7e5aa90cd364a82dcb8504b19440">kMaxTextureDimension</a> {16384}</td></tr>
 </table>
@@ -469,7 +483,230 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a02e9dd454da9efae7eaaeb94a5101d96" name="a02e9dd454da9efae7eaaeb94a5101d96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02e9dd454da9efae7eaaeb94a5101d96">&#9670;&#160;</a></span>MakeFallbackWhiteQuad()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structbgl_1_1scene_1_1DecodedImage.html">DecodedImage</a> bgl::scene::MakeFallbackWhiteQuad </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a519eed57bd9243bd5a9b632376becc12" name="a519eed57bd9243bd5a9b632376becc12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a519eed57bd9243bd5a9b632376becc12">&#9670;&#160;</a></span>TraverseNodeSubtree()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Fn&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::scene::TraverseNodeSubtree </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>root</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>onNode</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>maxDepth</em></span><span class="paramdefsep"> = </span><span class="paramdefval">256u</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Iteratively traverses a subtree rooted at <span class="tt">root</span> with cycle and depth guards. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Fn</td><td>Callable accepting <span class="tt">(const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html" title="Hierarchical node in the scene graph.">SceneNode</a>&amp;, uint32_t depth)</span> and optionally returning <span class="tt">bool</span> (<span class="tt">false</span> prunes the node's children). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">root</td><td>Root node of the subtree. </td></tr>
+    <tr><td class="paramname">onNode</td><td>Visitor invoked in pre-order for each unvisited node. </td></tr>
+    <tr><td class="paramname">maxDepth</td><td>Maximum traversal depth before pruning. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad59903179ca700c487d8a7b8a3581fb1" name="ad59903179ca700c487d8a7b8a3581fb1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad59903179ca700c487d8a7b8a3581fb1">&#9670;&#160;</a></span>TraverseSceneNodes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Fn&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::scene::TraverseSceneNodes </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>roots</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>onNode</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>maxDepth</em></span><span class="paramdefsep"> = </span><span class="paramdefval">256u</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Iteratively traverses all root nodes of a <span class="tt"><a class="el" href="structbgl_1_1scene_1_1Scene.html" title="Root scene representation containing node hierarchy, materials, lights, cameras, and textures.">Scene</a></span> with cycle and depth guards. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Fn</td><td>Callable accepting <span class="tt">(const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html" title="Hierarchical node in the scene graph.">SceneNode</a>&amp;, uint32_t depth)</span> and optionally returning <span class="tt">bool</span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">roots</td><td>Root node span (e.g. <span class="tt">scene.rootNodes</span>). </td></tr>
+    <tr><td class="paramname">onNode</td><td>Visitor invoked in pre-order for each unvisited node. </td></tr>
+    <tr><td class="paramname">maxDepth</td><td>Maximum traversal depth before pruning. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a847b608ea21d480776c7562c6d3310a9" name="a847b608ea21d480776c7562c6d3310a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a847b608ea21d480776c7562c6d3310a9">&#9670;&#160;</a></span>TraverseSceneNodesMutable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Fn&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::scene::TraverseSceneNodesMutable </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>roots</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>onNode</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>maxDepth</em></span><span class="paramdefsep"> = </span><span class="paramdefval">256u</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Iteratively traverses mutable root nodes of a <span class="tt"><a class="el" href="structbgl_1_1scene_1_1Scene.html" title="Root scene representation containing node hierarchy, materials, lights, cameras, and textures.">Scene</a></span> with cycle and depth guards. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Fn</td><td>Callable accepting <span class="tt">(<a class="el" href="classbgl_1_1scene_1_1SceneNode.html" title="Hierarchical node in the scene graph.">SceneNode</a>&amp;, uint32_t depth)</span> and optionally returning <span class="tt">bool</span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">roots</td><td>Mutable root node span (e.g. <span class="tt">scene.rootNodes</span>). </td></tr>
+    <tr><td class="paramname">onNode</td><td>Visitor invoked in pre-order for each unvisited node. </td></tr>
+    <tr><td class="paramname">maxDepth</td><td>Maximum traversal depth before pruning. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="afca8c47973c341457adb8db093591b62" name="afca8c47973c341457adb8db093591b62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afca8c47973c341457adb8db093591b62">&#9670;&#160;</a></span>TraverseSceneTransforms()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Fn&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::scene::TraverseSceneTransforms </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">SceneNode</a> &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>roots</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>onNode</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>maxDepth</em></span><span class="paramdefsep"> = </span><span class="paramdefval">256u</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Iteratively traverses root nodes while accumulating hierarchical world transforms. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Fn</td><td>Callable accepting <span class="tt">(const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html" title="Hierarchical node in the scene graph.">SceneNode</a>&amp;, const glm::mat4&amp; worldMat, uint32_t depth)</span> and optionally returning <span class="tt">bool</span> (<span class="tt">false</span> prunes the node's children). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">roots</td><td>Root node span (e.g. <span class="tt">scene.rootNodes</span>). </td></tr>
+    <tr><td class="paramname">onNode</td><td>Visitor invoked in pre-order for each unvisited node with its accumulated world transform. </td></tr>
+    <tr><td class="paramname">maxDepth</td><td>Maximum traversal depth before pruning. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a7799fdc9a70f6789d0f01fcd92a391da" name="a7799fdc9a70f6789d0f01fcd92a391da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7799fdc9a70f6789d0f01fcd92a391da">&#9670;&#160;</a></span>kMaxKtxMipLevels</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t bgl::scene::kMaxKtxMipLevels {16u}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="afefa65a4c834f8779002ddc6cb319eb1" name="afefa65a4c834f8779002ddc6cb319eb1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afefa65a4c834f8779002ddc6cb319eb1">&#9670;&#160;</a></span>kMaxLODLevels</h2>
 

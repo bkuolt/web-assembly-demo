@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,14 +103,14 @@ $(function(){initNavTree('classbgl_1_1App.html','','classbgl_1_1App-members'); }
 </div><!--header-->
 <div class="contents">
 
-<p>Derive from this class, override the hooks you need and use <a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a>.  
+<p>Derive from this class, override the lifecycle hooks you need (build persistent <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span> widgets in <span class="tt"><a class="el" href="#a73b9152ac08e0b2367333532a1882b8c" title="Called once after the engine and RHI graphics context are initialized.">OnStart()</a></span> and update dynamic widgets if needed in <span class="tt"><a class="el" href="#a19447fe56b8a7e8049df93403d12179a" title="Called once per frame with elapsed wall-clock time.">OnUpdate()</a></span>), and use <span class="tt"><a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a></span>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="App_8hpp_source.html">/home/bastian/code/bgl-wasm/include/bgl/App.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for bgl::App:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classbgl_1_1App__inherit__graph.svg" width="262" height="472"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="classbgl_1_1App__inherit__graph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <div class="dynheader">
 Collaboration diagram for bgl::App:</div>
@@ -122,26 +122,24 @@ Collaboration diagram for bgl::App:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9aadee67dc2af48a5d58cbbe4a02fa3e" id="r_a9aadee67dc2af48a5d58cbbe4a02fa3e"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9aadee67dc2af48a5d58cbbe4a02fa3e">~App</a> ()=default</td></tr>
 <tr class="memitem:afc563ad8184f4ea6365a0e35e6aceabd" id="r_afc563ad8184f4ea6365a0e35e6aceabd"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="structbgl_1_1EngineConfig.html">EngineConfig</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc563ad8184f4ea6365a0e35e6aceabd">Configure</a> ()</td></tr>
-<tr class="memdesc:afc563ad8184f4ea6365a0e35e6aceabd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override to customize window size, title, or initial render settings before <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> initialization.  <br /></td></tr>
+<tr class="memdesc:afc563ad8184f4ea6365a0e35e6aceabd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override to customize window size, title, or initial render settings before <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> initialization.  <br /></td></tr>
 <tr class="memitem:a7c5f01bb720b040eda0f9371f2f3e88d" id="r_a7c5f01bb720b040eda0f9371f2f3e88d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c5f01bb720b040eda0f9371f2f3e88d">OnFileDrop</a> (std::string_view path)</td></tr>
 <tr class="memdesc:a7c5f01bb720b040eda0f9371f2f3e88d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called for each file or URL dragged onto the window.  <br /></td></tr>
-<tr class="memitem:ac9395ae217518c67dadcc70d8bd49139" id="r_ac9395ae217518c67dadcc70d8bd49139"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9395ae217518c67dadcc70d8bd49139">OnGui</a> ()</td></tr>
-<tr class="memdesc:ac9395ae217518c67dadcc70d8bd49139"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called once per frame inside the GUI bracket (<span class="tt">BeginGui()</span> / <span class="tt">EndGui()</span>).  <br /></td></tr>
 <tr class="memitem:a00fcc15328e927ea74e2473dcdcc1cb4" id="r_a00fcc15328e927ea74e2473dcdcc1cb4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00fcc15328e927ea74e2473dcdcc1cb4">OnResize</a> (uint32_t width, uint32_t height)</td></tr>
 <tr class="memdesc:a00fcc15328e927ea74e2473dcdcc1cb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called whenever the application window is resized.  <br /></td></tr>
 <tr class="memitem:aedb7b566376c2910ea54004fb02d8b60" id="r_aedb7b566376c2910ea54004fb02d8b60"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedb7b566376c2910ea54004fb02d8b60">OnShutdown</a> ()</td></tr>
 <tr class="memdesc:aedb7b566376c2910ea54004fb02d8b60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called once before the engine shuts down cleanly.  <br /></td></tr>
 <tr class="memitem:a73b9152ac08e0b2367333532a1882b8c" id="r_a73b9152ac08e0b2367333532a1882b8c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73b9152ac08e0b2367333532a1882b8c">OnStart</a> ()</td></tr>
-<tr class="memdesc:a73b9152ac08e0b2367333532a1882b8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called once after the engine and WebGPU context are initialized.  <br /></td></tr>
+<tr class="memdesc:a73b9152ac08e0b2367333532a1882b8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called once after the engine and RHI graphics context are initialized.  <br /></td></tr>
 <tr class="memitem:a19447fe56b8a7e8049df93403d12179a" id="r_a19447fe56b8a7e8049df93403d12179a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19447fe56b8a7e8049df93403d12179a">OnUpdate</a> (float deltaTime)</td></tr>
 <tr class="memdesc:a19447fe56b8a7e8049df93403d12179a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called once per frame with elapsed wall-clock time.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a772d8bb64f510d7addc9718149f264e5" id="r_a772d8bb64f510d7addc9718149f264e5"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classbgl_1_1Engine.html">Engine</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a772d8bb64f510d7addc9718149f264e5">GetEngine</a> () const noexcept</td></tr>
-<tr class="memdesc:a772d8bb64f510d7addc9718149f264e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns read-only access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks.  <br /></td></tr>
+<tr class="memdesc:a772d8bb64f510d7addc9718149f264e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns read-only access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks.  <br /></td></tr>
 <tr class="memitem:ab274ffd7b617cebb3d7287cba14dde4a" id="r_ab274ffd7b617cebb3d7287cba14dde4a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1Engine.html">Engine</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab274ffd7b617cebb3d7287cba14dde4a">GetEngine</a> () noexcept</td></tr>
-<tr class="memdesc:ab274ffd7b617cebb3d7287cba14dde4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns mutable access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks.  <br /></td></tr>
+<tr class="memdesc:ab274ffd7b617cebb3d7287cba14dde4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns mutable access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks.  <br /></td></tr>
 <tr class="memitem:afb296b1fc9859d1cd17a61c5f9a2b9aa" id="r_afb296b1fc9859d1cd17a61c5f9a2b9aa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb296b1fc9859d1cd17a61c5f9a2b9aa">Quit</a> () noexcept</td></tr>
 <tr class="memdesc:afb296b1fc9859d1cd17a61c5f9a2b9aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Requests clean termination of the main loop after the current frame.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -153,10 +151,10 @@ Private Attributes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
 <tr class="memitem:a9879f71b2df2efe14d31e9a8c66f9ce7" id="r_a9879f71b2df2efe14d31e9a8c66f9ce7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9879f71b2df2efe14d31e9a8c66f9ce7">RunApp</a> (std::unique_ptr&lt; <a class="el" href="classbgl_1_1App.html">App</a> &gt; <a class="el" href="namespacebgl_1_1app.html">app</a>, int argc, char **argv)</td></tr>
-<tr class="memdesc:a9879f71b2df2efe14d31e9a8c66f9ce7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">App</a> subclass until exit.  <br /></td></tr>
+<tr class="memdesc:a9879f71b2df2efe14d31e9a8c66f9ce7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">App</a> subclass until exit.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Derive from this class, override the hooks you need and use <a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a>. </p>
+<div class="textblock"><p>Derive from this class, override the lifecycle hooks you need (build persistent <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span> widgets in <span class="tt"><a class="el" href="#a73b9152ac08e0b2367333532a1882b8c" title="Called once after the engine and RHI graphics context are initialized.">OnStart()</a></span> and update dynamic widgets if needed in <span class="tt"><a class="el" href="#a19447fe56b8a7e8049df93403d12179a" title="Called once per frame with elapsed wall-clock time.">OnUpdate()</a></span>), and use <span class="tt"><a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a></span>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9aadee67dc2af48a5d58cbbe4a02fa3e" name="a9aadee67dc2af48a5d58cbbe4a02fa3e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9aadee67dc2af48a5d58cbbe4a02fa3e">&#9670;&#160;</a></span>~App()</h2>
@@ -207,8 +205,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Override to customize window size, title, or initial render settings before <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> initialization. </p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> startup configuration struct. </dd></dl>
+<p>Override to customize window size, title, or initial render settings before <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> initialization. </p>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> startup configuration struct. </dd></dl>
 
 </div>
 </div>
@@ -235,8 +233,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns read-only access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks. </p>
-<dl class="section return"><dt>Returns</dt><dd>Const reference to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a>. </dd></dl>
+<p>Returns read-only access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks. </p>
+<dl class="section return"><dt>Returns</dt><dd>Const reference to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a>. </dd></dl>
 
 </div>
 </div>
@@ -263,8 +261,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns mutable access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks. </p>
-<dl class="section return"><dt>Returns</dt><dd>Reference to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a>. </dd></dl>
+<p>Returns mutable access to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> instance during lifecycle callbacks. </p>
+<dl class="section return"><dt>Returns</dt><dd>Reference to the owning <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a>. </dd></dl>
 
 </div>
 </div>
@@ -298,36 +296,6 @@ Friends</h2></td></tr>
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="ac9395ae217518c67dadcc70d8bd49139" name="ac9395ae217518c67dadcc70d8bd49139"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac9395ae217518c67dadcc70d8bd49139">&#9670;&#160;</a></span>OnGui()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void bgl::App::OnGui </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Called once per frame inside the GUI bracket (<span class="tt">BeginGui()</span> / <span class="tt">EndGui()</span>). </p>
-<p>Use <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Immediate-mode debug UI helpers (Begin, End, Label, Button, Checkbox, Slider).">bgl::gui</a>::*</span> here. </p>
-
-<p>Reimplemented in <a class="el" href="classHelloEngine.html#a7de54059a5cf3464869c3081d9fee55f">HelloEngine</a>.</p>
 
 </div>
 </div>
@@ -419,9 +387,10 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Called once after the engine and WebGPU context are initialized. </p>
+<p>Called once after the engine and RHI graphics context are initialized. </p>
+<p>Ideal for building <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span> UI. </p>
 
-<p>Reimplemented in <a class="el" href="classEntitiesAndLights.html#a5d6db28319a08cf5dd12333b1dc04e77">EntitiesAndLights</a>, and <a class="el" href="classHelloEngine.html#a52c7cc04d62654dfc48f971fd7a33d89">HelloEngine</a>.</p>
+<p>Reimplemented in <a class="el" href="classEntitiesAndLights.html#a5d6db28319a08cf5dd12333b1dc04e77">EntitiesAndLights</a>, <a class="el" href="classHelloEngine.html#a52c7cc04d62654dfc48f971fd7a33d89">HelloEngine</a>, and <a class="el" href="classSpritesAndBillboardsSample.html#a4a840541b11aff8e9e2159132fb49a6b">SpritesAndBillboardsSample</a>.</p>
 
 </div>
 </div>
@@ -456,7 +425,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classEntitiesAndLights.html#a5bd60abf7dd2697272f47657d895c0a4">EntitiesAndLights</a>, and <a class="el" href="classHelloEngine.html#a1c8f4b0c5f4b81f835ca480f54a0fa23">HelloEngine</a>.</p>
+<p>Reimplemented in <a class="el" href="classEntitiesAndLights.html#a5bd60abf7dd2697272f47657d895c0a4">EntitiesAndLights</a>, <a class="el" href="classHelloEngine.html#a1c8f4b0c5f4b81f835ca480f54a0fa23">HelloEngine</a>, and <a class="el" href="classSpritesAndBillboardsSample.html#a532f6667961e6d0eecc2191d415b9399">SpritesAndBillboardsSample</a>.</p>
 
 </div>
 </div>
@@ -520,16 +489,16 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">App</a> subclass until exit. </p>
+<p>Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">App</a> subclass until exit. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">app</td><td>Heap-allocated application instance overriding <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">App</a> lifecycle hooks. </td></tr>
+    <tr><td class="paramname">app</td><td>Heap-allocated application instance overriding <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">App</a> lifecycle hooks. </td></tr>
     <tr><td class="paramname">argc</td><td>Command-line argument count forwarded from <span class="tt"><a class="el" href="apps_2viewer_2main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main()</a></span>. </td></tr>
     <tr><td class="paramname">argv</td><td>Command-line argument vector forwarded from <span class="tt"><a class="el" href="apps_2viewer_2main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main()</a></span>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Process exit code (<span class="tt">0</span> on clean exit, non-zero if <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> initialization fails). </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Process exit code (<span class="tt">0</span> on clean exit, non-zero if <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> initialization fails). </dd></dl>
 
 </div>
 </div>

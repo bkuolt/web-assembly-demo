@@ -1,5 +1,5 @@
 <map id="HelloEngine" name="HelloEngine">
-<area shape="rect" id="Node000001" title=" " alt="" coords="14,349,116,466"/>
-<area shape="rect" id="Node000002" href="$classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp)." alt="" coords="5,5,124,301"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="66,313,67,350,62,349,64,318"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="14,327,116,421"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O..." alt="" coords="5,5,124,279"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="66,291,67,328,62,327,64,296"/>
 </map>

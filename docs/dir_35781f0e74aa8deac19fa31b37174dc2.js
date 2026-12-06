@@ -15,6 +15,8 @@ var dir_35781f0e74aa8deac19fa31b37174dc2 =
     [ "RayPicker.hpp", "RayPicker_8hpp.html", "RayPicker_8hpp" ],
     [ "Scene.cpp", "Scene_8cpp.html", null ],
     [ "Scene.hpp", "Scene_8hpp.html", "Scene_8hpp" ],
+    [ "SceneMeshOps.cpp", "SceneMeshOps_8cpp.html", null ],
+    [ "SceneTraversal.hpp", "SceneTraversal_8hpp.html", "SceneTraversal_8hpp" ],
     [ "TextureDecoder.cpp", "TextureDecoder_8cpp.html", "TextureDecoder_8cpp" ],
     [ "TextureDecoder.hpp", "TextureDecoder_8hpp.html", "TextureDecoder_8hpp" ],
     [ "TextureDecoderHdr.cpp", "TextureDecoderHdr_8cpp.html", null ]

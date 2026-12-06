@@ -12,17 +12,17 @@
 <g id="Node000001" class="node">
 <title>Node1</title>
 <g id="a_Node000001"><a xlink:title="Shared helpers for populating per&#45;draw uniforms, GPU skinning SSBOs, and morph weights across passes.">
-<polygon fill="#999999" stroke="#666666" points="978,-317.25 839.75,-317.25 839.75,-296.5 978,-296.5 978,-317.25"/>
-<text xml:space="preserve" text-anchor="middle" x="908.88" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/DrawHelpers.hpp</text>
+<polygon fill="#999999" stroke="#666666" points="951,-317.25 812.75,-317.25 812.75,-296.5 951,-296.5 951,-317.25"/>
+<text xml:space="preserve" text-anchor="middle" x="881.88" y="-303.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/DrawHelpers.hpp</text>
 </a>
 </g>
 </g>
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="Pipeline_8cpp.html" target="_top" xlink:title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding.">
-<polygon fill="white" stroke="#666666" points="356.62,-147 243.12,-147 243.12,-126.25 356.62,-126.25 356.62,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="299.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.cpp</text>
+<g id="a_Node000002"><a xlink:href="Pipeline_8cpp.html" target="_top" xlink:title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding via bgl::rhi...">
+<polygon fill="white" stroke="#666666" points="328.62,-147 215.12,-147 215.12,-126.25 328.62,-126.25 328.62,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="271.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.cpp</text>
 </a>
 </g>
 </g>
@@ -30,17 +30,17 @@
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M862.44,-293.05C745.29,-260.68 439.64,-176.24 335.35,-147.43"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="861.47,-296.41 872.04,-295.7 863.33,-289.66 861.47,-296.41"/>
+<path fill="none" stroke="#63b8ff" d="M801.22,-305.77C642.79,-303.67 299.97,-289.13 226.88,-203.75 210.89,-185.08 238.52,-160.62 257.1,-147.3"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="800.75,-309.27 810.79,-305.88 800.83,-302.27 800.75,-309.27"/>
 </a>
 </g>
 </g>
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="Pipeline_8hpp.html" target="_top" xlink:title="Hardware WebGPU RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral,...">
-<polygon fill="white" stroke="#666666" points="822,-203.75 707.75,-203.75 707.75,-183 822,-183 822,-203.75"/>
-<text xml:space="preserve" text-anchor="middle" x="764.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.hpp</text>
+<g id="a_Node000003"><a xlink:href="Pipeline_8hpp.html" target="_top" xlink:title="Backend&#45;agnostic RHI RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral...">
+<polygon fill="white" stroke="#666666" points="932,-203.75 817.75,-203.75 817.75,-183 932,-183 932,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="874.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.hpp</text>
 </a>
 </g>
 </g>
@@ -48,15 +48,15 @@
 <g id="edge2_Node000001_Node000003" class="edge">
 <title>Node1&#45;&gt;Node3</title>
 <g id="a_edge2_Node000001_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M837.43,-292.6C817.84,-285.87 798.1,-275.73 783.88,-260.5 769.2,-244.79 765.77,-218.48 765.02,-204.24"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="836.23,-295.89 846.82,-295.55 838.33,-289.21 836.23,-295.89"/>
+<path fill="none" stroke="#63b8ff" d="M866.49,-287.12C861.07,-279.37 855.65,-269.98 852.88,-260.5 846.97,-240.29 859.26,-217.01 867.73,-204.16"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="863.65,-289.17 872.47,-295.04 869.23,-284.95 863.65,-289.17"/>
 </a>
 </g>
 </g>
 <!-- Node18 -->
 <g id="Node000018" class="node">
 <title>Node18</title>
-<g id="a_Node000018"><a xlink:href="PipelineEffects_8cpp.html" target="_top" xlink:title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines.">
+<g id="a_Node000018"><a xlink:href="PipelineEffects_8cpp.html" target="_top" xlink:title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines ...">
 <polygon fill="white" stroke="#666666" points="1148.12,-147 1001.62,-147 1001.62,-126.25 1148.12,-126.25 1148.12,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="1074.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineEffects.cpp</text>
 </a>
@@ -66,8 +66,8 @@
 <g id="edge23_Node000001_Node000018" class="edge">
 <title>Node1&#45;&gt;Node18</title>
 <g id="a_edge23_Node000001_Node000018"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M926.12,-288.4C960.8,-253.25 1037.97,-175.03 1065.16,-147.47"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="923.87,-285.69 919.34,-295.27 928.85,-290.61 923.87,-285.69"/>
+<path fill="none" stroke="#63b8ff" d="M940.07,-293.18C967.18,-285.88 999.25,-275.19 1025.88,-260.5 1060.05,-241.65 1076.46,-239.16 1092.88,-203.75 1101.68,-184.75 1089.87,-160.62 1081.63,-147.4"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="939.44,-289.73 930.64,-295.63 941.2,-296.51 939.44,-289.73"/>
 </a>
 </g>
 </g>
@@ -84,17 +84,17 @@
 <g id="edge24_Node000001_Node000021" class="edge">
 <title>Node1&#45;&gt;Node21</title>
 <g id="a_edge24_Node000001_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M938.3,-290.92C1004.78,-257.13 1165.11,-175.63 1220.6,-147.43"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="936.78,-287.76 929.45,-295.42 939.95,-294 936.78,-287.76"/>
+<path fill="none" stroke="#63b8ff" d="M952,-293.73C985.3,-286.51 1025.1,-275.73 1058.88,-260.5 1129.16,-228.8 1201.79,-170.11 1228.85,-147.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="951.53,-290.25 942.46,-295.73 952.97,-297.1 951.53,-290.25"/>
 </a>
 </g>
 </g>
 <!-- Node23 -->
 <g id="Node000023" class="node">
 <title>Node23</title>
-<g id="a_Node000023"><a xlink:href="ShadowPass_8cpp.html" target="_top" xlink:title="Implementation of directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
-<polygon fill="white" stroke="#666666" points="999.12,-203.75 864.62,-203.75 864.62,-183 999.12,-183 999.12,-203.75"/>
-<text xml:space="preserve" text-anchor="middle" x="931.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.cpp</text>
+<g id="a_Node000023"><a xlink:href="RayTracingPass_8hpp.html" target="_top" xlink:title="Desktop Hybrid Ray Tracing (G&#45;Buffer, RT Shadows, RTAO, RT Reflections, Temporal/À&#45;Trous Denoiser,...">
+<polygon fill="white" stroke="#666666" points="768,-260.5 617.75,-260.5 617.75,-239.75 768,-239.75 768,-260.5"/>
+<text xml:space="preserve" text-anchor="middle" x="692.88" y="-247" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPass.hpp</text>
 </a>
 </g>
 </g>
@@ -102,26 +102,62 @@
 <g id="edge25_Node000001_Node000023" class="edge">
 <title>Node1&#45;&gt;Node23</title>
 <g id="a_edge25_Node000001_Node000023"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M924.26,-287.12C929.68,-279.37 935.1,-269.98 937.88,-260.5 943.57,-241.03 938.6,-217.07 934.93,-204.01"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="921.52,-284.95 918.28,-295.04 927.1,-289.17 921.52,-284.95"/>
+<path fill="none" stroke="#63b8ff" d="M837.1,-292.91C803.26,-283.1 757.51,-269.85 726.69,-260.92"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="836.05,-296.24 846.63,-295.67 838,-289.52 836.05,-296.24"/>
 </a>
 </g>
 </g>
-<!-- Node24 -->
-<g id="Node000024" class="node">
-<title>Node24</title>
-<g id="a_Node000024"><a xlink:href="ShadowPass_8hpp.html" target="_top" xlink:title="Directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
-<polygon fill="white" stroke="#666666" points="928.5,-260.5 793.25,-260.5 793.25,-239.75 928.5,-239.75 928.5,-260.5"/>
-<text xml:space="preserve" text-anchor="middle" x="860.88" y="-247" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.hpp</text>
+<!-- Node25 -->
+<g id="Node000025" class="node">
+<title>Node25</title>
+<g id="a_Node000025"><a xlink:href="RayTracingPassPipelines_8cpp.html" target="_top" xlink:title="Pipeline compilation, bind group layouts, lifecycle, and shader hot&#45;reload for RayTracingPass.">
+<polygon fill="white" stroke="#666666" points="799.75,-203.75 606,-203.75 606,-183 799.75,-183 799.75,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="702.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPassPipelines.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node24 -->
-<g id="edge26_Node000001_Node000024" class="edge">
-<title>Node1&#45;&gt;Node24</title>
-<g id="a_edge26_Node000001_Node000024"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M892.76,-287.49C884.93,-278.56 875.85,-268.2 869.38,-260.83"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="890.07,-289.74 899.3,-294.95 895.34,-285.12 890.07,-289.74"/>
+<!-- Node1&#45;&gt;Node25 -->
+<g id="edge30_Node000001_Node000025" class="edge">
+<title>Node1&#45;&gt;Node25</title>
+<g id="a_edge30_Node000001_Node000025"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M857.06,-290.13C835.82,-276.68 804.39,-256.85 776.88,-239.75 757.04,-227.42 734.09,-213.39 719.08,-204.23"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="855.01,-292.97 865.33,-295.37 858.76,-287.06 855.01,-292.97"/>
+</a>
+</g>
+</g>
+<!-- Node27 -->
+<g id="Node000027" class="node">
+<title>Node27</title>
+<g id="a_Node000027"><a xlink:href="ShadowPass_8cpp.html" target="_top" xlink:title="Implementation of directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
+<polygon fill="white" stroke="#666666" points="1084.12,-203.75 949.62,-203.75 949.62,-183 1084.12,-183 1084.12,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1016.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node27 -->
+<g id="edge31_Node000001_Node000027" class="edge">
+<title>Node1&#45;&gt;Node27</title>
+<g id="a_edge31_Node000001_Node000027"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M958.14,-292.47C976.55,-285.75 994.46,-275.65 1006.88,-260.5 1020.12,-244.33 1019.68,-218.21 1018.26,-204.12"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="957.12,-289.12 948.72,-295.58 959.31,-295.77 957.12,-289.12"/>
+</a>
+</g>
+</g>
+<!-- Node28 -->
+<g id="Node000028" class="node">
+<title>Node28</title>
+<g id="a_Node000028"><a xlink:href="ShadowPass_8hpp.html" target="_top" xlink:title="Directional 2048x2048 PCF shadow map depth pre&#45;pass with alpha testing.">
+<polygon fill="white" stroke="#666666" points="997.5,-260.5 862.25,-260.5 862.25,-239.75 997.5,-239.75 997.5,-260.5"/>
+<text xml:space="preserve" text-anchor="middle" x="929.88" y="-247" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/ShadowPass.hpp</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node28 -->
+<g id="edge32_Node000001_Node000028" class="edge">
+<title>Node1&#45;&gt;Node28</title>
+<g id="a_edge32_Node000001_Node000028"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M897.99,-287.49C905.82,-278.56 914.9,-268.2 921.37,-260.83"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="895.41,-285.12 891.45,-294.95 900.68,-289.74 895.41,-285.12"/>
 </a>
 </g>
 </g>
@@ -129,15 +165,15 @@
 <g id="edge17_Node000003_Node000002" class="edge">
 <title>Node3&#45;&gt;Node2</title>
 <g id="a_edge17_Node000003_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M696,-185.13C616.41,-176.62 481.55,-161.79 365.88,-147 363.01,-146.63 360.07,-146.25 357.1,-145.85"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="695.51,-188.6 705.82,-186.18 696.25,-181.64 695.51,-188.6"/>
+<path fill="none" stroke="#63b8ff" d="M806.07,-182.74C610.65,-161.23 558.96,-164.47 365.88,-147 353.95,-145.92 341.18,-144.7 329.02,-143.49"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="805.48,-186.2 815.8,-183.82 806.25,-179.24 805.48,-186.2"/>
 </a>
 </g>
 </g>
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, WebGPU context, scene loading, picking, sun/time&#45;of&#45;day and t...">
+<g id="a_Node000004"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, RHI graphics context, scene loading, picking,...">
 <polygon fill="white" stroke="#666666" points="983.75,-147 838,-147 838,-126.25 983.75,-126.25 983.75,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="910.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.hpp</text>
 </a>
@@ -147,8 +183,8 @@
 <g id="edge3_Node000003_Node000004" class="edge">
 <title>Node3&#45;&gt;Node4</title>
 <g id="a_edge3_Node000003_Node000004"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M801.56,-178.62C827.56,-168.87 861.82,-156.02 885,-147.33"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="800.53,-175.27 792.39,-182.06 802.99,-181.82 800.53,-175.27"/>
+<path fill="none" stroke="#63b8ff" d="M887.52,-173.14C893.26,-164.41 899.8,-154.47 904.49,-147.33"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="884.71,-171.04 882.14,-181.32 890.56,-174.89 884.71,-171.04"/>
 </a>
 </g>
 </g>
@@ -156,15 +192,15 @@
 <g id="edge18_Node000003_Node000018" class="edge">
 <title>Node3&#45;&gt;Node18</title>
 <g id="a_edge18_Node000003_Node000018"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M831.87,-180.54C887.76,-170.67 966.48,-156.77 1019.02,-147.49"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="831.38,-177.07 822.15,-182.26 832.6,-183.97 831.38,-177.07"/>
+<path fill="none" stroke="#63b8ff" d="M921.32,-179.66C957.23,-169.83 1006.19,-156.43 1039.09,-147.42"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="920.81,-176.17 912.09,-182.19 922.66,-182.92 920.81,-176.17"/>
 </a>
 </g>
 </g>
 <!-- Node19 -->
 <g id="Node000019" class="node">
 <title>Node19</title>
-<g id="a_Node000019"><a xlink:href="PipelineIBL_8cpp.html" target="_top" xlink:title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance.">
+<g id="a_Node000019"><a xlink:href="PipelineIBL_8cpp.html" target="_top" xlink:title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance via bgl::rhi...">
 <polygon fill="white" stroke="#666666" points="503.12,-147 374.62,-147 374.62,-126.25 503.12,-126.25 503.12,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="438.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineIBL.cpp</text>
 </a>
@@ -174,8 +210,8 @@
 <g id="edge19_Node000003_Node000019" class="edge">
 <title>Node3&#45;&gt;Node19</title>
 <g id="a_edge19_Node000003_Node000019"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M696.28,-180.85C637.35,-170.96 553.31,-156.84 497.48,-147.47"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="695.41,-184.26 705.85,-182.46 696.57,-177.35 695.41,-184.26"/>
+<path fill="none" stroke="#63b8ff" d="M806.02,-182.65C675.15,-165.52 640.21,-163.02 511.88,-147 509.09,-146.65 506.24,-146.29 503.36,-145.93"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="805.42,-186.1 815.79,-183.93 806.33,-179.16 805.42,-186.1"/>
 </a>
 </g>
 </g>
@@ -192,8 +228,8 @@
 <g id="edge20_Node000003_Node000020" class="edge">
 <title>Node3&#45;&gt;Node20</title>
 <g id="a_edge20_Node000003_Node000020"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M723.01,-179.28C691.71,-169.49 649.6,-156.31 621.19,-147.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="721.56,-182.49 732.14,-182.13 723.65,-175.81 721.56,-182.49"/>
+<path fill="none" stroke="#63b8ff" d="M812.32,-180.36C761,-170.5 689.22,-156.71 641.22,-147.49"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="811.63,-183.79 822.11,-182.24 812.95,-176.91 811.63,-183.79"/>
 </a>
 </g>
 </g>
@@ -201,15 +237,15 @@
 <g id="edge21_Node000003_Node000021" class="edge">
 <title>Node3&#45;&gt;Node21</title>
 <g id="a_edge21_Node000003_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M833.41,-184.47C921.84,-174.28 1075.07,-156.62 1166.01,-146.14"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="833.21,-180.98 823.67,-185.6 834.01,-187.93 833.21,-180.98"/>
+<path fill="none" stroke="#63b8ff" d="M943.44,-182.09C1009.57,-172.17 1108.98,-157.26 1174.14,-147.49"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="943.17,-178.59 933.8,-183.54 944.21,-185.51 943.17,-178.59"/>
 </a>
 </g>
 </g>
 <!-- Node22 -->
 <g id="Node000022" class="node">
 <title>Node22</title>
-<g id="a_Node000022"><a xlink:href="PipelineScene_8cpp.html" target="_top" xlink:title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding.">
+<g id="a_Node000022"><a xlink:href="PipelineScene_8cpp.html" target="_top" xlink:title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding via bgl::rhi.">
 <polygon fill="white" stroke="#666666" points="820.25,-147 677.5,-147 677.5,-126.25 820.25,-126.25 820.25,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="748.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineScene.cpp</text>
 </a>
@@ -219,8 +255,8 @@
 <g id="edge22_Node000003_Node000022" class="edge">
 <title>Node3&#45;&gt;Node22</title>
 <g id="a_edge22_Node000003_Node000022"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M758.83,-171.71C756.39,-163.34 753.68,-154.08 751.71,-147.33"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="755.43,-172.52 761.59,-181.13 762.14,-170.55 755.43,-172.52"/>
+<path fill="none" stroke="#63b8ff" d="M842.01,-178.09C819.72,-168.41 790.85,-155.87 771.21,-147.33"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="840.39,-181.21 850.96,-181.98 843.18,-174.79 840.39,-181.21"/>
 </a>
 </g>
 </g>
@@ -245,7 +281,7 @@
 <!-- Node12 -->
 <g id="Node000012" class="node">
 <title>Node12</title>
-<g id="a_Node000012"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/WebGPU initialization, scene loading,...">
+<g id="a_Node000012"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/RHI initialization, scene loading, picking,...">
 <polygon fill="white" stroke="#666666" points="894.38,-90.25 749.38,-90.25 749.38,-69.5 894.38,-69.5 894.38,-90.25"/>
 <text xml:space="preserve" text-anchor="middle" x="821.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.cpp</text>
 </a>
@@ -299,7 +335,7 @@
 <!-- Node6 -->
 <g id="Node000006" class="node">
 <title>Node6</title>
-<g id="a_Node000006"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, WebGPU pipeline and scene orchestration.">
+<g id="a_Node000006"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration.">
 <polygon fill="white" stroke="#666666" points="650.5,-27.12 497.25,-27.12 497.25,-6.38 650.5,-6.38 650.5,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="573.88" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.cpp</text>
 </a>
@@ -317,7 +353,7 @@
 <!-- Node7 -->
 <g id="Node000007" class="node">
 <title>Node7</title>
-<g id="a_Node000007"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
+<g id="a_Node000007"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
 <polygon fill="white" stroke="#666666" points="846.88,-27.12 668.88,-27.12 668.88,-6.38 846.88,-6.38 846.88,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="757.88" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationInput.cpp</text>
 </a>
@@ -354,7 +390,7 @@
 <!-- Node9 -->
 <g id="Node000009" class="node">
 <title>Node9</title>
-<g id="a_Node000009"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Native in&#45;engine studio overlay panels, telemetry sparklines, model selector, and loading progress UI...">
+<g id="a_Node000009"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Retained&#45;mode studio overlay panels, telemetry sparklines, model selector, and loading progress UI.">
 <polygon fill="white" stroke="#666666" points="163.75,-27.12 0,-27.12 0,-6.38 163.75,-6.38 163.75,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="81.88" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationUI.cpp</text>
 </a>
@@ -459,21 +495,75 @@
 </a>
 </g>
 </g>
-<!-- Node24&#45;&gt;Node3 -->
-<g id="edge27_Node000024_Node000003" class="edge">
-<title>Node24&#45;&gt;Node3</title>
-<g id="a_edge27_Node000024_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M833.96,-233.78C817.26,-224.25 796.32,-212.31 781.89,-204.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="831.98,-236.67 842.4,-238.59 835.44,-230.59 831.98,-236.67"/>
+<!-- Node23&#45;&gt;Node3 -->
+<g id="edge26_Node000023_Node000003" class="edge">
+<title>Node23&#45;&gt;Node3</title>
+<g id="a_edge26_Node000023_Node000003"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M736.42,-236.03C768.96,-226.24 812.76,-213.06 842.31,-204.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="735.43,-232.67 726.86,-238.9 737.45,-239.37 735.43,-232.67"/>
 </a>
 </g>
 </g>
-<!-- Node24&#45;&gt;Node23 -->
-<g id="edge28_Node000024_Node000023" class="edge">
-<title>Node24&#45;&gt;Node23</title>
-<g id="a_edge28_Node000024_Node000023"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M882.55,-232.41C894.58,-223.13 909.13,-211.92 919.29,-204.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="880.55,-229.53 874.77,-238.41 884.82,-235.08 880.55,-229.53"/>
+<!-- Node24 -->
+<g id="Node000024" class="node">
+<title>Node24</title>
+<g id="a_Node000024"><a xlink:href="RayTracingPass_8cpp.html" target="_top" xlink:title="Execution of Desktop G&#45;Buffer, RT Shadows, RTAO, RT Reflections, Denoisers, and Path Tracer via bgl::...">
+<polygon fill="white" stroke="#666666" points="587.62,-203.75 438.12,-203.75 438.12,-183 587.62,-183 587.62,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="512.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPass.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node23&#45;&gt;Node24 -->
+<g id="edge27_Node000023_Node000024" class="edge">
+<title>Node23&#45;&gt;Node24</title>
+<g id="a_edge27_Node000023_Node000024"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M649.81,-236.03C617.62,-226.24 574.31,-213.06 545.08,-204.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="648.66,-239.33 659.25,-238.9 650.7,-232.64 648.66,-239.33"/>
+</a>
+</g>
+</g>
+<!-- Node23&#45;&gt;Node25 -->
+<g id="edge28_Node000023_Node000025" class="edge">
+<title>Node23&#45;&gt;Node25</title>
+<g id="a_edge28_Node000023_Node000025"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M696.7,-228.17C698.22,-219.88 699.88,-210.75 701.1,-204.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="693.29,-227.38 694.93,-237.85 700.17,-228.64 693.29,-227.38"/>
+</a>
+</g>
+</g>
+<!-- Node26 -->
+<g id="Node000026" class="node">
+<title>Node26</title>
+<g id="a_Node000026"><a xlink:href="RayTracingPassTargets_8cpp.html" target="_top" xlink:title="Offscreen G&#45;Buffer, RT denoiser target allocation, release, and bind group management.">
+<polygon fill="white" stroke="#666666" points="420.25,-203.75 235.5,-203.75 235.5,-183 420.25,-183 420.25,-203.75"/>
+<text xml:space="preserve" text-anchor="middle" x="327.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/RayTracingPassTargets.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node23&#45;&gt;Node26 -->
+<g id="edge29_Node000023_Node000026" class="edge">
+<title>Node23&#45;&gt;Node26</title>
+<g id="a_edge29_Node000023_Node000026"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M616.05,-237.6C550.13,-227.71 456.14,-213.62 393.64,-204.24"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="615.29,-241.03 625.7,-239.05 616.33,-234.1 615.29,-241.03"/>
+</a>
+</g>
+</g>
+<!-- Node28&#45;&gt;Node3 -->
+<g id="edge33_Node000028_Node000003" class="edge">
+<title>Node28&#45;&gt;Node3</title>
+<g id="a_edge33_Node000028_Node000003"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M911.97,-231.3C902.88,-222.25 892.19,-211.61 884.62,-204.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="909.41,-233.69 918.97,-238.27 914.35,-228.73 909.41,-233.69"/>
+</a>
+</g>
+</g>
+<!-- Node28&#45;&gt;Node27 -->
+<g id="edge34_Node000028_Node000027" class="edge">
+<title>Node28&#45;&gt;Node27</title>
+<g id="a_edge34_Node000028_Node000027"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M955.13,-233.23C970.11,-223.8 988.63,-212.15 1001.46,-204.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="953.31,-230.24 946.71,-238.53 957.04,-236.17 953.31,-230.24"/>
 </a>
 </g>
 </g>

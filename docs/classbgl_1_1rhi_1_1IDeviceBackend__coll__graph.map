@@ -1,0 +1,5 @@
+<map id="bgl::rhi::IDeviceBackend" name="bgl::rhi::IDeviceBackend">
+<area shape="rect" id="Node000001" title="Internal control&#45;plane contract for hardware graphics backends." alt="" coords="5,371,213,779"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="9,5,209,323"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,335,112,372,107,371,109,341"/>
+</map>

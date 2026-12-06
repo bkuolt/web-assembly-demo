@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -105,14 +105,15 @@ $(function(){initNavTree('wasm__bridge_8cpp.html','',''); });
 
 <p>Standalone C++23 WebAssembly engine bridge compiled via Emscripten to web/dist/bgl_engine.wasm.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;array&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="WasmAllocator_8hpp_source.html">wasm/WasmAllocator.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="WasmGltfScanner_8hpp_source.html">wasm/WasmGltfScanner.hpp</a>&quot;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
-<code>#include &lt;limits&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for wasm_bridge.cpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="wasm__bridge_8cpp__incl.svg" width="332" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="wasm__bridge_8cpp__incl.svg" width="451" height="266"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
@@ -124,10 +125,17 @@ Functions</h2></td></tr>
 <tr class="memitem:a343ba80d88dbea15317611388f47832b" id="r_a343ba80d88dbea15317611388f47832b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a343ba80d88dbea15317611388f47832b">bgl_camera_pan</a> (float dx, float dy)</td></tr>
 <tr class="memitem:ac18fa5df7856ecdf5f2c9d9a8e81c15e" id="r_ac18fa5df7856ecdf5f2c9d9a8e81c15e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac18fa5df7856ecdf5f2c9d9a8e81c15e">bgl_camera_restore_bookmark</a> (int slot)</td></tr>
 <tr class="memitem:a6c4e97d673859dc03fa2ed769a2cef13" id="r_a6c4e97d673859dc03fa2ed769a2cef13"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c4e97d673859dc03fa2ed769a2cef13">bgl_camera_save_bookmark</a> (int slot)</td></tr>
+<tr class="memitem:ab1e033515a8f43659ebd00f9d20b648f" id="r_ab1e033515a8f43659ebd00f9d20b648f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1e033515a8f43659ebd00f9d20b648f">bgl_camera_set</a> (float yaw, float pitch, float distance, float tx, float ty, float tz)</td></tr>
 <tr class="memitem:a1d03f955c6ea29f76cb1b5c159250741" id="r_a1d03f955c6ea29f76cb1b5c159250741"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d03f955c6ea29f76cb1b5c159250741">bgl_camera_zoom</a> (float delta)</td></tr>
 <tr class="memitem:aacd1c040f7c09a803a0a5efb610dca13" id="r_aacd1c040f7c09a803a0a5efb610dca13"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacd1c040f7c09a803a0a5efb610dca13">bgl_clear_selection</a> ()</td></tr>
 <tr class="memitem:a346050c9dc2f6413cc85faa925a9629c" id="r_a346050c9dc2f6413cc85faa925a9629c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a346050c9dc2f6413cc85faa925a9629c">bgl_gamepad_state</a> (float lx, float ly, float rx, float ry, float, float, int a, int, int, int y)</td></tr>
+<tr class="memitem:aff797d1730677483604beaaf825fe230" id="r_aff797d1730677483604beaaf825fe230"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff797d1730677483604beaaf825fe230">bgl_get_active_camera</a> ()</td></tr>
 <tr class="memitem:a5b9e68a8e90222482e0a644b8fa31f4c" id="r_a5b9e68a8e90222482e0a644b8fa31f4c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b9e68a8e90222482e0a644b8fa31f4c">bgl_get_camera_count</a> ()</td></tr>
+<tr class="memitem:a9f4767066bd54366048a0d01966812b9" id="r_a9f4767066bd54366048a0d01966812b9"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f4767066bd54366048a0d01966812b9">bgl_get_camera_distance</a> ()</td></tr>
+<tr class="memitem:a9dd3ee83a488840c8965947ab57a49b4" id="r_a9dd3ee83a488840c8965947ab57a49b4"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9dd3ee83a488840c8965947ab57a49b4">bgl_get_camera_pitch</a> ()</td></tr>
+<tr class="memitem:aac32e24b629ce3fc8d4352b1892261ec" id="r_aac32e24b629ce3fc8d4352b1892261ec"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac32e24b629ce3fc8d4352b1892261ec">bgl_get_camera_yaw</a> ()</td></tr>
+<tr class="memitem:aaceaadaad58d8ad793a313674eb05b8c" id="r_aaceaadaad58d8ad793a313674eb05b8c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaceaadaad58d8ad793a313674eb05b8c">bgl_get_selected_node</a> ()</td></tr>
+<tr class="memitem:a7b2de3f97a61acafe7eaaba50a361cf7" id="r_a7b2de3f97a61acafe7eaaba50a361cf7"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b2de3f97a61acafe7eaaba50a361cf7">bgl_get_state_flags</a> ()</td></tr>
 <tr class="memitem:a52366d0bc0e8d5ad71e764d4c16bc332" id="r_a52366d0bc0e8d5ad71e764d4c16bc332"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52366d0bc0e8d5ad71e764d4c16bc332">bgl_init</a> (int width, int height)</td></tr>
 <tr class="memitem:ac41cd3bb1cb56827c2b674e5b9f7302d" id="r_ac41cd3bb1cb56827c2b674e5b9f7302d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac41cd3bb1cb56827c2b674e5b9f7302d">bgl_load_file_buffer</a> (const char *, const uint8_t *data, size_t len)</td></tr>
 <tr class="memitem:ad3795a8492c25a6556aa41676d83a1ab" id="r_ad3795a8492c25a6556aa41676d83a1ab"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3795a8492c25a6556aa41676d83a1ab">bgl_pick_node</a> (float x, float y, float w, float h)</td></tr>
@@ -144,6 +152,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a70ce197c1bbc236081daa8b0c2f9c4f3" id="r_a70ce197c1bbc236081daa8b0c2f9c4f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70ce197c1bbc236081daa8b0c2f9c4f3">bgl_set_lens_flare_intensity</a> (float v)</td></tr>
 <tr class="memitem:a3c4935b7da0906ab00cd3ac3fb34b7d4" id="r_a3c4935b7da0906ab00cd3ac3fb34b7d4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c4935b7da0906ab00cd3ac3fb34b7d4">bgl_set_lod_bias</a> (float v)</td></tr>
 <tr class="memitem:a4de0783f2e94d80c71259132e0dcf952" id="r_a4de0783f2e94d80c71259132e0dcf952"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4de0783f2e94d80c71259132e0dcf952">bgl_set_parallax_scale</a> (float v)</td></tr>
+<tr class="memitem:ad9b40e5e44f157c8809f7b7cb062b534" id="r_ad9b40e5e44f157c8809f7b7cb062b534"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9b40e5e44f157c8809f7b7cb062b534">bgl_set_show_bbox</a> (int enabled)</td></tr>
 <tr class="memitem:a9ff9b3b319bdd33e8e3a8efc2c81be24" id="r_a9ff9b3b319bdd33e8e3a8efc2c81be24"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ff9b3b319bdd33e8e3a8efc2c81be24">bgl_set_ssao_intensity</a> (float v)</td></tr>
 <tr class="memitem:acb7eb28d3fb2ea13f61815aaf8b3a16b" id="r_acb7eb28d3fb2ea13f61815aaf8b3a16b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb7eb28d3fb2ea13f61815aaf8b3a16b">bgl_set_time_of_day</a> (float v)</td></tr>
 <tr class="memitem:aa90ac08d2efffa7cef3f50065521addb" id="r_aa90ac08d2efffa7cef3f50065521addb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa90ac08d2efffa7cef3f50065521addb">bgl_set_turntable_speed</a> (float v)</td></tr>
@@ -171,14 +180,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ac0334721fbfdd7c4c97fa2336c8eb5e4" id="r_ac0334721fbfdd7c4c97fa2336c8eb5e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0334721fbfdd7c4c97fa2336c8eb5e4">bgl_toggle_turntable</a> ()</td></tr>
 <tr class="memitem:afbedc913aa4651b3c3b4b3aecd9b4711" id="r_afbedc913aa4651b3c3b4b3aecd9b4711"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afbedc913aa4651b3c3b4b3aecd9b4711">free</a> (void *ptr)</td></tr>
 <tr class="memitem:a9c36d0fe3ec4675cbffdc9b52f5fb399" id="r_a9c36d0fe3ec4675cbffdc9b52f5fb399"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c36d0fe3ec4675cbffdc9b52f5fb399">malloc</a> (size_t size)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a50b99839d37451f95dcc7cef2f92c67c" id="r_a50b99839d37451f95dcc7cef2f92c67c"><td class="memItemLeft" align="right" valign="top">unsigned char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50b99839d37451f95dcc7cef2f92c67c">__heap_base</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Standalone C++23 WebAssembly engine bridge compiled via Emscripten to web/dist/bgl_engine.wasm. </p>
-<p>Designed for direct instantiation with WebAssembly.Memory({ initial: 256, maximum: 1024 }) under <span class="tt">{ env: { memory } }</span> with zero WASI or host-JS stub imports. </p>
+<p>Designed for direct instantiation with <span class="tt">WebAssembly.Memory({ initial: 256, maximum: 1024 })</span> under <span class="tt">{ env: { memory } }</span> with zero WASI or host-JS stub imports. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="af19729572685e7720369247934259dcb" name="af19729572685e7720369247934259dcb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af19729572685e7720369247934259dcb">&#9670;&#160;</a></span>bgl_camera_focus_selection()</h2>
@@ -316,6 +321,47 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ab1e033515a8f43659ebd00f9d20b648f" name="ab1e033515a8f43659ebd00f9d20b648f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1e033515a8f43659ebd00f9d20b648f">&#9670;&#160;</a></span>bgl_camera_set()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl_camera_set </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>yaw</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>pitch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>distance</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>tx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>ty</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>tz</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a1d03f955c6ea29f76cb1b5c159250741" name="a1d03f955c6ea29f76cb1b5c159250741"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1d03f955c6ea29f76cb1b5c159250741">&#9670;&#160;</a></span>bgl_camera_zoom()</h2>
 
@@ -411,6 +457,23 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="aff797d1730677483604beaaf825fe230" name="aff797d1730677483604beaaf825fe230"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff797d1730677483604beaaf825fe230">&#9670;&#160;</a></span>bgl_get_active_camera()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int bgl_get_active_camera </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a5b9e68a8e90222482e0a644b8fa31f4c" name="a5b9e68a8e90222482e0a644b8fa31f4c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5b9e68a8e90222482e0a644b8fa31f4c">&#9670;&#160;</a></span>bgl_get_camera_count()</h2>
 
@@ -419,6 +482,91 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">int bgl_get_camera_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9f4767066bd54366048a0d01966812b9" name="a9f4767066bd54366048a0d01966812b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f4767066bd54366048a0d01966812b9">&#9670;&#160;</a></span>bgl_get_camera_distance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl_get_camera_distance </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9dd3ee83a488840c8965947ab57a49b4" name="a9dd3ee83a488840c8965947ab57a49b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9dd3ee83a488840c8965947ab57a49b4">&#9670;&#160;</a></span>bgl_get_camera_pitch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl_get_camera_pitch </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aac32e24b629ce3fc8d4352b1892261ec" name="aac32e24b629ce3fc8d4352b1892261ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac32e24b629ce3fc8d4352b1892261ec">&#9670;&#160;</a></span>bgl_get_camera_yaw()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl_get_camera_yaw </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaceaadaad58d8ad793a313674eb05b8c" name="aaceaadaad58d8ad793a313674eb05b8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaceaadaad58d8ad793a313674eb05b8c">&#9670;&#160;</a></span>bgl_get_selected_node()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int bgl_get_selected_node </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7b2de3f97a61acafe7eaaba50a361cf7" name="a7b2de3f97a61acafe7eaaba50a361cf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b2de3f97a61acafe7eaaba50a361cf7">&#9670;&#160;</a></span>bgl_get_state_flags()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t bgl_get_state_flags </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -724,6 +872,23 @@ Variables</h2></td></tr>
           <td class="memname">void bgl_set_parallax_scale </td>
           <td>(</td>
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad9b40e5e44f157c8809f7b7cb062b534" name="ad9b40e5e44f157c8809f7b7cb062b534"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9b40e5e44f157c8809f7b7cb062b534">&#9670;&#160;</a></span>bgl_set_show_bbox()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl_set_show_bbox </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1186,29 +1351,6 @@ Variables</h2></td></tr>
           <td></td>
         </tr>
       </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a50b99839d37451f95dcc7cef2f92c67c" name="a50b99839d37451f95dcc7cef2f92c67c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a50b99839d37451f95dcc7cef2f92c67c">&#9670;&#160;</a></span>__heap_base</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">unsigned char __heap_base</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 </div>

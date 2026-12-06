@@ -1,0 +1,17 @@
+<map id="src/core/Sprite.hpp" name="src/core/Sprite.hpp">
+<area shape="rect" id="Node000001" title="Platform&#45;independent 2D Sprites, Animated Sprites, Sprite Sheets/Clips, and 3D Billboards." alt="" coords="276,5,418,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,71,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="286,36,86,83,85,78,285,31"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="94,81,198,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="314,33,197,78,195,73,309,34"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="221,81,298,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="334,33,288,73,285,69,329,34"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="321,81,374,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="349,32,349,67,345,64,345,35"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="398,81,456,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="363,31,404,71,399,70,361,36"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="480,81,577,109"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="380,31,485,75,480,75,379,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="602,81,664,109"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="402,31,589,80,584,81,401,36"/>
+</map>

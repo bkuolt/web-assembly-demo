@@ -1,0 +1,20 @@
+<map id="bgl::ui::LabelData" name="bgl::ui::LabelData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="354,983,479,1056"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="379,416,455,488"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="419,487,419,967,414,966,414,489"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1ui_1_1CachedText.html" title="Cached HarfBuzz glyph quads shaped relative to (0, 0) for zero&#45;cost idle/hover rendering." alt="" coords="235,592,369,910"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="378,471,347,492,332,506,319,522,307,548,299,577,294,575,302,547,315,520,328,502,344,488,381,467"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="354,198,482,287"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="419,299,420,417,414,416,417,305"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="295,908,304,935,315,958,327,973,343,988,338,986,323,976,311,961,299,937,293,912"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="150,408,284,497"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="218,494,229,568,233,582,228,582,224,569,217,499"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1ui_1_1font_1_1TextQuad.html" title="2D Quad representing a single shaped glyph or solid rect to be rendered." alt="" coords="5,151,159,335"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="113,332,143,382,153,395,147,396,139,385,113,337"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="183,206,301,279"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="237,291,225,408,219,407,235,296"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="233,5,252,78"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="243,75,245,190,240,189,242,80"/>
+<area shape="rect" id="Node000009" href="$structbgl_1_1ui_1_1TextStyle.html" title="Typography, wrapping, alignment, rich&#45;text, and outline options for retained labels." alt="" coords="486,637,615,866"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="496,864,444,970,440,967,491,867"/>
+</map>

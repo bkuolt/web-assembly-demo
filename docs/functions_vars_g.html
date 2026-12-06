@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -102,49 +102,71 @@ $(function(){initNavTree('functions_vars_g.html','',''); });
 <div class="textblock">Here is a list of all variables with links to the classes they belong to:</div>
 
 <h3 class="doxsection"><a id="index_g" name="index_g"></a>- g -</h3><ul>
+<li>g&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1Color.html#a22ec508e0ada4ea3b39ce83493bd91d3">bgl::rhi::Color</a></li>
 <li>gamepad_&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ae06f21fdd121ff2c8a06a0a3da8a0a56">bgl::engine::EngineCore</a></li>
-<li>gamepadConnected&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1OverlayStats.html#a3763b737057af2afa3d77b519834a0da">bgl::ui::OverlayStats</a></li>
-<li>gamepadName&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1OverlayStats.html#ab11981c3d6c5f618e86b65b594793da7">bgl::ui::OverlayStats</a></li>
+<li>gamepadConnected&#160;:&#160;<a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a5d9821b01ea84984e8b5f8d48a87234e">bgl::app::Application::HudTelemetryStats</a></li>
+<li>gamepadName&#160;:&#160;<a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#a914da1092e558b68c9732f812fc5fce3">bgl::app::Application::HudTelemetryStats</a></li>
+<li>gbufferAlbedoMetallicTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a55b2a80b39261aa9838431ab77ded6a1">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferAlbedoMetallicView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#afe82976ff7864933e3da6aa2b81b94aa">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferBackCulledPipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a19a6fb93cd137c1cf8299c365ea70613">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferDepthTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a9d82da601975165024b320c02c0a34d6">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferDepthView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ae5cd565093750d8ae49d1adde384166f">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferDrawsScratch_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a317a11bfd00fb7c1b7e0cdfa4a3d1f05">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferInstanceBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a79f9ec2a13143198c9c5530e2a2e32b1">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferInstanceTransformsScratch_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a2aef8148d4e79ce3bcdc1d67e9fa3fb6">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferNormalRoughnessTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ab0df24f8d9d4bb2a20e829190793505f">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferNormalRoughnessView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a15d6534e570439202060dbead3d4a291">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferPerDrawRing_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#a66d471691255d0a4fc98a1cc053cd512">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferPerDrawScratch_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#ac9ecd66d6fd4e2b59433b808ba70b31c">bgl::gpu::RayTracingPass</a></li>
+<li>gbufferPipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html#adbd5759e857e0cd214b084f6829263ed">bgl::gpu::RayTracingPass</a></li>
+<li>generation&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1Handle.html#a79a550530eef270ba67eb2363b792e2f">bgl::rhi::Handle&lt; Tag &gt;</a>, <a class="el" href="structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a0281251c75a76980851692c63b328e1e">bgl::rhi::SlotPool&lt; T, Tag &gt;::Slot</a>, <a class="el" href="structbgl_1_1ui_1_1UiContext_1_1NodeSlot.html#ae3757e21a9ae7e0b57d2cdf03e248384">bgl::ui::UiContext::NodeSlot</a>, <a class="el" href="structbgl_1_1ui_1_1UiId.html#a6c0e9cfdefbc7f503cc2906742deab35">bgl::ui::UiId</a></li>
+<li>geometryDirty_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a5d3f394c53d56f93aa46b71c10efa9f2">bgl::ui::UiContext</a></li>
+<li>getClipboard_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a564247b4017dae468a9551069943b17e">bgl::ui::UiContext</a></li>
 <li>ggxPrefilterComputeBgl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#a6490d4892dc64cf095963d8c808449c8">bgl::gpu::PipelineManager</a></li>
 <li>ggxPrefilterComputePipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#ac085960d8aabbe8a8dc1d833ae8a8b65">bgl::gpu::PipelineManager</a></li>
 <li>ggxPrefilterUniformBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#a31302c7ecc52b1c5159f65ad2f6f0ee1">bgl::gpu::PipelineManager</a></li>
 <li>gltfLoader_&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ad166d97e2ca8c76267a57b0dc0742627">bgl::engine::EngineCore</a></li>
-<li>glyphCache_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a76d142ead7b56c89b6b71b882a9243c8">bgl::text::FontAtlas</a></li>
-<li>glyphIndex&#160;:&#160;<a class="el" href="structbgl_1_1text_1_1GlyphInfo.html#ad4a19b9d395376d5a5626aab1c84b4e6">bgl::text::GlyphInfo</a></li>
+<li>glyphCache_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a7d774c60a60621e0529c63880b408553">bgl::ui::font::FontAtlas</a></li>
+<li>glyphIndex&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1font_1_1GlyphInfo.html#a87e9200a5d64b0a661648d21c5e756fe">bgl::ui::font::GlyphInfo</a></li>
 <li>godRayParams&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1PostProcessExtraUniforms.html#ae94c1b9f35c75c0fe6005b058bfe5664">bgl::gpu::PostProcessExtraUniforms</a></li>
+<li>godRaysCheck_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a15e2baad045eb3f9edbdd17c7f0adc8d">bgl::app::Application</a></li>
 <li>godRaysIntensity_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a4af2a7dc87eeb8944d6374615bb93dbc">bgl::gpu::PostProcessPass</a></li>
-<li>gpuBindGroup&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a027fdced6d9403d7de5141b3b713107f">bgl::scene::MeshPrimitive</a>, <a class="el" href="structbgl_1_1scene_1_1Skin.html#a5768fc984e8b9416dc12fc1e587ea05c">bgl::scene::Skin</a></li>
+<li>gpuBindGroup&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a28718b746bd9c5ac44cec0b7349088e4">bgl::scene::MeshPrimitive</a>, <a class="el" href="structbgl_1_1scene_1_1Skin.html#aab43740ac30d9167fa2f0604ef731d52">bgl::scene::Skin</a></li>
+<li>gpuBindGroupLayout_&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Skin.html#a456afb032f627bf24d6e3ff36e67060d">bgl::scene::Skin</a></li>
 <li>gpuBufferBytes&#160;:&#160;<a class="el" href="structbgl_1_1core_1_1MemoryTelemetry.html#a65705b73c28358feb23a9f0386b8a954">bgl::core::MemoryTelemetry</a></li>
 <li>gpuBufferBytes_&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1MemoryTracker.html#a6facd12fe9fdfd6920c93948b6e22d91">bgl::core::MemoryTracker</a></li>
 <li>gpuContext_&#160;:&#160;<a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a1e0e72d9f62380bd06956dc88342f0a1">bgl::engine::EngineCore</a></li>
 <li>gpuCuller_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#ace07fc683b69d8fb850902a6d2f2e3cb">bgl::gpu::PipelineManager</a></li>
-<li>gpuGeneration_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a7125a390b11780c80cc4d085badc845b">bgl::text::FontAtlas</a></li>
-<li>gpuIndexBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a6c9c1aeaea96839048932176477e0db6">bgl::scene::MeshPrimitive</a></li>
+<li>gpuDevice_&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Skin.html#ac6a2d7c4d7fb4c2185ec365e16165afb">bgl::scene::Skin</a></li>
+<li>gpuDirty_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1UiContext.html#a3e4b67e309c61feceea189d15fb0a24a">bgl::ui::UiContext</a></li>
+<li>gpuGeneration_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a7fc1a3f6b0589cb7cb078714912bc617">bgl::ui::font::FontAtlas</a></li>
+<li>gpuIndexBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#ad2d5f9e19bfd4b4d3bd2955034d7b957">bgl::scene::MeshPrimitive</a></li>
 <li>gpuIndexBufferSize&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#ad18cb45aaec38e2ec8d703abda6e4930">bgl::scene::MeshPrimitive</a></li>
-<li>gpuInitialized_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#a493d7a162dbffbbf95549f9661d60716">bgl::ui::ImmediateUI</a></li>
-<li>gpuJointBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Skin.html#a9067a63c1d98cbd70d1a5c6858491211">bgl::scene::Skin</a></li>
+<li>gpuInitialized_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html#a96dac92daaec778290b64a9d525d5392">bgl::gpu::SpriteRenderer</a>, <a class="el" href="classbgl_1_1ui_1_1UiContext.html#a97e9280f562ec0fa83fd35d12602a2c0">bgl::ui::UiContext</a></li>
+<li>gpuJointBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Skin.html#ae572fc9cfa203a3cd4c9373147bc4c72">bgl::scene::Skin</a></li>
 <li>gpuJointBufferSize&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Skin.html#a01936ffb6d03293caaf2910be82cb4d6">bgl::scene::Skin</a></li>
-<li>gpuMorphDeltaBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a361c20428cbb2fd3ead776495736ea56">bgl::scene::MeshPrimitive</a></li>
+<li>gpuMorphDeltaBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a38fe4cd691f1ffea145ed9bce0c4328b">bgl::scene::MeshPrimitive</a></li>
 <li>gpuMorphDeltaBufferSize&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a28e6d4a6441d08a038025797cbf9e020">bgl::scene::MeshPrimitive</a></li>
 <li>gpuMorphTargetCount&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a47548a025c1b3e245e1ed3d6ddc6f5ff">bgl::scene::MeshPrimitive</a></li>
 <li>gpuMorphVertexCount&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#aafdf33ef8da47c36dd889ae7eb922c2f">bgl::scene::MeshPrimitive</a></li>
 <li>gpuRayPicker_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html#a43fbe27f541bc118604634fdedb8e284">bgl::gpu::PipelineManager</a></li>
-<li>gpuSampler_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a41de7a42cb427ec0fb1e0e0dca4dedbc">bgl::text::FontAtlas</a></li>
-<li>gpuTexture_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#aebf78faefe9d64adc5bc902dbdd4cd25">bgl::text::FontAtlas</a></li>
+<li>gpuSampler_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a2430f1f1addfda9f1a56e175d692d1db">bgl::ui::font::FontAtlas</a></li>
+<li>gpuTexture_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a474399ab14be0fbc430bd2c4751f7002">bgl::ui::font::FontAtlas</a></li>
 <li>gpuTextureBytes&#160;:&#160;<a class="el" href="structbgl_1_1core_1_1MemoryTelemetry.html#a282eab6f6fd6d2a204ef216f0673f0f7">bgl::core::MemoryTelemetry</a></li>
 <li>gpuTextureBytes_&#160;:&#160;<a class="el" href="classbgl_1_1core_1_1MemoryTracker.html#a437a13d254bcbdd5a87482dfd9f88167">bgl::core::MemoryTracker</a></li>
 <li>gpuTextures&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1Scene.html#a0997f2ec73d1d6239fcfa59d8c1a13a7">bgl::scene::Scene</a></li>
-<li>gpuTextureView_&#160;:&#160;<a class="el" href="classbgl_1_1text_1_1FontAtlas.html#a67cb858406e68390d40c05e4b1554ea9">bgl::text::FontAtlas</a></li>
-<li>gpuUniformBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a7aff6c8fa515897c52d7fcc59312c3cc">bgl::scene::MeshPrimitive</a></li>
+<li>gpuTextureView_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html#a043b0d51a1a8477f94c186c02ff8a570">bgl::ui::font::FontAtlas</a></li>
+<li>gpuUniformBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a2d8612067da1ce825804024232319281">bgl::scene::MeshPrimitive</a></li>
 <li>gpuUniformBufferSize&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#af03111b23f14eeb5ece5d8dfc91f1473">bgl::scene::MeshPrimitive</a></li>
-<li>gpuVertexBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a172438d67f18d7769a70cbefe31f74ee">bgl::scene::MeshPrimitive</a></li>
+<li>gpuVertexBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#ae22d98772807db61aa4bb5727e30d89b">bgl::scene::MeshPrimitive</a></li>
 <li>gpuVertexBufferSize&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a876f33ae299662ec971aece3cf09e4d2">bgl::scene::MeshPrimitive</a></li>
-<li>gpuWireframeIndexBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a61e84a353e47b4bac669c1cac5165b36">bgl::scene::MeshPrimitive</a></li>
+<li>gpuWireframeIndexBuffer&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a50d99f1034af346e32aac2713a3a0ef0">bgl::scene::MeshPrimitive</a></li>
 <li>gpuWireframeIndexBufferSize&#160;:&#160;<a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html#a1922a80df30d28d4b40929af2043c9fa">bgl::scene::MeshPrimitive</a></li>
+<li>gradingDropdown_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a92ba01341408f42be5cfc48e99113f78">bgl::app::Application</a></li>
 <li>gradingParams&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1PostProcessExtraUniforms.html#a7a913cc69306339dec34ce9c1a203161">bgl::gpu::PostProcessExtraUniforms</a></li>
 <li>gridParams&#160;:&#160;<a class="el" href="structbgl_1_1gpu_1_1SceneLightingUniforms.html#a15521176fcfd121e3f4ab39c4a99a899">bgl::gpu::SceneLightingUniforms</a></li>
+<li>group&#160;:&#160;<a class="el" href="structbgl_1_1rhi_1_1cmd_1_1SetBindGroup.html#a7be5e24db0448274bcf7d534a7b6ef60">bgl::rhi::cmd::SetBindGroup</a></li>
 <li>groupBg&#160;:&#160;<a class="el" href="structbgl_1_1ui_1_1UiStyle.html#ae60341b0e13992fe482a11155a02bb47">bgl::ui::UiStyle</a></li>
-<li>groupStack_&#160;:&#160;<a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html#af67ac92fc26deb45e376cd5a643c9476">bgl::ui::ImmediateUI</a></li>
 <li>gtaoBgl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a2c3b9403c49ad81c54aaa73745e325cc">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoBindGroup_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#aaca4e698851e2483cd7baf894875afe1">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoBlurBgl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a1663ac1de8bc5755af4206722f2faa75">bgl::gpu::PostProcessPass</a></li>
@@ -153,13 +175,15 @@ $(function(){initNavTree('functions_vars_g.html','',''); });
 <li>gtaoBlurPl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#abb3778d900c8e9ce58ace1b358ebc718">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoBlurTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a62d19d6dcd41995107125c1da17e6d1f">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoBlurView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#acbba5aef2debde7f2204c4d408fcac60">bgl::gpu::PostProcessPass</a></li>
+<li>gtaoCheck_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#a27f3ad11678cca902fe3a74a5848713d">bgl::app::Application</a></li>
+<li>gtaoIntSlider_&#160;:&#160;<a class="el" href="classbgl_1_1app_1_1Application.html#acb2a3a1a4102609b925d37e2713eb85b">bgl::app::Application</a></li>
 <li>gtaoPipeline_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a9a7dda952839cbcd027f7e3f342bb26d">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoPl_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a89272a652158559443a42c79367f1297">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoRawTex_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a75fcd0f65ce42f5cfe05ad625e847f71">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoRawView_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#a4197f799a8bc7f5abaec16ac5979416e">bgl::gpu::PostProcessPass</a></li>
 <li>gtaoUniformBuffer_&#160;:&#160;<a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html#aaa8d5298e3b8b25c30f5a7bd3759e768">bgl::gpu::PostProcessPass</a></li>
-<li>gui_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#ac0a2cae39faa7758356dcf76505613b9">bgl::Engine::Impl</a></li>
-<li>guiFrameOpen_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#ae8c12f9d36cb406ca419d689c3311103">bgl::Engine::Impl</a></li>
+<li>gui_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#a8c263c9f0891aa44a5d016c012a0f13f">bgl::Engine::Impl</a></li>
+<li>guiAnchor_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#a0c0597ecdd5b725c3f754c0b3e118f7e">bgl::Engine::Impl</a></li>
 <li>guiInput_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#ac858597a5f1969f8fed869f581ac7a60">bgl::Engine::Impl</a></li>
 <li>guiWantsMouse_&#160;:&#160;<a class="el" href="structbgl_1_1Engine_1_1Impl.html#a76726282802ccc441919d8648e606b14">bgl::Engine::Impl</a></li>
 </ul>

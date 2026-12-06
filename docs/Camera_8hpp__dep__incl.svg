@@ -47,7 +47,7 @@
   </g>
 </defs>
 <script type="application/ecmascript">
-var viewWidth = 1598;
+var viewWidth = 1819;
 var viewHeight = 395;
 var sectionId = 'dynsection-1';
 </script>
@@ -59,8 +59,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000001" class="node">
 <title>Node1</title>
 <g id="a_Node000001"><a xlink:title="Orbit, Pan, and Zoom 3D Camera system.">
-<polygon fill="#999999" stroke="#666666" points="959.12,-386.75 842.62,-386.75 842.62,-366 959.12,-366 959.12,-386.75"/>
-<text xml:space="preserve" text-anchor="middle" x="900.88" y="-373.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/Camera.hpp</text>
+<polygon fill="#999999" stroke="#666666" points="813.12,-386.75 696.62,-386.75 696.62,-366 813.12,-366 813.12,-386.75"/>
+<text xml:space="preserve" text-anchor="middle" x="754.88" y="-373.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/Camera.hpp</text>
 </a>
 </g>
 </g>
@@ -68,8 +68,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000002" class="node">
 <title>Node2</title>
 <g id="a_Node000002"><a xlink:href="include_2bgl_2Types_8hpp.html" target="_top" xlink:title="Fundamental public types of the bgl Engine API.">
-<polygon fill="white" stroke="#666666" points="407.38,-330 286.38,-330 286.38,-309.25 407.38,-309.25 407.38,-330"/>
-<text xml:space="preserve" text-anchor="middle" x="346.88" y="-316.5" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Types.hpp</text>
+<polygon fill="white" stroke="#666666" points="389.38,-330 268.38,-330 268.38,-309.25 389.38,-309.25 389.38,-330"/>
+<text xml:space="preserve" text-anchor="middle" x="328.88" y="-316.5" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Types.hpp</text>
 </a>
 </g>
 </g>
@@ -77,44 +77,44 @@ var sectionId = 'dynsection-1';
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M831.14,-368.48C721.65,-357.66 511.27,-336.87 407.62,-326.63"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="830.57,-371.94 840.87,-369.44 831.26,-364.98 830.57,-371.94"/>
+<path fill="none" stroke="#63b8ff" d="M685.3,-366.43C603.12,-355.87 467.73,-338.47 389.6,-328.43"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="684.67,-369.88 695.03,-367.68 685.56,-362.94 684.67,-369.88"/>
 </a>
 </g>
 </g>
-<!-- Node16 -->
-<g id="Node000016" class="node">
-<title>Node16</title>
-<g id="a_Node000016"><a xlink:href="Camera_8cpp.html" target="_top" xlink:title="Implementation of Camera orbit, fly, pan, zoom, ray unprojection, bookmarks, and bounds framing.">
-<polygon fill="white" stroke="#666666" points="1107.75,-330 992,-330 992,-309.25 1107.75,-309.25 1107.75,-330"/>
-<text xml:space="preserve" text-anchor="middle" x="1049.88" y="-316.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/Camera.cpp</text>
+<!-- Node18 -->
+<g id="Node000018" class="node">
+<title>Node18</title>
+<g id="a_Node000018"><a xlink:href="Camera_8cpp.html" target="_top" xlink:title="Implementation of Camera orbit, fly, pan, zoom, ray unprojection, bookmarks, and bounds framing.">
+<polygon fill="white" stroke="#666666" points="961.75,-330 846,-330 846,-309.25 961.75,-309.25 961.75,-330"/>
+<text xml:space="preserve" text-anchor="middle" x="903.88" y="-316.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/core/Camera.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node16 -->
-<g id="edge23_Node000001_Node000016" class="edge">
-<title>Node1&#45;&gt;Node16</title>
-<g id="a_edge23_Node000001_Node000016"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M938.28,-361.63C964.73,-351.91 999.55,-339.12 1023.22,-330.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="937.11,-358.33 928.93,-365.06 939.53,-364.9 937.11,-358.33"/>
+<!-- Node1&#45;&gt;Node18 -->
+<g id="edge27_Node000001_Node000018" class="edge">
+<title>Node1&#45;&gt;Node18</title>
+<g id="a_edge27_Node000001_Node000018"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M792.28,-361.63C818.73,-351.91 853.55,-339.12 877.22,-330.42"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="791.11,-358.33 782.93,-365.06 793.53,-364.9 791.11,-358.33"/>
 </a>
 </g>
 </g>
-<!-- Node17 -->
-<g id="Node000017" class="node">
-<title>Node17</title>
-<g id="a_Node000017"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, WebGPU context, scene loading, picking, sun/time&#45;of&#45;day and t...">
-<polygon fill="white" stroke="#666666" points="973.75,-330 828,-330 828,-309.25 973.75,-309.25 973.75,-330"/>
-<text xml:space="preserve" text-anchor="middle" x="900.88" y="-316.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.hpp</text>
+<!-- Node19 -->
+<g id="Node000019" class="node">
+<title>Node19</title>
+<g id="a_Node000019"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, RHI graphics context, scene loading, picking,...">
+<polygon fill="white" stroke="#666666" points="827.75,-330 682,-330 682,-309.25 827.75,-309.25 827.75,-330"/>
+<text xml:space="preserve" text-anchor="middle" x="754.88" y="-316.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.hpp</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node17 -->
-<g id="edge24_Node000001_Node000017" class="edge">
-<title>Node1&#45;&gt;Node17</title>
-<g id="a_edge24_Node000001_Node000017"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M900.88,-354.13C900.88,-345.91 900.88,-336.93 900.88,-330.33"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="897.38,-354.07 900.88,-364.07 904.38,-354.07 897.38,-354.07"/>
+<!-- Node1&#45;&gt;Node19 -->
+<g id="edge28_Node000001_Node000019" class="edge">
+<title>Node1&#45;&gt;Node19</title>
+<g id="a_edge28_Node000001_Node000019"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M754.88,-354.13C754.88,-345.91 754.88,-336.93 754.88,-330.33"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="751.38,-354.07 754.88,-364.07 758.38,-354.07 751.38,-354.07"/>
 </a>
 </g>
 </g>
@@ -122,8 +122,8 @@ var sectionId = 'dynsection-1';
 <g id="Node000003" class="node">
 <title>Node3</title>
 <g id="a_Node000003"><a xlink:href="Engine_8hpp.html" target="_top" xlink:title="Public facade of the bgl Engine: window, rendering, model loading, camera and settings.">
-<polygon fill="white" stroke="#666666" points="501,-210.12 374.75,-210.12 374.75,-189.38 501,-189.38 501,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="437.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Engine.hpp</text>
+<polygon fill="white" stroke="#666666" points="490,-210.12 363.75,-210.12 363.75,-189.38 490,-189.38 490,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="426.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Engine.hpp</text>
 </a>
 </g>
 </g>
@@ -131,8 +131,8 @@ var sectionId = 'dynsection-1';
 <g id="edge2_Node000002_Node000003" class="edge">
 <title>Node2&#45;&gt;Node3</title>
 <g id="a_edge2_Node000002_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M379.5,-303.44C392.45,-295.98 406.46,-285.85 415.88,-273.25 430.21,-254.07 435.28,-225.52 437.02,-210.61"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="377.94,-300.31 370.79,-308.14 381.26,-306.48 377.94,-300.31"/>
+<path fill="none" stroke="#63b8ff" d="M344.09,-300.33C365.12,-275.02 402.35,-230.24 418.74,-210.53"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="341.56,-297.89 337.86,-307.81 346.95,-302.36 341.56,-297.89"/>
 </a>
 </g>
 </g>
@@ -140,62 +140,80 @@ var sectionId = 'dynsection-1';
 <g id="Node000005" class="node">
 <title>Node5</title>
 <g id="a_Node000005"><a xlink:href="bgl_8hpp.html" target="_top" xlink:title="Umbrella header of the bgl Engine public API.">
-<polygon fill="white" stroke="#666666" points="198,-90.25 89.75,-90.25 89.75,-69.5 198,-69.5 198,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="143.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/bgl.hpp</text>
+<polygon fill="white" stroke="#666666" points="272,-90.25 163.75,-90.25 163.75,-69.5 272,-69.5 272,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="217.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/bgl.hpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node5 -->
-<g id="edge22_Node000002_Node000005" class="edge">
+<g id="edge26_Node000002_Node000005" class="edge">
 <title>Node2&#45;&gt;Node5</title>
-<g id="a_edge22_Node000002_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M274.92,-312.04C220.12,-305.51 150.81,-293.5 130.88,-273.25 84.93,-226.59 105.09,-189.8 120.88,-126.25 124.15,-113.05 131.81,-99.31 137.39,-90.46"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="274.18,-315.48 284.51,-313.14 274.98,-308.52 274.18,-315.48"/>
-</a>
-</g>
-</g>
-<!-- Node13 -->
-<g id="Node000013" class="node">
-<title>Node13</title>
-<g id="a_Node000013"><a xlink:href="Entity_8hpp.html" target="_top" xlink:title="Lightweight handle to a node in the active scene (transform, hierarchy, lights).">
-<polygon fill="white" stroke="#666666" points="407,-273.25 286.75,-273.25 286.75,-252.5 407,-252.5 407,-273.25"/>
-<text xml:space="preserve" text-anchor="middle" x="346.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Entity.hpp</text>
-</a>
-</g>
-</g>
-<!-- Node2&#45;&gt;Node13 -->
-<g id="edge15_Node000002_Node000013" class="edge">
-<title>Node2&#45;&gt;Node13</title>
-<g id="a_edge15_Node000002_Node000013"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M346.88,-297.38C346.88,-289.16 346.88,-280.18 346.88,-273.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="343.38,-297.32 346.88,-307.32 350.38,-297.32 343.38,-297.32"/>
+<g id="a_edge26_Node000002_Node000005"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M257.41,-305.19C240.38,-298.47 224.17,-288.39 213.88,-273.25 173.85,-214.42 203.2,-120.31 214.19,-90.36"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="256.05,-308.43 266.64,-308.46 258.38,-301.83 256.05,-308.43"/>
 </a>
 </g>
 </g>
 <!-- Node14 -->
 <g id="Node000014" class="node">
 <title>Node14</title>
-<g id="a_Node000014"><a xlink:href="Gui_8hpp.html" target="_top" xlink:title="Lightweight immediate&#45;mode GUI helpers callable inside App::OnGui(), plus font discovery,...">
-<polygon fill="white" stroke="#666666" points="249.75,-273.25 140,-273.25 140,-252.5 249.75,-252.5 249.75,-273.25"/>
-<text xml:space="preserve" text-anchor="middle" x="194.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Gui.hpp</text>
+<g id="a_Node000014"><a xlink:href="Entity_8hpp.html" target="_top" xlink:title="Lightweight handle to a node in the active scene (transform, hierarchy, lights).">
+<polygon fill="white" stroke="#666666" points="521,-273.25 400.75,-273.25 400.75,-252.5 521,-252.5 521,-273.25"/>
+<text xml:space="preserve" text-anchor="middle" x="460.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Entity.hpp</text>
 </a>
 </g>
 </g>
 <!-- Node2&#45;&gt;Node14 -->
-<g id="edge19_Node000002_Node000014" class="edge">
+<g id="edge16_Node000002_Node000014" class="edge">
 <title>Node2&#45;&gt;Node14</title>
-<g id="a_edge19_Node000002_Node000014"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M309.08,-305.01C282.05,-295.28 246.32,-282.4 222.07,-273.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="307.68,-308.23 318.28,-308.32 310.05,-301.64 307.68,-308.23"/>
+<g id="a_edge16_Node000002_Node000014"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M362.99,-304.47C386.38,-294.77 416.8,-282.16 437.48,-273.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="361.77,-301.19 353.87,-308.26 364.45,-307.66 361.77,-301.19"/>
+</a>
+</g>
+</g>
+<!-- Node15 -->
+<g id="Node000015" class="node">
+<title>Node15</title>
+<g id="a_Node000015"><a xlink:href="Gui_8hpp.html" target="_top" xlink:title="Persistent retained&#45;mode SDF GUI SDK (bgl::gui::Widget), font discovery, modals, and loading screens.">
+<polygon fill="white" stroke="#666666" points="166.75,-273.25 57,-273.25 57,-252.5 166.75,-252.5 166.75,-273.25"/>
+<text xml:space="preserve" text-anchor="middle" x="111.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Gui.hpp</text>
+</a>
+</g>
+</g>
+<!-- Node2&#45;&gt;Node15 -->
+<g id="edge20_Node000002_Node000015" class="edge">
+<title>Node2&#45;&gt;Node15</title>
+<g id="a_edge20_Node000002_Node000015"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M278.76,-305.98C239.88,-296.17 186.75,-282.77 150.97,-273.74"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="277.81,-309.35 288.36,-308.4 279.52,-302.56 277.81,-309.35"/>
+</a>
+</g>
+</g>
+<!-- Node17 -->
+<g id="Node000017" class="node">
+<title>Node17</title>
+<g id="a_Node000017"><a xlink:href="include_2bgl_2Sprite_8hpp.html" target="_top" xlink:title="Public 2D Sprite, AnimatedSprite, SpriteClip, and 3D Billboard types for bgl::Engine.">
+<polygon fill="white" stroke="#666666" points="344.75,-273.25 223,-273.25 223,-252.5 344.75,-252.5 344.75,-273.25"/>
+<text xml:space="preserve" text-anchor="middle" x="283.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/Sprite.hpp</text>
+</a>
+</g>
+</g>
+<!-- Node2&#45;&gt;Node17 -->
+<g id="edge23_Node000002_Node000017" class="edge">
+<title>Node2&#45;&gt;Node17</title>
+<g id="a_edge23_Node000002_Node000017"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M313.53,-299.96C306.25,-291.09 297.85,-280.87 291.85,-273.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="310.82,-302.16 319.87,-307.67 316.22,-297.72 310.82,-302.16"/>
 </a>
 </g>
 </g>
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="App_8hpp.html" target="_top" xlink:title="Base class with lifecycle hooks (OnStart/OnUpdate/OnGui/...) and the BGL_RUN entry&#45;point macro.">
-<polygon fill="white" stroke="#666666" points="329.88,-147 217.88,-147 217.88,-126.25 329.88,-126.25 329.88,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="273.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/App.hpp</text>
+<g id="a_Node000004"><a xlink:href="App_8hpp.html" target="_top" xlink:title="Base class with lifecycle hooks (OnStart/OnUpdate/...) and the BGL_RUN entry&#45;point macro.">
+<polygon fill="white" stroke="#666666" points="448.88,-147 336.88,-147 336.88,-126.25 448.88,-126.25 448.88,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="392.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">include/bgl/App.hpp</text>
 </a>
 </g>
 </g>
@@ -203,44 +221,26 @@ var sectionId = 'dynsection-1';
 <g id="edge3_Node000003_Node000004" class="edge">
 <title>Node3&#45;&gt;Node4</title>
 <g id="a_edge3_Node000003_Node000004"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M400.83,-184.94C370.18,-173.52 327.39,-157.57 300.16,-147.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="399.51,-188.19 410.11,-188.4 401.96,-181.63 399.51,-188.19"/>
+<path fill="none" stroke="#63b8ff" d="M415.98,-179.17C410.05,-168.49 402.96,-155.75 398.21,-147.22"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="412.76,-180.57 420.68,-187.61 418.87,-177.17 412.76,-180.57"/>
 </a>
 </g>
 </g>
 <!-- Node3&#45;&gt;Node5 -->
-<g id="edge8_Node000003_Node000005" class="edge">
+<g id="edge9_Node000003_Node000005" class="edge">
 <title>Node3&#45;&gt;Node5</title>
-<g id="a_edge8_Node000003_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M363.4,-192.73C316.64,-186.41 256.41,-173.47 208.88,-147 183.28,-132.75 161.22,-105.34 150.61,-90.68"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="362.81,-196.18 373.17,-193.97 363.7,-189.24 362.81,-196.18"/>
-</a>
-</g>
-</g>
-<!-- Node9 -->
-<g id="Node000009" class="node">
-<title>Node9</title>
-<g id="a_Node000009"><a xlink:href="Engine_8cpp.html" target="_top" xlink:title="Public bgl::Engine facade implementation delegating to Engine::Impl.">
-<polygon fill="white" stroke="#666666" points="599.12,-90.25 476.62,-90.25 476.62,-69.5 599.12,-69.5 599.12,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="537.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/Engine.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node3&#45;&gt;Node9 -->
-<g id="edge9_Node000003_Node000009" class="edge">
-<title>Node3&#45;&gt;Node9</title>
-<g id="a_edge9_Node000003_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M439.36,-177.91C441.41,-162.28 446.29,-141.12 457.88,-126.25 470.93,-109.5 492.01,-97.91 509.26,-90.63"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="435.91,-177.22 438.39,-187.52 442.87,-177.92 435.91,-177.22"/>
+<g id="a_edge9_Node000003_Node000005"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M397.1,-183.77C377.32,-173.68 350.85,-159.89 327.88,-147 293.68,-127.81 254.51,-103.75 233.37,-90.59"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="395.49,-186.88 405.99,-188.29 398.66,-180.64 395.49,-186.88"/>
 </a>
 </g>
 </g>
 <!-- Node10 -->
 <g id="Node000010" class="node">
 <title>Node10</title>
-<g id="a_Node000010"><a xlink:href="EngineImpl_8hpp.html" target="_top" xlink:title="Internal Pimpl implementation of bgl::Engine backed by engine::EngineCore.">
-<polygon fill="white" stroke="#666666" points="611.38,-147 466.38,-147 466.38,-126.25 611.38,-126.25 611.38,-147"/>
-<text xml:space="preserve" text-anchor="middle" x="538.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineImpl.hpp</text>
+<g id="a_Node000010"><a xlink:href="Engine_8cpp.html" target="_top" xlink:title="Public bgl::Engine facade implementation delegating to Engine::Impl.">
+<polygon fill="white" stroke="#666666" points="538.12,-90.25 415.62,-90.25 415.62,-69.5 538.12,-69.5 538.12,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="476.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/Engine.cpp</text>
 </a>
 </g>
 </g>
@@ -248,26 +248,44 @@ var sectionId = 'dynsection-1';
 <g id="edge10_Node000003_Node000010" class="edge">
 <title>Node3&#45;&gt;Node10</title>
 <g id="a_edge10_Node000003_Node000010"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M463.73,-183.1C482.31,-171.86 506.8,-157.04 522.69,-147.42"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="462.14,-179.97 455.4,-188.15 465.76,-185.96 462.14,-179.97"/>
+<path fill="none" stroke="#63b8ff" d="M439.94,-179.66C446.02,-170.16 452.96,-158.31 457.88,-147 466.25,-127.72 472.09,-103.69 474.92,-90.56"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="437.04,-177.7 434.45,-187.97 442.88,-181.56 437.04,-177.7"/>
 </a>
 </g>
 </g>
-<!-- Node12 -->
-<g id="Node000012" class="node">
-<title>Node12</title>
-<g id="a_Node000012"><a xlink:href="Entity_8cpp.html" target="_top" xlink:title="Implementation of bgl::Entity and Engine::CreateEntity / FindEntity.">
-<polygon fill="white" stroke="#666666" points="458.12,-90.25 341.62,-90.25 341.62,-69.5 458.12,-69.5 458.12,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="399.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/Entity.cpp</text>
+<!-- Node11 -->
+<g id="Node000011" class="node">
+<title>Node11</title>
+<g id="a_Node000011"><a xlink:href="EngineImpl_8hpp.html" target="_top" xlink:title="Internal Pimpl implementation of bgl::Engine backed by engine::EngineCore.">
+<polygon fill="white" stroke="#666666" points="650.38,-147 505.38,-147 505.38,-126.25 650.38,-126.25 650.38,-147"/>
+<text xml:space="preserve" text-anchor="middle" x="577.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineImpl.hpp</text>
 </a>
 </g>
 </g>
-<!-- Node3&#45;&gt;Node12 -->
-<g id="edge14_Node000003_Node000012" class="edge">
-<title>Node3&#45;&gt;Node12</title>
-<g id="a_edge14_Node000003_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M431.32,-178.41C423.06,-152.8 409.21,-109.85 403.03,-90.65"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="427.9,-179.22 434.3,-187.66 434.56,-177.07 427.9,-179.22"/>
+<!-- Node3&#45;&gt;Node11 -->
+<g id="edge11_Node000003_Node000011" class="edge">
+<title>Node3&#45;&gt;Node11</title>
+<g id="a_edge11_Node000003_Node000011"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M461.73,-184.64C489.9,-173.24 528.82,-157.48 553.67,-147.42"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="460.49,-181.36 452.54,-188.36 463.12,-187.85 460.49,-181.36"/>
+</a>
+</g>
+</g>
+<!-- Node13 -->
+<g id="Node000013" class="node">
+<title>Node13</title>
+<g id="a_Node000013"><a xlink:href="Entity_8cpp.html" target="_top" xlink:title="Implementation of bgl::Entity and Engine::CreateEntity / FindEntity.">
+<polygon fill="white" stroke="#666666" points="834.12,-90.25 717.62,-90.25 717.62,-69.5 834.12,-69.5 834.12,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="775.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/Entity.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node3&#45;&gt;Node13 -->
+<g id="edge15_Node000003_Node000013" class="edge">
+<title>Node3&#45;&gt;Node13</title>
+<g id="a_edge15_Node000003_Node000013"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M501.4,-188.05C547.97,-179.95 608.63,-166.78 659.88,-147 680.2,-139.15 733.23,-107.17 759.97,-90.73"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="500.94,-184.58 491.67,-189.7 502.11,-191.48 500.94,-184.58"/>
 </a>
 </g>
 </g>
@@ -275,26 +293,26 @@ var sectionId = 'dynsection-1';
 <g id="edge4_Node000004_Node000005" class="edge">
 <title>Node4&#45;&gt;Node5</title>
 <g id="a_edge4_Node000004_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M240.28,-121.47C217.24,-111.77 187.28,-99.16 166.92,-90.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="238.66,-124.59 249.24,-125.25 241.38,-118.14 238.66,-124.59"/>
+<path fill="none" stroke="#63b8ff" d="M351.01,-122.53C319.71,-112.74 277.6,-99.56 249.19,-90.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="349.56,-125.74 360.14,-125.38 351.65,-119.06 349.56,-125.74"/>
 </a>
 </g>
 </g>
-<!-- Node8 -->
-<g id="Node000008" class="node">
-<title>Node8</title>
-<g id="a_Node000008"><a xlink:href="App_8cpp.html" target="_top" xlink:title="Implementation of bgl::RunApp main loop driving bgl::App lifecycle hooks.">
-<polygon fill="white" stroke="#666666" points="324,-90.25 215.75,-90.25 215.75,-69.5 324,-69.5 324,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="269.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/App.cpp</text>
+<!-- Node9 -->
+<g id="Node000009" class="node">
+<title>Node9</title>
+<g id="a_Node000009"><a xlink:href="App_8cpp.html" target="_top" xlink:title="Implementation of bgl::RunApp main loop driving bgl::App lifecycle hooks.">
+<polygon fill="white" stroke="#666666" points="398,-90.25 289.75,-90.25 289.75,-69.5 398,-69.5 398,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="343.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/App.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node4&#45;&gt;Node8 -->
-<g id="edge7_Node000004_Node000008" class="edge">
-<title>Node4&#45;&gt;Node8</title>
-<g id="a_edge7_Node000004_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M272.32,-114.38C271.72,-106.16 271.07,-97.18 270.58,-90.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="268.83,-114.61 273.05,-124.33 275.81,-114.1 268.83,-114.61"/>
+<!-- Node4&#45;&gt;Node9 -->
+<g id="edge8_Node000004_Node000009" class="edge">
+<title>Node4&#45;&gt;Node9</title>
+<g id="a_edge8_Node000004_Node000009"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M376.67,-117.52C368.63,-108.53 359.23,-98.03 352.56,-90.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="373.83,-119.59 383.11,-124.71 379.04,-114.92 373.83,-119.59"/>
 </a>
 </g>
 </g>
@@ -312,8 +330,8 @@ var sectionId = 'dynsection-1';
 <g id="edge5_Node000005_Node000006" class="edge">
 <title>Node5&#45;&gt;Node6</title>
 <g id="a_edge5_Node000005_Node000006"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M123.39,-61.96C112.82,-53.22 99.98,-42.62 89.53,-33.98"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="120.88,-64.42 130.82,-68.09 125.34,-59.02 120.88,-64.42"/>
+<path fill="none" stroke="#63b8ff" d="M183.48,-64.67C161.26,-55.49 132.3,-43.53 109.18,-33.98"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="182.12,-67.89 192.7,-68.48 184.79,-61.42 182.12,-67.89"/>
 </a>
 </g>
 </g>
@@ -331,270 +349,307 @@ var sectionId = 'dynsection-1';
 <g id="edge6_Node000005_Node000007" class="edge">
 <title>Node5&#45;&gt;Node7</title>
 <g id="a_edge6_Node000005_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M164.36,-61.96C174.93,-53.22 187.77,-42.62 198.22,-33.98"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="162.41,-59.02 156.93,-68.09 166.87,-64.42 162.41,-59.02"/>
+<path fill="none" stroke="#63b8ff" d="M217.88,-57.59C217.88,-49.85 217.88,-41.22 217.88,-33.98"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="214.38,-57.54 217.88,-67.54 221.38,-57.54 214.38,-57.54"/>
 </a>
 </g>
 </g>
-<!-- Node10&#45;&gt;Node9 -->
-<g id="edge11_Node000010_Node000009" class="edge">
-<title>Node10&#45;&gt;Node9</title>
-<g id="a_edge11_Node000010_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M538.49,-114.38C538.34,-106.16 538.17,-97.18 538.05,-90.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="534.99,-114.39 538.67,-124.32 541.99,-114.26 534.99,-114.39"/>
+<!-- Node8 -->
+<g id="Node000008" class="node">
+<title>Node8</title>
+<g id="a_Node000008"><a xlink:href="samples_203__sprites__and__billboards_2main_8cpp.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="436.12,-33.5 295.62,-33.5 295.62,0 436.12,0 436.12,-33.5"/>
+<text xml:space="preserve" text-anchor="start" x="303.62" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">samples/03_sprites</text>
+<text xml:space="preserve" text-anchor="middle" x="365.88" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">_and_billboards/main.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node11 -->
-<g id="Node000011" class="node">
-<title>Node11</title>
-<g id="a_Node000011"><a xlink:href="EngineImpl_8cpp.html" target="_top" xlink:title="Implementation of bgl::Engine::Impl: settings diffing, SDL event pumping, camera controls,...">
-<polygon fill="white" stroke="#666666" points="761,-90.25 616.75,-90.25 616.75,-69.5 761,-69.5 761,-90.25"/>
-<text xml:space="preserve" text-anchor="middle" x="688.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineImpl.cpp</text>
+<!-- Node5&#45;&gt;Node8 -->
+<g id="edge7_Node000005_Node000008" class="edge">
+<title>Node5&#45;&gt;Node8</title>
+<g id="a_edge7_Node000005_Node000008"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M252.27,-64.67C274.49,-55.49 303.45,-43.53 326.57,-33.98"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="250.96,-61.42 243.05,-68.48 253.63,-67.89 250.96,-61.42"/>
 </a>
 </g>
 </g>
-<!-- Node10&#45;&gt;Node11 -->
-<g id="edge12_Node000010_Node000011" class="edge">
-<title>Node10&#45;&gt;Node11</title>
-<g id="a_edge12_Node000010_Node000011"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M576.17,-122.01C602.84,-112.28 638.11,-99.4 662.04,-90.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="575.31,-118.6 567.11,-125.32 577.71,-125.18 575.31,-118.6"/>
+<!-- Node11&#45;&gt;Node10 -->
+<g id="edge12_Node000011_Node000010" class="edge">
+<title>Node11&#45;&gt;Node10</title>
+<g id="a_edge12_Node000011_Node000010"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M550.05,-120.54C532.41,-110.98 510.1,-98.88 494.78,-90.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="548.03,-123.43 558.49,-125.12 551.36,-117.27 548.03,-123.43"/>
 </a>
 </g>
 </g>
-<!-- Node10&#45;&gt;Node12 -->
-<g id="edge13_Node000010_Node000012" class="edge">
-<title>Node10&#45;&gt;Node12</title>
-<g id="a_edge13_Node000010_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M503.62,-121.74C478.9,-112 446.48,-99.23 424.51,-90.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="502.03,-124.87 512.62,-125.28 504.59,-118.36 502.03,-124.87"/>
+<!-- Node12 -->
+<g id="Node000012" class="node">
+<title>Node12</title>
+<g id="a_Node000012"><a xlink:href="EngineImpl_8cpp.html" target="_top" xlink:title="Implementation of bgl::Engine::Impl: settings diffing, SDL event pumping, camera controls,...">
+<polygon fill="white" stroke="#666666" points="700,-90.25 555.75,-90.25 555.75,-69.5 700,-69.5 700,-90.25"/>
+<text xml:space="preserve" text-anchor="middle" x="627.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineImpl.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node13&#45;&gt;Node3 -->
-<g id="edge16_Node000013_Node000003" class="edge">
-<title>Node13&#45;&gt;Node3</title>
-<g id="a_edge16_Node000013_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M370.64,-245.92C387.32,-234.71 409.11,-220.07 423.29,-210.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="369.1,-242.73 362.75,-251.21 373,-248.54 369.1,-242.73"/>
+<!-- Node11&#45;&gt;Node12 -->
+<g id="edge13_Node000011_Node000012" class="edge">
+<title>Node11&#45;&gt;Node12</title>
+<g id="a_edge13_Node000011_Node000012"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M594.41,-117.52C602.62,-108.53 612.21,-98.03 619.01,-90.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="591.99,-114.97 587.83,-124.72 597.16,-119.7 591.99,-114.97"/>
 </a>
 </g>
 </g>
-<!-- Node13&#45;&gt;Node5 -->
-<g id="edge17_Node000013_Node000005" class="edge">
-<title>Node13&#45;&gt;Node5</title>
-<g id="a_edge17_Node000013_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M329.64,-244.04C312.37,-226.86 284.47,-200.92 256.88,-183 224.85,-162.2 206.6,-173.25 178.88,-147 161.9,-130.92 151.49,-104.76 146.81,-90.65"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="327.05,-246.4 336.57,-251.05 332.03,-241.48 327.05,-246.4"/>
+<!-- Node11&#45;&gt;Node13 -->
+<g id="edge14_Node000011_Node000013" class="edge">
+<title>Node11&#45;&gt;Node13</title>
+<g id="a_edge14_Node000011_Node000013"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M624.32,-122.78C659.82,-112.97 708.02,-99.64 740.45,-90.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="623.44,-119.39 614.73,-125.43 625.3,-126.14 623.44,-119.39"/>
 </a>
 </g>
 </g>
-<!-- Node13&#45;&gt;Node12 -->
-<g id="edge18_Node000013_Node000012" class="edge">
-<title>Node13&#45;&gt;Node12</title>
-<g id="a_edge18_Node000013_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M351.43,-240.86C355.01,-224.9 360.31,-202.45 365.88,-183 375.7,-148.69 389.79,-108.73 396.31,-90.65"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="348.01,-240.09 349.28,-250.61 354.85,-241.6 348.01,-240.09"/>
+<!-- Node14&#45;&gt;Node3 -->
+<g id="edge17_Node000014_Node000003" class="edge">
+<title>Node14&#45;&gt;Node3</title>
+<g id="a_edge17_Node000014_Node000003"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M449.98,-242.3C444.05,-231.62 436.96,-218.88 432.21,-210.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="446.76,-243.69 454.68,-250.73 452.87,-240.29 446.76,-243.69"/>
 </a>
 </g>
 </g>
 <!-- Node14&#45;&gt;Node5 -->
-<g id="edge20_Node000014_Node000005" class="edge">
+<g id="edge18_Node000014_Node000005" class="edge">
 <title>Node14&#45;&gt;Node5</title>
-<g id="a_edge20_Node000014_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M162.54,-246.37C150.99,-239.05 139.27,-229.1 132.88,-216.5 111.18,-173.73 130.81,-113.51 139.87,-90.41"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="160.78,-249.4 171.19,-251.38 164.29,-243.34 160.78,-249.4"/>
+<g id="a_edge18_Node000014_Node000005"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M418.82,-248.06C398.57,-240.38 374.49,-229.7 354.88,-216.5 298.23,-178.38 244.87,-114.89 225.53,-90.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="417.61,-251.34 428.21,-251.49 420.02,-244.77 417.61,-251.34"/>
 </a>
 </g>
 </g>
-<!-- Node15 -->
-<g id="Node000015" class="node">
-<title>Node15</title>
-<g id="a_Node000015"><a xlink:href="Gui_8cpp.html" target="_top" xlink:title="Implementation of the public bgl::gui immediate&#45;mode facade backed by bgl::ui::ImmediateUI and FontLi...">
-<polygon fill="white" stroke="#666666" points="247.88,-210.12 141.88,-210.12 141.88,-189.38 247.88,-189.38 247.88,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="194.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/Gui.cpp</text>
+<!-- Node14&#45;&gt;Node13 -->
+<g id="edge19_Node000014_Node000013" class="edge">
+<title>Node14&#45;&gt;Node13</title>
+<g id="a_edge19_Node000014_Node000013"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M495.4,-247.71C542.03,-227.95 627.02,-189.7 693.88,-147 721.31,-129.48 750.24,-104.35 765.32,-90.67"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="494.21,-244.42 486.34,-251.52 496.92,-250.87 494.21,-244.42"/>
 </a>
 </g>
 </g>
-<!-- Node14&#45;&gt;Node15 -->
-<g id="edge21_Node000014_Node000015" class="edge">
-<title>Node14&#45;&gt;Node15</title>
-<g id="a_edge21_Node000014_Node000015"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M194.88,-240.61C194.88,-230.3 194.88,-218.43 194.88,-210.34"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="191.38,-240.54 194.88,-250.54 198.38,-240.54 191.38,-240.54"/>
+<!-- Node15&#45;&gt;Node5 -->
+<g id="edge21_Node000015_Node000005" class="edge">
+<title>Node15&#45;&gt;Node5</title>
+<g id="a_edge21_Node000015_Node000005"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M123.43,-242.46C128.06,-234.49 133.36,-225.13 137.88,-216.5 158.49,-177.14 157.11,-163.79 180.88,-126.25 189.25,-113.02 200.94,-99.29 208.92,-90.45"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="120.49,-240.56 118.44,-250.95 126.52,-244.11 120.49,-240.56"/>
 </a>
 </g>
 </g>
-<!-- Node17&#45;&gt;Node10 -->
-<g id="edge34_Node000017_Node000010" class="edge">
-<title>Node17&#45;&gt;Node10</title>
-<g id="a_edge34_Node000017_Node000010"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M816.57,-317.79C736.71,-312.22 619.38,-290.74 552.88,-216.5 535.43,-197.03 536.06,-163.62 537.62,-147.24"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="815.87,-321.26 826.07,-318.39 816.31,-314.27 815.87,-321.26"/>
+<!-- Node16 -->
+<g id="Node000016" class="node">
+<title>Node16</title>
+<g id="a_Node000016"><a xlink:href="Gui_8cpp.html" target="_top" xlink:title="Implementation of the public retained&#45;mode bgl::gui facade backed by bgl::ui::UiContext and FontLibra...">
+<polygon fill="white" stroke="#666666" points="128.88,-210.12 22.88,-210.12 22.88,-189.38 128.88,-189.38 128.88,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="75.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/Gui.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node18 -->
-<g id="Node000018" class="node">
-<title>Node18</title>
-<g id="a_Node000018"><a xlink:href="Application_8hpp.html" target="_top" xlink:title="Application lifecycle, event loop, UI&#45;Bridge, and drag&#45;and&#45;drop file ingestion.">
-<polygon fill="white" stroke="#666666" points="977.88,-273.25 823.88,-273.25 823.88,-252.5 977.88,-252.5 977.88,-273.25"/>
-<text xml:space="preserve" text-anchor="middle" x="900.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.hpp</text>
+<!-- Node15&#45;&gt;Node16 -->
+<g id="edge22_Node000015_Node000016" class="edge">
+<title>Node15&#45;&gt;Node16</title>
+<g id="a_edge22_Node000015_Node000016"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M100.34,-242.3C94.06,-231.62 86.55,-218.88 81.53,-210.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="97.23,-243.91 105.32,-250.75 103.26,-240.36 97.23,-243.91"/>
 </a>
 </g>
 </g>
-<!-- Node17&#45;&gt;Node18 -->
-<g id="edge25_Node000017_Node000018" class="edge">
-<title>Node17&#45;&gt;Node18</title>
-<g id="a_edge25_Node000017_Node000018"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M900.88,-297.38C900.88,-289.16 900.88,-280.18 900.88,-273.58"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="897.38,-297.32 900.88,-307.32 904.38,-297.32 897.38,-297.32"/>
+<!-- Node17&#45;&gt;Node3 -->
+<g id="edge24_Node000017_Node000003" class="edge">
+<title>Node17&#45;&gt;Node3</title>
+<g id="a_edge24_Node000017_Node000003"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M317.24,-247.62C343.88,-236.22 380.52,-220.56 403.96,-210.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="316.06,-244.31 308.24,-251.46 318.81,-250.75 316.06,-244.31"/>
 </a>
 </g>
 </g>
-<!-- Node25 -->
-<g id="Node000025" class="node">
-<title>Node25</title>
-<g id="a_Node000025"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/WebGPU initialization, scene loading,...">
-<polygon fill="white" stroke="#666666" points="1141.38,-273.25 996.38,-273.25 996.38,-252.5 1141.38,-252.5 1141.38,-273.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1068.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.cpp</text>
+<!-- Node17&#45;&gt;Node5 -->
+<g id="edge25_Node000017_Node000005" class="edge">
+<title>Node17&#45;&gt;Node5</title>
+<g id="a_edge25_Node000017_Node000005"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M270.89,-242.55C266.01,-234.71 260.73,-225.41 256.88,-216.5 237.32,-171.3 224.43,-113.47 219.79,-90.71"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="267.91,-244.4 276.28,-250.9 273.79,-240.6 267.91,-244.4"/>
 </a>
 </g>
 </g>
-<!-- Node17&#45;&gt;Node25 -->
-<g id="edge32_Node000017_Node000025" class="edge">
-<title>Node17&#45;&gt;Node25</title>
-<g id="a_edge32_Node000017_Node000025"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M941.86,-305.27C971.82,-295.51 1011.78,-282.48 1038.82,-273.67"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="940.77,-301.94 932.35,-308.37 942.94,-308.6 940.77,-301.94"/>
-</a>
-</g>
-</g>
-<!-- Node26 -->
-<g id="Node000026" class="node">
-<title>Node26</title>
-<g id="a_Node000026"><a xlink:href="EngineCoreScene_8cpp.html" target="_top" xlink:title="Scene loading, node selection/picking, camera cycling, and diurnal sun controls for EngineCore.">
-<polygon fill="white" stroke="#666666" points="1334,-273.25 1159.75,-273.25 1159.75,-252.5 1334,-252.5 1334,-273.25"/>
-<text xml:space="preserve" text-anchor="middle" x="1246.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCoreScene.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node17&#45;&gt;Node26 -->
-<g id="edge33_Node000017_Node000026" class="edge">
-<title>Node17&#45;&gt;Node26</title>
-<g id="a_edge33_Node000017_Node000026"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M974.48,-306.98C1036.93,-297.1 1125.53,-283.08 1184.53,-273.74"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="973.96,-303.52 964.63,-308.54 975.05,-310.43 973.96,-303.52"/>
-</a>
-</g>
-</g>
-<!-- Node19 -->
-<g id="Node000019" class="node">
-<title>Node19</title>
-<g id="a_Node000019"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, WebGPU pipeline and scene orchestration.">
-<polygon fill="white" stroke="#666666" points="1212.5,-210.12 1059.25,-210.12 1059.25,-189.38 1212.5,-189.38 1212.5,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="1135.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node18&#45;&gt;Node19 -->
-<g id="edge26_Node000018_Node000019" class="edge">
-<title>Node18&#45;&gt;Node19</title>
-<g id="a_edge26_Node000018_Node000019"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M949.68,-249.18C993.82,-237.7 1057.91,-221.03 1098.21,-210.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="948.89,-245.77 940.1,-251.67 950.66,-252.54 948.89,-245.77"/>
+<!-- Node19&#45;&gt;Node11 -->
+<g id="edge38_Node000019_Node000011" class="edge">
+<title>Node19&#45;&gt;Node11</title>
+<g id="a_edge38_Node000019_Node000011"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M752.42,-297.51C749.99,-283.71 745.21,-265.83 735.88,-252.5 699.88,-201.11 633.4,-164 599.29,-147.37"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="748.94,-297.91 753.84,-307.3 755.87,-296.9 748.94,-297.91"/>
 </a>
 </g>
 </g>
 <!-- Node20 -->
 <g id="Node000020" class="node">
 <title>Node20</title>
-<g id="a_Node000020"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
-<polygon fill="white" stroke="#666666" points="1408.88,-210.12 1230.88,-210.12 1230.88,-189.38 1408.88,-189.38 1408.88,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="1319.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationInput.cpp</text>
+<g id="a_Node000020"><a xlink:href="Application_8hpp.html" target="_top" xlink:title="Application lifecycle, event loop, UI&#45;Bridge, and drag&#45;and&#45;drop file ingestion.">
+<polygon fill="white" stroke="#666666" points="1173.88,-273.25 1019.88,-273.25 1019.88,-252.5 1173.88,-252.5 1173.88,-273.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1096.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.hpp</text>
 </a>
 </g>
 </g>
-<!-- Node18&#45;&gt;Node20 -->
-<g id="edge27_Node000018_Node000020" class="edge">
-<title>Node18&#45;&gt;Node20</title>
-<g id="a_edge27_Node000018_Node000020"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M984.65,-250.47C1049.46,-241.55 1141.42,-228.65 1221.88,-216.5 1234.14,-214.65 1247.26,-212.59 1259.78,-210.59"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="984.21,-247 974.78,-251.83 985.16,-253.94 984.21,-247"/>
+<!-- Node19&#45;&gt;Node20 -->
+<g id="edge29_Node000019_Node000020" class="edge">
+<title>Node19&#45;&gt;Node20</title>
+<g id="a_edge29_Node000019_Node000020"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M827.62,-306.98C889.35,-297.1 976.93,-283.08 1035.26,-273.74"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="827.23,-303.5 817.91,-308.53 828.33,-310.41 827.23,-303.5"/>
+</a>
+</g>
+</g>
+<!-- Node27 -->
+<g id="Node000027" class="node">
+<title>Node27</title>
+<g id="a_Node000027"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/RHI initialization, scene loading, picking,...">
+<polygon fill="white" stroke="#666666" points="1337.38,-273.25 1192.38,-273.25 1192.38,-252.5 1337.38,-252.5 1337.38,-273.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1264.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node19&#45;&gt;Node27 -->
+<g id="edge36_Node000019_Node000027" class="edge">
+<title>Node19&#45;&gt;Node27</title>
+<g id="a_edge36_Node000019_Node000027"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M839.4,-308.98C992.44,-292.35 1032.78,-289.64 1182.88,-273.25 1185.87,-272.92 1188.92,-272.59 1192,-272.25"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="839.26,-305.48 829.69,-310.04 840.01,-312.44 839.26,-305.48"/>
+</a>
+</g>
+</g>
+<!-- Node28 -->
+<g id="Node000028" class="node">
+<title>Node28</title>
+<g id="a_Node000028"><a xlink:href="EngineCoreScene_8cpp.html" target="_top" xlink:title="Scene loading, node selection/picking, camera cycling, and diurnal sun controls for EngineCore.">
+<polygon fill="white" stroke="#666666" points="727,-273.25 552.75,-273.25 552.75,-252.5 727,-252.5 727,-273.25"/>
+<text xml:space="preserve" text-anchor="middle" x="639.88" y="-259.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCoreScene.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node19&#45;&gt;Node28 -->
+<g id="edge37_Node000019_Node000028" class="edge">
+<title>Node19&#45;&gt;Node28</title>
+<g id="a_edge37_Node000019_Node000028"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M724.04,-303.95C703.82,-294.32 677.95,-282 660.26,-273.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="722.42,-307.05 732.95,-308.19 725.42,-300.73 722.42,-307.05"/>
 </a>
 </g>
 </g>
 <!-- Node21 -->
 <g id="Node000021" class="node">
 <title>Node21</title>
-<g id="a_Node000021"><a xlink:href="ApplicationModelLoader_8cpp.html" target="_top" xlink:title="Built&#45;in glTF model preset catalog, async/sync scene loading, node selection, and camera framing.">
-<polygon fill="white" stroke="#666666" points="1590.38,-216.5 1427.38,-216.5 1427.38,-183 1590.38,-183 1590.38,-216.5"/>
-<text xml:space="preserve" text-anchor="start" x="1435.38" y="-203" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationModel</text>
-<text xml:space="preserve" text-anchor="middle" x="1508.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">Loader.cpp</text>
+<g id="a_Node000021"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration.">
+<polygon fill="white" stroke="#666666" points="1251.5,-210.12 1098.25,-210.12 1098.25,-189.38 1251.5,-189.38 1251.5,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="1174.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node18&#45;&gt;Node21 -->
-<g id="edge28_Node000018_Node000021" class="edge">
-<title>Node18&#45;&gt;Node21</title>
-<g id="a_edge28_Node000018_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M989.48,-252.38C1180.69,-234.47 1231.27,-240.41 1417.88,-216.5 1420.9,-216.11 1423.97,-215.7 1427.07,-215.26"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="989.32,-248.88 979.69,-253.3 989.98,-255.85 989.32,-248.88"/>
+<!-- Node20&#45;&gt;Node21 -->
+<g id="edge30_Node000020_Node000021" class="edge">
+<title>Node20&#45;&gt;Node21</title>
+<g id="a_edge30_Node000020_Node000021"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1118.45,-244.96C1132.59,-233.89 1150.56,-219.81 1162.37,-210.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1116.31,-242.2 1110.6,-251.12 1120.63,-247.71 1116.31,-242.2"/>
 </a>
 </g>
 </g>
 <!-- Node22 -->
 <g id="Node000022" class="node">
 <title>Node22</title>
-<g id="a_Node000022"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Native in&#45;engine studio overlay panels, telemetry sparklines, model selector, and loading progress UI...">
-<polygon fill="white" stroke="#666666" points="725.75,-210.12 562,-210.12 562,-189.38 725.75,-189.38 725.75,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="643.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationUI.cpp</text>
+<g id="a_Node000022"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
+<polygon fill="white" stroke="#666666" points="1447.88,-210.12 1269.88,-210.12 1269.88,-189.38 1447.88,-189.38 1447.88,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="1358.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationInput.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node18&#45;&gt;Node22 -->
-<g id="edge29_Node000018_Node000022" class="edge">
-<title>Node18&#45;&gt;Node22</title>
-<g id="a_edge29_Node000018_Node000022"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M848.42,-249.4C800.12,-237.91 729.42,-221.1 685.06,-210.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="847.57,-252.8 858.11,-251.7 849.19,-245.99 847.57,-252.8"/>
+<!-- Node20&#45;&gt;Node22 -->
+<g id="edge31_Node000020_Node000022" class="edge">
+<title>Node20&#45;&gt;Node22</title>
+<g id="a_edge31_Node000020_Node000022"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1150.04,-249.47C1199.29,-237.98 1271.57,-221.12 1316.88,-210.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1149.39,-246.03 1140.44,-251.71 1150.98,-252.85 1149.39,-246.03"/>
 </a>
 </g>
 </g>
 <!-- Node23 -->
 <g id="Node000023" class="node">
 <title>Node23</title>
-<g id="a_Node000023"><a xlink:href="WebExports_8cpp.html" target="_top" xlink:title="Emscripten HTML5 main loop and C&#45;ABI exports for the WebAssembly viewer build.">
-<polygon fill="white" stroke="#666666" points="900,-210.12 743.75,-210.12 743.75,-189.38 900,-189.38 900,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="821.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/WebExports.cpp</text>
+<g id="a_Node000023"><a xlink:href="ApplicationModelLoader_8cpp.html" target="_top" xlink:title="Built&#45;in glTF model preset catalog, async/sync scene loading, node selection, and camera framing.">
+<polygon fill="white" stroke="#666666" points="1629.38,-216.5 1466.38,-216.5 1466.38,-183 1629.38,-183 1629.38,-216.5"/>
+<text xml:space="preserve" text-anchor="start" x="1474.38" y="-203" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationModel</text>
+<text xml:space="preserve" text-anchor="middle" x="1547.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">Loader.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node18&#45;&gt;Node23 -->
-<g id="edge30_Node000018_Node000023" class="edge">
-<title>Node18&#45;&gt;Node23</title>
-<g id="a_edge30_Node000018_Node000023"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M879.43,-245.28C865.06,-234.16 846.62,-219.89 834.54,-210.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="876.93,-247.78 886.99,-251.13 881.22,-242.24 876.93,-247.78"/>
+<!-- Node20&#45;&gt;Node23 -->
+<g id="edge32_Node000020_Node000023" class="edge">
+<title>Node20&#45;&gt;Node23</title>
+<g id="a_edge32_Node000020_Node000023"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1185.68,-251.83C1258.64,-243.31 1364.62,-230.29 1456.88,-216.5 1459.89,-216.05 1462.95,-215.58 1466.05,-215.09"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1185.3,-248.36 1175.77,-252.99 1186.1,-255.31 1185.3,-248.36"/>
 </a>
 </g>
 </g>
 <!-- Node24 -->
 <g id="Node000024" class="node">
 <title>Node24</title>
-<g id="a_Node000024"><a xlink:href="apps_2viewer_2main_8cpp.html" target="_top" xlink:title="Entrypoint for the native desktop bgl_viewer application.">
-<polygon fill="white" stroke="#666666" points="1041.5,-210.12 918.25,-210.12 918.25,-189.38 1041.5,-189.38 1041.5,-210.12"/>
-<text xml:space="preserve" text-anchor="middle" x="979.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/main.cpp</text>
+<g id="a_Node000024"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Retained&#45;mode studio overlay panels, telemetry sparklines, model selector, and loading progress UI.">
+<polygon fill="white" stroke="#666666" points="1810.75,-210.12 1647,-210.12 1647,-189.38 1810.75,-189.38 1810.75,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="1728.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationUI.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node18&#45;&gt;Node24 -->
-<g id="edge31_Node000018_Node000024" class="edge">
-<title>Node18&#45;&gt;Node24</title>
-<g id="a_edge31_Node000018_Node000024"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M922.32,-245.28C936.69,-234.16 955.13,-219.89 967.21,-210.55"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="920.53,-242.24 914.76,-251.13 924.82,-247.78 920.53,-242.24"/>
+<!-- Node20&#45;&gt;Node24 -->
+<g id="edge33_Node000020_Node000024" class="edge">
+<title>Node20&#45;&gt;Node24</title>
+<g id="a_edge33_Node000020_Node000024"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1185.5,-252.38C1387.77,-233.92 1441.27,-241.55 1638.88,-216.5 1651.46,-214.9 1664.97,-212.77 1677.6,-210.58"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1185.33,-248.88 1175.69,-253.29 1185.97,-255.85 1185.33,-248.88"/>
+</a>
+</g>
+</g>
+<!-- Node25 -->
+<g id="Node000025" class="node">
+<title>Node25</title>
+<g id="a_Node000025"><a xlink:href="WebExports_8cpp.html" target="_top" xlink:title="Emscripten HTML5 main loop and C&#45;ABI exports for the WebAssembly viewer build.">
+<polygon fill="white" stroke="#666666" points="939,-210.12 782.75,-210.12 782.75,-189.38 939,-189.38 939,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="860.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/WebExports.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node20&#45;&gt;Node25 -->
+<g id="edge34_Node000020_Node000025" class="edge">
+<title>Node20&#45;&gt;Node25</title>
+<g id="a_edge34_Node000020_Node000025"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1047.86,-249.18C1003.53,-237.7 939.17,-221.03 898.7,-210.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1046.93,-252.56 1057.49,-251.67 1048.69,-245.78 1046.93,-252.56"/>
+</a>
+</g>
+</g>
+<!-- Node26 -->
+<g id="Node000026" class="node">
+<title>Node26</title>
+<g id="a_Node000026"><a xlink:href="apps_2viewer_2main_8cpp.html" target="_top" xlink:title="Entrypoint for the native desktop bgl_viewer application.">
+<polygon fill="white" stroke="#666666" points="1080.5,-210.12 957.25,-210.12 957.25,-189.38 1080.5,-189.38 1080.5,-210.12"/>
+<text xml:space="preserve" text-anchor="middle" x="1018.88" y="-196.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/main.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node20&#45;&gt;Node26 -->
+<g id="edge35_Node000020_Node000026" class="edge">
+<title>Node20&#45;&gt;Node26</title>
+<g id="a_edge35_Node000020_Node000026"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1075.3,-244.96C1061.16,-233.89 1043.19,-219.81 1031.38,-210.55"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1073.12,-247.71 1083.15,-251.12 1077.44,-242.2 1073.12,-247.71"/>
 </a>
 </g>
 </g>

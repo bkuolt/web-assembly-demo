@@ -1,0 +1,29 @@
+<map id="bgl::ui::Vec3EditData" name="bgl::ui::Vec3EditData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="550,1146,696,1307"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="776,416,851,488"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="825,486,852,603,864,682,870,770,869,861,856,954,845,999,829,1042,809,1084,785,1123,751,1159,711,1187,709,1183,748,1155,781,1120,805,1081,824,1040,840,997,851,953,864,861,865,770,859,683,847,604,823,491"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1ui_1_1CachedText.html" title="Cached HarfBuzz glyph quads shaped relative to (0, 0) for zero&#45;cost idle/hover rendering." alt="" coords="603,592,736,910"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="774,474,748,495,723,522,696,577,692,574,718,520,744,491,778,470"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="750,198,877,287"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="815,300,816,417,811,416,812,304"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="605,856,576,920,554,984,548,1028,554,1072,574,1132,569,1130,549,1073,542,1028,549,983,571,918,601,860"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="655,983,783,1073"/>
+<area shape="poly" id="edge14_Node000012_Node000004" title=" " alt="" coords="699,908,710,968,706,965,697,912"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="562,408,697,497"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="629,494,634,568,635,576,630,575,629,569,627,499"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1ui_1_1font_1_1TextQuad.html" title="2D Quad representing a single shaped glyph or solid rect to be rendered." alt="" coords="559,151,713,335"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="634,332,634,392,629,390,632,337"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="359,206,476,279"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="416,291,426,340,435,362,448,382,472,404,501,420,533,432,565,442,560,444,531,437,499,425,469,408,444,385,430,365,421,341,416,296"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="326,5,344,78"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="344,63,399,191,394,191,344,68"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="258,715,369,788"/>
+<area shape="poly" id="edge12_Node000011_Node000008" title=" " alt="" coords="336,76,318,698,312,698,332,79"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="103,983,231,1073"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="231,1054,537,1186,533,1189,230,1059"/>
+<area shape="rect" id="Node000010" href="$structbgl_1_1ui_1_1UiRect.html" title="Screen&#45;space axis&#45;aligned rectangle in logical pixels." alt="" coords="5,670,107,832"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="39,829,41,896,48,928,60,958,73,976,91,992,86,993,69,979,55,961,42,930,36,897,39,835"/>
+<area shape="poly" id="edge11_Node000009_Node000011" title=" " alt="" coords="262,800,213,860,189,897,171,935,166,959,165,984,159,983,160,959,166,933,184,894,208,857,265,796"/>
+<area shape="poly" id="edge15_Node000012_Node000011" title=" " alt="" coords="347,797,382,837,422,881,470,922,522,957,552,969,577,971,604,973,637,981,658,991,652,991,635,986,603,978,577,977,550,974,519,962,466,927,419,885,378,841,347,802"/>
+<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="700,1071,671,1132,667,1129,696,1074"/>
+</map>

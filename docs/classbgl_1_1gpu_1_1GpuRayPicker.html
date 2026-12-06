@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -119,9 +119,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2e3cccdc6023c8d9f8cbbe7c7aa265a8" id="r_a2e3cccdc6023c8d9f8cbbe7c7aa265a8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e3cccdc6023c8d9f8cbbe7c7aa265a8">GpuRayPicker</a> (const GpuRayPicker &amp;)=delete</td></tr>
 <tr class="memitem:a1881bb20773a4c0d4928779b003734aa" id="r_a1881bb20773a4c0d4928779b003734aa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1881bb20773a4c0d4928779b003734aa">GpuRayPicker</a> (GpuRayPicker &amp;&amp;other) noexcept</td></tr>
 <tr class="memitem:ae62a3808644500353ab5ccb6680860da" id="r_ae62a3808644500353ab5ccb6680860da"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae62a3808644500353ab5ccb6680860da">~GpuRayPicker</a> ()</td></tr>
-<tr class="memitem:a9118781669b1cf425150f0fa5e92e556" id="r_a9118781669b1cf425150f0fa5e92e556"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9118781669b1cf425150f0fa5e92e556">Dispatch</a> (WGPUCommandEncoder encoder, WGPUBuffer boundsBuffer, uint32_t primitiveCount, const <a class="el" href="structbgl_1_1core_1_1Ray.html">core::Ray</a> &amp;ray)</td></tr>
-<tr class="memdesc:a9118781669b1cf425150f0fa5e92e556"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatches parallel GPU ray intersection test.  <br /></td></tr>
-<tr class="memitem:a5c0af077f48d5ff3ba48d91631b6abf1" id="r_a5c0af077f48d5ff3ba48d91631b6abf1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c0af077f48d5ff3ba48d91631b6abf1">Initialize</a> (WGPUDevice device, WGPUQueue queue)</td></tr>
+<tr class="memitem:a1c0b57808804c1cbae7d16b38a0af71a" id="r_a1c0b57808804c1cbae7d16b38a0af71a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c0b57808804c1cbae7d16b38a0af71a">Dispatch</a> (<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;encoder, <a class="el" href="namespacebgl_1_1rhi.html#a099a4c903b835fc1a505b71a65b09bb1">rhi::BufferHandle</a> boundsBuffer, uint32_t primitiveCount, const <a class="el" href="structbgl_1_1core_1_1Ray.html">core::Ray</a> &amp;ray, uint64_t boundsGeneration=0)</td></tr>
+<tr class="memdesc:a1c0b57808804c1cbae7d16b38a0af71a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatches parallel GPU ray intersection test.  <br /></td></tr>
+<tr class="memitem:af93ae7bcb83e12ffa47894bdf0eec5d7" id="r_af93ae7bcb83e12ffa47894bdf0eec5d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af93ae7bcb83e12ffa47894bdf0eec5d7">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device)</td></tr>
+<tr class="memitem:a2ab6a9394e27cd61230aa476b38adefb" id="r_a2ab6a9394e27cd61230aa476b38adefb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ab6a9394e27cd61230aa476b38adefb">InvalidateBindGroup</a> () noexcept</td></tr>
+<tr class="memdesc:a2ab6a9394e27cd61230aa476b38adefb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears cached bind-group references to prevent pointer-reuse ABA hazards across buffer reallocations.  <br /></td></tr>
 <tr class="memitem:a6e56eabd8fbf8822e4b5b33fd1d34bcd" id="r_a6e56eabd8fbf8822e4b5b33fd1d34bcd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e56eabd8fbf8822e4b5b33fd1d34bcd">IsInitialized</a> () const noexcept</td></tr>
 <tr class="memitem:a47e9416ff921308d243ff7ae00ef7907" id="r_a47e9416ff921308d243ff7ae00ef7907"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a81b6d83b794c035ddf83104d6201f22f">GpuRayPicker</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47e9416ff921308d243ff7ae00ef7907">operator=</a> (const <a class="el" href="#a81b6d83b794c035ddf83104d6201f22f">GpuRayPicker</a> &amp;)=delete</td></tr>
 <tr class="memitem:aa7351b475bd113af2ccb656cd6483735" id="r_aa7351b475bd113af2ccb656cd6483735"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a81b6d83b794c035ddf83104d6201f22f">GpuRayPicker</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7351b475bd113af2ccb656cd6483735">operator=</a> (<a class="el" href="#a81b6d83b794c035ddf83104d6201f22f">GpuRayPicker</a> &amp;&amp;other) noexcept</td></tr>
@@ -130,22 +132,22 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a5fbfcc290225a4ab901c359d44538517" id="r_a5fbfcc290225a4ab901c359d44538517"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fbfcc290225a4ab901c359d44538517">CreateComputePipelines</a> (WGPUShaderModule shaderModule)</td></tr>
+<tr class="memitem:a72955c1a041d4021aad7f8e1969a153d" id="r_a72955c1a041d4021aad7f8e1969a153d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72955c1a041d4021aad7f8e1969a153d">CreateComputePipelines</a> (<a class="el" href="namespacebgl_1_1rhi.html#a0ac5327ef28509dcc4cf872f6e985618">rhi::ShaderHandle</a> shaderModule)</td></tr>
 <tr class="memitem:a1fc0ef67ed6a93263649857f7f9a059a" id="r_a1fc0ef67ed6a93263649857f7f9a059a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fc0ef67ed6a93263649857f7f9a059a">MoveFrom</a> (<a class="el" href="#a81b6d83b794c035ddf83104d6201f22f">GpuRayPicker</a> &amp;other) noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:ab44e50d81f1d3b1a94bef86c65ccf0d8" id="r_ab44e50d81f1d3b1a94bef86c65ccf0d8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab44e50d81f1d3b1a94bef86c65ccf0d8">bindGroup_</a> {}</td></tr>
-<tr class="memitem:a7237a79f9f61aa00fe77093fa2b225bd" id="r_a7237a79f9f61aa00fe77093fa2b225bd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7237a79f9f61aa00fe77093fa2b225bd">bindGroupLayout_</a> {}</td></tr>
-<tr class="memitem:a52b3fb07afd474445c6dea602e9dbac6" id="r_a52b3fb07afd474445c6dea602e9dbac6"><td class="memItemLeft" align="right" valign="top">WGPUBuffer&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52b3fb07afd474445c6dea602e9dbac6">cachedBoundsBuffer_</a> {nullptr}</td></tr>
+<tr class="memitem:ab44e50d81f1d3b1a94bef86c65ccf0d8" id="r_ab44e50d81f1d3b1a94bef86c65ccf0d8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab44e50d81f1d3b1a94bef86c65ccf0d8">bindGroup_</a> {}</td></tr>
+<tr class="memitem:a7237a79f9f61aa00fe77093fa2b225bd" id="r_a7237a79f9f61aa00fe77093fa2b225bd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7237a79f9f61aa00fe77093fa2b225bd">bindGroupLayout_</a> {}</td></tr>
+<tr class="memitem:abc71a4b76e32f9c56a25d5c2db5f3bfd" id="r_abc71a4b76e32f9c56a25d5c2db5f3bfd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a099a4c903b835fc1a505b71a65b09bb1">rhi::BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc71a4b76e32f9c56a25d5c2db5f3bfd">cachedBoundsBuffer_</a> {}</td></tr>
+<tr class="memitem:a650ca2da50d5bb1e48a377603a3d68e2" id="r_a650ca2da50d5bb1e48a377603a3d68e2"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a650ca2da50d5bb1e48a377603a3d68e2">cachedBoundsGeneration_</a> {0}</td></tr>
 <tr class="memitem:a8474d7974f4597b18ce0c5112c238384" id="r_a8474d7974f4597b18ce0c5112c238384"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8474d7974f4597b18ce0c5112c238384">cachedPrimitiveCount_</a> {0}</td></tr>
-<tr class="memitem:a8f4c4784c8c62a88db4b122687af5c90" id="r_a8f4c4784c8c62a88db4b122687af5c90"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f4c4784c8c62a88db4b122687af5c90">computePipeline_</a> {}</td></tr>
-<tr class="memitem:a5fbf953154f35b2714fbf50cc73c9005" id="r_a5fbf953154f35b2714fbf50cc73c9005"><td class="memItemLeft" align="right" valign="top">WGPUDevice&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fbf953154f35b2714fbf50cc73c9005">device_</a> {nullptr}</td></tr>
-<tr class="memitem:ab749eff1b362a1a89433c6c59eb5594b" id="r_ab749eff1b362a1a89433c6c59eb5594b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab749eff1b362a1a89433c6c59eb5594b">pipelineLayout_</a> {}</td></tr>
-<tr class="memitem:aba1de73fb9ddd550de652d1a563a2b06" id="r_aba1de73fb9ddd550de652d1a563a2b06"><td class="memItemLeft" align="right" valign="top">WGPUQueue&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba1de73fb9ddd550de652d1a563a2b06">queue_</a> {nullptr}</td></tr>
-<tr class="memitem:ad290983fec594f68efaee7d5338bac9f" id="r_ad290983fec594f68efaee7d5338bac9f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad290983fec594f68efaee7d5338bac9f">resolvePipeline_</a> {}</td></tr>
-<tr class="memitem:ac201a7547c85c0540cde9840a519ff5d" id="r_ac201a7547c85c0540cde9840a519ff5d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac201a7547c85c0540cde9840a519ff5d">resultBuffer_</a> {}</td></tr>
-<tr class="memitem:a4b395f0b659ff9257b2ca80d95b0d735" id="r_a4b395f0b659ff9257b2ca80d95b0d735"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b395f0b659ff9257b2ca80d95b0d735">uniformBuffer_</a> {}</td></tr>
+<tr class="memitem:a8f4c4784c8c62a88db4b122687af5c90" id="r_a8f4c4784c8c62a88db4b122687af5c90"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f4c4784c8c62a88db4b122687af5c90">computePipeline_</a> {}</td></tr>
+<tr class="memitem:a5187a7c4bfac09abada85e29605b0f97" id="r_a5187a7c4bfac09abada85e29605b0f97"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5187a7c4bfac09abada85e29605b0f97">device_</a> {nullptr}</td></tr>
+<tr class="memitem:ab749eff1b362a1a89433c6c59eb5594b" id="r_ab749eff1b362a1a89433c6c59eb5594b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab749eff1b362a1a89433c6c59eb5594b">pipelineLayout_</a> {}</td></tr>
+<tr class="memitem:ad290983fec594f68efaee7d5338bac9f" id="r_ad290983fec594f68efaee7d5338bac9f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad290983fec594f68efaee7d5338bac9f">resolvePipeline_</a> {}</td></tr>
+<tr class="memitem:ac201a7547c85c0540cde9840a519ff5d" id="r_ac201a7547c85c0540cde9840a519ff5d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac201a7547c85c0540cde9840a519ff5d">resultBuffer_</a> {}</td></tr>
+<tr class="memitem:a4b395f0b659ff9257b2ca80d95b0d735" id="r_a4b395f0b659ff9257b2ca80d95b0d735"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b395f0b659ff9257b2ca80d95b0d735">uniformBuffer_</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Evaluates ray-bounding intersections across all scene primitives on the GPU in parallel. </p>
@@ -243,8 +245,8 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a5fbfcc290225a4ab901c359d44538517" name="a5fbfcc290225a4ab901c359d44538517"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5fbfcc290225a4ab901c359d44538517">&#9670;&#160;</a></span>CreateComputePipelines()</h2>
+<a id="a72955c1a041d4021aad7f8e1969a153d" name="a72955c1a041d4021aad7f8e1969a153d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72955c1a041d4021aad7f8e1969a153d">&#9670;&#160;</a></span>CreateComputePipelines()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -255,7 +257,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::GpuRayPicker::CreateComputePipelines </td>
           <td>(</td>
-          <td class="paramtype">WGPUShaderModule</td>          <td class="paramname"><span class="paramname"><em>shaderModule</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a0ac5327ef28509dcc4cf872f6e985618">rhi::ShaderHandle</a></td>          <td class="paramname"><span class="paramname"><em>shaderModule</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -268,8 +270,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a9118781669b1cf425150f0fa5e92e556" name="a9118781669b1cf425150f0fa5e92e556"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9118781669b1cf425150f0fa5e92e556">&#9670;&#160;</a></span>Dispatch()</h2>
+<a id="a1c0b57808804c1cbae7d16b38a0af71a" name="a1c0b57808804c1cbae7d16b38a0af71a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c0b57808804c1cbae7d16b38a0af71a">&#9670;&#160;</a></span>Dispatch()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -277,12 +279,12 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::GpuRayPicker::Dispatch </td>
           <td>(</td>
-          <td class="paramtype">WGPUCommandEncoder</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUBuffer</td>          <td class="paramname"><span class="paramname"><em>boundsBuffer</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a099a4c903b835fc1a505b71a65b09bb1">rhi::BufferHandle</a></td>          <td class="paramname"><span class="paramname"><em>boundsBuffer</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -292,7 +294,12 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structbgl_1_1core_1_1Ray.html">core::Ray</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ray</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1core_1_1Ray.html">core::Ray</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ray</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>boundsGeneration</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -301,8 +308,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a5c0af077f48d5ff3ba48d91631b6abf1" name="a5c0af077f48d5ff3ba48d91631b6abf1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5c0af077f48d5ff3ba48d91631b6abf1">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="af93ae7bcb83e12ffa47894bdf0eec5d7" name="af93ae7bcb83e12ffa47894bdf0eec5d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af93ae7bcb83e12ffa47894bdf0eec5d7">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -310,15 +317,38 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::GpuRayPicker::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2ab6a9394e27cd61230aa476b38adefb" name="a2ab6a9394e27cd61230aa476b38adefb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ab6a9394e27cd61230aa476b38adefb">&#9670;&#160;</a></span>InvalidateBindGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::gpu::GpuRayPicker::InvalidateBindGroup </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Clears cached bind-group references to prevent pointer-reuse ABA hazards across buffer reallocations. </p>
 
 </div>
 </div>
@@ -475,7 +505,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::GpuRayPicker::bindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::GpuRayPicker::bindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -497,7 +527,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::GpuRayPicker::bindGroupLayout_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::GpuRayPicker::bindGroupLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -509,8 +539,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a52b3fb07afd474445c6dea602e9dbac6" name="a52b3fb07afd474445c6dea602e9dbac6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a52b3fb07afd474445c6dea602e9dbac6">&#9670;&#160;</a></span>cachedBoundsBuffer_</h2>
+<a id="abc71a4b76e32f9c56a25d5c2db5f3bfd" name="abc71a4b76e32f9c56a25d5c2db5f3bfd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc71a4b76e32f9c56a25d5c2db5f3bfd">&#9670;&#160;</a></span>cachedBoundsBuffer_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -519,7 +549,29 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUBuffer bgl::gpu::GpuRayPicker::cachedBoundsBuffer_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a099a4c903b835fc1a505b71a65b09bb1">rhi::BufferHandle</a> bgl::gpu::GpuRayPicker::cachedBoundsBuffer_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a650ca2da50d5bb1e48a377603a3d68e2" name="a650ca2da50d5bb1e48a377603a3d68e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a650ca2da50d5bb1e48a377603a3d68e2">&#9670;&#160;</a></span>cachedBoundsGeneration_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t bgl::gpu::GpuRayPicker::cachedBoundsGeneration_ {0}</td>
         </tr>
       </table>
   </td>
@@ -563,7 +615,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a> bgl::gpu::GpuRayPicker::computePipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a> bgl::gpu::GpuRayPicker::computePipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -575,8 +627,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a5fbf953154f35b2714fbf50cc73c9005" name="a5fbf953154f35b2714fbf50cc73c9005"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5fbf953154f35b2714fbf50cc73c9005">&#9670;&#160;</a></span>device_</h2>
+<a id="a5187a7c4bfac09abada85e29605b0f97" name="a5187a7c4bfac09abada85e29605b0f97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5187a7c4bfac09abada85e29605b0f97">&#9670;&#160;</a></span>device_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -585,7 +637,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUDevice bgl::gpu::GpuRayPicker::device_ {nullptr}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a>* bgl::gpu::GpuRayPicker::device_ {nullptr}</td>
         </tr>
       </table>
   </td>
@@ -607,29 +659,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::GpuRayPicker::pipelineLayout_ {}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aba1de73fb9ddd550de652d1a563a2b06" name="aba1de73fb9ddd550de652d1a563a2b06"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aba1de73fb9ddd550de652d1a563a2b06">&#9670;&#160;</a></span>queue_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">WGPUQueue bgl::gpu::GpuRayPicker::queue_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::GpuRayPicker::pipelineLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -651,7 +681,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a> bgl::gpu::GpuRayPicker::resolvePipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a> bgl::gpu::GpuRayPicker::resolvePipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -673,7 +703,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::GpuRayPicker::resultBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::GpuRayPicker::resultBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -695,7 +725,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::GpuRayPicker::uniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::GpuRayPicker::uniformBuffer_ {}</td>
         </tr>
       </table>
   </td>

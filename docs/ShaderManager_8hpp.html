@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,13 +103,15 @@ $(function(){initNavTree('ShaderManager_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Modular WGSL shader loader, <span class="tt">#include</span>/<span class="tt">#pragma once</span> preprocessor, <span class="tt">#embed</span> fallback, and hot-reload tracker.  
+<p>Modular WGSL/SPIR-V shader loader, <span class="tt">#include</span>/<span class="tt">#pragma once</span> preprocessor, <span class="tt">#embed</span> fallback, and hot-reload tracker.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="src_2core_2Types_8hpp_source.html">core/Types.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Handle_8hpp_source.html">gpu/Handle.hpp</a>&quot;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
+<code>#include &lt;span&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;unordered_map&gt;</code><br />
@@ -117,7 +119,7 @@ $(function(){initNavTree('ShaderManager_8hpp.html','',''); });
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ShaderManager.hpp:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="ShaderManager_8hpp__incl.svg" width="100%" height="442"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="ShaderManager_8hpp__incl.svg" width="100%" height="499"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
@@ -132,7 +134,7 @@ Classes</h2></td></tr>
 <tr class="memitem:bgl_3A_3Agpu_3A_3APreprocessedShader" id="r_bgl_3A_3Agpu_3A_3APreprocessedShader"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PreprocessedShader.html">bgl::gpu::PreprocessedShader</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260" title="Error-as-value result type returned by fallible public engine operations (std::expected&lt;T,...">Result</a> of expanding WGSL <span class="tt">#include</span> directives together with all resolved source dependencies.  <a href="structbgl_1_1gpu_1_1PreprocessedShader.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Agpu_3A_3AShaderManager" id="r_bgl_3A_3Agpu_3A_3AShaderManager"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html">bgl::gpu::ShaderManager</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages modular <span class="tt">.wgsl</span> shaders with C++23 <span class="tt">#embed</span> bundles and optional filesystem hot-reload on native.  <a href="classbgl_1_1gpu_1_1ShaderManager.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages modular <span class="tt">.wgsl</span> &amp; <span class="tt">.spv</span> shaders with C++23 <span class="tt">#embed</span> bundles and optional filesystem hot-reload on native.  <a href="classbgl_1_1gpu_1_1ShaderManager.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Agpu_3A_3AShaderManager_3A_3ATrackedDep" id="r_bgl_3A_3Agpu_3A_3AShaderManager_3A_3ATrackedDep"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1ShaderManager_1_1TrackedDep.html">bgl::gpu::ShaderManager::TrackedDep</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -140,10 +142,12 @@ Namespaces</h2></td></tr>
 <tr class="memitem:bgl" id="r_bgl"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl.html">bgl</a></td></tr>
 <tr class="memdesc:namespacebgl"><td class="mdescLeft">&#160;</td><td class="mdescRight">Root namespace containing all bgl-Engine version constants and modular subsystems. <br /></td></tr>
 <tr class="memitem:bgl_3A_3Agpu" id="r_bgl_3A_3Agpu"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gpu.html">bgl::gpu</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessing, and GPU compute culling/picking. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, sprite/billboard rendering, WGSL/SPIR-V <span class="tt">#embed</span> shader manager, and GPU compute culling/picking. <br /></td></tr>
+<tr class="memitem:bgl_3A_3Arhi" id="r_bgl_3A_3Arhi"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1rhi.html">bgl::rhi</a></td></tr>
+<tr class="memdesc:namespacebgl_1_1rhi"><td class="mdescLeft">&#160;</td><td class="mdescRight">Backend-agnostic C++23 Render Hardware Interface (<span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Device.html" title="High-level, value-semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu).">Device</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html" title="Reusable PMR-backed command stream recording render passes, compute passes, copies,...">CommandEncoder</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html" title="Lightweight, move-only inline recorder for draw commands inside a render pass.">RenderPassEncoder</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1ComputePassEncoder.html" title="Lightweight, move-only inline recorder for compute dispatches.">ComputePassEncoder</a></span>, generational <span class="tt"><a class="el" href="structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially-copyable 64-bit generational resource identifier.">Handle</a>&lt;Tag&gt;</span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Unique.html" title="Move-only RAII owner for an RHI Handle&lt;Tag&gt;.">Unique</a>&lt;H&gt;</span>, and runtime-switchable Vulkan 1.3 / WebGPU backends). <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Modular WGSL shader loader, <span class="tt">#include</span>/<span class="tt">#pragma once</span> preprocessor, <span class="tt">#embed</span> fallback, and hot-reload tracker. </p>
+<div class="textblock"><p>Modular WGSL/SPIR-V shader loader, <span class="tt">#include</span>/<span class="tt">#pragma once</span> preprocessor, <span class="tt">#embed</span> fallback, and hot-reload tracker. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

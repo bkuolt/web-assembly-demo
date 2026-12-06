@@ -1,18 +1,19 @@
 var indexSectionsWithContent =
 {
-  0: "0123456789_abcdefghijklmnopqrstuvwxyz~—🎮👈👉",
-  1: "abcdefghilmnopqrstuv",
-  2: "b",
-  3: "abcdefghilmnpqrstuvw",
+  0: "0123456789_abcdefghijklmnopqrstuvwxyz~—",
+  1: "abcdefghilmnopqrstuvw",
+  2: "bc",
+  3: "0abcdefghilmnpqrstuvw",
   4: "abcdefghilmnopqrstuvwz~",
   5: "_abcdefghijklmnopqrstuvwxyz",
-  6: "abcdfhilpqrst",
-  7: "acdefklmostw",
+  6: "abcefhilnopqrstu",
+  7: "abcdefiklmpqstuvw",
   8: "abcdefghijklmnopqrstuvwxyz",
-  9: "er",
+  9: "dersu",
   10: "bms",
-  11: "123abcdeghilprstuvw",
-  12: "0123456789abcdefghijklmnopqrstuvwxyz—🎮👈👉"
+  11: "123abcdefghilprstuvw",
+  12: "0123456789abcdefghijklmnopqrstuvwxyz—",
+  13: "br"
 };
 
 var indexSectionNames =
@@ -29,7 +30,8 @@ var indexSectionNames =
   9: "related",
   10: "defines",
   11: "groups",
-  12: "pages"
+  12: "pages",
+  13: "concepts"
 };
 
 var indexSectionLabels =
@@ -46,6 +48,7 @@ var indexSectionLabels =
   9: "Friends",
   10: "Macros",
   11: "Modules",
-  12: "Pages"
+  12: "Pages",
+  13: "Concepts"
 };
 

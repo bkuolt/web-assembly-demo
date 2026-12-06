@@ -20,7 +20,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, WebGPU context, scene loading, picking, sun/time&#45;of&#45;day and t...">
+<g id="a_Node000002"><a xlink:href="EngineCore_8hpp.html" target="_top" xlink:title="Reusable engine runtime: native window, RHI graphics context, scene loading, picking,...">
 <polygon fill="white" stroke="#666666" points="628.75,-147 483,-147 483,-126.25 628.75,-126.25 628.75,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="555.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.hpp</text>
 </a>
@@ -146,7 +146,7 @@
 <!-- Node10 -->
 <g id="Node000010" class="node">
 <title>Node10</title>
-<g id="a_Node000010"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/WebGPU initialization, scene loading,...">
+<g id="a_Node000010"><a xlink:href="EngineCore_8cpp.html" target="_top" xlink:title="Reusable engine runtime implementation: SDL2/RHI initialization, scene loading, picking,...">
 <polygon fill="white" stroke="#666666" points="286.38,-90.25 141.38,-90.25 141.38,-69.5 286.38,-69.5 286.38,-90.25"/>
 <text xml:space="preserve" text-anchor="middle" x="213.88" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/EngineCore.cpp</text>
 </a>
@@ -200,7 +200,7 @@
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, WebGPU pipeline and scene orchestration.">
+<g id="a_Node000004"><a xlink:href="Application_8cpp.html" target="_top" xlink:title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration.">
 <polygon fill="white" stroke="#666666" points="650.5,-27.12 497.25,-27.12 497.25,-6.38 650.5,-6.38 650.5,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="573.88" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/Application.cpp</text>
 </a>
@@ -218,7 +218,7 @@
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
+<g id="a_Node000005"><a xlink:href="ApplicationInput_8cpp.html" target="_top" xlink:title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer.">
 <polygon fill="white" stroke="#666666" points="846.88,-27.12 668.88,-27.12 668.88,-6.38 846.88,-6.38 846.88,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="757.88" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationInput.cpp</text>
 </a>
@@ -255,7 +255,7 @@
 <!-- Node7 -->
 <g id="Node000007" class="node">
 <title>Node7</title>
-<g id="a_Node000007"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Native in&#45;engine studio overlay panels, telemetry sparklines, model selector, and loading progress UI...">
+<g id="a_Node000007"><a xlink:href="ApplicationUI_8cpp.html" target="_top" xlink:title="Retained&#45;mode studio overlay panels, telemetry sparklines, model selector, and loading progress UI.">
 <polygon fill="white" stroke="#666666" points="163.75,-27.12 0,-27.12 0,-6.38 163.75,-6.38 163.75,-27.12"/>
 <text xml:space="preserve" text-anchor="middle" x="81.88" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/ApplicationUI.cpp</text>
 </a>
@@ -381,7 +381,7 @@
 <!-- Node18 -->
 <g id="Node000018" class="node">
 <title>Node18</title>
-<g id="a_Node000018"><a xlink:href="Pipeline_8hpp.html" target="_top" xlink:title="Hardware WebGPU RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral,...">
+<g id="a_Node000018"><a xlink:href="Pipeline_8hpp.html" target="_top" xlink:title="Backend&#45;agnostic RHI RenderPipeline, HDR RGBA16Float Post&#45;Processing Tonemapping (Khronos PBR Neutral...">
 <polygon fill="white" stroke="#666666" points="987,-203.75 872.75,-203.75 872.75,-183 987,-183 987,-203.75"/>
 <text xml:space="preserve" text-anchor="middle" x="929.88" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.hpp</text>
 </a>
@@ -408,7 +408,7 @@
 <!-- Node19 -->
 <g id="Node000019" class="node">
 <title>Node19</title>
-<g id="a_Node000019"><a xlink:href="Pipeline_8cpp.html" target="_top" xlink:title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding.">
+<g id="a_Node000019"><a xlink:href="Pipeline_8cpp.html" target="_top" xlink:title="Core PipelineManager lifecycle, main/tonemap/mipgen pipelines, and frame render encoding via bgl::rhi...">
 <polygon fill="white" stroke="#666666" points="760.62,-147 647.12,-147 647.12,-126.25 760.62,-126.25 760.62,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="703.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/Pipeline.cpp</text>
 </a>
@@ -426,7 +426,7 @@
 <!-- Node20 -->
 <g id="Node000020" class="node">
 <title>Node20</title>
-<g id="a_Node000020"><a xlink:href="PipelineEffects_8cpp.html" target="_top" xlink:title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines.">
+<g id="a_Node000020"><a xlink:href="PipelineEffects_8cpp.html" target="_top" xlink:title="GPU/CPU mipmap chain generation, opaque transmission copy mips, and 3D selection silhouette outlines ...">
 <polygon fill="white" stroke="#666666" points="925.12,-147 778.62,-147 778.62,-126.25 925.12,-126.25 925.12,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="851.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineEffects.cpp</text>
 </a>
@@ -444,7 +444,7 @@
 <!-- Node21 -->
 <g id="Node000021" class="node">
 <title>Node21</title>
-<g id="a_Node000021"><a xlink:href="PipelineIBL_8cpp.html" target="_top" xlink:title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance.">
+<g id="a_Node000021"><a xlink:href="PipelineIBL_8cpp.html" target="_top" xlink:title="IBL cubemap generation, BRDF LUT &amp; GGX prefilter compute pipelines, and L2 SH irradiance via bgl::rhi...">
 <polygon fill="white" stroke="#666666" points="1072.12,-147 943.62,-147 943.62,-126.25 1072.12,-126.25 1072.12,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="1007.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineIBL.cpp</text>
 </a>
@@ -489,7 +489,7 @@
 <!-- Node24 -->
 <g id="Node000024" class="node">
 <title>Node24</title>
-<g id="a_Node000024"><a xlink:href="PipelineScene_8cpp.html" target="_top" xlink:title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding.">
+<g id="a_Node000024"><a xlink:href="PipelineScene_8cpp.html" target="_top" xlink:title="Scene GPU resource upload, material bind&#45;group management, and KTX2 re&#45;transcoding via bgl::rhi.">
 <polygon fill="white" stroke="#666666" points="1389.25,-147 1246.5,-147 1246.5,-126.25 1389.25,-126.25 1389.25,-147"/>
 <text xml:space="preserve" text-anchor="middle" x="1317.88" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">src/gpu/PipelineScene.cpp</text>
 </a>

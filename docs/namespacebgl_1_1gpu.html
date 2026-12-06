@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -99,11 +99,11 @@ $(function(){initNavTree('namespacebgl_1_1gpu.html','',''); });
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">bgl::gpu Namespace Reference<div class="ingroups"><a class="el" href="group__bgl__gpu.html">WebGPU Backend &amp; Post-Processing (&lt;tt&gt;libbgl_gpu&lt;/tt&gt;)</a></div></div></div>
+  <div class="headertitle"><div class="title">bgl::gpu Namespace Reference<div class="ingroups"><a class="el" href="group__bgl__gpu.html">GPU Render Passes, Ray Tracing &amp; Post-Processing (&lt;tt&gt;libbgl_gpu&lt;/tt&gt;)</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessing, and GPU compute culling/picking.  
+<p>RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, sprite/billboard rendering, WGSL/SPIR-V <span class="tt">#embed</span> shader manager, and GPU compute culling/picking.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -118,12 +118,12 @@ Classes</h2></td></tr>
 <tr class="memitem:AabbUniforms" id="r_AabbUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1AabbUniforms.html">AabbUniforms</a></td></tr>
 <tr class="memitem:AabbVertex" id="r_AabbVertex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1AabbVertex.html">AabbVertex</a></td></tr>
 <tr class="memitem:Context" id="r_Context"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1Context.html">Context</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII Manager for WebGPU Instance, Adapter, Device, Queue, Surface, MSAA, and RenderPass.  <a href="classbgl_1_1gpu_1_1Context.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII Manager for <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Device.html" title="High-level, value-semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu).">rhi::Device</a></span>, Swapchain/Headless Surface, MSAA HDR targets, and Frame RenderPass encoding.  <a href="classbgl_1_1gpu_1_1Context.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ContextConfig" id="r_ContextConfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1ContextConfig.html">ContextConfig</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Window and surface configuration for WebGPU setup.  <a href="structbgl_1_1gpu_1_1ContextConfig.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Window, surface, MSAA, and runtime backend configuration for <span class="tt"><a class="el" href="classbgl_1_1gpu_1_1Context.html" title="RAII Manager for rhi::Device, Swapchain/Headless Surface, MSAA HDR targets, and Frame RenderPass enco...">gpu::Context</a></span>.  <a href="structbgl_1_1gpu_1_1ContextConfig.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DrawIndexedIndirectArgs" id="r_DrawIndexedIndirectArgs"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1DrawIndexedIndirectArgs.html">DrawIndexedIndirectArgs</a></td></tr>
 <tr class="memitem:DynamicInstanceBuffer" id="r_DynamicInstanceBuffer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1DynamicInstanceBuffer.html">DynamicInstanceBuffer</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic WebGPU slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.  <a href="classbgl_1_1gpu_1_1DynamicInstanceBuffer.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic RHI slot-1 instance matrix vertex buffer keeping an identity matrix permanently at index 0.  <a href="classbgl_1_1gpu_1_1DynamicInstanceBuffer.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DynamicUniformRing" id="r_DynamicUniformRing"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">DynamicUniformRing</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persistent, dynamically-resizable GPU ring buffer for 256-byte aligned per-draw uniforms.  <a href="classbgl_1_1gpu_1_1DynamicUniformRing.html#details">More...</a><br /></td></tr>
 <tr class="memitem:GpuBoundingBox" id="r_GpuBoundingBox"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1GpuBoundingBox.html">GpuBoundingBox</a></td></tr>
@@ -136,51 +136,87 @@ Classes</h2></td></tr>
 <tr class="memitem:GpuRayPickResult" id="r_GpuRayPickResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1GpuRayPickResult.html">GpuRayPickResult</a></td></tr>
 <tr class="memitem:GpuRayPickUniforms" id="r_GpuRayPickUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1GpuRayPickUniforms.html">GpuRayPickUniforms</a></td></tr>
 <tr class="memitem:Handle" id="r_Handle"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move-only RAII wrapper for opaque WebGPU handles (<span class="tt">WGPUBuffer</span>, <span class="tt">WGPUTexture</span>, etc.).  <a href="classbgl_1_1gpu_1_1Handle.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move-only RAII wrapper parameterized by a custom release function <span class="tt">Deleter</span>.  <a href="classbgl_1_1gpu_1_1Handle.html#details">More...</a><br /></td></tr>
 <tr class="memitem:MaterialUniforms" id="r_MaterialUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1MaterialUniforms.html">MaterialUniforms</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Static per-material uniform block uploaded once during scene preparation.  <a href="structbgl_1_1gpu_1_1MaterialUniforms.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PerDrawUniforms" id="r_PerDrawUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PerDrawUniforms.html">PerDrawUniforms</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic-offset per-draw uniform block (256-byte WebGPU dynamic stride).  <a href="structbgl_1_1gpu_1_1PerDrawUniforms.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic-offset per-draw uniform block (256-byte dynamic UBO stride).  <a href="structbgl_1_1gpu_1_1PerDrawUniforms.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PipelineManager" id="r_PipelineManager"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1PipelineManager.html">PipelineManager</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">High-level orchestrator for WebGPU render pipelines, HDR post-processing, Forward+ clustered lighting, IBL environment computation, and shadow passes.  <a href="classbgl_1_1gpu_1_1PipelineManager.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">High-level orchestrator for RHI render pipelines, HDR post-processing, Forward+ clustered lighting, IBL environment computation, and shadow passes.  <a href="classbgl_1_1gpu_1_1PipelineManager.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PostProcessExtraUniforms" id="r_PostProcessExtraUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PostProcessExtraUniforms.html">PostProcessExtraUniforms</a></td></tr>
 <tr class="memitem:PostProcessPass" id="r_PostProcessPass"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1PostProcessPass.html">PostProcessPass</a></td></tr>
 <tr class="memitem:PrefilterComputeParams" id="r_PrefilterComputeParams"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PrefilterComputeParams.html">PrefilterComputeParams</a></td></tr>
 <tr class="memitem:PreparedDrawBindings" id="r_PreparedDrawBindings"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PreparedDrawBindings.html">PreparedDrawBindings</a></td></tr>
 <tr class="memitem:PreprocessedShader" id="r_PreprocessedShader"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1PreprocessedShader.html">PreprocessedShader</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260" title="Error-as-value result type returned by fallible public engine operations (std::expected&lt;T,...">Result</a> of expanding WGSL <span class="tt">#include</span> directives together with all resolved source dependencies.  <a href="structbgl_1_1gpu_1_1PreprocessedShader.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RayTracingPass" id="r_RayTracingPass"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1RayTracingPass.html">RayTracingPass</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Orchestrates G-Buffer generation, compute ray tracing, temporal/À-Trous denoising, and HDR compositing.  <a href="classbgl_1_1gpu_1_1RayTracingPass.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RayTracingScene" id="r_RayTracingScene"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1RayTracingScene.html">RayTracingScene</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds and maintains a 2-level SAH BVH (BLAS + TLAS) and GPU storage buffers for desktop ray tracing.  <a href="classbgl_1_1gpu_1_1RayTracingScene.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtBvhNode" id="r_RtBvhNode"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtBvhNode.html">RtBvhNode</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">32-byte SAH BVH2 node used for both primitive BLAS and scene-level TLAS.  <a href="structbgl_1_1gpu_1_1RtBvhNode.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtCompositeUniforms" id="r_RtCompositeUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtCompositeUniforms.html">RtCompositeUniforms</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dimensions uniform block (<span class="tt">16</span> bytes) passed to the RT reflection composite and path-trace present shaders.  <a href="structbgl_1_1gpu_1_1RtCompositeUniforms.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtConfig" id="r_RtConfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtConfig.html">RtConfig</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runtime tuning knobs for Desktop Ray Tracing passes.  <a href="structbgl_1_1gpu_1_1RtConfig.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtCpuHit" id="r_RtCpuHit"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtCpuHit.html">RtCpuHit</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260" title="Error-as-value result type returned by fallible public engine operations (std::expected&lt;T,...">Result</a> returned by <span class="tt"><a class="el" href="classbgl_1_1gpu_1_1RayTracingScene.html#a431e720b682c7100c1d566b420f95172" title="Evaluates closest-hit ray traversal on the CPU against the current 2-level BVH.">RayTracingScene::TraceRayCpu</a></span> for CPU verification and tests.  <a href="structbgl_1_1gpu_1_1RtCpuHit.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtInstance" id="r_RtInstance"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtInstance.html">RtInstance</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-instance TLAS payload mapping world-space rays into a shared primitive BLAS.  <a href="structbgl_1_1gpu_1_1RtInstance.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtMaterial" id="r_RtMaterial"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtMaterial.html">RtMaterial</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Packed material record read on secondary ray hits and during path tracing.  <a href="structbgl_1_1gpu_1_1RtMaterial.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtPassStats" id="r_RtPassStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtPassStats.html">RtPassStats</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Telemetry metrics exposed to the HUD panel and Studio UI.  <a href="structbgl_1_1gpu_1_1RtPassStats.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtPassUniforms" id="r_RtPassUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtPassUniforms.html">RtPassUniforms</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic-offset uniform block (<span class="tt">416</span> bytes) bound at <span class="tt">@group(0) @binding(0)</span> for RT compute &amp; denoiser passes.  <a href="structbgl_1_1gpu_1_1RtPassUniforms.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtSceneStats" id="r_RtSceneStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtSceneStats.html">RtSceneStats</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Diagnostic BVH and geometry counters for telemetry HUD and unit tests.  <a href="structbgl_1_1gpu_1_1RtSceneStats.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RtVertex" id="r_RtVertex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1RtVertex.html">RtVertex</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cache-friendly 32-byte vertex payload stored in the global RT vertex storage buffer.  <a href="structbgl_1_1gpu_1_1RtVertex.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SceneLightingUniforms" id="r_SceneLightingUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1SceneLightingUniforms.html">SceneLightingUniforms</a></td></tr>
 <tr class="memitem:ShaderManager" id="r_ShaderManager"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html">ShaderManager</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages modular <span class="tt">.wgsl</span> shaders with C++23 <span class="tt">#embed</span> bundles and optional filesystem hot-reload on native.  <a href="classbgl_1_1gpu_1_1ShaderManager.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages modular <span class="tt">.wgsl</span> &amp; <span class="tt">.spv</span> shaders with C++23 <span class="tt">#embed</span> bundles and optional filesystem hot-reload on native.  <a href="classbgl_1_1gpu_1_1ShaderManager.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ShadowPass" id="r_ShadowPass"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1ShadowPass.html">ShadowPass</a></td></tr>
 <tr class="memitem:Skybox" id="r_Skybox"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1Skybox.html">Skybox</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">HDR environment cubemap &amp; atmospheric skybox rendering into RGBA16Float 4x MSAA target.  <a href="classbgl_1_1gpu_1_1Skybox.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SkyboxUniforms" id="r_SkyboxUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1SkyboxUniforms.html">SkyboxUniforms</a></td></tr>
+<tr class="memitem:SpriteRenderer" id="r_SpriteRenderer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">SpriteRenderer</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages RHI pipelines, texture caching, sorting, and batched submission for <span class="tt"><a class="el" href="structbgl_1_1core_1_1Sprite.html" title="2D screen-space quad sprite rendered in the crisp swapchain pass.">core::Sprite</a></span> (2D swapchain pass) and <span class="tt"><a class="el" href="structbgl_1_1core_1_1Billboard.html" title="3D world-space camera-facing quad rendered inside the MSAA HDR transparent pass.">core::Billboard</a></span> (3D HDR MSAA transparent pass).  <a href="classbgl_1_1gpu_1_1SpriteRenderer.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteUniforms" id="r_SpriteUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1SpriteUniforms.html">SpriteUniforms</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacebgl.html#a350223c180734ade06e88ded18df18d8" title="Interactive 3D camera supporting orbit, pan, zoom, fly navigation, frustum extraction,...">Camera</a> projection and color-encoding parameters bound at <span class="tt">@group(0)</span>.  <a href="structbgl_1_1gpu_1_1SpriteUniforms.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteVertex" id="r_SpriteVertex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1SpriteVertex.html">SpriteVertex</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interleaved vertex attributes for batched 2D sprite and 3D billboard quads.  <a href="structbgl_1_1gpu_1_1SpriteVertex.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TonemapUniforms" id="r_TonemapUniforms"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1TonemapUniforms.html">TonemapUniforms</a></td></tr>
 <tr class="memitem:VertexAndInstanceLayoutStorage" id="r_VertexAndInstanceLayoutStorage"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html">VertexAndInstanceLayoutStorage</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-movable storage backing the 2-slot vertex + instance buffer layout (locations 0..9).  <a href="structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:a92143d014893460631dec5b6d18fb325" id="r_a92143d014893460631dec5b6d18fb325"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92143d014893460631dec5b6d18fb325">AdapterHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUAdapter, wgpuAdapterRelease&gt;</td></tr>
-<tr class="memitem:a399f4b254c7daba923c929de242073bf" id="r_a399f4b254c7daba923c929de242073bf"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUBindGroup, wgpuBindGroupRelease&gt;</td></tr>
-<tr class="memitem:a400f7e84432b5931ba40e4d832ed67ca" id="r_a400f7e84432b5931ba40e4d832ed67ca"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUBindGroupLayout, wgpuBindGroupLayoutRelease&gt;</td></tr>
-<tr class="memitem:afd718ae79a10f458b6b7228fd9964017" id="r_afd718ae79a10f458b6b7228fd9964017"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUBuffer, wgpuBufferRelease&gt;</td></tr>
-<tr class="memitem:a5e011ed47e1d44f33e97c304fac28d4a" id="r_a5e011ed47e1d44f33e97c304fac28d4a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e011ed47e1d44f33e97c304fac28d4a">CommandBufferHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUCommandBuffer, wgpuCommandBufferRelease&gt;</td></tr>
-<tr class="memitem:a95eb418a5c0a5b565f19e635e5811491" id="r_a95eb418a5c0a5b565f19e635e5811491"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95eb418a5c0a5b565f19e635e5811491">CommandEncoderHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUCommandEncoder, wgpuCommandEncoderRelease&gt;</td></tr>
-<tr class="memitem:a5548482366694d2dec64abc2effd2bdd" id="r_a5548482366694d2dec64abc2effd2bdd"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5548482366694d2dec64abc2effd2bdd">ComputePassEncoderHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUComputePassEncoder, wgpuComputePassEncoderRelease&gt;</td></tr>
-<tr class="memitem:a48e5a7d03dcaf99ee50c229a52e952c5" id="r_a48e5a7d03dcaf99ee50c229a52e952c5"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUComputePipeline, wgpuComputePipelineRelease&gt;</td></tr>
-<tr class="memitem:a0b71751d741df699763eb8449cefb6ec" id="r_a0b71751d741df699763eb8449cefb6ec"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b71751d741df699763eb8449cefb6ec">DeviceHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUDevice, wgpuDeviceRelease&gt;</td></tr>
-<tr class="memitem:a35dcfe73f42bb0a6e2924e578d835e49" id="r_a35dcfe73f42bb0a6e2924e578d835e49"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35dcfe73f42bb0a6e2924e578d835e49">InstanceHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUInstance, wgpuInstanceRelease&gt;</td></tr>
-<tr class="memitem:a055d923708ab5566fecd07392a900e60" id="r_a055d923708ab5566fecd07392a900e60"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUPipelineLayout, wgpuPipelineLayoutRelease&gt;</td></tr>
-<tr class="memitem:a2951e23b67322c28631ec6975f2a4a28" id="r_a2951e23b67322c28631ec6975f2a4a28"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2951e23b67322c28631ec6975f2a4a28">QueueHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUQueue, wgpuQueueRelease&gt;</td></tr>
-<tr class="memitem:a9eb36489161d7dab0300fad748dc3346" id="r_a9eb36489161d7dab0300fad748dc3346"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9eb36489161d7dab0300fad748dc3346">RenderPassEncoderHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPURenderPassEncoder, wgpuRenderPassEncoderRelease&gt;</td></tr>
-<tr class="memitem:ad10d60528b7a15ed16a95d96658862b1" id="r_ad10d60528b7a15ed16a95d96658862b1"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPURenderPipeline, wgpuRenderPipelineRelease&gt;</td></tr>
-<tr class="memitem:a499a8048404869804e215d0d01ff1619" id="r_a499a8048404869804e215d0d01ff1619"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a499a8048404869804e215d0d01ff1619">SamplerHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUSampler, wgpuSamplerRelease&gt;</td></tr>
-<tr class="memitem:ab489988b3b114126781d1c3f9fd87234" id="r_ab489988b3b114126781d1c3f9fd87234"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab489988b3b114126781d1c3f9fd87234">ShaderModuleHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUShaderModule, wgpuShaderModuleRelease&gt;</td></tr>
-<tr class="memitem:a63f316c88de7d17d041ae98e396419f4" id="r_a63f316c88de7d17d041ae98e396419f4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63f316c88de7d17d041ae98e396419f4">SurfaceHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUSurface, wgpuSurfaceRelease&gt;</td></tr>
-<tr class="memitem:a0e9d18eaa0112d69c955a4f95e590bd2" id="r_a0e9d18eaa0112d69c955a4f95e590bd2"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUTexture, wgpuTextureRelease&gt;</td></tr>
-<tr class="memitem:aac2433ed6eadb2e7f89c4f9ae0f44091" id="r_aac2433ed6eadb2e7f89c4f9ae0f44091"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUTextureView, wgpuTextureViewRelease&gt;</td></tr>
+<tr class="memitem:a5c9a8a0bed0082194adde913f241a5d5" id="r_a5c9a8a0bed0082194adde913f241a5d5"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> = <a class="el" href="#a1b526cc9e8ec5dc8d2fe36991106dc4a">OwnedBindGroup</a></td></tr>
+<tr class="memitem:a6c4cf6c8f1c1b21a97e4175907660fa6" id="r_a6c4cf6c8f1c1b21a97e4175907660fa6"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> = <a class="el" href="#a5d1f13dc29130e8536b0b7cf27a3ae37">OwnedBindGroupLayout</a></td></tr>
+<tr class="memitem:a2cacb88eef53b46d1b0b8958bdb7f61b" id="r_a2cacb88eef53b46d1b0b8958bdb7f61b"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> = <a class="el" href="#a11eb38ba5aff108d0d991826494605ce">OwnedBuffer</a></td></tr>
+<tr class="memitem:adfc39ab7cca2aac9ca83fd1999b025c3" id="r_adfc39ab7cca2aac9ca83fd1999b025c3"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a> = <a class="el" href="#a868fb0b33f1153a674336a597205e4af">OwnedComputePipeline</a></td></tr>
+<tr class="memitem:a84529ae3d405af4e9a368933d9a616a6" id="r_a84529ae3d405af4e9a368933d9a616a6"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> = <a class="el" href="#a2b9a38afdf6576cb3c51b7f88f4cc366">OwnedPipelineLayout</a></td></tr>
+<tr class="memitem:aab62765a5b86dcdbb088638dacea340a" id="r_aab62765a5b86dcdbb088638dacea340a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab62765a5b86dcdbb088638dacea340a">QuerySetHandle</a> = <a class="el" href="#a8027d783076f1c02a74d46c65ba7d45a">OwnedQuerySet</a></td></tr>
+<tr class="memitem:a64883f4d71eec3a8e695d5e4d7f7ec3e" id="r_a64883f4d71eec3a8e695d5e4d7f7ec3e"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> = <a class="el" href="#aecc75463412c7ead00824833afaba6bc">OwnedRenderPipeline</a></td></tr>
+<tr class="memitem:ab528aefdc1b6b167c122f32559cc1147" id="r_ab528aefdc1b6b167c122f32559cc1147"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab528aefdc1b6b167c122f32559cc1147">SamplerHandle</a> = <a class="el" href="#ac637e9699e305e2d6fd0da302a256c71">OwnedSampler</a></td></tr>
+<tr class="memitem:a918976ccea236d5fb6e79fe2ae58fbdb" id="r_a918976ccea236d5fb6e79fe2ae58fbdb"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a918976ccea236d5fb6e79fe2ae58fbdb">ShaderModuleHandle</a> = <a class="el" href="#a8954fe949ed9f6924f428ed618baa697">OwnedShader</a></td></tr>
+<tr class="memitem:a8580260432f13960f18d6187881422f0" id="r_a8580260432f13960f18d6187881422f0"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8580260432f13960f18d6187881422f0">TextureHandle</a> = <a class="el" href="#a3a2db557618bea0803e6742521033d18">OwnedTexture</a></td></tr>
+<tr class="memitem:a30cb8ac58bf902e0e0ef2e93ff025ee4" id="r_a30cb8ac58bf902e0e0ef2e93ff025ee4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> = <a class="el" href="#acf263e8f52ef90d4b157f0240535738f">OwnedTextureView</a></td></tr>
+<tr id="typedef-members-0" class="groupHeader"><td colspan="2"><div class="groupHeader">Explicit owning RAII handle aliases (preferred over legacy &lt;tt&gt;BufferHandle&lt;/tt&gt; etc. to avoid confusion with</div></td></tr>
+<tr><td colspan="2" class="ititle"><div class="groupText"><p><span class="tt"><a class="el" href="namespacebgl_1_1rhi.html" title="Backend-agnostic C++23 Render Hardware Interface (Device, CommandEncoder, RenderPassEncoder,...">rhi</a>::*Handle</span>). </p>
+</div></td></tr>
+<tr class="memitem:a11eb38ba5aff108d0d991826494605ce" id="r_a11eb38ba5aff108d0d991826494605ce"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11eb38ba5aff108d0d991826494605ce">OwnedBuffer</a> = <a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a></td></tr>
+<tr class="memitem:a3a2db557618bea0803e6742521033d18" id="r_a3a2db557618bea0803e6742521033d18"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a2db557618bea0803e6742521033d18">OwnedTexture</a> = <a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a></td></tr>
+<tr class="memitem:acf263e8f52ef90d4b157f0240535738f" id="r_acf263e8f52ef90d4b157f0240535738f"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf263e8f52ef90d4b157f0240535738f">OwnedTextureView</a> = <a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a></td></tr>
+<tr class="memitem:ac637e9699e305e2d6fd0da302a256c71" id="r_ac637e9699e305e2d6fd0da302a256c71"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac637e9699e305e2d6fd0da302a256c71">OwnedSampler</a> = <a class="el" href="namespacebgl_1_1rhi.html#a15ba4cd4a722408ce5e6d029b5ecdbd4">rhi::UniqueSampler</a></td></tr>
+<tr class="memitem:a1b526cc9e8ec5dc8d2fe36991106dc4a" id="r_a1b526cc9e8ec5dc8d2fe36991106dc4a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b526cc9e8ec5dc8d2fe36991106dc4a">OwnedBindGroup</a> = <a class="el" href="namespacebgl_1_1rhi.html#a3b976022763daf2ada029109f647c36b">rhi::UniqueBindGroup</a></td></tr>
+<tr class="memitem:a5d1f13dc29130e8536b0b7cf27a3ae37" id="r_a5d1f13dc29130e8536b0b7cf27a3ae37"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d1f13dc29130e8536b0b7cf27a3ae37">OwnedBindGroupLayout</a> = <a class="el" href="namespacebgl_1_1rhi.html#a41228f3c766dbb5ab6f21183a8d5b0d3">rhi::UniqueBindGroupLayout</a></td></tr>
+<tr class="memitem:a2b9a38afdf6576cb3c51b7f88f4cc366" id="r_a2b9a38afdf6576cb3c51b7f88f4cc366"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b9a38afdf6576cb3c51b7f88f4cc366">OwnedPipelineLayout</a> = <a class="el" href="namespacebgl_1_1rhi.html#a1853ca5fa88619ffd9149705af4fb503">rhi::UniquePipelineLayout</a></td></tr>
+<tr class="memitem:aecc75463412c7ead00824833afaba6bc" id="r_aecc75463412c7ead00824833afaba6bc"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecc75463412c7ead00824833afaba6bc">OwnedRenderPipeline</a> = <a class="el" href="namespacebgl_1_1rhi.html#a76575fe20d794bc0d3102ca3a63660eb">rhi::UniqueRenderPipeline</a></td></tr>
+<tr class="memitem:a868fb0b33f1153a674336a597205e4af" id="r_a868fb0b33f1153a674336a597205e4af"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a868fb0b33f1153a674336a597205e4af">OwnedComputePipeline</a> = <a class="el" href="namespacebgl_1_1rhi.html#a331473d05723a3161f81ca92d90ffd92">rhi::UniqueComputePipeline</a></td></tr>
+<tr class="memitem:a8954fe949ed9f6924f428ed618baa697" id="r_a8954fe949ed9f6924f428ed618baa697"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8954fe949ed9f6924f428ed618baa697">OwnedShader</a> = <a class="el" href="namespacebgl_1_1rhi.html#a74f3d3087d8b6d2e1df3e585da7c8d68">rhi::UniqueShader</a></td></tr>
+<tr class="memitem:a8027d783076f1c02a74d46c65ba7d45a" id="r_a8027d783076f1c02a74d46c65ba7d45a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8027d783076f1c02a74d46c65ba7d45a">OwnedQuerySet</a> = <a class="el" href="namespacebgl_1_1rhi.html#a0b0f01555608e6b45c7822fff96011ec">rhi::UniqueQuerySet</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -235,10 +271,8 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a0b1cbc75f2b5daf9115b6c234fc2aa00" id="r_a0b1cbc75f2b5daf9115b6c234fc2aa00"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b1cbc75f2b5daf9115b6c234fc2aa00">FillVertexAndInstanceLayouts</a> (<a class="el" href="structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html">VertexAndInstanceLayoutStorage</a> &amp;storage) noexcept</td></tr>
 <tr class="memdesc:a0b1cbc75f2b5daf9115b6c234fc2aa00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates Slot 0 (per-vertex <a class="el" href="structbgl_1_1core_1_1Vertex.html" title="3D PBR standard vertex layout aligned to 96 bytes (including JOINTS_0 and WEIGHTS_0 for glTF 2....">core::Vertex</a>, <span class="tt">@location</span> 0..5) and Slot 1 (per-instance mat4, <span class="tt">@location</span> 6..9).  <br /></td></tr>
-<tr class="memitem:a2391d369b49529e9aae13e0e3d4df9c4" id="r_a2391d369b49529e9aae13e0e3d4df9c4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2391d369b49529e9aae13e0e3d4df9c4">PopulatePerDrawMorphAndSkin</a> (WGPUQueue queue, <a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html">scene::MeshPrimitive</a> &amp;prim, const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *node, const glm::mat4 &amp;worldMat, const glm::mat4 &amp;viewProj, const glm::mat4 &amp;lightViewProj, uint32_t baseDrawFlags, float lodTransition, std::span&lt; const <a class="el" href="structbgl_1_1scene_1_1Skin.html">scene::Skin</a> &gt; skins, std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> &gt; &gt; allNodes, uint64_t skinFrameId, WGPUBindGroup dummySkinBg, <a class="el" href="structbgl_1_1gpu_1_1PreparedDrawBindings.html">PreparedDrawBindings</a> &amp;out) noexcept</td></tr>
-<tr class="memdesc:a2391d369b49529e9aae13e0e3d4df9c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates per-draw transform/skinning/morph uniforms and uploads cached skin matrices when needed.  <br /></td></tr>
-<tr class="memitem:a376e3391fb3027805a346780b1c3c707" id="r_a376e3391fb3027805a346780b1c3c707"><td class="memItemLeft" align="right" valign="top">constexpr WGPUStringView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a376e3391fb3027805a346780b1c3c707">ToWgpuStringView</a> (std::string_view str) noexcept</td></tr>
-<tr class="memdesc:a376e3391fb3027805a346780b1c3c707"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a C++ <span class="tt">std::string_view</span> to a <span class="tt">WGPUStringView</span> at compile time without <span class="tt">strlen</span>.  <br /></td></tr>
+<tr class="memitem:a1423cc256a9ee15a8e7206fce9ec32a8" id="r_a1423cc256a9ee15a8e7206fce9ec32a8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1423cc256a9ee15a8e7206fce9ec32a8">PopulatePerDrawMorphAndSkin</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, const <a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html">scene::MeshPrimitive</a> &amp;prim, const <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> *node, const glm::mat4 &amp;worldMat, const glm::mat4 &amp;viewProj, const glm::mat4 &amp;lightViewProj, uint32_t baseDrawFlags, float lodTransition, std::span&lt; const <a class="el" href="structbgl_1_1scene_1_1Skin.html">scene::Skin</a> &gt; skins, std::span&lt; const std::shared_ptr&lt; <a class="el" href="classbgl_1_1scene_1_1SceneNode.html">scene::SceneNode</a> &gt; &gt; allNodes, uint64_t skinFrameId, <a class="el" href="namespacebgl_1_1rhi.html#aefbd6abb78cbe6c1d3dce8700b19f81e">rhi::BindGroupHandle</a> dummySkinBg, <a class="el" href="structbgl_1_1gpu_1_1PreparedDrawBindings.html">PreparedDrawBindings</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:a1423cc256a9ee15a8e7206fce9ec32a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates per-draw transform/skinning/morph uniforms and uploads cached skin matrices when needed.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -251,272 +285,315 @@ Variables</h2></td></tr>
 <tr class="memitem:a359c8ed54d47f5a0b4620edb8d2b91c7" id="r_a359c8ed54d47f5a0b4620edb8d2b91c7"><td class="memItemLeft" align="right" valign="top">const std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a359c8ed54d47f5a0b4620edb8d2b91c7">kPbrShaderWGSL</a> {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;pbr.wgsl&quot;)}</td></tr>
 <tr class="memitem:a3eb64281beed353d3f66c9bc8bc9b75d" id="r_a3eb64281beed353d3f66c9bc8bc9b75d"><td class="memItemLeft" align="right" valign="top">const std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3eb64281beed353d3f66c9bc8bc9b75d">kShadowShaderWGSL</a> {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;shadow.wgsl&quot;)}</td></tr>
 <tr class="memitem:a1e781b83af7b08c8a8618821f1555f41" id="r_a1e781b83af7b08c8a8618821f1555f41"><td class="memItemLeft" align="right" valign="top">const std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e781b83af7b08c8a8618821f1555f41">kSkyboxShaderWGSL</a> {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;skybox.wgsl&quot;)}</td></tr>
+<tr class="memitem:acad545578041c5db1e054fb32ce200b6" id="r_acad545578041c5db1e054fb32ce200b6"><td class="memItemLeft" align="right" valign="top">const std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acad545578041c5db1e054fb32ce200b6">kSpriteShaderWGSL</a> {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;sprite.wgsl&quot;)}</td></tr>
 <tr class="memitem:a9e20a6b2c4b06652fb7b1bffae9ea50d" id="r_a9e20a6b2c4b06652fb7b1bffae9ea50d"><td class="memItemLeft" align="right" valign="top">const std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e20a6b2c4b06652fb7b1bffae9ea50d">kTonemapShaderWGSL</a> {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;tonemap.wgsl&quot;)}</td></tr>
 <tr class="memitem:a608e77fb10df10c3f30574aa0c9ac336" id="r_a608e77fb10df10c3f30574aa0c9ac336"><td class="memItemLeft" align="right" valign="top">const std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a608e77fb10df10c3f30574aa0c9ac336">kWireframeShaderWGSL</a> {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;wireframe.wgsl&quot;)}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessing, and GPU compute culling/picking. </p>
+<div class="textblock"><p>RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, sprite/billboard rendering, WGSL/SPIR-V <span class="tt">#embed</span> shader manager, and GPU compute culling/picking. </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
-<a id="a92143d014893460631dec5b6d18fb325" name="a92143d014893460631dec5b6d18fb325"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a92143d014893460631dec5b6d18fb325">&#9670;&#160;</a></span>AdapterHandle</h2>
+<a id="a5c9a8a0bed0082194adde913f241a5d5" name="a5c9a8a0bed0082194adde913f241a5d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c9a8a0bed0082194adde913f241a5d5">&#9670;&#160;</a></span>BindGroupHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a92143d014893460631dec5b6d18fb325">bgl::gpu::AdapterHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUAdapter, wgpuAdapterRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a5c9a8a0bed0082194adde913f241a5d5">bgl::gpu::BindGroupHandle</a> = <a class="el" href="#a1b526cc9e8ec5dc8d2fe36991106dc4a">OwnedBindGroup</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a399f4b254c7daba923c929de242073bf" name="a399f4b254c7daba923c929de242073bf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a399f4b254c7daba923c929de242073bf">&#9670;&#160;</a></span>BindGroupHandle</h2>
+<a id="a6c4cf6c8f1c1b21a97e4175907660fa6" name="a6c4cf6c8f1c1b21a97e4175907660fa6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c4cf6c8f1c1b21a97e4175907660fa6">&#9670;&#160;</a></span>BindGroupLayoutHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a399f4b254c7daba923c929de242073bf">bgl::gpu::BindGroupHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUBindGroup, wgpuBindGroupRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a6c4cf6c8f1c1b21a97e4175907660fa6">bgl::gpu::BindGroupLayoutHandle</a> = <a class="el" href="#a5d1f13dc29130e8536b0b7cf27a3ae37">OwnedBindGroupLayout</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a400f7e84432b5931ba40e4d832ed67ca" name="a400f7e84432b5931ba40e4d832ed67ca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a400f7e84432b5931ba40e4d832ed67ca">&#9670;&#160;</a></span>BindGroupLayoutHandle</h2>
+<a id="a2cacb88eef53b46d1b0b8958bdb7f61b" name="a2cacb88eef53b46d1b0b8958bdb7f61b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2cacb88eef53b46d1b0b8958bdb7f61b">&#9670;&#160;</a></span>BufferHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a400f7e84432b5931ba40e4d832ed67ca">bgl::gpu::BindGroupLayoutHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUBindGroupLayout, wgpuBindGroupLayoutRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a2cacb88eef53b46d1b0b8958bdb7f61b">bgl::gpu::BufferHandle</a> = <a class="el" href="#a11eb38ba5aff108d0d991826494605ce">OwnedBuffer</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="afd718ae79a10f458b6b7228fd9964017" name="afd718ae79a10f458b6b7228fd9964017"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afd718ae79a10f458b6b7228fd9964017">&#9670;&#160;</a></span>BufferHandle</h2>
+<a id="adfc39ab7cca2aac9ca83fd1999b025c3" name="adfc39ab7cca2aac9ca83fd1999b025c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfc39ab7cca2aac9ca83fd1999b025c3">&#9670;&#160;</a></span>ComputePipelineHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#afd718ae79a10f458b6b7228fd9964017">bgl::gpu::BufferHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUBuffer, wgpuBufferRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#adfc39ab7cca2aac9ca83fd1999b025c3">bgl::gpu::ComputePipelineHandle</a> = <a class="el" href="#a868fb0b33f1153a674336a597205e4af">OwnedComputePipeline</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a5e011ed47e1d44f33e97c304fac28d4a" name="a5e011ed47e1d44f33e97c304fac28d4a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e011ed47e1d44f33e97c304fac28d4a">&#9670;&#160;</a></span>CommandBufferHandle</h2>
+<a id="a1b526cc9e8ec5dc8d2fe36991106dc4a" name="a1b526cc9e8ec5dc8d2fe36991106dc4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b526cc9e8ec5dc8d2fe36991106dc4a">&#9670;&#160;</a></span>OwnedBindGroup</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a5e011ed47e1d44f33e97c304fac28d4a">bgl::gpu::CommandBufferHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUCommandBuffer, wgpuCommandBufferRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a1b526cc9e8ec5dc8d2fe36991106dc4a">bgl::gpu::OwnedBindGroup</a> = <a class="el" href="namespacebgl_1_1rhi.html#a3b976022763daf2ada029109f647c36b">rhi::UniqueBindGroup</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a95eb418a5c0a5b565f19e635e5811491" name="a95eb418a5c0a5b565f19e635e5811491"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a95eb418a5c0a5b565f19e635e5811491">&#9670;&#160;</a></span>CommandEncoderHandle</h2>
+<a id="a5d1f13dc29130e8536b0b7cf27a3ae37" name="a5d1f13dc29130e8536b0b7cf27a3ae37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d1f13dc29130e8536b0b7cf27a3ae37">&#9670;&#160;</a></span>OwnedBindGroupLayout</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a95eb418a5c0a5b565f19e635e5811491">bgl::gpu::CommandEncoderHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUCommandEncoder, wgpuCommandEncoderRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a5d1f13dc29130e8536b0b7cf27a3ae37">bgl::gpu::OwnedBindGroupLayout</a> = <a class="el" href="namespacebgl_1_1rhi.html#a41228f3c766dbb5ab6f21183a8d5b0d3">rhi::UniqueBindGroupLayout</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a5548482366694d2dec64abc2effd2bdd" name="a5548482366694d2dec64abc2effd2bdd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5548482366694d2dec64abc2effd2bdd">&#9670;&#160;</a></span>ComputePassEncoderHandle</h2>
+<a id="a11eb38ba5aff108d0d991826494605ce" name="a11eb38ba5aff108d0d991826494605ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11eb38ba5aff108d0d991826494605ce">&#9670;&#160;</a></span>OwnedBuffer</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a5548482366694d2dec64abc2effd2bdd">bgl::gpu::ComputePassEncoderHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUComputePassEncoder, wgpuComputePassEncoderRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a11eb38ba5aff108d0d991826494605ce">bgl::gpu::OwnedBuffer</a> = <a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a48e5a7d03dcaf99ee50c229a52e952c5" name="a48e5a7d03dcaf99ee50c229a52e952c5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a48e5a7d03dcaf99ee50c229a52e952c5">&#9670;&#160;</a></span>ComputePipelineHandle</h2>
+<a id="a868fb0b33f1153a674336a597205e4af" name="a868fb0b33f1153a674336a597205e4af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a868fb0b33f1153a674336a597205e4af">&#9670;&#160;</a></span>OwnedComputePipeline</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a48e5a7d03dcaf99ee50c229a52e952c5">bgl::gpu::ComputePipelineHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUComputePipeline, wgpuComputePipelineRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a868fb0b33f1153a674336a597205e4af">bgl::gpu::OwnedComputePipeline</a> = <a class="el" href="namespacebgl_1_1rhi.html#a331473d05723a3161f81ca92d90ffd92">rhi::UniqueComputePipeline</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a0b71751d741df699763eb8449cefb6ec" name="a0b71751d741df699763eb8449cefb6ec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0b71751d741df699763eb8449cefb6ec">&#9670;&#160;</a></span>DeviceHandle</h2>
+<a id="a2b9a38afdf6576cb3c51b7f88f4cc366" name="a2b9a38afdf6576cb3c51b7f88f4cc366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b9a38afdf6576cb3c51b7f88f4cc366">&#9670;&#160;</a></span>OwnedPipelineLayout</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a0b71751d741df699763eb8449cefb6ec">bgl::gpu::DeviceHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUDevice, wgpuDeviceRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a2b9a38afdf6576cb3c51b7f88f4cc366">bgl::gpu::OwnedPipelineLayout</a> = <a class="el" href="namespacebgl_1_1rhi.html#a1853ca5fa88619ffd9149705af4fb503">rhi::UniquePipelineLayout</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a35dcfe73f42bb0a6e2924e578d835e49" name="a35dcfe73f42bb0a6e2924e578d835e49"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a35dcfe73f42bb0a6e2924e578d835e49">&#9670;&#160;</a></span>InstanceHandle</h2>
+<a id="a8027d783076f1c02a74d46c65ba7d45a" name="a8027d783076f1c02a74d46c65ba7d45a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8027d783076f1c02a74d46c65ba7d45a">&#9670;&#160;</a></span>OwnedQuerySet</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a35dcfe73f42bb0a6e2924e578d835e49">bgl::gpu::InstanceHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUInstance, wgpuInstanceRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a8027d783076f1c02a74d46c65ba7d45a">bgl::gpu::OwnedQuerySet</a> = <a class="el" href="namespacebgl_1_1rhi.html#a0b0f01555608e6b45c7822fff96011ec">rhi::UniqueQuerySet</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a055d923708ab5566fecd07392a900e60" name="a055d923708ab5566fecd07392a900e60"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a055d923708ab5566fecd07392a900e60">&#9670;&#160;</a></span>PipelineLayoutHandle</h2>
+<a id="aecc75463412c7ead00824833afaba6bc" name="aecc75463412c7ead00824833afaba6bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecc75463412c7ead00824833afaba6bc">&#9670;&#160;</a></span>OwnedRenderPipeline</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a055d923708ab5566fecd07392a900e60">bgl::gpu::PipelineLayoutHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUPipelineLayout, wgpuPipelineLayoutRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#aecc75463412c7ead00824833afaba6bc">bgl::gpu::OwnedRenderPipeline</a> = <a class="el" href="namespacebgl_1_1rhi.html#a76575fe20d794bc0d3102ca3a63660eb">rhi::UniqueRenderPipeline</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a2951e23b67322c28631ec6975f2a4a28" name="a2951e23b67322c28631ec6975f2a4a28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2951e23b67322c28631ec6975f2a4a28">&#9670;&#160;</a></span>QueueHandle</h2>
+<a id="ac637e9699e305e2d6fd0da302a256c71" name="ac637e9699e305e2d6fd0da302a256c71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac637e9699e305e2d6fd0da302a256c71">&#9670;&#160;</a></span>OwnedSampler</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a2951e23b67322c28631ec6975f2a4a28">bgl::gpu::QueueHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUQueue, wgpuQueueRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#ac637e9699e305e2d6fd0da302a256c71">bgl::gpu::OwnedSampler</a> = <a class="el" href="namespacebgl_1_1rhi.html#a15ba4cd4a722408ce5e6d029b5ecdbd4">rhi::UniqueSampler</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a9eb36489161d7dab0300fad748dc3346" name="a9eb36489161d7dab0300fad748dc3346"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9eb36489161d7dab0300fad748dc3346">&#9670;&#160;</a></span>RenderPassEncoderHandle</h2>
+<a id="a8954fe949ed9f6924f428ed618baa697" name="a8954fe949ed9f6924f428ed618baa697"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8954fe949ed9f6924f428ed618baa697">&#9670;&#160;</a></span>OwnedShader</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a9eb36489161d7dab0300fad748dc3346">bgl::gpu::RenderPassEncoderHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPURenderPassEncoder, wgpuRenderPassEncoderRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a8954fe949ed9f6924f428ed618baa697">bgl::gpu::OwnedShader</a> = <a class="el" href="namespacebgl_1_1rhi.html#a74f3d3087d8b6d2e1df3e585da7c8d68">rhi::UniqueShader</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ad10d60528b7a15ed16a95d96658862b1" name="ad10d60528b7a15ed16a95d96658862b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad10d60528b7a15ed16a95d96658862b1">&#9670;&#160;</a></span>RenderPipelineHandle</h2>
+<a id="a3a2db557618bea0803e6742521033d18" name="a3a2db557618bea0803e6742521033d18"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a2db557618bea0803e6742521033d18">&#9670;&#160;</a></span>OwnedTexture</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#ad10d60528b7a15ed16a95d96658862b1">bgl::gpu::RenderPipelineHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPURenderPipeline, wgpuRenderPipelineRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a3a2db557618bea0803e6742521033d18">bgl::gpu::OwnedTexture</a> = <a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a499a8048404869804e215d0d01ff1619" name="a499a8048404869804e215d0d01ff1619"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a499a8048404869804e215d0d01ff1619">&#9670;&#160;</a></span>SamplerHandle</h2>
+<a id="acf263e8f52ef90d4b157f0240535738f" name="acf263e8f52ef90d4b157f0240535738f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf263e8f52ef90d4b157f0240535738f">&#9670;&#160;</a></span>OwnedTextureView</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a499a8048404869804e215d0d01ff1619">bgl::gpu::SamplerHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUSampler, wgpuSamplerRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#acf263e8f52ef90d4b157f0240535738f">bgl::gpu::OwnedTextureView</a> = <a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ab489988b3b114126781d1c3f9fd87234" name="ab489988b3b114126781d1c3f9fd87234"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab489988b3b114126781d1c3f9fd87234">&#9670;&#160;</a></span>ShaderModuleHandle</h2>
+<a id="a84529ae3d405af4e9a368933d9a616a6" name="a84529ae3d405af4e9a368933d9a616a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84529ae3d405af4e9a368933d9a616a6">&#9670;&#160;</a></span>PipelineLayoutHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#ab489988b3b114126781d1c3f9fd87234">bgl::gpu::ShaderModuleHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUShaderModule, wgpuShaderModuleRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a84529ae3d405af4e9a368933d9a616a6">bgl::gpu::PipelineLayoutHandle</a> = <a class="el" href="#a2b9a38afdf6576cb3c51b7f88f4cc366">OwnedPipelineLayout</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a63f316c88de7d17d041ae98e396419f4" name="a63f316c88de7d17d041ae98e396419f4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a63f316c88de7d17d041ae98e396419f4">&#9670;&#160;</a></span>SurfaceHandle</h2>
+<a id="aab62765a5b86dcdbb088638dacea340a" name="aab62765a5b86dcdbb088638dacea340a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab62765a5b86dcdbb088638dacea340a">&#9670;&#160;</a></span>QuerySetHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a63f316c88de7d17d041ae98e396419f4">bgl::gpu::SurfaceHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUSurface, wgpuSurfaceRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#aab62765a5b86dcdbb088638dacea340a">bgl::gpu::QuerySetHandle</a> = <a class="el" href="#a8027d783076f1c02a74d46c65ba7d45a">OwnedQuerySet</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a0e9d18eaa0112d69c955a4f95e590bd2" name="a0e9d18eaa0112d69c955a4f95e590bd2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0e9d18eaa0112d69c955a4f95e590bd2">&#9670;&#160;</a></span>TextureHandle</h2>
+<a id="a64883f4d71eec3a8e695d5e4d7f7ec3e" name="a64883f4d71eec3a8e695d5e4d7f7ec3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64883f4d71eec3a8e695d5e4d7f7ec3e">&#9670;&#160;</a></span>RenderPipelineHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a0e9d18eaa0112d69c955a4f95e590bd2">bgl::gpu::TextureHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUTexture, wgpuTextureRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#a64883f4d71eec3a8e695d5e4d7f7ec3e">bgl::gpu::RenderPipelineHandle</a> = <a class="el" href="#aecc75463412c7ead00824833afaba6bc">OwnedRenderPipeline</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="aac2433ed6eadb2e7f89c4f9ae0f44091" name="aac2433ed6eadb2e7f89c4f9ae0f44091"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac2433ed6eadb2e7f89c4f9ae0f44091">&#9670;&#160;</a></span>TextureViewHandle</h2>
+<a id="ab528aefdc1b6b167c122f32559cc1147" name="ab528aefdc1b6b167c122f32559cc1147"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab528aefdc1b6b167c122f32559cc1147">&#9670;&#160;</a></span>SamplerHandle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#aac2433ed6eadb2e7f89c4f9ae0f44091">bgl::gpu::TextureViewHandle</a> = <a class="el" href="classbgl_1_1gpu_1_1Handle.html">Handle</a>&lt;WGPUTextureView, wgpuTextureViewRelease&gt;</td>
+          <td class="memname">using <a class="el" href="#ab528aefdc1b6b167c122f32559cc1147">bgl::gpu::SamplerHandle</a> = <a class="el" href="#ac637e9699e305e2d6fd0da302a256c71">OwnedSampler</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a918976ccea236d5fb6e79fe2ae58fbdb" name="a918976ccea236d5fb6e79fe2ae58fbdb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a918976ccea236d5fb6e79fe2ae58fbdb">&#9670;&#160;</a></span>ShaderModuleHandle</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a918976ccea236d5fb6e79fe2ae58fbdb">bgl::gpu::ShaderModuleHandle</a> = <a class="el" href="#a8954fe949ed9f6924f428ed618baa697">OwnedShader</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8580260432f13960f18d6187881422f0" name="a8580260432f13960f18d6187881422f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8580260432f13960f18d6187881422f0">&#9670;&#160;</a></span>TextureHandle</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a8580260432f13960f18d6187881422f0">bgl::gpu::TextureHandle</a> = <a class="el" href="#a3a2db557618bea0803e6742521033d18">OwnedTexture</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a30cb8ac58bf902e0e0ef2e93ff025ee4" name="a30cb8ac58bf902e0e0ef2e93ff025ee4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30cb8ac58bf902e0e0ef2e93ff025ee4">&#9670;&#160;</a></span>TextureViewHandle</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a30cb8ac58bf902e0e0ef2e93ff025ee4">bgl::gpu::TextureViewHandle</a> = <a class="el" href="#acf263e8f52ef90d4b157f0240535738f">OwnedTextureView</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -724,8 +801,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a2391d369b49529e9aae13e0e3d4df9c4" name="a2391d369b49529e9aae13e0e3d4df9c4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2391d369b49529e9aae13e0e3d4df9c4">&#9670;&#160;</a></span>PopulatePerDrawMorphAndSkin()</h2>
+<a id="a1423cc256a9ee15a8e7206fce9ec32a8" name="a1423cc256a9ee15a8e7206fce9ec32a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1423cc256a9ee15a8e7206fce9ec32a8">&#9670;&#160;</a></span>PopulatePerDrawMorphAndSkin()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -736,12 +813,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PopulatePerDrawMorphAndSkin </td>
           <td>(</td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html">scene::MeshPrimitive</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>prim</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1scene_1_1MeshPrimitive.html">scene::MeshPrimitive</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>prim</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -791,7 +868,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUBindGroup</td>          <td class="paramname"><span class="paramname"><em>dummySkinBg</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#aefbd6abb78cbe6c1d3dce8700b19f81e">rhi::BindGroupHandle</a></td>          <td class="paramname"><span class="paramname"><em>dummySkinBg</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -807,33 +884,6 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Populates per-draw transform/skinning/morph uniforms and uploads cached skin matrices when needed. </p>
-
-</div>
-</div>
-<a id="a376e3391fb3027805a346780b1c3c707" name="a376e3391fb3027805a346780b1c3c707"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a376e3391fb3027805a346780b1c3c707">&#9670;&#160;</a></span>ToWgpuStringView()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">WGPUStringView bgl::gpu::ToWgpuStringView </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Converts a C++ <span class="tt">std::string_view</span> to a <span class="tt">WGPUStringView</span> at compile time without <span class="tt">strlen</span>. </p>
 
 </div>
 </div>
@@ -1025,6 +1075,28 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">const std::string_view bgl::gpu::kSkyboxShaderWGSL {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;skybox.wgsl&quot;)}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acad545578041c5db1e054fb32ce200b6" name="acad545578041c5db1e054fb32ce200b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acad545578041c5db1e054fb32ce200b6">&#9670;&#160;</a></span>kSpriteShaderWGSL</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string_view bgl::gpu::kSpriteShaderWGSL {<a class="el" href="classbgl_1_1gpu_1_1ShaderManager.html#a29ae7b7492e98b1f004d5c2d386c5587">ShaderManager::GetEmbeddedPreprocessed</a>(&quot;sprite.wgsl&quot;)}</td>
         </tr>
       </table>
   </td>

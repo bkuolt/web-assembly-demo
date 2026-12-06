@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.3.0</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('classbgl_1_1ui_1_1ImmediateUI.html','','classbgl_1_1ui
 </div><!--header-->
 <div class="contents">
 
-<p>Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases, optional animated hover highlights across every widget, frosted-glass modals/loading screens, and WebGPU draw-call batching.  
+<p>Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases, optional animated hover highlights across every widget, frosted-glass modals/loading screens, and RHI draw-call batching.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="ImmediateUI_8hpp_source.html">ui/ImmediateUI.hpp</a>&gt;</code></p>
@@ -118,8 +118,10 @@ Classes</h2></td></tr>
 <tr class="memitem:ActiveContainer" id="r_ActiveContainer"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveContainer.html">ActiveContainer</a></td></tr>
 <tr class="memitem:ActiveGroup" id="r_ActiveGroup"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveGroup.html">ActiveGroup</a></td></tr>
 <tr class="memitem:ActivePanel" id="r_ActivePanel"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActivePanel.html">ActivePanel</a></td></tr>
+<tr class="memitem:ActiveScroll" id="r_ActiveScroll"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveScroll.html">ActiveScroll</a></td></tr>
 <tr class="memitem:DrawCommand" id="r_DrawCommand"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1DrawCommand.html">DrawCommand</a></td></tr>
 <tr class="memitem:FontSlot" id="r_FontSlot"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html">FontSlot</a></td></tr>
+<tr class="memitem:HoverEntry" id="r_HoverEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEntry.html">HoverEntry</a></td></tr>
 <tr class="memitem:HoverEval" id="r_HoverEval"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEval.html">HoverEval</a></td></tr>
 <tr class="memitem:PendingColorOverlay" id="r_PendingColorOverlay"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingColorOverlay.html">PendingColorOverlay</a></td></tr>
 <tr class="memitem:PendingDropdownOverlay" id="r_PendingDropdownOverlay"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingDropdownOverlay.html">PendingDropdownOverlay</a></td></tr>
@@ -134,6 +136,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7d94fbb9e39d9b1f132053d5302a6c8f" id="r_a7d94fbb9e39d9b1f132053d5302a6c8f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d94fbb9e39d9b1f132053d5302a6c8f">AreHoverEffectsEnabled</a> () const noexcept</td></tr>
 <tr class="memitem:a12d7148a7ba2d2c62c5576a67a530a72" id="r_a12d7148a7ba2d2c62c5576a67a530a72"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12d7148a7ba2d2c62c5576a67a530a72">BeginContainer</a> (std::string_view id, const <a class="el" href="structbgl_1_1ui_1_1ContainerOptions.html">ContainerOptions</a> &amp;options={})</td></tr>
 <tr class="memdesc:a12d7148a7ba2d2c62c5576a67a530a72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a nestable layout container (vertical or horizontal/grid) with optional card/hover styling.  <br /></td></tr>
+<tr class="memitem:a3f6d36fa84eecd1967d069e3b97f6cf6" id="r_a3f6d36fa84eecd1967d069e3b97f6cf6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f6d36fa84eecd1967d069e3b97f6cf6">BeginDisabled</a> (bool disabled=true)</td></tr>
+<tr class="memdesc:a3f6d36fa84eecd1967d069e3b97f6cf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disables interaction and dims subsequent widgets until the matching <span class="tt"><a class="el" href="#aab547aaf72ac46048fd41808caff475d">EndDisabled()</a></span>.  <br /></td></tr>
 <tr class="memitem:ae2395e56bd3fe12376d8b11f6125f6bb" id="r_ae2395e56bd3fe12376d8b11f6125f6bb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2395e56bd3fe12376d8b11f6125f6bb">BeginFrame</a> (const <a class="el" href="structbgl_1_1ui_1_1UiInputState.html">UiInputState</a> &amp;input, uint32_t viewportWidth, uint32_t viewportHeight, float deltaTime=0.016f)</td></tr>
 <tr class="memdesc:ae2395e56bd3fe12376d8b11f6125f6bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the std::pmr::monotonic_buffer_resource arena and begins a new <a class="el" href="namespacebgl_1_1ui_1_1UI.html" title="Ergonomic static-style immediate-mode widget facade.">UI</a> frame.  <br /></td></tr>
 <tr class="memitem:a8e2fd4249f01fcccc6f2853474ef19c5" id="r_a8e2fd4249f01fcccc6f2853474ef19c5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e2fd4249f01fcccc6f2853474ef19c5">BeginGroup</a> (std::string_view label={}, bool border=true)</td></tr>
@@ -166,6 +170,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a248be49bc1e613d0ab2b7f5a6f46fbae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders a dropdown selector; opens an overlay stack on click and returns true when selection changes.  <br /></td></tr>
 <tr class="memitem:af81ff42ef2e2a8b8f45f0599e0a58b3d" id="r_af81ff42ef2e2a8b8f45f0599e0a58b3d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af81ff42ef2e2a8b8f45f0599e0a58b3d">EndContainer</a> ()</td></tr>
 <tr class="memdesc:af81ff42ef2e2a8b8f45f0599e0a58b3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the active layout container and restores the parent cursor/width.  <br /></td></tr>
+<tr class="memitem:aab547aaf72ac46048fd41808caff475d" id="r_aab547aaf72ac46048fd41808caff475d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab547aaf72ac46048fd41808caff475d">EndDisabled</a> ()</td></tr>
 <tr class="memitem:ae9b9b6e31e88567db9af5e949671983a" id="r_ae9b9b6e31e88567db9af5e949671983a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9b9b6e31e88567db9af5e949671983a">EndFrame</a> ()</td></tr>
 <tr class="memdesc:ae9b9b6e31e88567db9af5e949671983a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Merges deferred overlay batches (popups, queued modals, loading screens, tooltips) and finalizes draw calls.  <br /></td></tr>
 <tr class="memitem:a274eb2ffd88c49944edf8e8737f657f5" id="r_a274eb2ffd88c49944edf8e8737f657f5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a274eb2ffd88c49944edf8e8737f657f5">EndGroup</a> ()</td></tr>
@@ -189,8 +194,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab6c3317b25ced2d06ce07f7c6a5d671d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true when any modal MessageBox or fullscreen LoadingScreen is currently active.  <br /></td></tr>
 <tr class="memitem:aa6f985bbf1e2b2a6788dd78297048545" id="r_aa6f985bbf1e2b2a6788dd78297048545"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6f985bbf1e2b2a6788dd78297048545">HideLoadingScreen</a> () noexcept</td></tr>
 <tr class="memdesc:aa6f985bbf1e2b2a6788dd78297048545"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hides the persistent stateful loading screen immediately.  <br /></td></tr>
-<tr class="memitem:a3ef9ee3f017634b49abaab3a74c39b30" id="r_a3ef9ee3f017634b49abaab3a74c39b30"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ef9ee3f017634b49abaab3a74c39b30">Initialize</a> (WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat, uint32_t sampleCount=1)</td></tr>
-<tr class="memdesc:a3ef9ee3f017634b49abaab3a74c39b30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes WebGPU pipeline (from <span class="tt">#embed</span> WGSL shader) and default FreeType SDF font atlas.  <br /></td></tr>
+<tr class="memitem:a9a5db9f94d4982266bf47529f8758df3" id="r_a9a5db9f94d4982266bf47529f8758df3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a5db9f94d4982266bf47529f8758df3">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, <a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> surfaceFormat, uint32_t sampleCount=1)</td></tr>
+<tr class="memdesc:a9a5db9f94d4982266bf47529f8758df3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes RHI pipeline (from <span class="tt">#embed</span> WGSL/SPIR-V shader) and default FreeType SDF font atlas.  <br /></td></tr>
+<tr class="memitem:a1d0937652ff67477d3e161925acdcf29" id="r_a1d0937652ff67477d3e161925acdcf29"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d0937652ff67477d3e161925acdcf29">IsDisabled</a> () const noexcept</td></tr>
 <tr class="memitem:adc05c8a394a52823c1cdbac723c8c693" id="r_adc05c8a394a52823c1cdbac723c8c693"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc05c8a394a52823c1cdbac723c8c693">IsInitialized</a> () const noexcept</td></tr>
 <tr class="memitem:a17bc1b456562f68ebd0b2bf687773556" id="r_a17bc1b456562f68ebd0b2bf687773556"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17bc1b456562f68ebd0b2bf687773556">IsItemHovered</a> () const noexcept</td></tr>
 <tr class="memdesc:a17bc1b456562f68ebd0b2bf687773556"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the most recently emitted widget/element is hovered this frame.  <br /></td></tr>
@@ -214,18 +220,22 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0562c68c53d14fe2e4cb9971d5a289f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders a vertical radio group or horizontal segmented option bar; returns true when selection changes.  <br /></td></tr>
 <tr class="memitem:aa3516b06e7abce0120a5491fd8d0d3dd" id="r_aa3516b06e7abce0120a5491fd8d0d3dd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3516b06e7abce0120a5491fd8d0d3dd">PopFont</a> ()</td></tr>
 <tr class="memitem:aec4a898d979594af61bbdc38be4c032a" id="r_aec4a898d979594af61bbdc38be4c032a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec4a898d979594af61bbdc38be4c032a">PopHoverEnabled</a> ()</td></tr>
+<tr class="memitem:a45da6c3a771d85cb50dfe83ad1df1d9f" id="r_a45da6c3a771d85cb50dfe83ad1df1d9f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45da6c3a771d85cb50dfe83ad1df1d9f">PopId</a> ()</td></tr>
 <tr class="memitem:acb50b01dc1a3a8d1bf39e52123d20e29" id="r_acb50b01dc1a3a8d1bf39e52123d20e29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb50b01dc1a3a8d1bf39e52123d20e29">ProgressBar</a> (float fraction, std::string_view statusText={}, float height=18.0f, const glm::vec4 &amp;fillColor=glm::vec4{0.0f})</td></tr>
 <tr class="memdesc:acb50b01dc1a3a8d1bf39e52123d20e29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders a sleek rounded progress bar with optional caption text and percentage readout.  <br /></td></tr>
 <tr class="memitem:a066cbeabdb2609a59a89c0f733e92a58" id="r_a066cbeabdb2609a59a89c0f733e92a58"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a066cbeabdb2609a59a89c0f733e92a58">PushFont</a> (std::string_view slotName)</td></tr>
 <tr class="memdesc:a066cbeabdb2609a59a89c0f733e92a58"><td class="mdescLeft">&#160;</td><td class="mdescRight">Activates a previously loaded font slot until the matching <span class="tt"><a class="el" href="#aa3516b06e7abce0120a5491fd8d0d3dd">PopFont()</a></span>.  <br /></td></tr>
 <tr class="memitem:a2d7dc2a61dd6fe6c7f4213ed8b7f15f1" id="r_a2d7dc2a61dd6fe6c7f4213ed8b7f15f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d7dc2a61dd6fe6c7f4213ed8b7f15f1">PushHoverEnabled</a> (bool enabled)</td></tr>
 <tr class="memdesc:a2d7dc2a61dd6fe6c7f4213ed8b7f15f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables hover visual highlights cleanly for subsequent items within a Push/Pop scope.  <br /></td></tr>
-<tr class="memitem:ac99111e568952d82e2d8be8d57155494" id="r_ac99111e568952d82e2d8be8d57155494"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac99111e568952d82e2d8be8d57155494">Render</a> (WGPURenderPassEncoder pass, uint32_t framebufferWidth=0, uint32_t framebufferHeight=0)</td></tr>
-<tr class="memdesc:ac99111e568952d82e2d8be8d57155494"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uploads batched vertices/indices and dispatches single-batch or scissor/font-split <a class="el" href="namespacebgl_1_1ui_1_1UI.html" title="Ergonomic static-style immediate-mode widget facade.">UI</a> draw calls.  <br /></td></tr>
+<tr class="memitem:a4618c30a164387b5438091d4f03dd101" id="r_a4618c30a164387b5438091d4f03dd101"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4618c30a164387b5438091d4f03dd101">PushId</a> (int intId)</td></tr>
+<tr class="memitem:a29107d1b6f7a1f2cc9dc7ddc4eb7625b" id="r_a29107d1b6f7a1f2cc9dc7ddc4eb7625b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29107d1b6f7a1f2cc9dc7ddc4eb7625b">PushId</a> (std::string_view id)</td></tr>
+<tr class="memdesc:a29107d1b6f7a1f2cc9dc7ddc4eb7625b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pushes/pops a scoped widget ID onto the ID stack to prevent label collisions across panels or loops.  <br /></td></tr>
+<tr class="memitem:a392e60690ddd92985090dae39c8e134f" id="r_a392e60690ddd92985090dae39c8e134f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a392e60690ddd92985090dae39c8e134f">Render</a> (<a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;pass, uint32_t framebufferWidth=0, uint32_t framebufferHeight=0)</td></tr>
+<tr class="memdesc:a392e60690ddd92985090dae39c8e134f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uploads batched vertices/indices and dispatches single-batch or scissor/font-split <a class="el" href="namespacebgl_1_1ui_1_1UI.html" title="Ergonomic static-style immediate-mode widget facade.">UI</a> draw calls.  <br /></td></tr>
 <tr class="memitem:abaca51efda5832c359bb43f9a46e961d" id="r_abaca51efda5832c359bb43f9a46e961d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abaca51efda5832c359bb43f9a46e961d">Separator</a> ()</td></tr>
 <tr class="memdesc:abaca51efda5832c359bb43f9a46e961d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders a subtle horizontal divider rule between sections with optional hover feedback.  <br /></td></tr>
-<tr class="memitem:a5c129b7ec129a07718bcaadaef1da369" id="r_a5c129b7ec129a07718bcaadaef1da369"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c129b7ec129a07718bcaadaef1da369">SetBackdropTextureView</a> (WGPUTextureView view) noexcept</td></tr>
-<tr class="memdesc:a5c129b7ec129a07718bcaadaef1da369"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attaches a blurred HDR scene mip view for frosted glassmorphic window panels (nullable).  <br /></td></tr>
+<tr class="memitem:a5b52fb3fadcde1e00dcfe51d3e31d8c9" id="r_a5b52fb3fadcde1e00dcfe51d3e31d8c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b52fb3fadcde1e00dcfe51d3e31d8c9">SetBackdropTextureView</a> (<a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> view) noexcept</td></tr>
+<tr class="memdesc:a5b52fb3fadcde1e00dcfe51d3e31d8c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attaches a blurred HDR scene mip view for frosted glassmorphic window panels (nullable).  <br /></td></tr>
 <tr class="memitem:a2430ff3b7090f292e33a1b97aaae4472" id="r_a2430ff3b7090f292e33a1b97aaae4472"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2430ff3b7090f292e33a1b97aaae4472">SetDefaultFont</a> (std::string_view nameOrPath, float pixelSize=24.0f)</td></tr>
 <tr class="memdesc:a2430ff3b7090f292e33a1b97aaae4472"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the <span class="tt">"default"</span> font slot used by panels and widgets when no font is pushed.  <br /></td></tr>
 <tr class="memitem:ac6074d89ee68dc0fde892dfecbde101b" id="r_ac6074d89ee68dc0fde892dfecbde101b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6074d89ee68dc0fde892dfecbde101b">ShowLoadingScreen</a> (std::string_view title, float fraction=-1.0f, std::string_view statusText={}, bool isError=false)</td></tr>
@@ -233,7 +243,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae418d57f4e1e39e84d9ed4babb1bb90e" id="r_ae418d57f4e1e39e84d9ed4babb1bb90e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae418d57f4e1e39e84d9ed4babb1bb90e">ShowMessageBox</a> (std::string_view id, std::string_view title, std::string_view message, <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362">MessageBoxType</a> type=<a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362a4059b0251f66a18cb56f544728796875">MessageBoxType::Info</a>, std::span&lt; const std::string_view &gt; buttons={}, std::function&lt; void(int)&gt; onResult={}, bool dimBackground=true)</td></tr>
 <tr class="memdesc:ae418d57f4e1e39e84d9ed4babb1bb90e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queues a persistent modal message box dismissed automatically when a button is clicked.  <br /></td></tr>
 <tr class="memitem:adc7f224ee3c9835293c5e167db74c89e" id="r_adc7f224ee3c9835293c5e167db74c89e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc7f224ee3c9835293c5e167db74c89e">Shutdown</a> () noexcept</td></tr>
-<tr class="memdesc:adc7f224ee3c9835293c5e167db74c89e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases WebGPU pipeline, buffers, and all loaded font atlas resources.  <br /></td></tr>
+<tr class="memdesc:adc7f224ee3c9835293c5e167db74c89e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases RHI pipeline, buffers, and all loaded font atlas resources.  <br /></td></tr>
 <tr class="memitem:ab339c8dfac0e3181e3443181a5daabb2" id="r_ab339c8dfac0e3181e3443181a5daabb2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab339c8dfac0e3181e3443181a5daabb2">SliderFloat</a> (std::string_view label, float &amp;value, float minVal, float maxVal, std::string_view valueFormat=&quot;{:.2f}&quot;)</td></tr>
 <tr class="memdesc:ab339c8dfac0e3181e3443181a5daabb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders an interactive continuous horizontal slider; returns true when value changes.  <br /></td></tr>
 <tr class="memitem:a9b9ae107da00f1b1fc39482385f61fc1" id="r_a9b9ae107da00f1b1fc39482385f61fc1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b9ae107da00f1b1fc39482385f61fc1">Sparkline</a> (std::string_view label, std::span&lt; const float &gt; values, float minVal=0.0f, float maxVal=0.0f, float height=40.0f, const glm::vec4 &amp;lineColor=glm::vec4{0.24f, 0.78f, 0.96f, 1.0f})</td></tr>
@@ -258,6 +268,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a2b861a442854bef8dcf95cb6c30453ab" id="r_a2b861a442854bef8dcf95cb6c30453ab"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html">FontSlot</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b861a442854bef8dcf95cb6c30453ab">ActiveFontSlot</a> () const noexcept</td></tr>
 <tr class="memitem:aa8dc9ee8e7a068a87ebcec7dc9ecb78c" id="r_aa8dc9ee8e7a068a87ebcec7dc9ecb78c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html">FontSlot</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8dc9ee8e7a068a87ebcec7dc9ecb78c">ActiveFontSlot</a> () noexcept</td></tr>
 <tr class="memitem:af9a25d5f1eba86eeeea79b8611b56e82" id="r_af9a25d5f1eba86eeeea79b8611b56e82"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9a25d5f1eba86eeeea79b8611b56e82">AdvanceCursor</a> (float itemHeight)</td></tr>
+<tr class="memitem:a4e0e75491d7c7a808dee0a1e0c7b4ad4" id="r_a4e0e75491d7c7a808dee0a1e0c7b4ad4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e0e75491d7c7a808dee0a1e0c7b4ad4">ApplyLoadedFontSlot</a> (std::string_view slotName, std::unique_ptr&lt; <a class="el" href="classbgl_1_1text_1_1FontAtlas.html">text::FontAtlas</a> &gt; newAtlas, uint32_t clampedPx)</td></tr>
 <tr class="memitem:ae2ca4505a86239e67ad6d994ad62e3f7" id="r_ae2ca4505a86239e67ad6d994ad62e3f7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2ca4505a86239e67ad6d994ad62e3f7">DrawLoadingScreenInternal</a> (std::string_view title, float fraction, std::string_view statusText, bool isError, bool cancellable, float alphaMultiplier)</td></tr>
 <tr class="memitem:a50eea45a7aadff0c538ce8d482a63576" id="r_a50eea45a7aadff0c538ce8d482a63576"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50eea45a7aadff0c538ce8d482a63576">DrawMessageBoxInternal</a> (std::string_view id, std::string_view title, std::string_view message, std::span&lt; const std::string_view &gt; buttons, <a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362">MessageBoxType</a> type, bool dimBackground)</td></tr>
 <tr class="memitem:a9a10db9648bc383b4c51d93140748ca4" id="r_a9a10db9648bc383b4c51d93140748ca4"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a10db9648bc383b4c51d93140748ca4">EffectiveTextScale</a> (float relativeScale) const noexcept</td></tr>
@@ -281,18 +292,22 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a780843d0254b9cec7d8876d252a5c484" id="r_a780843d0254b9cec7d8876d252a5c484"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEval.html">HoverEval</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a780843d0254b9cec7d8876d252a5c484">EvalHover</a> (uint64_t id, const <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &amp;rect, bool allowInteraction=true, bool trackHit=true, bool ignoreModalBlock=false)</td></tr>
 <tr class="memitem:afad5ae99dca02100b8a61d02da0c98d7" id="r_afad5ae99dca02100b8a61d02da0c98d7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afad5ae99dca02100b8a61d02da0c98d7">FlushDrawCommand</a> (bool hasScissor, const <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &amp;scissorRect)</td></tr>
 <tr class="memitem:a0e955606f88c1b6a84ca1c251bcfcdb0" id="r_a0e955606f88c1b6a84ca1c251bcfcdb0"><td class="memItemLeft" align="right" valign="top">glm::vec4&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e955606f88c1b6a84ca1c251bcfcdb0">GetMessageAccentColor</a> (<a class="el" href="namespacebgl_1_1ui.html#a63a3f1eba6d19d01e236834b7757a362">MessageBoxType</a> type) const noexcept</td></tr>
+<tr class="memitem:a425c4ac1431fdb0321d1f34c2a0078c7" id="r_a425c4ac1431fdb0321d1f34c2a0078c7"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a425c4ac1431fdb0321d1f34c2a0078c7">HashId</a> (std::string_view label) const noexcept</td></tr>
 <tr class="memitem:a411e553cbcbbb9a3f3dc4b8a695815b9" id="r_a411e553cbcbbb9a3f3dc4b8a695815b9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a411e553cbcbbb9a3f3dc4b8a695815b9">IsBlockedByPopup</a> () const noexcept</td></tr>
 <tr class="memitem:a113dc12b008eb6b434db0205837d4fca" id="r_a113dc12b008eb6b434db0205837d4fca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a113dc12b008eb6b434db0205837d4fca">IsMouseInClipArea</a> () const noexcept</td></tr>
 <tr class="memitem:a8f960942fd9c262ead6e351dd7817c7b" id="r_a8f960942fd9c262ead6e351dd7817c7b"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f960942fd9c262ead6e351dd7817c7b">MeasureTextWidth</a> (std::string_view <a class="el" href="namespacebgl_1_1text.html">text</a>, float scale)</td></tr>
 <tr class="memitem:ac39ca44b03bbb4d3072915a82fc0f818" id="r_ac39ca44b03bbb4d3072915a82fc0f818"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac39ca44b03bbb4d3072915a82fc0f818">PatchBoxGeometry</a> (size_t vOff, float rx, float ry, float rw, float rh, float pad, float radius, float param4, const glm::vec4 *fillOverride=nullptr, const glm::vec4 *borderOverride=nullptr)</td></tr>
+<tr class="memitem:a9cc2d3c3b3d117d1517bc58a6541da72" id="r_a9cc2d3c3b3d117d1517bc58a6541da72"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cc2d3c3b3d117d1517bc58a6541da72">PopScopeHash</a> ()</td></tr>
 <tr class="memitem:a629cbda15b371f7fab3ea83291cc281b" id="r_a629cbda15b371f7fab3ea83291cc281b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a629cbda15b371f7fab3ea83291cc281b">PushPanelInternal</a> (std::string_view idKey, float x, float y, float width, float height, std::string_view title, const <a class="el" href="structbgl_1_1ui_1_1PanelOptions.html">PanelOptions</a> &amp;options, bool standalone)</td></tr>
+<tr class="memitem:ab79ad50fd04a3a43d7e268613a913b63" id="r_ab79ad50fd04a3a43d7e268613a913b63"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab79ad50fd04a3a43d7e268613a913b63">PushScopeHash</a> (uint64_t scopeHash)</td></tr>
 <tr class="memitem:ad5e3d5ef7e310f09f93dbb8ec1253509" id="r_ad5e3d5ef7e310f09f93dbb8ec1253509"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5e3d5ef7e310f09f93dbb8ec1253509">RebuildAllFontBindGroups</a> ()</td></tr>
 <tr class="memitem:a6c338889990a8ef92d71f0844af4bf98" id="r_a6c338889990a8ef92d71f0844af4bf98"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c338889990a8ef92d71f0844af4bf98">ReleaseDynamicBuffers</a> () noexcept</td></tr>
 <tr class="memitem:ac6a4fd81e6c7e97125f4a02bd06d4121" id="r_ac6a4fd81e6c7e97125f4a02bd06d4121"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6a4fd81e6c7e97125f4a02bd06d4121">SyncFontBindGroup</a> (<a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html">FontSlot</a> &amp;slot)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:a31a02449c36cbdc59924f30a544ec526" id="r_a31a02449c36cbdc59924f30a544ec526"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31a02449c36cbdc59924f30a544ec526">HashId</a> (std::string_view label) noexcept</td></tr>
+<tr class="memitem:a167f69be3663ca78ae3ddb966fe45048" id="r_a167f69be3663ca78ae3ddb966fe45048"><td class="memItemLeft" align="right" valign="top">static std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a167f69be3663ca78ae3ddb966fe45048">SplitDisplayLabel</a> (std::string_view label) noexcept</td></tr>
+<tr class="memitem:a9a917549d3716c7c5d7d664cef848ad8" id="r_a9a917549d3716c7c5d7d664cef848ad8"><td class="memItemLeft" align="right" valign="top">static constexpr glm::vec4&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a917549d3716c7c5d7d664cef848ad8">WithAlpha</a> (const glm::vec4 &amp;c, float alpha) noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -303,50 +318,51 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:ac4053d608719223b26c8d887fe5ffd09" id="r_ac4053d608719223b26c8d887fe5ffd09"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4053d608719223b26c8d887fe5ffd09">activeFontSlot_</a> {0}</td></tr>
 <tr class="memitem:ae2bcdfdc60267918e25652ab5f26022a" id="r_ae2bcdfdc60267918e25652ab5f26022a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2bcdfdc60267918e25652ab5f26022a">activePopupRect_</a> {}</td></tr>
 <tr class="memitem:ad8da652fb7508e6c094c01640bd0192d" id="r_ad8da652fb7508e6c094c01640bd0192d"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8da652fb7508e6c094c01640bd0192d">activeScrollbarId_</a> {0}</td></tr>
-<tr class="memitem:a1b26e8bd3e7bcbbd74ea5daafe760b48" id="r_a1b26e8bd3e7bcbbd74ea5daafe760b48"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b26e8bd3e7bcbbd74ea5daafe760b48">activeScrollId_</a> {0}</td></tr>
 <tr class="memitem:a6a59c72cb33b009a08dbbfb83bee0d46" id="r_a6a59c72cb33b009a08dbbfb83bee0d46"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a59c72cb33b009a08dbbfb83bee0d46">activeSliderId_</a> {0}</td></tr>
 <tr class="memitem:a7bde4760376f542ce00e72c49c067508" id="r_a7bde4760376f542ce00e72c49c067508"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::byte &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bde4760376f542ce00e72c49c067508">arenaBacking_</a> {}</td></tr>
-<tr class="memitem:a1defd23efe4e917ebf68f02ceb595802" id="r_a1defd23efe4e917ebf68f02ceb595802"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">gpu::SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1defd23efe4e917ebf68f02ceb595802">backdropSampler_</a> {}</td></tr>
+<tr class="memitem:afdfce08087eb15e72032290cad9ecd54" id="r_afdfce08087eb15e72032290cad9ecd54"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a15ba4cd4a722408ce5e6d029b5ecdbd4">rhi::UniqueSampler</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afdfce08087eb15e72032290cad9ecd54">backdropSampler_</a> {}</td></tr>
 <tr class="memitem:a08a163a6ff33126d20f6166346ce1c29" id="r_a08a163a6ff33126d20f6166346ce1c29"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08a163a6ff33126d20f6166346ce1c29">batchFontSlot_</a> {0}</td></tr>
 <tr class="memitem:af734f19113c7ed422100c114c4239c63" id="r_af734f19113c7ed422100c114c4239c63"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af734f19113c7ed422100c114c4239c63">batchStartIndex_</a> {0}</td></tr>
-<tr class="memitem:a6fc22e1cb53e153251a685de22fe8fa4" id="r_a6fc22e1cb53e153251a685de22fe8fa4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">gpu::BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fc22e1cb53e153251a685de22fe8fa4">bindGroupLayout_</a> {}</td></tr>
+<tr class="memitem:a16e91892c51d1d4026ec764fe7768c4c" id="r_a16e91892c51d1d4026ec764fe7768c4c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a41228f3c766dbb5ab6f21183a8d5b0d3">rhi::UniqueBindGroupLayout</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16e91892c51d1d4026ec764fe7768c4c">bindGroupLayout_</a> {}</td></tr>
 <tr class="memitem:a8ebe9a5fe382e27856475faee605e89b" id="r_a8ebe9a5fe382e27856475faee605e89b"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ebe9a5fe382e27856475faee605e89b">collapsingHeaders_</a> {}</td></tr>
 <tr class="memitem:abba9e2a7922167a926e0236861386576" id="r_abba9e2a7922167a926e0236861386576"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, glm::vec3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abba9e2a7922167a926e0236861386576">colorPickerHsv_</a> {}</td></tr>
 <tr class="memitem:a706760b4a88e37a4ea577806ef2e29f3" id="r_a706760b4a88e37a4ea577806ef2e29f3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a706760b4a88e37a4ea577806ef2e29f3">colorToggledThisFrame_</a> {false}</td></tr>
 <tr class="memitem:a2e3cf1b6e22f7efdcfdd41e907b5950a" id="r_a2e3cf1b6e22f7efdcfdd41e907b5950a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveContainer.html">ActiveContainer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e3cf1b6e22f7efdcfdd41e907b5950a">containerStack_</a> {}</td></tr>
 <tr class="memitem:a81622790906c515d989813522bdb729d" id="r_a81622790906c515d989813522bdb729d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81622790906c515d989813522bdb729d">contentWidth_</a> {0.0f}</td></tr>
-<tr class="memitem:ae7ca370f0ff3ecaa2709324c74d296b4" id="r_ae7ca370f0ff3ecaa2709324c74d296b4"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7ca370f0ff3ecaa2709324c74d296b4">currentBackdropView_</a> {nullptr}</td></tr>
+<tr class="memitem:acf524d0a5f59dee06b3d4c24b23c991d" id="r_acf524d0a5f59dee06b3d4c24b23c991d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf524d0a5f59dee06b3d4c24b23c991d">currentBackdropView_</a> {}</td></tr>
 <tr class="memitem:ad4ae5b71c2b0f762af280209e844c24d" id="r_ad4ae5b71c2b0f762af280209e844c24d"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4ae5b71c2b0f762af280209e844c24d">currentWindowId_</a> {0}</td></tr>
 <tr class="memitem:a4685ac2c73326c22bf245c66b177fcc2" id="r_a4685ac2c73326c22bf245c66b177fcc2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4685ac2c73326c22bf245c66b177fcc2">currentWindowRect_</a> {}</td></tr>
 <tr class="memitem:aed94691c57d6298249762343b33d0534" id="r_aed94691c57d6298249762343b33d0534"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed94691c57d6298249762343b33d0534">cursorX_</a> {0.0f}</td></tr>
 <tr class="memitem:a3be78c2bc95d2ba8fbe0e3341244d357" id="r_a3be78c2bc95d2ba8fbe0e3341244d357"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3be78c2bc95d2ba8fbe0e3341244d357">cursorY_</a> {0.0f}</td></tr>
-<tr class="memitem:a31d31e3426a446dae99a2ac5a939bb5a" id="r_a31d31e3426a446dae99a2ac5a939bb5a"><td class="memItemLeft" align="right" valign="top">WGPUDevice&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31d31e3426a446dae99a2ac5a939bb5a">device_</a> {nullptr}</td></tr>
+<tr class="memitem:aaf4734c4301f2f8a954a90638800594a" id="r_aaf4734c4301f2f8a954a90638800594a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf4734c4301f2f8a954a90638800594a">device_</a> {nullptr}</td></tr>
+<tr class="memitem:aac2c85000acb099654690f531fadcb82" id="r_aac2c85000acb099654690f531fadcb82"><td class="memItemLeft" align="right" valign="top">std::vector&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac2c85000acb099654690f531fadcb82">disabledStack_</a> {}</td></tr>
 <tr class="memitem:a4809e824295dcfd56452836f2847e1e2" id="r_a4809e824295dcfd56452836f2847e1e2"><td class="memItemLeft" align="right" valign="top">glm::vec2&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4809e824295dcfd56452836f2847e1e2">dragStartMouse_</a> {0.0f}</td></tr>
 <tr class="memitem:a9212d58f7d049c0c618604fe739e57c0" id="r_a9212d58f7d049c0c618604fe739e57c0"><td class="memItemLeft" align="right" valign="top">glm::vec2&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9212d58f7d049c0c618604fe739e57c0">dragStartOffset_</a> {0.0f}</td></tr>
 <tr class="memitem:af2448936413a7889a56557384db2c38f" id="r_af2448936413a7889a56557384db2c38f"><td class="memItemLeft" align="right" valign="top">std::pmr::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1DrawCommand.html">DrawCommand</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2448936413a7889a56557384db2c38f">drawCmds_</a> {&amp;<a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a>}</td></tr>
 <tr class="memitem:a93166e9eef864577f0edd14beb610368" id="r_a93166e9eef864577f0edd14beb610368"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93166e9eef864577f0edd14beb610368">dropdownScrollOffsets_</a> {}</td></tr>
 <tr class="memitem:a02807ab4d5415d4eded53965ccb4d2c3" id="r_a02807ab4d5415d4eded53965ccb4d2c3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02807ab4d5415d4eded53965ccb4d2c3">dropdownToggledThisFrame_</a> {false}</td></tr>
-<tr class="memitem:a9310820c3c9900f9b5de8556fbfd4a2e" id="r_a9310820c3c9900f9b5de8556fbfd4a2e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">gpu::TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9310820c3c9900f9b5de8556fbfd4a2e">fallbackBackdropTexture_</a> {}</td></tr>
-<tr class="memitem:aa6d7b5b74dd92247d05ee0a833047e0a" id="r_aa6d7b5b74dd92247d05ee0a833047e0a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">gpu::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6d7b5b74dd92247d05ee0a833047e0a">fallbackBackdropView_</a> {}</td></tr>
+<tr class="memitem:a3b77ff42d0ef9d7c648c5164705a2976" id="r_a3b77ff42d0ef9d7c648c5164705a2976"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b77ff42d0ef9d7c648c5164705a2976">fallbackBackdropTexture_</a> {}</td></tr>
+<tr class="memitem:a4d42c20fdf014f87eb04688b6043597c" id="r_a4d42c20fdf014f87eb04688b6043597c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d42c20fdf014f87eb04688b6043597c">fallbackBackdropView_</a> {}</td></tr>
 <tr class="memitem:a676bfb58ecd5d4514f5f292fde242841" id="r_a676bfb58ecd5d4514f5f292fde242841"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1FontSlot.html">FontSlot</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a676bfb58ecd5d4514f5f292fde242841">fontSlots_</a> {}</td></tr>
 <tr class="memitem:a707195fefde7431b7ee57ef037e35e51" id="r_a707195fefde7431b7ee57ef037e35e51"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a707195fefde7431b7ee57ef037e35e51">fontStack_</a> {}</td></tr>
 <tr class="memitem:a9d547e338485f5e50356453734c8d738" id="r_a9d547e338485f5e50356453734c8d738"><td class="memItemLeft" align="right" valign="top">std::pmr::monotonic_buffer_resource&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a> {}</td></tr>
 <tr class="memitem:a0dad9c54d19f7d21e01755c17eddf0c5" id="r_a0dad9c54d19f7d21e01755c17eddf0c5"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dad9c54d19f7d21e01755c17eddf0c5">frameDeltaTime_</a> {0.016f}</td></tr>
+<tr class="memitem:a02f56c56db7ed5d18e84057248027fcf" id="r_a02f56c56db7ed5d18e84057248027fcf"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02f56c56db7ed5d18e84057248027fcf">frameIndex_</a> {0}</td></tr>
 <tr class="memitem:a493d7a162dbffbbf95549f9661d60716" id="r_a493d7a162dbffbbf95549f9661d60716"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a493d7a162dbffbbf95549f9661d60716">gpuInitialized_</a> {false}</td></tr>
 <tr class="memitem:af67ac92fc26deb45e376cd5a643c9476" id="r_af67ac92fc26deb45e376cd5a643c9476"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveGroup.html">ActiveGroup</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af67ac92fc26deb45e376cd5a643c9476">groupStack_</a> {}</td></tr>
 <tr class="memitem:a659e1495549d9975106b90b632a31e87" id="r_a659e1495549d9975106b90b632a31e87"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a659e1495549d9975106b90b632a31e87">hasActivePopupRect_</a> {false}</td></tr>
 <tr class="memitem:aedbba43c2f92302970c5f3e632f12440" id="r_aedbba43c2f92302970c5f3e632f12440"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedbba43c2f92302970c5f3e632f12440">hasPendingColorOverlay_</a> {false}</td></tr>
 <tr class="memitem:a511967b1b0b7e004c2da2f3092fd4d68" id="r_a511967b1b0b7e004c2da2f3092fd4d68"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a511967b1b0b7e004c2da2f3092fd4d68">hasPendingOverlay_</a> {false}</td></tr>
 <tr class="memitem:a0dbf429d198f1744844ead97f8e80def" id="r_a0dbf429d198f1744844ead97f8e80def"><td class="memItemLeft" align="right" valign="top">std::pmr::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dbf429d198f1744844ead97f8e80def">hitRects_</a> {&amp;<a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a>}</td></tr>
-<tr class="memitem:a90d6bfe6215c61e08dbdbebbf6cb5073" id="r_a90d6bfe6215c61e08dbdbebbf6cb5073"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90d6bfe6215c61e08dbdbebbf6cb5073">hoverAmounts_</a> {}</td></tr>
+<tr class="memitem:a6e0fa45e75a42a0ac77e258b0ecadc87" id="r_a6e0fa45e75a42a0ac77e258b0ecadc87"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEntry.html">HoverEntry</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e0fa45e75a42a0ac77e258b0ecadc87">hoverAmounts_</a> {}</td></tr>
 <tr class="memitem:a8103171431a1cc56e9945d5ddfe885e5" id="r_a8103171431a1cc56e9945d5ddfe885e5"><td class="memItemLeft" align="right" valign="top">std::vector&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8103171431a1cc56e9945d5ddfe885e5">hoverOverrideStack_</a> {}</td></tr>
+<tr class="memitem:af2318fe220890858bbe5b1cb12dfcf95" id="r_af2318fe220890858bbe5b1cb12dfcf95"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2318fe220890858bbe5b1cb12dfcf95">idStack_</a> {}</td></tr>
 <tr class="memitem:a4090fe9898178e2d63fddc9631dade0f" id="r_a4090fe9898178e2d63fddc9631dade0f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4090fe9898178e2d63fddc9631dade0f">immediateModalDrawnThisFrame_</a> {false}</td></tr>
-<tr class="memitem:a1bd0147905459e519e9b3970725f4b04" id="r_a1bd0147905459e519e9b3970725f4b04"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">gpu::BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bd0147905459e519e9b3970725f4b04">indexBuffer_</a> {}</td></tr>
+<tr class="memitem:aa00ed41f1d836789ea0b6c87ec1cc61e" id="r_aa00ed41f1d836789ea0b6c87ec1cc61e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa00ed41f1d836789ea0b6c87ec1cc61e">indexBuffer_</a> {}</td></tr>
 <tr class="memitem:ad171b46f2fa05ffe7bbfc0007f6f18e2" id="r_ad171b46f2fa05ffe7bbfc0007f6f18e2"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad171b46f2fa05ffe7bbfc0007f6f18e2">indexBufferBytes_</a> {0}</td></tr>
 <tr class="memitem:a86c9e6137190141ba16f82e7584b60bf" id="r_a86c9e6137190141ba16f82e7584b60bf"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86c9e6137190141ba16f82e7584b60bf">indexCapacity_</a> {0}</td></tr>
 <tr class="memitem:a61e543481813dad502e93b1ea326f167" id="r_a61e543481813dad502e93b1ea326f167"><td class="memItemLeft" align="right" valign="top">std::pmr::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61e543481813dad502e93b1ea326f167">indices_</a> {&amp;<a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a>}</td></tr>
 <tr class="memitem:afe454c92a788487f8a27e77fb71c463b" id="r_afe454c92a788487f8a27e77fb71c463b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiInputState.html">UiInputState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe454c92a788487f8a27e77fb71c463b">input_</a> {}</td></tr>
-<tr class="memitem:aa8f3625b8008a641f21b025fccb43d21" id="r_aa8f3625b8008a641f21b025fccb43d21"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8f3625b8008a641f21b025fccb43d21">inScrollArea_</a> {false}</td></tr>
 <tr class="memitem:a70f2ffddfe4c8f4bccb0f17db82840a0" id="r_a70f2ffddfe4c8f4bccb0f17db82840a0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70f2ffddfe4c8f4bccb0f17db82840a0">inWindow_</a> {false}</td></tr>
 <tr class="memitem:aaebffdcb876cc90a6f3df7c087d4fc4c" id="r_aaebffdcb876cc90a6f3df7c087d4fc4c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaebffdcb876cc90a6f3df7c087d4fc4c">lastCompletedWindowRect_</a> {}</td></tr>
 <tr class="memitem:a236542d2cef55a34025d4af0e78090d2" id="r_a236542d2cef55a34025d4af0e78090d2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a236542d2cef55a34025d4af0e78090d2">lastItemHovered_</a> {false}</td></tr>
@@ -355,31 +371,27 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:ad9965e38588f852b1fef85ab89bce621" id="r_ad9965e38588f852b1fef85ab89bce621"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9965e38588f852b1fef85ab89bce621">modalDrawnThisFrame_</a> {false}</td></tr>
 <tr class="memitem:a00b8928409ef7e4fc19ca0e9f935f74d" id="r_a00b8928409ef7e4fc19ca0e9f935f74d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1QueuedMessageBox.html">QueuedMessageBox</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00b8928409ef7e4fc19ca0e9f935f74d">modalQueue_</a> {}</td></tr>
 <tr class="memitem:a17e8abf5d87d44a90d1616e6df3c59fb" id="r_a17e8abf5d87d44a90d1616e6df3c59fb"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17e8abf5d87d44a90d1616e6df3c59fb">openColorId_</a> {0}</td></tr>
+<tr class="memitem:ad7cc84e268bcc371bbb59c8e0bc291c6" id="r_ad7cc84e268bcc371bbb59c8e0bc291c6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7cc84e268bcc371bbb59c8e0bc291c6">openColorSeenThisFrame_</a> {false}</td></tr>
 <tr class="memitem:aa8ebbe3d0a11cc7d9f7bd8a0a5b2e6b6" id="r_aa8ebbe3d0a11cc7d9f7bd8a0a5b2e6b6"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8ebbe3d0a11cc7d9f7bd8a0a5b2e6b6">openDropdownId_</a> {0}</td></tr>
+<tr class="memitem:a68d3beef7a0bebcee27d20714559c30f" id="r_a68d3beef7a0bebcee27d20714559c30f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68d3beef7a0bebcee27d20714559c30f">openDropdownSeenThisFrame_</a> {false}</td></tr>
 <tr class="memitem:a8b17d7f0555b85b893b1b161cbb5dd50" id="r_a8b17d7f0555b85b893b1b161cbb5dd50"><td class="memItemLeft" align="right" valign="top">std::pmr::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b17d7f0555b85b893b1b161cbb5dd50">overlayIndices_</a> {&amp;<a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a>}</td></tr>
 <tr class="memitem:a486485fb1188591e86fc3a096c76af9a" id="r_a486485fb1188591e86fc3a096c76af9a"><td class="memItemLeft" align="right" valign="top">std::pmr::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a486485fb1188591e86fc3a096c76af9a">overlayVertices_</a> {&amp;<a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a>}</td></tr>
 <tr class="memitem:aecbfaac643111fba46c1979a95859fee" id="r_aecbfaac643111fba46c1979a95859fee"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActivePanel.html">ActivePanel</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecbfaac643111fba46c1979a95859fee">panelStack_</a> {}</td></tr>
 <tr class="memitem:a4b7283dca59ebd15b9d4e2eb3558c326" id="r_a4b7283dca59ebd15b9d4e2eb3558c326"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingColorOverlay.html">PendingColorOverlay</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b7283dca59ebd15b9d4e2eb3558c326">pendingColorOverlay_</a> {}</td></tr>
 <tr class="memitem:a669c9af6348a518e110a914bbcdcff7d" id="r_a669c9af6348a518e110a914bbcdcff7d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1PendingDropdownOverlay.html">PendingDropdownOverlay</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a669c9af6348a518e110a914bbcdcff7d">pendingOverlay_</a> {}</td></tr>
 <tr class="memitem:a447ec122de1099462395f6700342e186" id="r_a447ec122de1099462395f6700342e186"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a447ec122de1099462395f6700342e186">pendingTooltip_</a> {}</td></tr>
-<tr class="memitem:a3bae6e958b121b67822fb4824d7073cd" id="r_a3bae6e958b121b67822fb4824d7073cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">gpu::RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bae6e958b121b67822fb4824d7073cd">pipeline_</a> {}</td></tr>
+<tr class="memitem:acbbf89304a1c7a374c1474cf8563449b" id="r_acbbf89304a1c7a374c1474cf8563449b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a76575fe20d794bc0d3102ca3a63660eb">rhi::UniqueRenderPipeline</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbbf89304a1c7a374c1474cf8563449b">pipeline_</a> {}</td></tr>
 <tr class="memitem:acb52200bcb284f31a7a841ff4afc904e" id="r_acb52200bcb284f31a7a841ff4afc904e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb52200bcb284f31a7a841ff4afc904e">popupConsumedInputThisFrame_</a> {false}</td></tr>
-<tr class="memitem:a7b4b6a73f8b70918ff0847968ba36c2a" id="r_a7b4b6a73f8b70918ff0847968ba36c2a"><td class="memItemLeft" align="right" valign="top">WGPUQueue&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b4b6a73f8b70918ff0847968ba36c2a">queue_</a> {nullptr}</td></tr>
 <tr class="memitem:a2b8333069b063455d07b76b41460c918" id="r_a2b8333069b063455d07b76b41460c918"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b8333069b063455d07b76b41460c918">sampleCount_</a> {1}</td></tr>
-<tr class="memitem:a2f413bfd76ef35defd44dee0b3ac702b" id="r_a2f413bfd76ef35defd44dee0b3ac702b"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f413bfd76ef35defd44dee0b3ac702b">scrollAppliedOffset_</a> {0.0f}</td></tr>
 <tr class="memitem:a79ea1bfd91045a40caea4b015e49dd35" id="r_a79ea1bfd91045a40caea4b015e49dd35"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79ea1bfd91045a40caea4b015e49dd35">scrollContentHeights_</a> {}</td></tr>
-<tr class="memitem:aa39895bf27f5ac514104363ca63b27e0" id="r_aa39895bf27f5ac514104363ca63b27e0"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa39895bf27f5ac514104363ca63b27e0">scrollContentStartY_</a> {0.0f}</td></tr>
 <tr class="memitem:a485f2a5f5a0ecfcd57b4c4205fe92b25" id="r_a485f2a5f5a0ecfcd57b4c4205fe92b25"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a485f2a5f5a0ecfcd57b4c4205fe92b25">scrollOffsets_</a> {}</td></tr>
-<tr class="memitem:aaf9d9b0033dd2c0c1d9e3453eff190e6" id="r_aaf9d9b0033dd2c0c1d9e3453eff190e6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf9d9b0033dd2c0c1d9e3453eff190e6">scrollRect_</a> {}</td></tr>
-<tr class="memitem:a3997cc3f8c8db62858c05a1b4ed0f26d" id="r_a3997cc3f8c8db62858c05a1b4ed0f26d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3997cc3f8c8db62858c05a1b4ed0f26d">scrollSavedContentW_</a> {0.0f}</td></tr>
-<tr class="memitem:a9e830ce67289be8528cac65ed46c30b5" id="r_a9e830ce67289be8528cac65ed46c30b5"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e830ce67289be8528cac65ed46c30b5">scrollSavedCursorX_</a> {0.0f}</td></tr>
-<tr class="memitem:a85c5d5738b638ec52f8c28af0a942753" id="r_a85c5d5738b638ec52f8c28af0a942753"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85c5d5738b638ec52f8c28af0a942753">scrollSavedCursorY_</a> {0.0f}</td></tr>
+<tr class="memitem:a899d167cf036f2524c708e52d14da96b" id="r_a899d167cf036f2524c708e52d14da96b"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveScroll.html">ActiveScroll</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a899d167cf036f2524c708e52d14da96b">scrollStack_</a> {}</td></tr>
 <tr class="memitem:a45149467e49618044e48fada2c1a1111" id="r_a45149467e49618044e48fada2c1a1111"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiStyle.html">UiStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45149467e49618044e48fada2c1a1111">style_</a> {}</td></tr>
-<tr class="memitem:a9e690dfc8031d0510fc52c87be41e603" id="r_a9e690dfc8031d0510fc52c87be41e603"><td class="memItemLeft" align="right" valign="top">WGPUTextureFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e690dfc8031d0510fc52c87be41e603">surfaceFormat_</a> {WGPUTextureFormat_BGRA8Unorm}</td></tr>
+<tr class="memitem:ab21beedea0a4da4d5a26a196db2a2c35" id="r_ab21beedea0a4da4d5a26a196db2a2c35"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab21beedea0a4da4d5a26a196db2a2c35">surfaceFormat_</a> {<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfae96ef9e0310789986bdee21bc2d2ae6b">rhi::Format::BGRA8Unorm</a>}</td></tr>
 <tr class="memitem:a5971fe4f516ca156f30a06dd5a04436f" id="r_a5971fe4f516ca156f30a06dd5a04436f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5971fe4f516ca156f30a06dd5a04436f">timeSec_</a> {0.0f}</td></tr>
 <tr class="memitem:ad1aa828c8ffae022778468d7cd9b670f" id="r_ad1aa828c8ffae022778468d7cd9b670f"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint64_t, float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1aa828c8ffae022778468d7cd9b670f">toggleAmounts_</a> {}</td></tr>
-<tr class="memitem:a2a1e96ea04dd5891e4c2016a7a5ebc79" id="r_a2a1e96ea04dd5891e4c2016a7a5ebc79"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">gpu::BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a1e96ea04dd5891e4c2016a7a5ebc79">uniformBuffer_</a> {}</td></tr>
-<tr class="memitem:a2c9dc1ab2eca8106b99b54705c451982" id="r_a2c9dc1ab2eca8106b99b54705c451982"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">gpu::BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c9dc1ab2eca8106b99b54705c451982">vertexBuffer_</a> {}</td></tr>
+<tr class="memitem:afe4266754d3c8367cae27f59736af015" id="r_afe4266754d3c8367cae27f59736af015"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe4266754d3c8367cae27f59736af015">uniformBuffer_</a> {}</td></tr>
+<tr class="memitem:a9e85d2c8be3cc277e5a27c803bbbbf3d" id="r_a9e85d2c8be3cc277e5a27c803bbbbf3d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e85d2c8be3cc277e5a27c803bbbbf3d">vertexBuffer_</a> {}</td></tr>
 <tr class="memitem:af1175aa302492fab8cd0601aef9dcbb6" id="r_af1175aa302492fab8cd0601aef9dcbb6"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af1175aa302492fab8cd0601aef9dcbb6">vertexBufferBytes_</a> {0}</td></tr>
 <tr class="memitem:a8b7f43ee7ad33020bf4e4321c72a4f1d" id="r_a8b7f43ee7ad33020bf4e4321c72a4f1d"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b7f43ee7ad33020bf4e4321c72a4f1d">vertexCapacity_</a> {0}</td></tr>
 <tr class="memitem:a47a805fe39fb0b8b44ba534c7744393b" id="r_a47a805fe39fb0b8b44ba534c7744393b"><td class="memItemLeft" align="right" valign="top">std::pmr::vector&lt; <a class="el" href="structbgl_1_1ui_1_1UiVertex.html">UiVertex</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47a805fe39fb0b8b44ba534c7744393b">vertices_</a> {&amp;<a class="el" href="#a9d547e338485f5e50356453734c8d738">frameArena_</a>}</td></tr>
@@ -392,10 +404,10 @@ Private Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
-<tr class="memitem:abc03edbe642254900f87ccd77944d1ac" id="r_abc03edbe642254900f87ccd77944d1ac"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc03edbe642254900f87ccd77944d1ac">kArenaBytes</a> = 512 * 1024</td></tr>
+<tr class="memitem:abc03edbe642254900f87ccd77944d1ac" id="r_abc03edbe642254900f87ccd77944d1ac"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc03edbe642254900f87ccd77944d1ac">kArenaBytes</a> {512 * 1024}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases, optional animated hover highlights across every widget, frosted-glass modals/loading screens, and WebGPU draw-call batching. </p>
+<div class="textblock"><p>Stateless Immediate Mode GUI with PMR monotonic frame arena, multi-font FreeType SDF atlases, optional animated hover highlights across every widget, frosted-glass modals/loading screens, and RHI draw-call batching. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="acb7cf3871232c8841c258cfcdf637987" name="acb7cf3871232c8841c258cfcdf637987"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acb7cf3871232c8841c258cfcdf637987">&#9670;&#160;</a></span>ImmediateUI() <span class="overload">[1/2]</span></h2>
@@ -532,6 +544,40 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a4e0e75491d7c7a808dee0a1e0c7b4ad4" name="a4e0e75491d7c7a808dee0a1e0c7b4ad4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e0e75491d7c7a808dee0a1e0c7b4ad4">&#9670;&#160;</a></span>ApplyLoadedFontSlot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::ui::ImmediateUI::ApplyLoadedFontSlot </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>slotName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classbgl_1_1text_1_1FontAtlas.html">text::FontAtlas</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>newAtlas</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>clampedPx</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7d94fbb9e39d9b1f132053d5302a6c8f" name="a7d94fbb9e39d9b1f132053d5302a6c8f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7d94fbb9e39d9b1f132053d5302a6c8f">&#9670;&#160;</a></span>AreHoverEffectsEnabled()</h2>
 
@@ -577,6 +623,25 @@ Static Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Opens a nestable layout container (vertical or horizontal/grid) with optional card/hover styling. </p>
+
+</div>
+</div>
+<a id="a3f6d36fa84eecd1967d069e3b97f6cf6" name="a3f6d36fa84eecd1967d069e3b97f6cf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f6d36fa84eecd1967d069e3b97f6cf6">&#9670;&#160;</a></span>BeginDisabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::BeginDisabled </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>disabled</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Disables interaction and dims subsequent widgets until the matching <span class="tt"><a class="el" href="#aab547aaf72ac46048fd41808caff475d">EndDisabled()</a></span>. </p>
 
 </div>
 </div>
@@ -1912,6 +1977,23 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="aab547aaf72ac46048fd41808caff475d" name="aab547aaf72ac46048fd41808caff475d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab547aaf72ac46048fd41808caff475d">&#9670;&#160;</a></span>EndDisabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::EndDisabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ae9b9b6e31e88567db9af5e949671983a" name="ae9b9b6e31e88567db9af5e949671983a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae9b9b6e31e88567db9af5e949671983a">&#9670;&#160;</a></span>EndFrame()</h2>
 
@@ -2363,8 +2445,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a31a02449c36cbdc59924f30a544ec526" name="a31a02449c36cbdc59924f30a544ec526"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a31a02449c36cbdc59924f30a544ec526">&#9670;&#160;</a></span>HashId()</h2>
+<a id="a425c4ac1431fdb0321d1f34c2a0078c7" name="a425c4ac1431fdb0321d1f34c2a0078c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a425c4ac1431fdb0321d1f34c2a0078c7">&#9670;&#160;</a></span>HashId()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2376,12 +2458,12 @@ Static Private Attributes</h2></td></tr>
           <td class="memname">uint64_t bgl::ui::ImmediateUI::HashId </td>
           <td>(</td>
           <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>label</em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -2467,8 +2549,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a3ef9ee3f017634b49abaab3a74c39b30" name="a3ef9ee3f017634b49abaab3a74c39b30"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3ef9ee3f017634b49abaab3a74c39b30">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="a9a5db9f94d4982266bf47529f8758df3" name="a9a5db9f94d4982266bf47529f8758df3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a5db9f94d4982266bf47529f8758df3">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2476,17 +2558,12 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::ui::ImmediateUI::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">WGPUTextureFormat</td>          <td class="paramname"><span class="paramname"><em>surfaceFormat</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a></td>          <td class="paramname"><span class="paramname"><em>surfaceFormat</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2496,7 +2573,7 @@ Static Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initializes WebGPU pipeline (from <span class="tt">#embed</span> WGSL shader) and default FreeType SDF font atlas. </p>
+<p>Initializes RHI pipeline (from <span class="tt">#embed</span> WGSL/SPIR-V shader) and default FreeType SDF font atlas. </p>
 
 </div>
 </div>
@@ -2519,6 +2596,31 @@ Static Private Attributes</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1d0937652ff67477d3e161925acdcf29" name="a1d0937652ff67477d3e161925acdcf29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d0937652ff67477d3e161925acdcf29">&#9670;&#160;</a></span>IsDisabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::ImmediateUI::IsDisabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -3062,6 +3164,48 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a45da6c3a771d85cb50dfe83ad1df1d9f" name="a45da6c3a771d85cb50dfe83ad1df1d9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45da6c3a771d85cb50dfe83ad1df1d9f">&#9670;&#160;</a></span>PopId()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::PopId </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9cc2d3c3b3d117d1517bc58a6541da72" name="a9cc2d3c3b3d117d1517bc58a6541da72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9cc2d3c3b3d117d1517bc58a6541da72">&#9670;&#160;</a></span>PopScopeHash()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::PopScopeHash </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="acb50b01dc1a3a8d1bf39e52123d20e29" name="acb50b01dc1a3a8d1bf39e52123d20e29"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acb50b01dc1a3a8d1bf39e52123d20e29">&#9670;&#160;</a></span>ProgressBar()</h2>
 
@@ -3133,6 +3277,42 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a4618c30a164387b5438091d4f03dd101" name="a4618c30a164387b5438091d4f03dd101"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4618c30a164387b5438091d4f03dd101">&#9670;&#160;</a></span>PushId() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::PushId </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>intId</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a29107d1b6f7a1f2cc9dc7ddc4eb7625b" name="a29107d1b6f7a1f2cc9dc7ddc4eb7625b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29107d1b6f7a1f2cc9dc7ddc4eb7625b">&#9670;&#160;</a></span>PushId() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::PushId </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Pushes/pops a scoped widget ID onto the ID stack to prevent label collisions across panels or loops. </p>
+
+</div>
+</div>
 <a id="a629cbda15b371f7fab3ea83291cc281b" name="a629cbda15b371f7fab3ea83291cc281b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a629cbda15b371f7fab3ea83291cc281b">&#9670;&#160;</a></span>PushPanelInternal()</h2>
 
@@ -3181,6 +3361,31 @@ template&lt;typename T&gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>standalone</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab79ad50fd04a3a43d7e268613a913b63" name="ab79ad50fd04a3a43d7e268613a913b63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab79ad50fd04a3a43d7e268613a913b63">&#9670;&#160;</a></span>PushScopeHash()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::ui::ImmediateUI::PushScopeHash </td>
+          <td>(</td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>scopeHash</em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
   </td>
@@ -3242,8 +3447,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="ac99111e568952d82e2d8be8d57155494" name="ac99111e568952d82e2d8be8d57155494"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac99111e568952d82e2d8be8d57155494">&#9670;&#160;</a></span>Render()</h2>
+<a id="a392e60690ddd92985090dae39c8e134f" name="a392e60690ddd92985090dae39c8e134f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a392e60690ddd92985090dae39c8e134f">&#9670;&#160;</a></span>Render()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3251,7 +3456,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">void bgl::ui::ImmediateUI::Render </td>
           <td>(</td>
-          <td class="paramtype">WGPURenderPassEncoder</td>          <td class="paramname"><span class="paramname"><em>pass</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pass</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -3314,8 +3519,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a5c129b7ec129a07718bcaadaef1da369" name="a5c129b7ec129a07718bcaadaef1da369"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5c129b7ec129a07718bcaadaef1da369">&#9670;&#160;</a></span>SetBackdropTextureView()</h2>
+<a id="a5b52fb3fadcde1e00dcfe51d3e31d8c9" name="a5b52fb3fadcde1e00dcfe51d3e31d8c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b52fb3fadcde1e00dcfe51d3e31d8c9">&#9670;&#160;</a></span>SetBackdropTextureView()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3326,7 +3531,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">void bgl::ui::ImmediateUI::SetBackdropTextureView </td>
           <td>(</td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>view</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>view</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -3468,7 +3673,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Releases WebGPU pipeline, buffers, and all loaded font atlas resources. </p>
+<p>Releases RHI pipeline, buffers, and all loaded font atlas resources. </p>
 
 </div>
 </div>
@@ -3550,6 +3755,31 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Renders a rounded mini-chart with shaded area fill, polyline segments, and hover sample indicator. </p>
+
+</div>
+</div>
+<a id="a167f69be3663ca78ae3ddb966fe45048" name="a167f69be3663ca78ae3ddb966fe45048"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a167f69be3663ca78ae3ddb966fe45048">&#9670;&#160;</a></span>SplitDisplayLabel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view bgl::ui::ImmediateUI::SplitDisplayLabel </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>label</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -3700,6 +3930,35 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Returns true if the mouse cursor is hovering over any <a class="el" href="namespacebgl_1_1ui_1_1UI.html" title="Ergonomic static-style immediate-mode widget facade.">UI</a> window, modal overlay, or popup, so 3D camera/world picking events can be blocked cleanly. </p>
+
+</div>
+</div>
+<a id="a9a917549d3716c7c5d7d664cef848ad8" name="a9a917549d3716c7c5d7d664cef848ad8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a917549d3716c7c5d7d664cef848ad8">&#9670;&#160;</a></span>WithAlpha()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr glm::vec4 bgl::ui::ImmediateUI::WithAlpha </td>
+          <td>(</td>
+          <td class="paramtype">const glm::vec4 &amp;</td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>alpha</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -3858,28 +4117,6 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a1b26e8bd3e7bcbbd74ea5daafe760b48" name="a1b26e8bd3e7bcbbd74ea5daafe760b48"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1b26e8bd3e7bcbbd74ea5daafe760b48">&#9670;&#160;</a></span>activeScrollId_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t bgl::ui::ImmediateUI::activeScrollId_ {0}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a6a59c72cb33b009a08dbbfb83bee0d46" name="a6a59c72cb33b009a08dbbfb83bee0d46"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6a59c72cb33b009a08dbbfb83bee0d46">&#9670;&#160;</a></span>activeSliderId_</h2>
 
@@ -3924,8 +4161,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a1defd23efe4e917ebf68f02ceb595802" name="a1defd23efe4e917ebf68f02ceb595802"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1defd23efe4e917ebf68f02ceb595802">&#9670;&#160;</a></span>backdropSampler_</h2>
+<a id="afdfce08087eb15e72032290cad9ecd54" name="afdfce08087eb15e72032290cad9ecd54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afdfce08087eb15e72032290cad9ecd54">&#9670;&#160;</a></span>backdropSampler_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3934,7 +4171,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">gpu::SamplerHandle</a> bgl::ui::ImmediateUI::backdropSampler_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a15ba4cd4a722408ce5e6d029b5ecdbd4">rhi::UniqueSampler</a> bgl::ui::ImmediateUI::backdropSampler_ {}</td>
         </tr>
       </table>
   </td>
@@ -3990,8 +4227,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a6fc22e1cb53e153251a685de22fe8fa4" name="a6fc22e1cb53e153251a685de22fe8fa4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6fc22e1cb53e153251a685de22fe8fa4">&#9670;&#160;</a></span>bindGroupLayout_</h2>
+<a id="a16e91892c51d1d4026ec764fe7768c4c" name="a16e91892c51d1d4026ec764fe7768c4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16e91892c51d1d4026ec764fe7768c4c">&#9670;&#160;</a></span>bindGroupLayout_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4000,7 +4237,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">gpu::BindGroupLayoutHandle</a> bgl::ui::ImmediateUI::bindGroupLayout_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a41228f3c766dbb5ab6f21183a8d5b0d3">rhi::UniqueBindGroupLayout</a> bgl::ui::ImmediateUI::bindGroupLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -4122,8 +4359,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="ae7ca370f0ff3ecaa2709324c74d296b4" name="ae7ca370f0ff3ecaa2709324c74d296b4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae7ca370f0ff3ecaa2709324c74d296b4">&#9670;&#160;</a></span>currentBackdropView_</h2>
+<a id="acf524d0a5f59dee06b3d4c24b23c991d" name="acf524d0a5f59dee06b3d4c24b23c991d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf524d0a5f59dee06b3d4c24b23c991d">&#9670;&#160;</a></span>currentBackdropView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4132,7 +4369,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::ui::ImmediateUI::currentBackdropView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::ui::ImmediateUI::currentBackdropView_ {}</td>
         </tr>
       </table>
   </td>
@@ -4232,8 +4469,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a31d31e3426a446dae99a2ac5a939bb5a" name="a31d31e3426a446dae99a2ac5a939bb5a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a31d31e3426a446dae99a2ac5a939bb5a">&#9670;&#160;</a></span>device_</h2>
+<a id="aaf4734c4301f2f8a954a90638800594a" name="aaf4734c4301f2f8a954a90638800594a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf4734c4301f2f8a954a90638800594a">&#9670;&#160;</a></span>device_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4242,7 +4479,29 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUDevice bgl::ui::ImmediateUI::device_ {nullptr}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a>* bgl::ui::ImmediateUI::device_ {nullptr}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aac2c85000acb099654690f531fadcb82" name="aac2c85000acb099654690f531fadcb82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac2c85000acb099654690f531fadcb82">&#9670;&#160;</a></span>disabledStack_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;bool&gt; bgl::ui::ImmediateUI::disabledStack_ {}</td>
         </tr>
       </table>
   </td>
@@ -4364,8 +4623,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a9310820c3c9900f9b5de8556fbfd4a2e" name="a9310820c3c9900f9b5de8556fbfd4a2e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9310820c3c9900f9b5de8556fbfd4a2e">&#9670;&#160;</a></span>fallbackBackdropTexture_</h2>
+<a id="a3b77ff42d0ef9d7c648c5164705a2976" name="a3b77ff42d0ef9d7c648c5164705a2976"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b77ff42d0ef9d7c648c5164705a2976">&#9670;&#160;</a></span>fallbackBackdropTexture_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4374,7 +4633,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">gpu::TextureHandle</a> bgl::ui::ImmediateUI::fallbackBackdropTexture_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a> bgl::ui::ImmediateUI::fallbackBackdropTexture_ {}</td>
         </tr>
       </table>
   </td>
@@ -4386,8 +4645,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="aa6d7b5b74dd92247d05ee0a833047e0a" name="aa6d7b5b74dd92247d05ee0a833047e0a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa6d7b5b74dd92247d05ee0a833047e0a">&#9670;&#160;</a></span>fallbackBackdropView_</h2>
+<a id="a4d42c20fdf014f87eb04688b6043597c" name="a4d42c20fdf014f87eb04688b6043597c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d42c20fdf014f87eb04688b6043597c">&#9670;&#160;</a></span>fallbackBackdropView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4396,7 +4655,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">gpu::TextureViewHandle</a> bgl::ui::ImmediateUI::fallbackBackdropView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a> bgl::ui::ImmediateUI::fallbackBackdropView_ {}</td>
         </tr>
       </table>
   </td>
@@ -4485,6 +4744,28 @@ template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">float bgl::ui::ImmediateUI::frameDeltaTime_ {0.016f}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a02f56c56db7ed5d18e84057248027fcf" name="a02f56c56db7ed5d18e84057248027fcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02f56c56db7ed5d18e84057248027fcf">&#9670;&#160;</a></span>frameIndex_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t bgl::ui::ImmediateUI::frameIndex_ {0}</td>
         </tr>
       </table>
   </td>
@@ -4628,8 +4909,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a90d6bfe6215c61e08dbdbebbf6cb5073" name="a90d6bfe6215c61e08dbdbebbf6cb5073"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90d6bfe6215c61e08dbdbebbf6cb5073">&#9670;&#160;</a></span>hoverAmounts_</h2>
+<a id="a6e0fa45e75a42a0ac77e258b0ecadc87" name="a6e0fa45e75a42a0ac77e258b0ecadc87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e0fa45e75a42a0ac77e258b0ecadc87">&#9670;&#160;</a></span>hoverAmounts_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4638,7 +4919,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::unordered_map&lt;uint64_t, float&gt; bgl::ui::ImmediateUI::hoverAmounts_ {}</td>
+          <td class="memname">std::unordered_map&lt;uint64_t, <a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1HoverEntry.html">HoverEntry</a>&gt; bgl::ui::ImmediateUI::hoverAmounts_ {}</td>
         </tr>
       </table>
   </td>
@@ -4672,6 +4953,28 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="af2318fe220890858bbe5b1cb12dfcf95" name="af2318fe220890858bbe5b1cb12dfcf95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2318fe220890858bbe5b1cb12dfcf95">&#9670;&#160;</a></span>idStack_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;uint64_t&gt; bgl::ui::ImmediateUI::idStack_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a4090fe9898178e2d63fddc9631dade0f" name="a4090fe9898178e2d63fddc9631dade0f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4090fe9898178e2d63fddc9631dade0f">&#9670;&#160;</a></span>immediateModalDrawnThisFrame_</h2>
 
@@ -4694,8 +4997,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a1bd0147905459e519e9b3970725f4b04" name="a1bd0147905459e519e9b3970725f4b04"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1bd0147905459e519e9b3970725f4b04">&#9670;&#160;</a></span>indexBuffer_</h2>
+<a id="aa00ed41f1d836789ea0b6c87ec1cc61e" name="aa00ed41f1d836789ea0b6c87ec1cc61e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa00ed41f1d836789ea0b6c87ec1cc61e">&#9670;&#160;</a></span>indexBuffer_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4704,7 +5007,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">gpu::BufferHandle</a> bgl::ui::ImmediateUI::indexBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a> bgl::ui::ImmediateUI::indexBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -4804,28 +5107,6 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="aa8f3625b8008a641f21b025fccb43d21" name="aa8f3625b8008a641f21b025fccb43d21"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8f3625b8008a641f21b025fccb43d21">&#9670;&#160;</a></span>inScrollArea_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::ui::ImmediateUI::inScrollArea_ {false}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a70f2ffddfe4c8f4bccb0f17db82840a0" name="a70f2ffddfe4c8f4bccb0f17db82840a0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a70f2ffddfe4c8f4bccb0f17db82840a0">&#9670;&#160;</a></span>inWindow_</h2>
 
@@ -4858,7 +5139,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t bgl::ui::ImmediateUI::kArenaBytes = 512 * 1024</td>
+          <td class="memname">size_t bgl::ui::ImmediateUI::kArenaBytes {512 * 1024}</td>
         </tr>
       </table>
   </td>
@@ -5024,6 +5305,28 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="ad7cc84e268bcc371bbb59c8e0bc291c6" name="ad7cc84e268bcc371bbb59c8e0bc291c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7cc84e268bcc371bbb59c8e0bc291c6">&#9670;&#160;</a></span>openColorSeenThisFrame_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::ImmediateUI::openColorSeenThisFrame_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aa8ebbe3d0a11cc7d9f7bd8a0a5b2e6b6" name="aa8ebbe3d0a11cc7d9f7bd8a0a5b2e6b6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa8ebbe3d0a11cc7d9f7bd8a0a5b2e6b6">&#9670;&#160;</a></span>openDropdownId_</h2>
 
@@ -5035,6 +5338,28 @@ template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">uint64_t bgl::ui::ImmediateUI::openDropdownId_ {0}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a68d3beef7a0bebcee27d20714559c30f" name="a68d3beef7a0bebcee27d20714559c30f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68d3beef7a0bebcee27d20714559c30f">&#9670;&#160;</a></span>openDropdownSeenThisFrame_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::ui::ImmediateUI::openDropdownSeenThisFrame_ {false}</td>
         </tr>
       </table>
   </td>
@@ -5178,8 +5503,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a3bae6e958b121b67822fb4824d7073cd" name="a3bae6e958b121b67822fb4824d7073cd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3bae6e958b121b67822fb4824d7073cd">&#9670;&#160;</a></span>pipeline_</h2>
+<a id="acbbf89304a1c7a374c1474cf8563449b" name="acbbf89304a1c7a374c1474cf8563449b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acbbf89304a1c7a374c1474cf8563449b">&#9670;&#160;</a></span>pipeline_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5188,7 +5513,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">gpu::RenderPipelineHandle</a> bgl::ui::ImmediateUI::pipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a76575fe20d794bc0d3102ca3a63660eb">rhi::UniqueRenderPipeline</a> bgl::ui::ImmediateUI::pipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -5222,28 +5547,6 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a7b4b6a73f8b70918ff0847968ba36c2a" name="a7b4b6a73f8b70918ff0847968ba36c2a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b4b6a73f8b70918ff0847968ba36c2a">&#9670;&#160;</a></span>queue_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">WGPUQueue bgl::ui::ImmediateUI::queue_ {nullptr}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a2b8333069b063455d07b76b41460c918" name="a2b8333069b063455d07b76b41460c918"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2b8333069b063455d07b76b41460c918">&#9670;&#160;</a></span>sampleCount_</h2>
 
@@ -5255,28 +5558,6 @@ template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">uint32_t bgl::ui::ImmediateUI::sampleCount_ {1}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a2f413bfd76ef35defd44dee0b3ac702b" name="a2f413bfd76ef35defd44dee0b3ac702b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f413bfd76ef35defd44dee0b3ac702b">&#9670;&#160;</a></span>scrollAppliedOffset_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::ui::ImmediateUI::scrollAppliedOffset_ {0.0f}</td>
         </tr>
       </table>
   </td>
@@ -5310,28 +5591,6 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="aa39895bf27f5ac514104363ca63b27e0" name="aa39895bf27f5ac514104363ca63b27e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa39895bf27f5ac514104363ca63b27e0">&#9670;&#160;</a></span>scrollContentStartY_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::ui::ImmediateUI::scrollContentStartY_ {0.0f}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a485f2a5f5a0ecfcd57b4c4205fe92b25" name="a485f2a5f5a0ecfcd57b4c4205fe92b25"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a485f2a5f5a0ecfcd57b4c4205fe92b25">&#9670;&#160;</a></span>scrollOffsets_</h2>
 
@@ -5354,8 +5613,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="aaf9d9b0033dd2c0c1d9e3453eff190e6" name="aaf9d9b0033dd2c0c1d9e3453eff190e6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaf9d9b0033dd2c0c1d9e3453eff190e6">&#9670;&#160;</a></span>scrollRect_</h2>
+<a id="a899d167cf036f2524c708e52d14da96b" name="a899d167cf036f2524c708e52d14da96b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a899d167cf036f2524c708e52d14da96b">&#9670;&#160;</a></span>scrollStack_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5364,73 +5623,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structbgl_1_1ui_1_1UiRect.html">UiRect</a> bgl::ui::ImmediateUI::scrollRect_ {}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a3997cc3f8c8db62858c05a1b4ed0f26d" name="a3997cc3f8c8db62858c05a1b4ed0f26d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3997cc3f8c8db62858c05a1b4ed0f26d">&#9670;&#160;</a></span>scrollSavedContentW_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::ui::ImmediateUI::scrollSavedContentW_ {0.0f}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a9e830ce67289be8528cac65ed46c30b5" name="a9e830ce67289be8528cac65ed46c30b5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e830ce67289be8528cac65ed46c30b5">&#9670;&#160;</a></span>scrollSavedCursorX_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::ui::ImmediateUI::scrollSavedCursorX_ {0.0f}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a85c5d5738b638ec52f8c28af0a942753" name="a85c5d5738b638ec52f8c28af0a942753"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a85c5d5738b638ec52f8c28af0a942753">&#9670;&#160;</a></span>scrollSavedCursorY_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::ui::ImmediateUI::scrollSavedCursorY_ {0.0f}</td>
+          <td class="memname">std::vector&lt;<a class="el" href="structbgl_1_1ui_1_1ImmediateUI_1_1ActiveScroll.html">ActiveScroll</a>&gt; bgl::ui::ImmediateUI::scrollStack_ {}</td>
         </tr>
       </table>
   </td>
@@ -5464,8 +5657,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a9e690dfc8031d0510fc52c87be41e603" name="a9e690dfc8031d0510fc52c87be41e603"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e690dfc8031d0510fc52c87be41e603">&#9670;&#160;</a></span>surfaceFormat_</h2>
+<a id="ab21beedea0a4da4d5a26a196db2a2c35" name="ab21beedea0a4da4d5a26a196db2a2c35"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab21beedea0a4da4d5a26a196db2a2c35">&#9670;&#160;</a></span>surfaceFormat_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5474,7 +5667,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureFormat bgl::ui::ImmediateUI::surfaceFormat_ {WGPUTextureFormat_BGRA8Unorm}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> bgl::ui::ImmediateUI::surfaceFormat_ {<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfae96ef9e0310789986bdee21bc2d2ae6b">rhi::Format::BGRA8Unorm</a>}</td>
         </tr>
       </table>
   </td>
@@ -5530,8 +5723,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a2a1e96ea04dd5891e4c2016a7a5ebc79" name="a2a1e96ea04dd5891e4c2016a7a5ebc79"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a1e96ea04dd5891e4c2016a7a5ebc79">&#9670;&#160;</a></span>uniformBuffer_</h2>
+<a id="afe4266754d3c8367cae27f59736af015" name="afe4266754d3c8367cae27f59736af015"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe4266754d3c8367cae27f59736af015">&#9670;&#160;</a></span>uniformBuffer_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5540,7 +5733,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">gpu::BufferHandle</a> bgl::ui::ImmediateUI::uniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a> bgl::ui::ImmediateUI::uniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -5552,8 +5745,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a2c9dc1ab2eca8106b99b54705c451982" name="a2c9dc1ab2eca8106b99b54705c451982"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2c9dc1ab2eca8106b99b54705c451982">&#9670;&#160;</a></span>vertexBuffer_</h2>
+<a id="a9e85d2c8be3cc277e5a27c803bbbbf3d" name="a9e85d2c8be3cc277e5a27c803bbbbf3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e85d2c8be3cc277e5a27c803bbbbf3d">&#9670;&#160;</a></span>vertexBuffer_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -5562,7 +5755,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">gpu::BufferHandle</a> bgl::ui::ImmediateUI::vertexBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#ac31f481b137a88a1b6d6b74f3fbe2d18">rhi::UniqueBuffer</a> bgl::ui::ImmediateUI::vertexBuffer_ {}</td>
         </tr>
       </table>
   </td>

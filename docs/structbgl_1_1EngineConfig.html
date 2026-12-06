@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('structbgl_1_1EngineConfig.html','','structbgl_1_1Engin
 </div><!--header-->
 <div class="contents">
 
-<p>Startup parameters passed to <span class="tt"><a class="el" href="classbgl_1_1Engine.html#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes WebGPU, and configures pipelines.">Engine::Create()</a></span> or returned from <span class="tt"><a class="el" href="classbgl_1_1App.html#afc563ad8184f4ea6365a0e35e6aceabd" title="Override to customize window size, title, or initial render settings before Engine initialization.">App::Configure()</a></span>.  
+<p>Startup parameters passed to <span class="tt"><a class="el" href="classbgl_1_1Engine.html#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes the RHI backend, and configures pipelines.">Engine::Create()</a></span> or returned from <span class="tt"><a class="el" href="classbgl_1_1App.html#afc563ad8184f4ea6365a0e35e6aceabd" title="Override to customize window size, title, or initial render settings before Engine initialization.">App::Configure()</a></span>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Engine_8hpp_source.html">/home/bastian/code/bgl-wasm/include/bgl/Engine.hpp</a>&gt;</code></p>
@@ -115,8 +115,12 @@ Collaboration diagram for bgl::EngineConfig:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
+<tr class="memitem:a2e1c8ce8cf7d06f10dc41f0c6e1970c3" id="r_a2e1c8ce8cf7d06f10dc41f0c6e1970c3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">BackendType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e1c8ce8cf7d06f10dc41f0c6e1970c3">backend</a> {BackendType::Auto}</td></tr>
+<tr class="memdesc:a2e1c8ce8cf7d06f10dc41f0c6e1970c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Preferred RHI graphics backend (<span class="tt">Auto</span>, <span class="tt">Vulkan</span>, or <span class="tt">WebGpu</span>).  <br /></td></tr>
 <tr class="memitem:af0196282b0a53af77cd7f9a27e397b7a" id="r_af0196282b0a53af77cd7f9a27e397b7a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af0196282b0a53af77cd7f9a27e397b7a">defaultCameraControls</a></td></tr>
 <tr class="memdesc:af0196282b0a53af77cd7f9a27e397b7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">LMB orbit, RMB pan, wheel zoom, WASD/arrow movement when GUI doesn't capture input.  <br /></td></tr>
+<tr class="memitem:a4c9a0e89439714176382e37a405fa070" id="r_a4c9a0e89439714176382e37a405fa070"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c9a0e89439714176382e37a405fa070">headless</a> {false}</td></tr>
+<tr class="memdesc:a4c9a0e89439714176382e37a405fa070"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run offscreen without creating a visible OS window (useful for tests/CI).  <br /></td></tr>
 <tr class="memitem:a04db2aa1761519906cf0f3d14bad80a4" id="r_a04db2aa1761519906cf0f3d14bad80a4"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04db2aa1761519906cf0f3d14bad80a4">height</a> {720}</td></tr>
 <tr class="memdesc:a04db2aa1761519906cf0f3d14bad80a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial window / viewport height in pixels.  <br /></td></tr>
 <tr class="memitem:a3f7637dc5198a32663a4f01350d85951" id="r_a3f7637dc5198a32663a4f01350d85951"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f7637dc5198a32663a4f01350d85951">loadDroppedFiles</a> {true}</td></tr>
@@ -129,8 +133,24 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a7c3a394981efdbf40368cdc5c490222b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial window / viewport width in pixels.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Startup parameters passed to <span class="tt"><a class="el" href="classbgl_1_1Engine.html#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes WebGPU, and configures pipelines.">Engine::Create()</a></span> or returned from <span class="tt"><a class="el" href="classbgl_1_1App.html#afc563ad8184f4ea6365a0e35e6aceabd" title="Override to customize window size, title, or initial render settings before Engine initialization.">App::Configure()</a></span>. </p>
+<div class="textblock"><p>Startup parameters passed to <span class="tt"><a class="el" href="classbgl_1_1Engine.html#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes the RHI backend, and configures pipelines.">Engine::Create()</a></span> or returned from <span class="tt"><a class="el" href="classbgl_1_1App.html#afc563ad8184f4ea6365a0e35e6aceabd" title="Override to customize window size, title, or initial render settings before Engine initialization.">App::Configure()</a></span>. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a2e1c8ce8cf7d06f10dc41f0c6e1970c3" name="a2e1c8ce8cf7d06f10dc41f0c6e1970c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e1c8ce8cf7d06f10dc41f0c6e1970c3">&#9670;&#160;</a></span>backend</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">BackendType</a> bgl::EngineConfig::backend {BackendType::Auto}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Preferred RHI graphics backend (<span class="tt">Auto</span>, <span class="tt">Vulkan</span>, or <span class="tt">WebGpu</span>). </p>
+
+</div>
+</div>
 <a id="af0196282b0a53af77cd7f9a27e397b7a" name="af0196282b0a53af77cd7f9a27e397b7a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af0196282b0a53af77cd7f9a27e397b7a">&#9670;&#160;</a></span>defaultCameraControls</h2>
 
@@ -146,6 +166,22 @@ Public Attributes</h2></td></tr>
 <div class="line">        <span class="keyword">true</span>}</div>
 </div><!-- fragment -->
 <p>LMB orbit, RMB pan, wheel zoom, WASD/arrow movement when GUI doesn't capture input. </p>
+
+</div>
+</div>
+<a id="a4c9a0e89439714176382e37a405fa070" name="a4c9a0e89439714176382e37a405fa070"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c9a0e89439714176382e37a405fa070">&#9670;&#160;</a></span>headless</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::EngineConfig::headless {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Run offscreen without creating a visible OS window (useful for tests/CI). </p>
 
 </div>
 </div>

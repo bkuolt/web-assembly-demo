@@ -1,0 +1,14 @@
+<map id="bgl::ui::TabBarData" name="bgl::ui::TabBarData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="179,548,312,687"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="98,385,233,475"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,472,212,532,206,532,183,477"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1ui_1_1UiRect.html" title="Screen&#45;space axis&#45;aligned rectangle in logical pixels." alt="" coords="5,151,107,312"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="56,310,64,337,74,360,88,378,83,380,70,363,59,339,56,315"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="199,195,316,268"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="202,280,183,306,166,337,160,361,160,386,155,385,155,360,161,335,178,303,205,275"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="258,394,396,466"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="278,279,300,335,319,394,314,393,295,337,276,284"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="248,5,267,78"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="258,75,260,179,255,178,257,80"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="313,464,285,533,280,530,310,468"/>
+</map>

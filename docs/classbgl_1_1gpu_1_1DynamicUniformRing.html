@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -121,24 +121,22 @@ Collaboration diagram for bgl::gpu::DynamicUniformRing&lt; T &gt;:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a98a01c1c2a4e9726b3433bc87ee9ef54" id="r_a98a01c1c2a4e9726b3433bc87ee9ef54"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98a01c1c2a4e9726b3433bc87ee9ef54">EnsureCapacity</a> (size_t drawCount) noexcept</td></tr>
-<tr class="memitem:acc04879d55908a422b406a58738c0bc6" id="r_acc04879d55908a422b406a58738c0bc6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc04879d55908a422b406a58738c0bc6">Initialize</a> (WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout <a class="el" href="namespacebgl.html">bgl</a>, std::string_view label) noexcept</td></tr>
+<tr class="memitem:aa1e2ed2ae1c47708b0dd7aca0e6a488a" id="r_aa1e2ed2ae1c47708b0dd7aca0e6a488a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1e2ed2ae1c47708b0dd7aca0e6a488a">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, <a class="el" href="namespacebgl_1_1rhi.html#aef3f340ead648db688d5f855ab6bd4ae">rhi::BindGroupLayoutHandle</a> <a class="el" href="namespacebgl.html">bgl</a>, std::string_view label) noexcept</td></tr>
 <tr class="memitem:ab1bc4e40974a3af37a4d16fc44452863" id="r_ab1bc4e40974a3af37a4d16fc44452863"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1bc4e40974a3af37a4d16fc44452863">Shutdown</a> () noexcept</td></tr>
-<tr class="memitem:a3fd7fadf778d4ccb3ccd07b912f1d764" id="r_a3fd7fadf778d4ccb3ccd07b912f1d764"><td class="memItemLeft" align="right" valign="top">WGPUBindGroup&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fd7fadf778d4ccb3ccd07b912f1d764">Upload</a> (std::span&lt; const T &gt; items) noexcept</td></tr>
+<tr class="memitem:abb95e2f168a5b1dfb582481ee6fa4cac" id="r_abb95e2f168a5b1dfb582481ee6fa4cac"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#aefbd6abb78cbe6c1d3dce8700b19f81e">rhi::BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb95e2f168a5b1dfb582481ee6fa4cac">Upload</a> (std::span&lt; const T &gt; items) noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:af2a28f7fe4216c04f995755136205fe1" id="r_af2a28f7fe4216c04f995755136205fe1"><td class="memItemLeft" align="right" valign="top">WGPUBindGroupLayout&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2a28f7fe4216c04f995755136205fe1">bgl_</a> {nullptr}</td></tr>
-<tr class="memitem:a186d508e70b280e77e7fb6d8f796f0a9" id="r_a186d508e70b280e77e7fb6d8f796f0a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a186d508e70b280e77e7fb6d8f796f0a9">bindGroup_</a> {}</td></tr>
-<tr class="memitem:a993216e149f6662ebdabf55d2c7ef4cd" id="r_a993216e149f6662ebdabf55d2c7ef4cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a993216e149f6662ebdabf55d2c7ef4cd">buffer_</a> {}</td></tr>
+<tr class="memitem:a366bfc19cfc8ab6f17b5f80b6c5ec89b" id="r_a366bfc19cfc8ab6f17b5f80b6c5ec89b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#aef3f340ead648db688d5f855ab6bd4ae">rhi::BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a366bfc19cfc8ab6f17b5f80b6c5ec89b">bgl_</a> {}</td></tr>
+<tr class="memitem:a186d508e70b280e77e7fb6d8f796f0a9" id="r_a186d508e70b280e77e7fb6d8f796f0a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a186d508e70b280e77e7fb6d8f796f0a9">bindGroup_</a> {}</td></tr>
+<tr class="memitem:a993216e149f6662ebdabf55d2c7ef4cd" id="r_a993216e149f6662ebdabf55d2c7ef4cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a993216e149f6662ebdabf55d2c7ef4cd">buffer_</a> {}</td></tr>
 <tr class="memitem:a016c51d8a51fe6a86fc75b35b1f3eaf9" id="r_a016c51d8a51fe6a86fc75b35b1f3eaf9"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a016c51d8a51fe6a86fc75b35b1f3eaf9">capacityDraws_</a> {0}</td></tr>
-<tr class="memitem:a76d0555671f1148933648fc60a3f83c6" id="r_a76d0555671f1148933648fc60a3f83c6"><td class="memItemLeft" align="right" valign="top">WGPUDevice&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76d0555671f1148933648fc60a3f83c6">device_</a> {nullptr}</td></tr>
-<tr class="memitem:ae6853716136ee1336ffc1771e31ab123" id="r_ae6853716136ee1336ffc1771e31ab123"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6853716136ee1336ffc1771e31ab123">label_</a> {&quot;DynamicUniformRing&quot;}</td></tr>
-<tr class="memitem:a6af97f14fe3c712627ee622e430246c0" id="r_a6af97f14fe3c712627ee622e430246c0"><td class="memItemLeft" align="right" valign="top">WGPUQueue&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6af97f14fe3c712627ee622e430246c0">queue_</a> {nullptr}</td></tr>
+<tr class="memitem:ab3fb0a6d2daa1912b281d8d83f4ebf13" id="r_ab3fb0a6d2daa1912b281d8d83f4ebf13"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3fb0a6d2daa1912b281d8d83f4ebf13">device_</a> {nullptr}</td></tr>
+<tr class="memitem:a98bc28ffcdf0cf4ae5bd16b7716d096f" id="r_a98bc28ffcdf0cf4ae5bd16b7716d096f"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98bc28ffcdf0cf4ae5bd16b7716d096f">label_</a> {&quot;DynamicUniformRing&quot;}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
 class bgl::gpu::DynamicUniformRing&lt; T &gt;</div><p>Persistent, dynamically-resizable GPU ring buffer for 256-byte aligned per-draw uniforms. </p>
-<p>Batches all draw uniforms for a pass into one queue write and binds via dynamic offsets. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a98a01c1c2a4e9726b3433bc87ee9ef54" name="a98a01c1c2a4e9726b3433bc87ee9ef54"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a98a01c1c2a4e9726b3433bc87ee9ef54">&#9670;&#160;</a></span>EnsureCapacity()</h2>
@@ -167,8 +165,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="acc04879d55908a422b406a58738c0bc6" name="acc04879d55908a422b406a58738c0bc6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acc04879d55908a422b406a58738c0bc6">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="aa1e2ed2ae1c47708b0dd7aca0e6a488a" name="aa1e2ed2ae1c47708b0dd7aca0e6a488a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1e2ed2ae1c47708b0dd7aca0e6a488a">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -181,17 +179,12 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">void <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">WGPUBindGroupLayout</td>          <td class="paramname"><span class="paramname"><em>bgl</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#aef3f340ead648db688d5f855ab6bd4ae">rhi::BindGroupLayoutHandle</a></td>          <td class="paramname"><span class="paramname"><em>bgl</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -235,8 +228,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a3fd7fadf778d4ccb3ccd07b912f1d764" name="a3fd7fadf778d4ccb3ccd07b912f1d764"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3fd7fadf778d4ccb3ccd07b912f1d764">&#9670;&#160;</a></span>Upload()</h2>
+<a id="abb95e2f168a5b1dfb582481ee6fa4cac" name="abb95e2f168a5b1dfb582481ee6fa4cac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb95e2f168a5b1dfb582481ee6fa4cac">&#9670;&#160;</a></span>Upload()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -247,7 +240,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUBindGroup <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::Upload </td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#aefbd6abb78cbe6c1d3dce8700b19f81e">rhi::BindGroupHandle</a> <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::Upload </td>
           <td>(</td>
           <td class="paramtype">std::span&lt; const T &gt;</td>          <td class="paramname"><span class="paramname"><em>items</em></span></td><td>)</td>
           <td></td>
@@ -263,8 +256,8 @@ template&lt;typename T&gt; </div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="af2a28f7fe4216c04f995755136205fe1" name="af2a28f7fe4216c04f995755136205fe1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af2a28f7fe4216c04f995755136205fe1">&#9670;&#160;</a></span>bgl_</h2>
+<a id="a366bfc19cfc8ab6f17b5f80b6c5ec89b" name="a366bfc19cfc8ab6f17b5f80b6c5ec89b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a366bfc19cfc8ab6f17b5f80b6c5ec89b">&#9670;&#160;</a></span>bgl_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -275,7 +268,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUBindGroupLayout <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::bgl_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#aef3f340ead648db688d5f855ab6bd4ae">rhi::BindGroupLayoutHandle</a> <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::bgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -299,7 +292,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::bindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::bindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -323,7 +316,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::buffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::buffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -359,8 +352,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="a76d0555671f1148933648fc60a3f83c6" name="a76d0555671f1148933648fc60a3f83c6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a76d0555671f1148933648fc60a3f83c6">&#9670;&#160;</a></span>device_</h2>
+<a id="ab3fb0a6d2daa1912b281d8d83f4ebf13" name="ab3fb0a6d2daa1912b281d8d83f4ebf13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3fb0a6d2daa1912b281d8d83f4ebf13">&#9670;&#160;</a></span>device_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -371,7 +364,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUDevice <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::device_ {nullptr}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a>* <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::device_ {nullptr}</td>
         </tr>
       </table>
   </td>
@@ -383,8 +376,8 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
-<a id="ae6853716136ee1336ffc1771e31ab123" name="ae6853716136ee1336ffc1771e31ab123"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae6853716136ee1336ffc1771e31ab123">&#9670;&#160;</a></span>label_</h2>
+<a id="a98bc28ffcdf0cf4ae5bd16b7716d096f" name="a98bc28ffcdf0cf4ae5bd16b7716d096f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98bc28ffcdf0cf4ae5bd16b7716d096f">&#9670;&#160;</a></span>label_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -395,31 +388,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string_view <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::label_ {&quot;DynamicUniformRing&quot;}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a6af97f14fe3c712627ee622e430246c0" name="a6af97f14fe3c712627ee622e430246c0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6af97f14fe3c712627ee622e430246c0">&#9670;&#160;</a></span>queue_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">WGPUQueue <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::queue_ {nullptr}</td>
+          <td class="memname">std::string <a class="el" href="classbgl_1_1gpu_1_1DynamicUniformRing.html">bgl::gpu::DynamicUniformRing</a>&lt; T &gt;::label_ {&quot;DynamicUniformRing&quot;}</td>
         </tr>
       </table>
   </td>

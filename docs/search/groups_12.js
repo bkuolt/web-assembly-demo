@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['webassembly_20c_20abi_20bridge_0',['Emscripten WebAssembly C-ABI Bridge',['../group__bgl__wasm.html',1,'']]],
-  ['webgpu_20backend_20post_20processing_20libbgl_5fgpu_1',['WebGPU Backend &amp;amp; Post-Processing (&lt;span class=&quot;tt&quot;&gt;libbgl_gpu&lt;/span&gt;)',['../group__bgl__gpu.html',1,'']]]
+  ['viewer_20reference_20application_20libbgl_5fviewer_5flib_0',['Desktop Viewer Reference Application (&lt;span class=&quot;tt&quot;&gt;libbgl_viewer_lib&lt;/span&gt;)',['../group__bgl__app.html',1,'']]]
 ];

@@ -11,7 +11,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Command&#45;line argument parsing and configuration for bgl_viewer.">
+<g id="a_Node000001"><a xlink:title="Command&#45;line argument parsing and CLI utilities for bgl_viewer.">
 <polygon fill="#999999" stroke="#666666" points="251.38,-77.5 81.62,-77.5 81.62,-56.75 251.38,-56.75 251.38,-77.5"/>
 <text xml:space="preserve" text-anchor="middle" x="166.5" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/CommandLine.hpp</text>
 </a>
@@ -20,7 +20,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="CommandLine_8cpp.html" target="_top" xlink:title="Implementation of command&#45;line parsing and CLI utilities.">
+<g id="a_Node000002"><a xlink:href="CommandLine_8cpp.html" target="_top" xlink:title="Table&#45;driven command&#45;line parser and help/format output for bgl_viewer.">
 <polygon fill="white" stroke="#666666" points="169,-20.75 0,-20.75 0,0 169,0 169,-20.75"/>
 <text xml:space="preserve" text-anchor="middle" x="84.5" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">apps/viewer/CommandLine.cpp</text>
 </a>

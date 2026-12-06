@@ -1,0 +1,9 @@
+<map id="bgl::ui::UiContext::QueuedToast" name="bgl::ui::UiContext::QueuedToast">
+<area shape="rect" id="Node000001" title=" " alt="" coords="65,379,188,535"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,189,107,261"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="65,258,66,306,72,354,75,363,70,363,67,355,61,306,64,263"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,133,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="69,107,72,189,67,189,69,112"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1ui_1_1UiRect.html" title="Screen&#45;space axis&#45;aligned rectangle in logical pixels." alt="" coords="132,144,233,306"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="166,303,156,355,154,364,149,361,151,354,164,308"/>
+</map>

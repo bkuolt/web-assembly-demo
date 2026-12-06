@@ -1,0 +1,13 @@
+<map id="bgl::rhi::ShaderDesc" name="bgl::rhi::ShaderDesc">
+<area shape="rect" id="Node000001" title="Dual&#45;source shader module descriptor supplying WGSL (WebGPU) and precompiled SPIR&#45;V (Vulkan)." alt="" coords="100,481,241,553"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="26,313,140,385"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,383,147,466,142,466,100,387"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,151,160,240"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="83,253,85,313,80,313,82,258"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="164,313,356,385"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="244,384,200,468,195,464,239,387"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="206,159,314,232"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="261,244,263,314,257,313,259,249"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="251,5,269,78"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="261,75,263,143,257,142,259,80"/>
+</map>

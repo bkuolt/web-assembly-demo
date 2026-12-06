@@ -1,0 +1,22 @@
+<map id="apps/viewer/ApplicationConfig.hpp" name="apps/viewer/ApplicationConfig.hpp">
+<area shape="rect" id="Node000001" title="Lightweight, backend&#45;free startup configuration for bgl_viewer and its CLI parser." alt="" coords="947,5,1193,33"/>
+<area shape="rect" id="Node000002" href="$Application_8hpp.html" title="Application lifecycle, event loop, UI&#45;Bridge, and drag&#45;and&#45;drop file ingestion." alt="" coords="744,81,949,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1018,38,887,83,886,78,1013,39"/>
+<area shape="rect" id="Node000009" href="$CommandLine_8hpp.html" title="Command&#45;line argument parsing and CLI utilities for bgl_viewer." alt="" coords="1181,81,1407,109"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1125,36,1257,81,1251,80,1124,41"/>
+<area shape="rect" id="Node000003" href="$Application_8cpp.html" title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration." alt="" coords="5,165,210,193"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="726,105,494,128,223,159,174,167,173,162,222,154,494,122,731,104"/>
+<area shape="rect" id="Node000004" href="$ApplicationInput_8cpp.html" title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer." alt="" coords="234,165,472,193"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="755,112,433,167,432,162,749,112"/>
+<area shape="rect" id="Node000005" href="$ApplicationModelLoader_8cpp.html" title="Built&#45;in glTF model preset catalog, async/sync scene loading, node selection, and camera framing." alt="" coords="496,157,714,201"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="796,114,670,159,668,153,790,115"/>
+<area shape="rect" id="Node000006" href="$ApplicationUI_8cpp.html" title="Retained&#45;mode studio overlay panels, telemetry sparklines, model selector, and loading progress UI." alt="" coords="737,165,955,193"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="848,123,848,167,844,163,844,126"/>
+<area shape="rect" id="Node000007" href="$WebExports_8cpp.html" title="Emscripten HTML5 main loop and C&#45;ABI exports for the WebAssembly viewer build." alt="" coords="979,165,1188,193"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="899,112,1048,165,1043,164,898,117"/>
+<area shape="rect" id="Node000008" href="$apps_2viewer_2main_8cpp.html" title="Entrypoint for the native desktop bgl_viewer application." alt="" coords="1212,165,1376,193"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="945,109,1200,154,1240,165,1235,164,1199,159,944,114"/>
+<area shape="poly" id="edge10_Node000009_Node000008" title=" " alt="" coords="1296,123,1296,167,1292,163,1292,126"/>
+<area shape="rect" id="Node000010" href="$CommandLine_8cpp.html" title="Table&#45;driven command&#45;line parser and help/format output for bgl_viewer." alt="" coords="1400,165,1626,193"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="1344,112,1480,165,1475,164,1343,117"/>
+</map>

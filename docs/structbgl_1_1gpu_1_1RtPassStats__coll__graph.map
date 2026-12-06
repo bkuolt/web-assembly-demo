@@ -1,0 +1,5 @@
+<map id="bgl::gpu::RtPassStats" name="bgl::gpu::RtPassStats">
+<area shape="rect" id="Node000001" title="Telemetry metrics exposed to the HUD panel and Studio UI." alt="" coords="16,307,162,469"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1gpu_1_1RtSceneStats.html" title="Diagnostic BVH and geometry counters for telemetry HUD and unit tests." alt="" coords="5,5,172,234"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="90,231,91,291,86,290,88,237"/>
+</map>

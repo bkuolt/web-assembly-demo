@@ -27,9 +27,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,15 +103,17 @@ $(function(){initNavTree('bgl_8hpp_source.html','',''); });
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="Gui_8hpp.html">bgl/Gui.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &quot;<a class="code" href="Input_8hpp.html">bgl/Input.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="Settings_8hpp.html">bgl/Settings.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="include_2bgl_2Types_8hpp.html">bgl/Types.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#endif </span><span class="comment">// BGL_PUBLIC_BGL_HPP</span></div>
-<div class="ttc" id="aApp_8hpp_html"><div class="ttname"><a href="App_8hpp.html">App.hpp</a></div><div class="ttdoc">Base class with lifecycle hooks (OnStart/OnUpdate/OnGui/...) and the BGL_RUN entry-point macro.</div></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="include_2bgl_2Sprite_8hpp.html">bgl/Sprite.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="include_2bgl_2Types_8hpp.html">bgl/Types.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#endif </span><span class="comment">// BGL_PUBLIC_BGL_HPP</span></div>
+<div class="ttc" id="aApp_8hpp_html"><div class="ttname"><a href="App_8hpp.html">App.hpp</a></div><div class="ttdoc">Base class with lifecycle hooks (OnStart/OnUpdate/...) and the BGL_RUN entry-point macro.</div></div>
 <div class="ttc" id="aEngine_8hpp_html"><div class="ttname"><a href="Engine_8hpp.html">Engine.hpp</a></div><div class="ttdoc">Public facade of the bgl Engine: window, rendering, model loading, camera and settings.</div></div>
 <div class="ttc" id="aEntity_8hpp_html"><div class="ttname"><a href="Entity_8hpp.html">Entity.hpp</a></div><div class="ttdoc">Lightweight handle to a node in the active scene (transform, hierarchy, lights).</div></div>
-<div class="ttc" id="aGui_8hpp_html"><div class="ttname"><a href="Gui_8hpp.html">Gui.hpp</a></div><div class="ttdoc">Lightweight immediate-mode GUI helpers callable inside App::OnGui(), plus font discovery,...</div></div>
+<div class="ttc" id="aGui_8hpp_html"><div class="ttname"><a href="Gui_8hpp.html">Gui.hpp</a></div><div class="ttdoc">Persistent retained-mode SDF GUI SDK (bgl::gui::Widget), font discovery, modals, and loading screens.</div></div>
 <div class="ttc" id="aInput_8hpp_html"><div class="ttname"><a href="Input_8hpp.html">Input.hpp</a></div><div class="ttdoc">Polling-based keyboard and mouse input.</div></div>
 <div class="ttc" id="aSettings_8hpp_html"><div class="ttname"><a href="Settings_8hpp.html">Settings.hpp</a></div><div class="ttdoc">Plain-data render settings of the bgl Engine.</div></div>
+<div class="ttc" id="ainclude_2bgl_2Sprite_8hpp_html"><div class="ttname"><a href="include_2bgl_2Sprite_8hpp.html">Sprite.hpp</a></div><div class="ttdoc">Public 2D Sprite, AnimatedSprite, SpriteClip, and 3D Billboard types for bgl::Engine.</div></div>
 <div class="ttc" id="ainclude_2bgl_2Types_8hpp_html"><div class="ttname"><a href="include_2bgl_2Types_8hpp.html">Types.hpp</a></div><div class="ttdoc">Fundamental public types of the bgl Engine API.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

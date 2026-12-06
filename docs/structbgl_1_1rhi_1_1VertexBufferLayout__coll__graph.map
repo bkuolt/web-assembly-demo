@@ -1,0 +1,11 @@
+<map id="bgl::rhi::VertexBufferLayout" name="bgl::rhi::VertexBufferLayout">
+<area shape="rect" id="Node000001" title="Vertex buffer binding stride and attribute span for a render pipeline." alt="" coords="59,525,248,620"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="74,363,232,452"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="155,450,156,510,151,508,152,454"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1VertexAttribute.html" title="Vertex attribute stream mapping (location, byte offset, and format)." alt="" coords="5,151,168,268"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="94,265,103,303,115,338,119,348,113,348,109,340,98,304,93,270"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="192,173,299,245"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="228,257,194,340,181,365,177,362,190,338,226,261"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="236,5,255,78"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="246,75,248,157,243,156,245,80"/>
+</map>

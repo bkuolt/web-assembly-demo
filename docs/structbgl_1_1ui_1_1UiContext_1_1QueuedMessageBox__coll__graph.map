@@ -1,0 +1,17 @@
+<map id="bgl::ui::UiContext::QueuedMessageBox" name="bgl::ui::UiContext::QueuedMessageBox">
+<area shape="rect" id="Node000001" title=" " alt="" coords="177,500,349,813"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="313,168,388,240"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="373,237,385,263,387,276,385,289,380,359,365,428,346,486,341,483,360,427,375,359,380,289,381,276,380,265,373,242"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="175,334,350,406"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="318,242,305,265,281,319,276,317,300,263,321,238"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="287,5,414,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="351,107,353,168,348,167,350,112"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="264,404,265,484,260,483,262,409"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="61,168,179,240"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="152,249,184,287,228,333,223,335,180,291,153,255"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="5,334,144,406"/>
+<area shape="poly" id="edge8_Node000007_Node000005" title=" " alt="" coords="76,255,74,265,68,300,70,334,65,334,63,300,69,263,78,249"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="111,14,129,86"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="120,83,123,151,117,151,120,89"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="93,403,136,475,170,526,164,527,131,478,93,409"/>
+</map>

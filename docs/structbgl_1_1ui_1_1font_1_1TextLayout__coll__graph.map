@@ -1,0 +1,11 @@
+<map id="bgl::ui::font::TextLayout" name="bgl::ui::font::TextLayout">
+<area shape="rect" id="Node000001" title="Output of text shaping containing layout quads and text bounding box." alt="" coords="55,570,219,642"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="70,408,204,497"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="138,495,139,554,134,552,135,499"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1ui_1_1font_1_1TextQuad.html" title="2D Quad representing a single shaped glyph or solid rect to be rendered." alt="" coords="5,151,159,335"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="96,332,110,383,113,392,107,391,105,384,95,337"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="183,206,301,279"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="228,291,212,339,190,385,174,409,170,406,185,382,207,337,225,295"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="233,5,252,78"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="243,75,245,190,240,189,241,80"/>
+</map>

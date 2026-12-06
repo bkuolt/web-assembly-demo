@@ -1,0 +1,4 @@
+<map id="bgl::wasm_detail::BlockHeader" name="bgl::wasm_detail::BlockHeader">
+<area shape="rect" id="Node000001" title="Header preceding each allocated or free block in the WASM heap." alt="" coords="5,5,218,122"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="218,42,237,50,245,64,242,73,235,80,232,75,238,70,239,64,233,54,217,47"/>
+</map>

@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.0</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -118,15 +118,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a11a15b17640a07aa62327fb3555c288b" id="r_a11a15b17640a07aa62327fb3555c288b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11a15b17640a07aa62327fb3555c288b">DebugOverlay</a> ()</td></tr>
 <tr class="memitem:afe17034bc01f2253feb4f81acd0e6e8d" id="r_afe17034bc01f2253feb4f81acd0e6e8d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe17034bc01f2253feb4f81acd0e6e8d">~DebugOverlay</a> ()</td></tr>
 <tr class="memitem:a295b08ef1e5e3f550ed6c377d8c3f78c" id="r_a295b08ef1e5e3f550ed6c377d8c3f78c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1ui.html#a6197aa536f2c002689fcea51466b35f4">OverlayMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a295b08ef1e5e3f550ed6c377d8c3f78c">GetMode</a> () const noexcept</td></tr>
-<tr class="memitem:a875928b1c96115784bacc8e83a74ec9b" id="r_a875928b1c96115784bacc8e83a74ec9b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a875928b1c96115784bacc8e83a74ec9b">Initialize</a> (WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat, uint32_t sampleCount)</td></tr>
-<tr class="memdesc:a875928b1c96115784bacc8e83a74ec9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes font atlas (system LiberationMono or embedded fallback) and TextRenderer.  <br /></td></tr>
+<tr class="memitem:a8fb234bf029971381fefe785e32cf61b" id="r_a8fb234bf029971381fefe785e32cf61b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fb234bf029971381fefe785e32cf61b">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, <a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> surfaceFormat, uint32_t sampleCount)</td></tr>
+<tr class="memdesc:a8fb234bf029971381fefe785e32cf61b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes font atlas (system LiberationMono or embedded fallback) and TextRenderer.  <br /></td></tr>
 <tr class="memitem:acb973c19158fd52f15498ca464ead2ff" id="r_acb973c19158fd52f15498ca464ead2ff"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb973c19158fd52f15498ca464ead2ff">IsVisible</a> () const noexcept</td></tr>
-<tr class="memitem:af9db3c11d7714be542ef1bbe6fa3a341" id="r_af9db3c11d7714be542ef1bbe6fa3a341"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9db3c11d7714be542ef1bbe6fa3a341">Render</a> (WGPURenderPassEncoder pass, uint32_t viewportWidth, uint32_t viewportHeight)</td></tr>
-<tr class="memdesc:af9db3c11d7714be542ef1bbe6fa3a341"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders the glassmorphism telemetry panel and shaped text over the presentation pass.  <br /></td></tr>
+<tr class="memitem:a4aae25ce384233ed82a87bb45bcec5f4" id="r_a4aae25ce384233ed82a87bb45bcec5f4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4aae25ce384233ed82a87bb45bcec5f4">Render</a> (<a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;pass, uint32_t viewportWidth, uint32_t viewportHeight)</td></tr>
+<tr class="memdesc:a4aae25ce384233ed82a87bb45bcec5f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Renders the glassmorphism telemetry panel and shaped text over the presentation pass.  <br /></td></tr>
 <tr class="memitem:a04747621acaa4fae759c84a178360575" id="r_a04747621acaa4fae759c84a178360575"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04747621acaa4fae759c84a178360575">SetMode</a> (<a class="el" href="namespacebgl_1_1ui.html#a6197aa536f2c002689fcea51466b35f4">OverlayMode</a> mode) noexcept</td></tr>
 <tr class="memitem:a89be04cfb04a204270277775add4e772" id="r_a89be04cfb04a204270277775add4e772"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89be04cfb04a204270277775add4e772">SetVisible</a> (bool visible) noexcept</td></tr>
 <tr class="memitem:a8d174ad3912ed8093dce3467a552954b" id="r_a8d174ad3912ed8093dce3467a552954b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d174ad3912ed8093dce3467a552954b">Shutdown</a> () noexcept</td></tr>
-<tr class="memdesc:a8d174ad3912ed8093dce3467a552954b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases WebGPU text renderer and font atlas resources cleanly prior to device teardown.  <br /></td></tr>
+<tr class="memdesc:a8d174ad3912ed8093dce3467a552954b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases RHI text renderer and font atlas resources cleanly prior to device teardown.  <br /></td></tr>
 <tr class="memitem:aba1b1ef5b610576eb92666fb28db4256" id="r_aba1b1ef5b610576eb92666fb28db4256"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba1b1ef5b610576eb92666fb28db4256">Toggle</a> () noexcept</td></tr>
 <tr class="memdesc:aba1b1ef5b610576eb92666fb28db4256"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cycles overlay mode: Full -&gt; Minimal -&gt; Hidden -&gt; Full.  <br /></td></tr>
 <tr class="memitem:a8f4d60f1e9796812313b6fda0940a37b" id="r_a8f4d60f1e9796812313b6fda0940a37b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f4d60f1e9796812313b6fda0940a37b">Update</a> (float deltaTime, const <a class="el" href="structbgl_1_1ui_1_1OverlayStats.html">OverlayStats</a> &amp;stats)</td></tr>
@@ -135,11 +135,11 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a5300c1f1784c6f576d3cd86c19e3d60d" id="r_a5300c1f1784c6f576d3cd86c19e3d60d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1OverlayStats.html">OverlayStats</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5300c1f1784c6f576d3cd86c19e3d60d">currentStats_</a> {}</td></tr>
-<tr class="memitem:aeb811b19e5ee948887d55d488cbd83ce" id="r_aeb811b19e5ee948887d55d488cbd83ce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1text_1_1FontAtlas.html">text::FontAtlas</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb811b19e5ee948887d55d488cbd83ce">fontAtlas_</a> {}</td></tr>
+<tr class="memitem:a4d0f7586ad1a1c5f89c7c273b3b90450" id="r_a4d0f7586ad1a1c5f89c7c273b3b90450"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html">font::FontAtlas</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d0f7586ad1a1c5f89c7c273b3b90450">fontAtlas_</a> {}</td></tr>
 <tr class="memitem:a5463935ca276eb01f61c717464a625ed" id="r_a5463935ca276eb01f61c717464a625ed"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1ui.html#a6197aa536f2c002689fcea51466b35f4">OverlayMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5463935ca276eb01f61c717464a625ed">mode_</a> {<a class="el" href="namespacebgl_1_1ui.html#a6197aa536f2c002689fcea51466b35f4abbd47109890259c0127154db1af26c75">OverlayMode::Full</a>}</td></tr>
 <tr class="memitem:a918262066792471ac4f8439c9d7cc124" id="r_a918262066792471ac4f8439c9d7cc124"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a918262066792471ac4f8439c9d7cc124">smoothedFps_</a> {60.0f}</td></tr>
 <tr class="memitem:aa6a6fdb87e4189c6befbfae197ae6272" id="r_aa6a6fdb87e4189c6befbfae197ae6272"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6a6fdb87e4189c6befbfae197ae6272">smoothedFrameTimeMs_</a> {16.6f}</td></tr>
-<tr class="memitem:aa6aca6e45a3f2eacc021b47d12404313" id="r_aa6aca6e45a3f2eacc021b47d12404313"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1text_1_1TextRenderer.html">text::TextRenderer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6aca6e45a3f2eacc021b47d12404313">textRenderer_</a> {}</td></tr>
+<tr class="memitem:acc193117bd270a703267a62cfd45a846" id="r_acc193117bd270a703267a62cfd45a846"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1font_1_1TextRenderer.html">font::TextRenderer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc193117bd270a703267a62cfd45a846">textRenderer_</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Renders an interactive, glassmorphism HUD panel over the 3D scene. </p>
@@ -220,8 +220,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a875928b1c96115784bacc8e83a74ec9b" name="a875928b1c96115784bacc8e83a74ec9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a875928b1c96115784bacc8e83a74ec9b">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="a8fb234bf029971381fefe785e32cf61b" name="a8fb234bf029971381fefe785e32cf61b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8fb234bf029971381fefe785e32cf61b">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -229,17 +229,12 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::ui::DebugOverlay::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">WGPUTextureFormat</td>          <td class="paramname"><span class="paramname"><em>surfaceFormat</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a></td>          <td class="paramname"><span class="paramname"><em>surfaceFormat</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -250,16 +245,6 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initializes font atlas (system LiberationMono or embedded fallback) and TextRenderer. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">device</td><td>WebGPU device handle. </td></tr>
-    <tr><td class="paramname">queue</td><td>WebGPU queue handle. </td></tr>
-    <tr><td class="paramname">surfaceFormat</td><td>Swapchain presentation format. </td></tr>
-    <tr><td class="paramname">sampleCount</td><td>Multisample count for the presentation surface. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacebgl.html#af23c8dd3a6d0494c55e5d39e0f0da260" title="Error-as-value result type returned by fallible public engine operations (std::expected&lt;T,...">Result</a> indicating success or error string. </dd></dl>
 
 </div>
 </div>
@@ -288,8 +273,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="af9db3c11d7714be542ef1bbe6fa3a341" name="af9db3c11d7714be542ef1bbe6fa3a341"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af9db3c11d7714be542ef1bbe6fa3a341">&#9670;&#160;</a></span>Render()</h2>
+<a id="a4aae25ce384233ed82a87bb45bcec5f4" name="a4aae25ce384233ed82a87bb45bcec5f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4aae25ce384233ed82a87bb45bcec5f4">&#9670;&#160;</a></span>Render()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -297,7 +282,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::ui::DebugOverlay::Render </td>
           <td>(</td>
-          <td class="paramtype">WGPURenderPassEncoder</td>          <td class="paramname"><span class="paramname"><em>pass</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pass</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -313,14 +298,6 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Renders the glassmorphism telemetry panel and shaped text over the presentation pass. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">pass</td><td>Active render pass encoder targeting the presentation swapchain. </td></tr>
-    <tr><td class="paramname">viewportWidth</td><td>Framebuffer width in pixels. </td></tr>
-    <tr><td class="paramname">viewportHeight</td><td>Framebuffer height in pixels. </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -397,7 +374,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Releases WebGPU text renderer and font atlas resources cleanly prior to device teardown. </p>
+<p>Releases RHI text renderer and font atlas resources cleanly prior to device teardown. </p>
 
 </div>
 </div>
@@ -448,13 +425,6 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Ingests current engine telemetry metrics and updates exponential moving averages for FPS. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">deltaTime</td><td>Elapsed frame time in seconds. </td></tr>
-    <tr><td class="paramname">stats</td><td>Live telemetry metrics snapshot. </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -481,8 +451,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aeb811b19e5ee948887d55d488cbd83ce" name="aeb811b19e5ee948887d55d488cbd83ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb811b19e5ee948887d55d488cbd83ce">&#9670;&#160;</a></span>fontAtlas_</h2>
+<a id="a4d0f7586ad1a1c5f89c7c273b3b90450" name="a4d0f7586ad1a1c5f89c7c273b3b90450"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d0f7586ad1a1c5f89c7c273b3b90450">&#9670;&#160;</a></span>fontAtlas_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -491,7 +461,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classbgl_1_1text_1_1FontAtlas.html">text::FontAtlas</a> bgl::ui::DebugOverlay::fontAtlas_ {}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1font_1_1FontAtlas.html">font::FontAtlas</a> bgl::ui::DebugOverlay::fontAtlas_ {}</td>
         </tr>
       </table>
   </td>
@@ -569,8 +539,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aa6aca6e45a3f2eacc021b47d12404313" name="aa6aca6e45a3f2eacc021b47d12404313"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa6aca6e45a3f2eacc021b47d12404313">&#9670;&#160;</a></span>textRenderer_</h2>
+<a id="acc193117bd270a703267a62cfd45a846" name="acc193117bd270a703267a62cfd45a846"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc193117bd270a703267a62cfd45a846">&#9670;&#160;</a></span>textRenderer_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -579,7 +549,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classbgl_1_1text_1_1TextRenderer.html">text::TextRenderer</a> bgl::ui::DebugOverlay::textRenderer_ {}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1font_1_1TextRenderer.html">font::TextRenderer</a> bgl::ui::DebugOverlay::textRenderer_ {}</td>
         </tr>
       </table>
   </td>

@@ -1,0 +1,15 @@
+<map id="bgl::rhi::BindGroupLayoutDesc" name="bgl::rhi::BindGroupLayoutDesc">
+<area shape="rect" id="Node000001" title="Bind&#45;group layout creation descriptor for Device::CreateBindGroupLayout()." alt="" coords="74,833,281,905"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="30,679,144,751"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,749,151,818,145,819,106,753"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,318,160,408"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="86,421,89,679,84,679,81,424"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="170,670,374,760"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="247,758,210,820,206,816,243,761"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1BindGroupLayoutEntry.html" title="Single slot definition inside a BindGroupLayoutDesc." alt="" coords="184,151,360,575"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="273,572,275,654,269,653,271,577"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="384,327,491,399"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="434,411,427,466,413,526,391,589,360,648,338,673,334,669,355,645,386,587,408,525,422,464,431,416"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="428,5,447,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="438,75,440,310,435,309,436,80"/>
+</map>

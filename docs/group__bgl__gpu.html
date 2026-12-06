@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>bgl Engine: WebGPU Backend &amp; Post-Processing (&lt;tt&gt;libbgl_gpu&lt;/tt&gt;)</title>
+<title>bgl Engine: GPU Render Passes, Ray Tracing &amp; Post-Processing (&lt;tt&gt;libbgl_gpu&lt;/tt&gt;)</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -99,20 +99,20 @@ $(function(){initNavTree('group__bgl__gpu.html','',''); });
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">WebGPU Backend &amp; Post-Processing (<span class="tt">libbgl_gpu</span>) </div></div>
+  <div class="headertitle"><div class="title">GPU Render Passes, Ray Tracing &amp; Post-Processing (<span class="tt">libbgl_gpu</span>) </div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Hardware WebGPU context, 4x MSAA split render passes, clustered Forward+ PBR pipelines, IBL compute generation, shadows, and HDR post-processing suite.  
+<p>Hardware RHI context, 4x MSAA split render passes, clustered Forward+ PBR pipelines, IBL compute generation, shadows, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, batched sprites/billboards, and HDR post-processing suite.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:bgl_3A_3Agpu" id="r_bgl_3A_3Agpu"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gpu.html">bgl::gpu</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessing, and GPU compute culling/picking. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, sprite/billboard rendering, WGSL/SPIR-V <span class="tt">#embed</span> shader manager, and GPU compute culling/picking. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<p>Hardware WebGPU context, 4x MSAA split render passes, clustered Forward+ PBR pipelines, IBL compute generation, shadows, and HDR post-processing suite. </p>
+<p>Hardware RHI context, 4x MSAA split render passes, clustered Forward+ PBR pipelines, IBL compute generation, shadows, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, batched sprites/billboards, and HDR post-processing suite. </p>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

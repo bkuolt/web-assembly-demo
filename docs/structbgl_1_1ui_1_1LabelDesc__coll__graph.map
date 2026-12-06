@@ -1,0 +1,9 @@
+<map id="bgl::ui::LabelDesc" name="bgl::ui::LabelDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="69,446,195,540"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,222,107,294"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="80,292,118,429,112,430,77,296"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,133,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="70,107,72,223,67,223,69,112"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1ui_1_1TextStyle.html" title="Typography, wrapping, alignment, rich&#45;text, and outline options for retained labels." alt="" coords="131,144,260,373"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="178,370,165,422,162,432,158,428,160,421,174,374"/>
+</map>

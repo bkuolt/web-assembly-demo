@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -117,24 +117,25 @@ Namespaces</h2></td></tr>
 <tr class="memitem:engine" id="r_engine"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html">engine</a></td></tr>
 <tr class="memdesc:namespacebgl_1_1engine"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable engine runtime (<span class="tt"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html" title="Window + GPU + scene + render-sequence runtime shared by the viewer and the public bgl::Engine.">EngineCore</a></span>), input state, entity scene-graph operations, and Pimpl internals. <br /></td></tr>
 <tr class="memitem:gpu" id="r_gpu"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gpu.html">gpu</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessing, and GPU compute culling/picking. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, sprite/billboard rendering, WGSL/SPIR-V <span class="tt">#embed</span> shader manager, and GPU compute culling/picking. <br /></td></tr>
 <tr class="memitem:gui" id="r_gui"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gui.html">gui</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1gui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immediate-mode debug UI helpers (<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#a9465701b363e111e5d3e5cfc4dc24bdd" title="Opens a sleek glassmorphic window docked cleanly near the top-right corner.">Begin</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#a09599f696a376bced916da6193c978d3" title="Closes the current window started with Begin().">End</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#a7ded6f0b432e99cd7ef1cad3b432c4eb" title="Renders a plain text label inside the current window.">Label</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#af7cf8596a1d69b92cc3331b3a81b370d" title="Renders an interactive clickable button.">Button</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aaeeca278d9af65f56dbf624644214b15" title="Renders a boolean toggle checkbox.">Checkbox</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#af7a6d5f74f98a370afc100da5bb74dc0" title="Renders a continuous horizontal float slider.">Slider</a></span>). <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1gui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persistent retained-mode SDF UI SDK (<span class="tt"><a class="el" href="classbgl_1_1gui_1_1Widget.html" title="Lightweight copyable generational handle referencing a persistent retained UI widget.">Widget</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aa2ea1d68a9be4cbe6542227fceac52df" title="Creates a persistent top-level glassmorphic window.">CreateWindow</a></span>/<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aaf5534b6216e721e92419ad95b93f9e3" title="Creates a persistent standalone frosted-glass panel card.">CreatePanel</a></span>/<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#ae62912d6704e4628f66f861dcb8a51ef" title="Creates a persistent floating pill badge at arbitrary viewport coordinates.">CreateBadge</a></span>, containers/groups, controls, tooltips, modals, loading screens, and fonts). <br /></td></tr>
+<tr class="memitem:rhi" id="r_rhi"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1rhi.html">rhi</a></td></tr>
+<tr class="memdesc:namespacebgl_1_1rhi"><td class="mdescLeft">&#160;</td><td class="mdescRight">Backend-agnostic C++23 Render Hardware Interface (<span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Device.html" title="High-level, value-semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu).">Device</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html" title="Reusable PMR-backed command stream recording render passes, compute passes, copies,...">CommandEncoder</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html" title="Lightweight, move-only inline recorder for draw commands inside a render pass.">RenderPassEncoder</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1ComputePassEncoder.html" title="Lightweight, move-only inline recorder for compute dispatches.">ComputePassEncoder</a></span>, generational <span class="tt"><a class="el" href="structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially-copyable 64-bit generational resource identifier.">Handle</a>&lt;Tag&gt;</span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Unique.html" title="Move-only RAII owner for an RHI Handle&lt;Tag&gt;.">Unique</a>&lt;H&gt;</span>, and runtime-switchable Vulkan 1.3 / WebGPU backends). <br /></td></tr>
 <tr class="memitem:scene" id="r_scene"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1scene.html">scene</a></td></tr>
 <tr class="memdesc:namespacebgl_1_1scene"><td class="mdescLeft">&#160;</td><td class="mdescRight">glTF 2.0/2.1 loader, CPU/GPU scene graph nodes, animation/skinning/morph evaluators, <a class="el" href="classbgl_1_1scene_1_1Quadtree.html" title="Root spatial manager for scene frustum culling and LOD selection.">Quadtree</a> LOD/occlusion culling, and texture decoders. <br /></td></tr>
-<tr class="memitem:text" id="r_text"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1text.html">text</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1text"><td class="mdescLeft">&#160;</td><td class="mdescRight">FreeType 2 rasterizer, Dynamic RGBA8 font atlas, HarfBuzz shaper, embedded fallback font, and 2D text renderer. <br /></td></tr>
 <tr class="memitem:ui" id="r_ui"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui.html">ui</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1ui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immediate-mode SDF studio widgets, scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1ui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retained-mode SDF studio widgets (<span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiContext.html" title="Persistent Retained-Mode SDF UI context with generational SlotPool, 2-pass layout,...">UiContext</a></span>, <span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html" title="Copyable generational handle referencing a persistent node inside a UiContext.">UiWidget</a></span>), FreeType2/HarfBuzz font &amp; atlas subsystem (<span class="tt"><a class="el" href="namespacebgl_1_1ui_1_1font.html">bgl::ui::font</a></span>), tabs, dialogs, toasts, and telemetry HUD. <br /></td></tr>
+<tr class="memitem:wasm_5Fdetail" id="r_wasm_5Fdetail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1wasm__detail.html">wasm_detail</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:App" id="r_App"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1App.html">App</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Derive from this class, override the hooks you need and use <a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a>.  <a href="classbgl_1_1App.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Derive from this class, override the lifecycle hooks you need (build persistent <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span> widgets in <span class="tt"><a class="el" href="classbgl_1_1App.html#a73b9152ac08e0b2367333532a1882b8c" title="Called once after the engine and RHI graphics context are initialized.">OnStart()</a></span> and update dynamic widgets if needed in <span class="tt"><a class="el" href="classbgl_1_1App.html#a19447fe56b8a7e8049df93403d12179a" title="Called once per frame with elapsed wall-clock time.">OnUpdate()</a></span>), and use <span class="tt"><a class="el" href="App_8hpp.html#a5ff3a759c9745655d5444fd308c4d69c" title="Defines main() that runs the given App subclass.">BGL_RUN(MyApp)</a></span>.  <a href="classbgl_1_1App.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Engine" id="r_Engine"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1Engine.html">Engine</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owns the window, WebGPU device, renderer, camera, and active scene.  <a href="classbgl_1_1Engine.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owns the window, RHI device, renderer, camera, and active scene.  <a href="classbgl_1_1Engine.html#details">More...</a><br /></td></tr>
 <tr class="memitem:EngineConfig" id="r_EngineConfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1EngineConfig.html">EngineConfig</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Startup parameters passed to <span class="tt"><a class="el" href="classbgl_1_1Engine.html#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes WebGPU, and configures pipelines.">Engine::Create()</a></span> or returned from <span class="tt"><a class="el" href="classbgl_1_1App.html#afc563ad8184f4ea6365a0e35e6aceabd" title="Override to customize window size, title, or initial render settings before Engine initialization.">App::Configure()</a></span>.  <a href="structbgl_1_1EngineConfig.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Startup parameters passed to <span class="tt"><a class="el" href="classbgl_1_1Engine.html#a567c10a126bf2188b5f4b10915bf28f2" title="Creates the native/WASM window, initializes the RHI backend, and configures pipelines.">Engine::Create()</a></span> or returned from <span class="tt"><a class="el" href="classbgl_1_1App.html#afc563ad8184f4ea6365a0e35e6aceabd" title="Override to customize window size, title, or initial render settings before Engine initialization.">App::Configure()</a></span>.  <a href="structbgl_1_1EngineConfig.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Entity" id="r_Entity"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1Entity.html">Entity</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copyable handle referencing a node in the active scene.  <a href="classbgl_1_1Entity.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Input" id="r_Input"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1Input.html">Input</a></td></tr>
@@ -142,10 +143,20 @@ Classes</h2></td></tr>
 <tr class="memitem:LightDesc" id="r_LightDesc"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1LightDesc.html">LightDesc</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configuration descriptor for attaching a punctual light to an <a class="el" href="classbgl_1_1Entity.html" title="Copyable handle referencing a node in the active scene.">Entity</a>.  <a href="structbgl_1_1LightDesc.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RenderSettings" id="r_RenderSettings"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1RenderSettings.html">RenderSettings</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Plain-data tuning knobs of the bgl <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a>.  <a href="structbgl_1_1RenderSettings.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Plain-data tuning knobs of the bgl <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a>.  <a href="structbgl_1_1RenderSettings.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
+<tr class="memitem:a87478c90450239810b20a3c1ea15fb43" id="r_a87478c90450239810b20a3c1ea15fb43"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87478c90450239810b20a3c1ea15fb43">AnimatedBillboard</a> = <a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html">core::AnimatedBillboard</a></td></tr>
+<tr class="memdesc:a87478c90450239810b20a3c1ea15fb43"><td class="mdescLeft">&#160;</td><td class="mdescRight">3D billboard paired with a <span class="tt"><a class="el" href="#abc35d7354ed8517c3e5e2ec3dfc675b9" title="Reusable clip animation controller.">SpriteAnimator</a></span> controller.  <br /></td></tr>
+<tr class="memitem:afbf89b3211e48b3c2fcc03fbb48dbde7" id="r_afbf89b3211e48b3c2fcc03fbb48dbde7"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afbf89b3211e48b3c2fcc03fbb48dbde7">AnimatedSprite</a> = <a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html">core::AnimatedSprite</a></td></tr>
+<tr class="memdesc:afbf89b3211e48b3c2fcc03fbb48dbde7"><td class="mdescLeft">&#160;</td><td class="mdescRight">2D sprite paired with a <span class="tt"><a class="el" href="#abc35d7354ed8517c3e5e2ec3dfc675b9" title="Reusable clip animation controller.">SpriteAnimator</a></span> controller.  <br /></td></tr>
+<tr class="memitem:a4602c788adb87b9c596eb40c0e823df3" id="r_a4602c788adb87b9c596eb40c0e823df3"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4602c788adb87b9c596eb40c0e823df3">BackendType</a> = <a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">core::BackendType</a></td></tr>
+<tr class="memdesc:a4602c788adb87b9c596eb40c0e823df3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runtime graphics backend selector (<span class="tt">Auto</span>, <span class="tt">Vulkan</span>, <span class="tt">WebGpu</span>).  <br /></td></tr>
+<tr class="memitem:a518f1abfafd4c930f3a5789374e34052" id="r_a518f1abfafd4c930f3a5789374e34052"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a518f1abfafd4c930f3a5789374e34052">Billboard</a> = <a class="el" href="structbgl_1_1core_1_1Billboard.html">core::Billboard</a></td></tr>
+<tr class="memdesc:a518f1abfafd4c930f3a5789374e34052"><td class="mdescLeft">&#160;</td><td class="mdescRight">3D world-space camera-facing quad rendered in the HDR transparent pass.  <br /></td></tr>
+<tr class="memitem:a69fbd2c0eaa286a6828ae75ae54401fa" id="r_a69fbd2c0eaa286a6828ae75ae54401fa"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69fbd2c0eaa286a6828ae75ae54401fa">BillboardMode</a> = <a class="el" href="namespacebgl_1_1core.html#a2d393a75e21629c572ce2f0c88711768">core::BillboardMode</a></td></tr>
+<tr class="memdesc:a69fbd2c0eaa286a6828ae75ae54401fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Orientation behavior for camera-facing 3D billboards.  <br /></td></tr>
 <tr class="memitem:a350223c180734ade06e88ded18df18d8" id="r_a350223c180734ade06e88ded18df18d8"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a350223c180734ade06e88ded18df18d8">Camera</a> = <a class="el" href="classbgl_1_1core_1_1Camera.html">core::Camera</a></td></tr>
 <tr class="memdesc:a350223c180734ade06e88ded18df18d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interactive 3D camera supporting orbit, pan, zoom, fly navigation, frustum extraction, and viewpoints.  <br /></td></tr>
 <tr class="memitem:ab882deaed95ba1eccf9306582ce3a189" id="r_ab882deaed95ba1eccf9306582ce3a189"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab882deaed95ba1eccf9306582ce3a189">CameraMode</a> = <a class="el" href="namespacebgl_1_1core.html#af4d878760fddf2031ed73b81bfc02a15">core::CameraMode</a></td></tr>
@@ -153,6 +164,20 @@ Typedefs</h2></td></tr>
 <tr class="memitem:af23c8dd3a6d0494c55e5d39e0f0da260" id="r_af23c8dd3a6d0494c55e5d39e0f0da260"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:af23c8dd3a6d0494c55e5d39e0f0da260 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af23c8dd3a6d0494c55e5d39e0f0da260">Result</a> = <a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt;T&gt;</td></tr>
 <tr class="memdesc:af23c8dd3a6d0494c55e5d39e0f0da260"><td class="mdescLeft">&#160;</td><td class="mdescRight">Error-as-value result type returned by fallible public engine operations (<span class="tt">std::expected&lt;T, std::string&gt;</span>).  <br /></td></tr>
+<tr class="memitem:a601315429a3d32ca744b66409998b05a" id="r_a601315429a3d32ca744b66409998b05a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a601315429a3d32ca744b66409998b05a">Sprite</a> = <a class="el" href="structbgl_1_1core_1_1Sprite.html">core::Sprite</a></td></tr>
+<tr class="memdesc:a601315429a3d32ca744b66409998b05a"><td class="mdescLeft">&#160;</td><td class="mdescRight">2D screen-space quad sprite rendered in the swapchain 2D pass.  <br /></td></tr>
+<tr class="memitem:abc35d7354ed8517c3e5e2ec3dfc675b9" id="r_abc35d7354ed8517c3e5e2ec3dfc675b9"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc35d7354ed8517c3e5e2ec3dfc675b9">SpriteAnimator</a> = <a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html">core::SpriteAnimator</a></td></tr>
+<tr class="memdesc:abc35d7354ed8517c3e5e2ec3dfc675b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable clip animation controller.  <br /></td></tr>
+<tr class="memitem:abc9b1cd6f328394347140de1a5aaed14" id="r_abc9b1cd6f328394347140de1a5aaed14"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc9b1cd6f328394347140de1a5aaed14">SpriteBlend</a> = <a class="el" href="namespacebgl_1_1core.html#a5ece50a0754652da82acc03e43665b01">core::SpriteBlendMode</a></td></tr>
+<tr class="memdesc:abc9b1cd6f328394347140de1a5aaed14"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alpha/additive compositing mode for 2D sprites and 3D HDR billboards.  <br /></td></tr>
+<tr class="memitem:af7d7b50d9cf0a941e9dc52646d01996d" id="r_af7d7b50d9cf0a941e9dc52646d01996d"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7d7b50d9cf0a941e9dc52646d01996d">SpriteClip</a> = <a class="el" href="structbgl_1_1core_1_1SpriteClip.html">core::SpriteClip</a></td></tr>
+<tr class="memdesc:af7d7b50d9cf0a941e9dc52646d01996d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Named sequence of sprite-sheet frames and playback mode.  <br /></td></tr>
+<tr class="memitem:ab204fddcdbca856f71c5ffeec8a8b748" id="r_ab204fddcdbca856f71c5ffeec8a8b748"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab204fddcdbca856f71c5ffeec8a8b748">SpriteFrame</a> = <a class="el" href="structbgl_1_1core_1_1SpriteFrame.html">core::SpriteFrame</a></td></tr>
+<tr class="memdesc:ab204fddcdbca856f71c5ffeec8a8b748"><td class="mdescLeft">&#160;</td><td class="mdescRight">Single atlas sub-rectangle UV frame with display duration.  <br /></td></tr>
+<tr class="memitem:a7bf581fbc3fe87cd016fede2b582c11a" id="r_a7bf581fbc3fe87cd016fede2b582c11a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bf581fbc3fe87cd016fede2b582c11a">SpritePlayback</a> = <a class="el" href="namespacebgl_1_1core.html#a63498527cc0b66f68b9aee67a47af779">core::SpritePlaybackMode</a></td></tr>
+<tr class="memdesc:a7bf581fbc3fe87cd016fede2b582c11a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Animation playback mode (<span class="tt">Loop</span>, <span class="tt">Once</span>, <span class="tt">PingPong</span>).  <br /></td></tr>
+<tr class="memitem:ad8bb99e6eb9d40eaf88a9ec19f3ed22e" id="r_ad8bb99e6eb9d40eaf88a9ec19f3ed22e"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">SpriteTexture</a> = <a class="el" href="structbgl_1_1core_1_1SpriteTexture.html">core::SpriteTexture</a></td></tr>
+<tr class="memdesc:ad8bb99e6eb9d40eaf88a9ec19f3ed22e"><td class="mdescLeft">&#160;</td><td class="mdescRight">CPU RGBA texture handle uploaded lazily to the RHI GPU backend.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -290,19 +315,99 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a5af0628197651afb8273f39e2bcefcff" id="r_a5af0628197651afb8273f39e2bcefcff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5af0628197651afb8273f39e2bcefcff">RunApp</a> (std::unique_ptr&lt; <a class="el" href="classbgl_1_1App.html">App</a> &gt; <a class="el" href="namespacebgl_1_1app.html">app</a>, int argc, char **argv)</td></tr>
-<tr class="memdesc:a5af0628197651afb8273f39e2bcefcff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">App</a> subclass until exit.  <br /></td></tr>
+<tr class="memdesc:a5af0628197651afb8273f39e2bcefcff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">App</a> subclass until exit.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a25a01c9e5015c7e2725ce833cebce89c" id="r_a25a01c9e5015c7e2725ce833cebce89c"><td class="memItemLeft" align="right" valign="top">constexpr std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25a01c9e5015c7e2725ce833cebce89c">kEngineName</a> = &quot;bgl Engine&quot;</td></tr>
-<tr class="memitem:a2442cff84a4a9f7253c37643153768b5" id="r_a2442cff84a4a9f7253c37643153768b5"><td class="memItemLeft" align="right" valign="top">constexpr std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2442cff84a4a9f7253c37643153768b5">kEngineVersion</a> = &quot;1.0.0&quot;</td></tr>
+<tr class="memitem:a2442cff84a4a9f7253c37643153768b5" id="r_a2442cff84a4a9f7253c37643153768b5"><td class="memItemLeft" align="right" valign="top">constexpr std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2442cff84a4a9f7253c37643153768b5">kEngineVersion</a> = &quot;1.4.0&quot;</td></tr>
 <tr class="memitem:a0848bba86c15a4fed63a2d185593da72" id="r_a0848bba86c15a4fed63a2d185593da72"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0848bba86c15a4fed63a2d185593da72">kEngineVersionMajor</a> = 1</td></tr>
-<tr class="memitem:a4f0aae8e898775c22ac6383a5b43085d" id="r_a4f0aae8e898775c22ac6383a5b43085d"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f0aae8e898775c22ac6383a5b43085d">kEngineVersionMinor</a> = 0</td></tr>
+<tr class="memitem:a4f0aae8e898775c22ac6383a5b43085d" id="r_a4f0aae8e898775c22ac6383a5b43085d"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f0aae8e898775c22ac6383a5b43085d">kEngineVersionMinor</a> = 4</td></tr>
 <tr class="memitem:aa107c4ede2d1dfb3bcaf914ca0db2f81" id="r_aa107c4ede2d1dfb3bcaf914ca0db2f81"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa107c4ede2d1dfb3bcaf914ca0db2f81">kEngineVersionPatch</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Root namespace containing all bgl-Engine version constants and modular subsystems. </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a87478c90450239810b20a3c1ea15fb43" name="a87478c90450239810b20a3c1ea15fb43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87478c90450239810b20a3c1ea15fb43">&#9670;&#160;</a></span>AnimatedBillboard</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a87478c90450239810b20a3c1ea15fb43">bgl::AnimatedBillboard</a> = <a class="el" href="classbgl_1_1core_1_1AnimatedBillboard.html">core::AnimatedBillboard</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>3D billboard paired with a <span class="tt"><a class="el" href="#abc35d7354ed8517c3e5e2ec3dfc675b9" title="Reusable clip animation controller.">SpriteAnimator</a></span> controller. </p>
+
+</div>
+</div>
+<a id="afbf89b3211e48b3c2fcc03fbb48dbde7" name="afbf89b3211e48b3c2fcc03fbb48dbde7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbf89b3211e48b3c2fcc03fbb48dbde7">&#9670;&#160;</a></span>AnimatedSprite</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#afbf89b3211e48b3c2fcc03fbb48dbde7">bgl::AnimatedSprite</a> = <a class="el" href="classbgl_1_1core_1_1AnimatedSprite.html">core::AnimatedSprite</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>2D sprite paired with a <span class="tt"><a class="el" href="#abc35d7354ed8517c3e5e2ec3dfc675b9" title="Reusable clip animation controller.">SpriteAnimator</a></span> controller. </p>
+
+</div>
+</div>
+<a id="a4602c788adb87b9c596eb40c0e823df3" name="a4602c788adb87b9c596eb40c0e823df3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4602c788adb87b9c596eb40c0e823df3">&#9670;&#160;</a></span>BackendType</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">bgl::BackendType</a> = <a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">core::BackendType</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Runtime graphics backend selector (<span class="tt">Auto</span>, <span class="tt">Vulkan</span>, <span class="tt">WebGpu</span>). </p>
+
+</div>
+</div>
+<a id="a518f1abfafd4c930f3a5789374e34052" name="a518f1abfafd4c930f3a5789374e34052"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a518f1abfafd4c930f3a5789374e34052">&#9670;&#160;</a></span>Billboard</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a518f1abfafd4c930f3a5789374e34052">bgl::Billboard</a> = <a class="el" href="structbgl_1_1core_1_1Billboard.html">core::Billboard</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>3D world-space camera-facing quad rendered in the HDR transparent pass. </p>
+
+</div>
+</div>
+<a id="a69fbd2c0eaa286a6828ae75ae54401fa" name="a69fbd2c0eaa286a6828ae75ae54401fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69fbd2c0eaa286a6828ae75ae54401fa">&#9670;&#160;</a></span>BillboardMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacebgl_1_1core.html#a2d393a75e21629c572ce2f0c88711768">bgl::BillboardMode</a> = <a class="el" href="namespacebgl_1_1core.html#a2d393a75e21629c572ce2f0c88711768">core::BillboardMode</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Orientation behavior for camera-facing 3D billboards. </p>
+
+</div>
+</div>
 <a id="a350223c180734ade06e88ded18df18d8" name="a350223c180734ade06e88ded18df18d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a350223c180734ade06e88ded18df18d8">&#9670;&#160;</a></span>Camera</h2>
 
@@ -350,6 +455,118 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Error-as-value result type returned by fallible public engine operations (<span class="tt">std::expected&lt;T, std::string&gt;</span>). </p>
+
+</div>
+</div>
+<a id="a601315429a3d32ca744b66409998b05a" name="a601315429a3d32ca744b66409998b05a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a601315429a3d32ca744b66409998b05a">&#9670;&#160;</a></span>Sprite</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a601315429a3d32ca744b66409998b05a">bgl::Sprite</a> = <a class="el" href="structbgl_1_1core_1_1Sprite.html">core::Sprite</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>2D screen-space quad sprite rendered in the swapchain 2D pass. </p>
+
+</div>
+</div>
+<a id="abc35d7354ed8517c3e5e2ec3dfc675b9" name="abc35d7354ed8517c3e5e2ec3dfc675b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc35d7354ed8517c3e5e2ec3dfc675b9">&#9670;&#160;</a></span>SpriteAnimator</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#abc35d7354ed8517c3e5e2ec3dfc675b9">bgl::SpriteAnimator</a> = <a class="el" href="classbgl_1_1core_1_1SpriteAnimator.html">core::SpriteAnimator</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reusable clip animation controller. </p>
+
+</div>
+</div>
+<a id="abc9b1cd6f328394347140de1a5aaed14" name="abc9b1cd6f328394347140de1a5aaed14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc9b1cd6f328394347140de1a5aaed14">&#9670;&#160;</a></span>SpriteBlend</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacebgl_1_1core.html#a5ece50a0754652da82acc03e43665b01">bgl::SpriteBlend</a> = <a class="el" href="namespacebgl_1_1core.html#a5ece50a0754652da82acc03e43665b01">core::SpriteBlendMode</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Alpha/additive compositing mode for 2D sprites and 3D HDR billboards. </p>
+
+</div>
+</div>
+<a id="af7d7b50d9cf0a941e9dc52646d01996d" name="af7d7b50d9cf0a941e9dc52646d01996d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7d7b50d9cf0a941e9dc52646d01996d">&#9670;&#160;</a></span>SpriteClip</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#af7d7b50d9cf0a941e9dc52646d01996d">bgl::SpriteClip</a> = <a class="el" href="structbgl_1_1core_1_1SpriteClip.html">core::SpriteClip</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Named sequence of sprite-sheet frames and playback mode. </p>
+
+</div>
+</div>
+<a id="ab204fddcdbca856f71c5ffeec8a8b748" name="ab204fddcdbca856f71c5ffeec8a8b748"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab204fddcdbca856f71c5ffeec8a8b748">&#9670;&#160;</a></span>SpriteFrame</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ab204fddcdbca856f71c5ffeec8a8b748">bgl::SpriteFrame</a> = <a class="el" href="structbgl_1_1core_1_1SpriteFrame.html">core::SpriteFrame</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Single atlas sub-rectangle UV frame with display duration. </p>
+
+</div>
+</div>
+<a id="a7bf581fbc3fe87cd016fede2b582c11a" name="a7bf581fbc3fe87cd016fede2b582c11a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bf581fbc3fe87cd016fede2b582c11a">&#9670;&#160;</a></span>SpritePlayback</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacebgl_1_1core.html#a63498527cc0b66f68b9aee67a47af779">bgl::SpritePlayback</a> = <a class="el" href="namespacebgl_1_1core.html#a63498527cc0b66f68b9aee67a47af779">core::SpritePlaybackMode</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Animation playback mode (<span class="tt">Loop</span>, <span class="tt">Once</span>, <span class="tt">PingPong</span>). </p>
+
+</div>
+</div>
+<a id="ad8bb99e6eb9d40eaf88a9ec19f3ed22e" name="ad8bb99e6eb9d40eaf88a9ec19f3ed22e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">&#9670;&#160;</a></span>SpriteTexture</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">bgl::SpriteTexture</a> = <a class="el" href="structbgl_1_1core_1_1SpriteTexture.html">core::SpriteTexture</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>CPU RGBA texture handle uploaded lazily to the RHI GPU backend. </p>
 
 </div>
 </div>
@@ -709,16 +926,16 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">App</a> subclass until exit. </p>
+<p>Runs the standard engine frame loop for an <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">App</a> subclass until exit. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">app</td><td>Heap-allocated application instance overriding <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the hooks you need and use BGL_RUN(MyApp).">App</a> lifecycle hooks. </td></tr>
+    <tr><td class="paramname">app</td><td>Heap-allocated application instance overriding <a class="el" href="classbgl_1_1App.html" title="Derive from this class, override the lifecycle hooks you need (build persistent bgl::gui widgets in O...">App</a> lifecycle hooks. </td></tr>
     <tr><td class="paramname">argc</td><td>Command-line argument count forwarded from <span class="tt"><a class="el" href="apps_2viewer_2main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main()</a></span>. </td></tr>
     <tr><td class="paramname">argv</td><td>Command-line argument vector forwarded from <span class="tt"><a class="el" href="apps_2viewer_2main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main()</a></span>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Process exit code (<span class="tt">0</span> on clean exit, non-zero if <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">Engine</a> initialization fails). </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Process exit code (<span class="tt">0</span> on clean exit, non-zero if <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">Engine</a> initialization fails). </dd></dl>
 
 </div>
 </div>
@@ -755,7 +972,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string_view bgl::kEngineVersion = &quot;1.0.0&quot;</td>
+          <td class="memname">std::string_view bgl::kEngineVersion = &quot;1.4.0&quot;</td>
         </tr>
       </table>
   </td>
@@ -799,7 +1016,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">uint32_t bgl::kEngineVersionMinor = 0</td>
+          <td class="memname">uint32_t bgl::kEngineVersionMinor = 4</td>
         </tr>
       </table>
   </td>

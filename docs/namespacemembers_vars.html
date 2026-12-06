@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -119,9 +119,10 @@ $(function(){initNavTree('namespacemembers_vars.html','',''); });
 
 
 <h3 class="doxsection"><a id="index_g" name="index_g"></a>- g -</h3><ul>
-<li>g_currentGui&#160;:&#160;<a class="el" href="namespacebgl_1_1engine.html#a6682e9727bb1949aee3cc33eba1562f6">bgl::engine</a></li>
-<li>g_currentViewportWidth&#160;:&#160;<a class="el" href="namespacebgl_1_1engine.html#a4f4b622ee02e8fb65c4c858b572f82b0">bgl::engine</a></li>
-<li>g_registeredEngineGui&#160;:&#160;<a class="el" href="namespacebgl_1_1engine.html#a62782399f64823bc6b17e9b0810d8be6">bgl::engine</a></li>
+<li>g_registeredGuiAnchor&#160;:&#160;<a class="el" href="namespacebgl_1_1engine.html#a37271c3e9ebcefaf4d2713638a2e5977">bgl::engine</a></li>
+<li>gHeapHead&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#a6c726fe7119a2cb4a62303290a675009">bgl::wasm_detail</a></li>
+<li>gHeapTail&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#a481be28bfac8c08426b15527f03512f5">bgl::wasm_detail</a></li>
+<li>gHeapTop&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#ae13d0609d91ff9cfbeed707b6f346227">bgl::wasm_detail</a></li>
 </ul>
 
 
@@ -142,6 +143,7 @@ $(function(){initNavTree('namespacemembers_vars.html','',''); });
 
 <h3 class="doxsection"><a id="index_k" name="index_k"></a>- k -</h3><ul>
 <li>kAabbShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a329fe882514fe518b69d93b0c7de309f">bgl::gpu</a></li>
+<li>kBlockMagic&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#a1c5f13ba97ea5cdee15c6004eb3d1785">bgl::wasm_detail</a></li>
 <li>kBrdfLutComputeWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a6801ca1e5e15e65c9593c4e3a9314bee">bgl::gpu</a></li>
 <li>kEngineName&#160;:&#160;<a class="el" href="namespacebgl.html#a25a01c9e5015c7e2725ce833cebce89c">bgl</a></li>
 <li>kEngineVersion&#160;:&#160;<a class="el" href="namespacebgl.html#a2442cff84a4a9f7253c37643153768b5">bgl</a></li>
@@ -152,14 +154,21 @@ $(function(){initNavTree('namespacemembers_vars.html','',''); });
 <li>kGpuCullComputeWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a61bf85a9f4c60d541540ec450dcb8f9e">bgl::gpu</a></li>
 <li>kGpuRayPickComputeWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#abafdcddb8a3dc2316b6fdd9ed83a4c71">bgl::gpu</a></li>
 <li>kMaxBloomUniformSlots&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu_1_1detail.html#aecc9e7539f2f40de67b4cdd2431b746e">bgl::gpu::detail</a></li>
+<li>kMaxKtxMipLevels&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#a7799fdc9a70f6789d0f01fcd92a391da">bgl::scene</a></li>
 <li>kMaxLODLevels&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#afefa65a4c834f8779002ddc6cb319eb1">bgl::scene</a></li>
 <li>kMaxTextureDimension&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#a633d7e5aa90cd364a82dcb8504b19440">bgl::scene</a></li>
 <li>kMipGenShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a5c4fdbece2a985071bdcda96d5efc76e">bgl::gpu</a></li>
+<li>kPageSizeBytes&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#a6295254f3fe76476910f95d99bf56e5b">bgl::wasm_detail</a></li>
 <li>kPbrShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a359c8ed54d47f5a0b4620edb8d2b91c7">bgl::gpu</a></li>
 <li>kPostUniformSlotStride&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu_1_1detail.html#af1dd54ca23ffc5d3d8adb417e2b2df63">bgl::gpu::detail</a></li>
+<li>kQueryIndexUndefined&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#ac89e3a2718b652460f96565dbf8445fd">bgl::rhi</a></li>
+<li>kRemainingArrayLayers&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#af098bc5919286079aed7d7ba2b0c0187">bgl::rhi</a></li>
+<li>kRemainingMipLevels&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#a7d635b6a7009cd250be493fba6eea33e">bgl::rhi</a></li>
 <li>kShadowShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a3eb64281beed353d3f66c9bc8bc9b75d">bgl::gpu</a></li>
 <li>kSkyboxShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a1e781b83af7b08c8a8618821f1555f41">bgl::gpu</a></li>
+<li>kSpriteShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#acad545578041c5db1e054fb32ce200b6">bgl::gpu</a></li>
 <li>kTonemapShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a9e20a6b2c4b06652fb7b1bffae9ea50d">bgl::gpu</a></li>
+<li>kWholeSize&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#ad27d12854a9b71b395d81ad74a83aaeb">bgl::rhi</a></li>
 <li>kWireframeShaderWGSL&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a608e77fb10df10c3f30574aa0c9ac336">bgl::gpu</a></li>
 </ul>
 
@@ -172,6 +181,8 @@ $(function(){initNavTree('namespacemembers_vars.html','',''); });
 
 <h3 class="doxsection"><a id="index_u" name="index_u"></a>- u -</h3><ul>
 <li>Unlit&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu_1_1MaterialFlags.html#a3ff4f8808608e7264e2e4c2da50621b5">bgl::gpu::MaterialFlags</a></li>
+<li>UseRtReflections&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu_1_1MaterialFlags.html#a42bcbd6b7161379c2a5dda257105a684">bgl::gpu::MaterialFlags</a></li>
+<li>UseRtShadows&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu_1_1MaterialFlags.html#ad65253f0a95f4191fe3755e0d7dd5881">bgl::gpu::MaterialFlags</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

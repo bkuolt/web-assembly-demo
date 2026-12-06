@@ -1,0 +1,3 @@
+<map id="bgl::ui::font::TextShapeOptions" name="bgl::ui::font::TextShapeOptions">
+<area shape="rect" id="Node000001" title="Optional styling, alignment, wrapping, and rich&#45;text flags for TextShaper::ShapeStyled()." alt="" coords="5,5,165,229"/>
+</map>

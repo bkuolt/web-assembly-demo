@@ -1,0 +1,7 @@
+<map id="bgl::ui::TreeNodeDesc" name="bgl::ui::TreeNodeDesc">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,312,157,496"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="43,144,119,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,213,84,295,79,294,80,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="17,5,145,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="81,107,84,144,79,144,81,112"/>
+</map>

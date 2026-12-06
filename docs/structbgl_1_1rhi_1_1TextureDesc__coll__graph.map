@@ -1,0 +1,9 @@
+<map id="bgl::rhi::TextureDesc" name="bgl::rhi::TextureDesc">
+<area shape="rect" id="Node000001" title="Texture allocation parameters for Device::CreateTexture()." alt="" coords="91,334,234,496"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="26,166,140,239"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,236,129,318,124,319,95,241"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,160,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="83,107,85,167,80,167,82,112"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Extent3D.html" title="3D texture dimensions (width, height, depthOrArrayLayers)." alt="" coords="164,144,321,261"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="223,258,201,320,197,317,219,263"/>
+</map>

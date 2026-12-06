@@ -1,0 +1,33 @@
+<map id="bgl::gpu::SpriteRenderer::CachedTexture" name="bgl::gpu::SpriteRenderer::CachedTexture">
+<area shape="rect" id="Node000001" title=" " alt="" coords="346,1771,514,1883"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="469,1229,641,1698"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="524,1696,504,1748,498,1759,494,1755,499,1746,520,1699"/>
+<area shape="rect" id="Node000003" href="$classbgl_1_1rhi_1_1Unique.html" title="Move&#45;only RAII owner for an RHI Handle&lt;Tag&gt;." alt="" coords="480,726,630,1156"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="556,1168,558,1230,552,1228,554,1173"/>
+<area shape="rect" id="Node000009" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="666,1229,839,1698"/>
+<area shape="poly" id="edge9_Node000009_Node000003" title=" " alt="" coords="638,1065,669,1122,695,1179,712,1230,706,1229,690,1181,665,1124,637,1070"/>
+<area shape="rect" id="Node000010" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="252,1229,445,1698"/>
+<area shape="poly" id="edge11_Node000010_Node000003" title=" " alt="" coords="470,1051,433,1113,400,1181,384,1230,379,1228,395,1179,429,1110,473,1046"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="377,542,533,631"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="467,628,492,710,487,710,467,634"/>
+<area shape="rect" id="Node000005" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="366,151,566,469"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="460,466,460,525,455,524,459,471"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="168,274,305,346"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="230,358,231,398,235,440,246,480,266,516,290,538,318,554,348,566,380,575,375,578,346,571,315,559,286,542,262,519,241,482,230,440,226,399,229,363"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="48,1419,228,1508"/>
+<area shape="poly" id="edge17_Node000011_Node000006" title=" " alt="" coords="234,358,217,695,201,923,180,1156,147,1420,141,1419,175,1156,196,923,212,694,234,363"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="151,5,170,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="169,52,186,75,199,101,222,182,234,257,229,257,217,183,194,103,181,77,170,57"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="27,274,144,346"/>
+<area shape="poly" id="edge16_Node000014_Node000007" title=" " alt="" coords="150,54,135,75,119,103,106,142,97,182,89,257,84,256,92,181,101,140,114,101,131,72,152,49"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="557,550,577,622"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="566,619,565,710,560,709,565,625"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="668,1680,656,1700,628,1728,597,1753,530,1791,528,1786,594,1748,625,1724,652,1696,664,1683"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="402,1696,416,1756,411,1754,399,1700"/>
+<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="149,1505,184,1599,210,1650,242,1696,285,1738,334,1774,329,1774,282,1742,238,1700,206,1653,180,1601,148,1510"/>
+<area shape="rect" id="Node000012" href="$structbgl_1_1core_1_1SpriteTexture.html" title="CPU pixel payload &amp; sampler configuration lazily uploaded to the RHI device by SpriteRenderer." alt="" coords="5,804,166,1078"/>
+<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="100,1075,134,1402,129,1402,98,1080"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="8,550,163,622"/>
+<area shape="poly" id="edge14_Node000012_Node000013" title=" " alt="" coords="86,619,88,787,83,787,86,625"/>
+<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="86,358,88,551,83,551,86,364"/>
+</map>

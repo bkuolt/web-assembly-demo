@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.0</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -106,7 +106,7 @@ $(function(){initNavTree('FontAtlas_8hpp.html','',''); });
 <p>Dynamic GPU Font Atlas powered by FreeType 2 and HarfBuzz text shaping.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="src_2core_2Types_8hpp_source.html">core/Types.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Handle_8hpp_source.html">gpu/Handle.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Handles_8hpp_source.html">rhi/Handles.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="FontLibrary_8hpp_source.html">text/FontLibrary.hpp</a>&quot;</code><br />
 <code>#include &lt;glm/glm.hpp&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
@@ -115,7 +115,6 @@ $(function(){initNavTree('FontAtlas_8hpp.html','',''); });
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;unordered_map&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &lt;webgpu/webgpu.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for FontAtlas.hpp:</div>
 <div class="dyncontent">
@@ -132,7 +131,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:bgl_3A_3Atext_3A_3AFontAtlas" id="r_bgl_3A_3Atext_3A_3AFontAtlas"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1text_1_1FontAtlas.html">bgl::text::FontAtlas</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages FreeType face loading (including fallback faces), glyph rasterization, HarfBuzz font handles, and dynamic packing into an RGBA8 WebGPU texture atlas.  <a href="classbgl_1_1text_1_1FontAtlas.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages FreeType face loading (including fallback faces), glyph rasterization, HarfBuzz font handles, and dynamic packing into an RGBA8 RHI texture atlas.  <a href="classbgl_1_1text_1_1FontAtlas.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Atext_3A_3AGlyphInfo" id="r_bgl_3A_3Atext_3A_3AGlyphInfo"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1text_1_1GlyphInfo.html">bgl::text::GlyphInfo</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Metrics and texture atlas coordinates for a single rasterized glyph.  <a href="structbgl_1_1text_1_1GlyphInfo.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
@@ -140,6 +139,8 @@ Classes</h2></td></tr>
 Namespaces</h2></td></tr>
 <tr class="memitem:bgl" id="r_bgl"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl.html">bgl</a></td></tr>
 <tr class="memdesc:namespacebgl"><td class="mdescLeft">&#160;</td><td class="mdescRight">Root namespace containing all bgl-Engine version constants and modular subsystems. <br /></td></tr>
+<tr class="memitem:bgl_3A_3Arhi" id="r_bgl_3A_3Arhi"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1rhi.html">bgl::rhi</a></td></tr>
+<tr class="memdesc:namespacebgl_1_1rhi"><td class="mdescLeft">&#160;</td><td class="mdescRight">Backend-agnostic C++23 Render Hardware Interface (<span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Device.html" title="High-level, value-semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu).">Device</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html" title="Reusable PMR-backed command stream recording render passes, compute passes, copies,...">CommandEncoder</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html" title="Lightweight, move-only inline recorder for draw commands inside a render pass.">RenderPassEncoder</a></span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1ComputePassEncoder.html" title="Lightweight, move-only inline recorder for compute dispatches.">ComputePassEncoder</a></span>, generational <span class="tt"><a class="el" href="structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially-copyable 64-bit generational resource identifier.">Handle</a>&lt;Tag&gt;</span>, <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Unique.html" title="Move-only RAII owner for an RHI Handle&lt;Tag&gt;.">Unique</a>&lt;H&gt;</span>, and runtime-switchable Vulkan 1.3 / WebGPU backends). <br /></td></tr>
 <tr class="memitem:bgl_3A_3Atext" id="r_bgl_3A_3Atext"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1text.html">bgl::text</a></td></tr>
 <tr class="memdesc:namespacebgl_1_1text"><td class="mdescLeft">&#160;</td><td class="mdescRight">FreeType 2 rasterizer, Dynamic RGBA8 font atlas, HarfBuzz shaper, embedded fallback font, and 2D text renderer. <br /></td></tr>
 </table><table class="memberdecls">

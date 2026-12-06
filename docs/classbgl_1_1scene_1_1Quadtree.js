@@ -16,8 +16,7 @@ var classbgl_1_1scene_1_1Quadtree =
     [ "QueryVisible", "classbgl_1_1scene_1_1Quadtree.html#a13c10c28e2c03e969e61a8fec2c1dee1", null ],
     [ "Refit", "classbgl_1_1scene_1_1Quadtree.html#a639922377b80036a751771ea6f331d57", null ],
     [ "Reset", "classbgl_1_1scene_1_1Quadtree.html#a66413af1a0314c2e629de9c0ceb506fe", null ],
-    [ "lastOccludedCount_", "classbgl_1_1scene_1_1Quadtree.html#a6f4cef41028df050bc5a594ea532f7e5", null ],
-    [ "occlusionBuffer_", "classbgl_1_1scene_1_1Quadtree.html#a8f79b5a6314ac7f6c9672d931f33b87c", null ],
+    [ "lastOccludedCount_", "classbgl_1_1scene_1_1Quadtree.html#afdfde8131fe1781643c26613be1aebe3", null ],
     [ "root_", "classbgl_1_1scene_1_1Quadtree.html#a68faf867d0ed74c65a968e9e0a1117ce", null ],
     [ "worldBounds_", "classbgl_1_1scene_1_1Quadtree.html#af6bba64af137d29e33b7f5705b74f1e2", null ]
 ];

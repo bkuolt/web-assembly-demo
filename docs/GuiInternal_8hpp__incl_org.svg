@@ -11,7 +11,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Internal thread&#45;local active ImmediateUI context for bgl::gui.">
+<g id="a_Node000001"><a xlink:title="Internal thread&#45;local active retained UI anchor for bgl::gui.">
 <polygon fill="#999999" stroke="#666666" points="144.25,-77.5 0,-77.5 0,-56.75 144.25,-56.75 144.25,-77.5"/>
 <text xml:space="preserve" text-anchor="middle" x="72.12" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">src/engine/GuiInternal.hpp</text>
 </a>
@@ -21,8 +21,8 @@
 <g id="Node000002" class="node">
 <title>Node2</title>
 <g id="a_Node000002"><a xlink:title=" ">
-<polygon fill="#e0e0e0" stroke="#999999" points="96.62,-20.75 47.62,-20.75 47.62,0 96.62,0 96.62,-20.75"/>
-<text xml:space="preserve" text-anchor="middle" x="72.12" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">cstdint</text>
+<polygon fill="#e0e0e0" stroke="#999999" points="100.75,-20.75 43.5,-20.75 43.5,0 100.75,0 100.75,-20.75"/>
+<text xml:space="preserve" text-anchor="middle" x="72.12" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">memory</text>
 </a>
 </g>
 </g>

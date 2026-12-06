@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['gltf_202_201_20spatial_20indexing_20libbgl_5fscene_0',['Scene Graph, glTF 2.1 &amp;amp; Spatial Indexing (&lt;span class=&quot;tt&quot;&gt;libbgl_scene&lt;/span&gt;)',['../group__bgl__scene.html',1,'']]],
-  ['graph_20gltf_202_201_20spatial_20indexing_20libbgl_5fscene_1',['Scene Graph, glTF 2.1 &amp;amp; Spatial Indexing (&lt;span class=&quot;tt&quot;&gt;libbgl_scene&lt;/span&gt;)',['../group__bgl__scene.html',1,'']]]
+  ['font_20engine_20hud_20libbgl_5fui_0',['SDF Custom UI Studio, Font Engine &amp;amp; HUD (&lt;span class=&quot;tt&quot;&gt;libbgl_ui&lt;/span&gt;)',['../group__bgl__ui.html',1,'']]]
 ];

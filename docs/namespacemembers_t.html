@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -102,14 +102,22 @@ $(function(){initNavTree('namespacemembers_t.html','',''); });
 <div class="textblock">Here is a list of all namespace members with links to the namespace documentation for each member:</div>
 
 <h3 class="doxsection"><a id="index_t" name="index_t"></a>- t -</h3><ul>
-<li>TextureHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">bgl::gpu</a></li>
-<li>TextureViewHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">bgl::gpu</a></li>
-<li>Toggle()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a00ab894b08699029b96994b65b784349">bgl::gui</a></li>
-<li>ToggleBox()&#160;:&#160;<a class="el" href="namespacebgl_1_1ui_1_1UI.html#a0b0942282e586889d3a5ac841f3ae909">bgl::ui::UI</a></li>
+<li>TextAlign&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#ab975a5d833213b1941a07ace8f75f35b">bgl::gui</a>, <a class="el" href="namespacebgl_1_1ui_1_1font.html#add0155a300b793783e0bec5041f1836f">bgl::ui::font</a>, <a class="el" href="namespacebgl_1_1ui.html#add0155a300b793783e0bec5041f1836f">bgl::ui</a></li>
+<li>TextureAspect&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#aba4ce25481adef30e388f3cf803f58dd">bgl::rhi</a></li>
+<li>TextureDimension&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#a5b2cd9e0d56a28e3d80553a5eafd2c83">bgl::rhi</a></li>
+<li>TextureHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">bgl::gpu</a>, <a class="el" href="namespacebgl_1_1rhi.html#af540425cec591d1decf3ce235bab3f9c">bgl::rhi</a></li>
+<li>TextureSampleType&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#afc934cea41a0010b107035b5f689c66e">bgl::rhi</a></li>
+<li>TextureUsage&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#acece4811c31ccaf5f3809f19c3502c3f">bgl::rhi</a></li>
+<li>TextureViewDimension&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#a7e6ee23b1162097615f29a80dfab2efe">bgl::rhi</a></li>
+<li>TextureViewHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">bgl::gpu</a>, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">bgl::rhi</a></li>
+<li>ToggleStyle&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a6020c6ccfc1e70b7a1c8b22f761a3ccd">bgl::gui</a>, <a class="el" href="namespacebgl_1_1ui.html#ac497776dd9bf30e203dea4dbfe20b149">bgl::ui</a></li>
 <li>ToneMap&#160;:&#160;<a class="el" href="namespacebgl.html#ad0055759749c1f27c016060386f52b99">bgl</a></li>
 <li>ToneMapOperator&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#adb6d122f4e823293e68bdc09b335c891">bgl::gpu</a></li>
-<li>Tooltip()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a242a653f8b0c0dbb16c15ae1a1266458">bgl::gui</a>, <a class="el" href="namespacebgl_1_1ui_1_1UI.html#afd31717f1286a4365d05a28d0effe196">bgl::ui::UI</a></li>
-<li>ToWgpuStringView()&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a376e3391fb3027805a346780b1c3c707">bgl::gpu</a></li>
+<li>Topology&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#ad0e8f2cd98915b5a44de1a9354eff158">bgl::rhi</a></li>
+<li>TraverseNodeSubtree()&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#a519eed57bd9243bd5a9b632376becc12">bgl::scene</a></li>
+<li>TraverseSceneNodes()&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#ad59903179ca700c487d8a7b8a3581fb1">bgl::scene</a></li>
+<li>TraverseSceneNodesMutable()&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#a847b608ea21d480776c7562c6d3310a9">bgl::scene</a></li>
+<li>TraverseSceneTransforms()&#160;:&#160;<a class="el" href="namespacebgl_1_1scene.html#afca8c47973c341457adb8db093591b62">bgl::scene</a></li>
 <li>TriggerTestCrash()&#160;:&#160;<a class="el" href="namespacebgl_1_1core.html#a0ffb0a4d96c97a1956c1474f2d887a33">bgl::core</a></li>
 </ul>
 </div><!-- contents -->

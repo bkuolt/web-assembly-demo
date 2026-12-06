@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -149,7 +149,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5f7f075f523ce0a847c09125ad76cac5" id="r_a5f7f075f523ce0a847c09125ad76cac5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f7f075f523ce0a847c09125ad76cac5">SaveBookmark</a> (size_t slot) noexcept</td></tr>
 <tr class="memdesc:a5f7f075f523ce0a847c09125ad76cac5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves the current camera viewpoint into a bookmark slot (0..8).  <br /></td></tr>
 <tr class="memitem:ace6def0322e4e21798d060a7ea6148d0" id="r_ace6def0322e4e21798d060a7ea6148d0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1core_1_1Ray.html">Ray</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace6def0322e4e21798d060a7ea6148d0">ScreenPointToRay</a> (float screenX, float screenY, float screenWidth, float screenHeight) const noexcept</td></tr>
-<tr class="memdesc:ace6def0322e4e21798d060a7ea6148d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unproject screen coordinates (normalized 0..1) into a 3D ray in world space.  <br /></td></tr>
+<tr class="memdesc:ace6def0322e4e21798d060a7ea6148d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unproject screen pixel coordinates (<span class="tt">0..screenWidth</span>, <span class="tt">0..screenHeight</span>) into a 3D ray in world space.  <br /></td></tr>
 <tr class="memitem:a432565eba0b67f43216fd2dbb7f5c966" id="r_a432565eba0b67f43216fd2dbb7f5c966"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a432565eba0b67f43216fd2dbb7f5c966">SetFieldOfView</a> (float fovY) noexcept</td></tr>
 <tr class="memitem:a53c342b174ee767ad78c7eebbcf68592" id="r_a53c342b174ee767ad78c7eebbcf68592"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53c342b174ee767ad78c7eebbcf68592">SetFromTransform</a> (const glm::mat4 &amp;transform, float fovY=glm::radians(45.0f), float nearPlane=0.1f, float farPlane=1000.0f) noexcept</td></tr>
 <tr class="memdesc:a53c342b174ee767ad78c7eebbcf68592"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets camera viewpoint directly from a 4x4 world transform matrix (glTF camera).  <br /></td></tr>
@@ -908,7 +908,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Unproject screen coordinates (normalized 0..1) into a 3D ray in world space. </p>
+<p>Unproject screen pixel coordinates (<span class="tt">0..screenWidth</span>, <span class="tt">0..screenHeight</span>) into a 3D ray in world space. </p>
 
 </div>
 </div>

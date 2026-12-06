@@ -1,0 +1,32 @@
+<map id="bgl::rhi::BindGroupDesc" name="bgl::rhi::BindGroupDesc">
+<area shape="rect" id="Node000001" title="Descriptor set allocation parameters for Device::CreateBindGroup()." alt="" coords="126,2076,290,2148"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="42,1922,156,1994"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,1991,124,2022,141,2050,151,2064,146,2064,136,2053,119,2024,108,1996"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,1704,160,1793"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="88,1805,99,1922,93,1922,86,1810"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="53,822,216,1180"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="168,1176,198,1384,207,1496,211,1607,211,1959,211,2059,205,2058,205,1959,205,1607,202,1496,192,1384,167,1182"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="322,5,484,346"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="307,219,262,246,215,281,172,322,138,371,115,425,99,481,88,540,83,599,84,716,96,822,91,823,79,716,77,599,83,539,94,480,110,423,134,368,168,319,211,277,259,242,310,215"/>
+<area shape="rect" id="Node000008" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="242,822,404,1180"/>
+<area shape="poly" id="edge8_Node000008_Node000005" title=" " alt="" coords="325,363,327,370,310,486,303,605,303,719,308,823,302,822,298,719,298,605,305,486,321,369,327,358"/>
+<area shape="rect" id="Node000009" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="403,1204,565,1561"/>
+<area shape="poly" id="edge10_Node000009_Node000005" title=" " alt="" coords="462,358,467,369,475,440,481,531,489,753,489,1204,484,1204,483,753,476,531,470,440,461,370,462,363"/>
+<area shape="rect" id="Node000010" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="662,441,824,798"/>
+<area shape="poly" id="edge12_Node000010_Node000005" title=" " alt="" coords="493,264,571,348,645,439,665,469,659,470,641,443,567,351,494,270"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="478,1913,639,2003"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="481,1993,305,2072,303,2067,476,1994"/>
+<area shape="rect" id="Node000007" href="$structbgl_1_1rhi_1_1BindGroupEntry.html" title="Concrete resource binding inside a BindGroupDesc." alt="" coords="476,1656,642,1840"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="560,1838,561,1898,556,1896,557,1842"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="290,1176,286,1271,288,1368,294,1418,304,1467,317,1514,336,1560,360,1599,392,1635,427,1666,464,1693,459,1694,423,1670,388,1638,356,1603,331,1562,312,1516,298,1468,289,1419,283,1369,280,1270,289,1182"/>
+<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="509,1558,525,1632,527,1641,522,1639,520,1633,507,1563"/>
+<area shape="poly" id="edge11_Node000007_Node000010" title=" " alt="" coords="703,796,700,823,660,1013,644,1096,629,1204,618,1324,617,1419,614,1513,597,1633,595,1641,591,1639,592,1632,609,1513,612,1419,613,1324,623,1203,639,1095,654,1012,695,822,701,801"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="736,1329,883,1436"/>
+<area shape="poly" id="edge14_Node000011_Node000010" title=" " alt="" coords="715,795,709,887,706,983,710,1082,724,1179,746,1249,775,1315,769,1314,741,1251,719,1180,705,1083,701,983,704,886,713,800"/>
+<area shape="poly" id="edge13_Node000007_Node000011" title=" " alt="" coords="788,1433,758,1498,720,1562,655,1647,651,1643,715,1560,753,1496,785,1438"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="874,584,982,656"/>
+<area shape="poly" id="edge17_Node000006_Node000012" title=" " alt="" coords="962,665,1006,737,1025,779,1039,822,1059,921,1064,1000,1056,1080,1039,1180,1014,1302,986,1405,953,1493,913,1573,864,1647,805,1722,733,1801,646,1891,619,1916,616,1911,642,1887,729,1798,801,1718,860,1644,909,1570,948,1491,981,1403,1009,1301,1033,1179,1051,1079,1058,1000,1054,922,1033,823,1020,781,1001,740,962,671"/>
+<area shape="poly" id="edge15_Node000011_Node000012" title=" " alt="" coords="900,667,864,741,847,781,835,823,827,867,821,925,814,1067,811,1330,806,1328,809,1066,816,925,822,866,829,822,842,780,859,739,897,671"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="919,139,937,212"/>
+<area shape="poly" id="edge16_Node000012_Node000013" title=" " alt="" coords="929,209,931,568,925,566,927,214"/>
+</map>

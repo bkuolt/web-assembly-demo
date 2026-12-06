@@ -1,0 +1,7 @@
+<map id="bgl::rhi::cmd::SetIndexBuffer" name="bgl::rhi::cmd::SetIndexBuffer">
+<area shape="rect" id="Node000001" title="Binds an index buffer slice (Uint16 or Uint32)." alt="" coords="5,849,201,966"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="22,419,184,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,773,106,832,101,831,102,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="22,5,184,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="103,358,106,419,101,419,103,364"/>
+</map>

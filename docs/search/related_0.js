@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['engine_0',['Engine',['../classbgl_1_1Entity.html#a3e1914489e4bed4f9f23cdeab34a43dc',1,'bgl::Entity::Engine()'],['../structbgl_1_1Engine_1_1Impl.html#a3e1914489e4bed4f9f23cdeab34a43dc',1,'bgl::Engine::Impl::Engine()']]]
+  ['detail_3a_3aguiaccess_0',['GuiAccess',['../classbgl_1_1gui_1_1Widget.html#a4a2e7549052912780207d4d51c4ea367',1,'bgl::gui::Widget']]]
 ];

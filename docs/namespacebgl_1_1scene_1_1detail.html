@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -109,14 +109,47 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a9660e86ee9d03a4b832da8e07a4b43f3" id="r_a9660e86ee9d03a4b832da8e07a4b43f3"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9660e86ee9d03a4b832da8e07a4b43f3">AccessorElementByteSize</a> (fastgltf::AccessorType type, fastgltf::ComponentType comp) noexcept</td></tr>
 <tr class="memitem:a06a07e6f05acf9dfebc96229597e3091" id="r_a06a07e6f05acf9dfebc96229597e3091"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06a07e6f05acf9dfebc96229597e3091">BuildSceneHierarchy</a> (const fastgltf::Asset &amp;asset, <a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;<a class="el" href="namespacebgl_1_1scene.html">scene</a>)</td></tr>
 <tr class="memitem:aa7d0f7cc221680ed624972ef73c52fce" id="r_aa7d0f7cc221680ed624972ef73c52fce"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7d0f7cc221680ed624972ef73c52fce">DecodeImagesAndTextures</a> (const fastgltf::Asset &amp;asset, std::string_view baseUri, <a class="el" href="classbgl_1_1scene_1_1AssetManager.html">AssetManager</a> &amp;assetManager, <a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;<a class="el" href="namespacebgl_1_1scene.html">scene</a>, <a class="el" href="structbgl_1_1scene_1_1detail_1_1ProgressReporter.html">ProgressReporter</a> *reporter=nullptr)</td></tr>
+<tr class="memitem:a38faa96e10859e18eb4c7a25968e3b12" id="r_a38faa96e10859e18eb4c7a25968e3b12"><td class="memItemLeft" align="right" valign="top">std::span&lt; const uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38faa96e10859e18eb4c7a25968e3b12">ExtractContiguousSourceBytes</a> (const fastgltf::DataSource &amp;data) noexcept</td></tr>
 <tr class="memitem:ab320921c3778a8a46ffdc2a312bfc3fb" id="r_ab320921c3778a8a46ffdc2a312bfc3fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab320921c3778a8a46ffdc2a312bfc3fb">ParseCamerasSkinsAndAnimations</a> (const fastgltf::Asset &amp;asset, <a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;<a class="el" href="namespacebgl_1_1scene.html">scene</a>)</td></tr>
 <tr class="memitem:a38682a572141a845efc9aebe58c98e3b" id="r_a38682a572141a845efc9aebe58c98e3b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38682a572141a845efc9aebe58c98e3b">ParseMaterialsAndLogStructure</a> (const fastgltf::Asset &amp;asset, <a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;<a class="el" href="namespacebgl_1_1scene.html">scene</a>)</td></tr>
 <tr class="memitem:abd3a8ddcdbfd01ce1214b8d90d939d3a" id="r_abd3a8ddcdbfd01ce1214b8d90d939d3a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd3a8ddcdbfd01ce1214b8d90d939d3a">ParseMeshesAndGenerateLods</a> (const fastgltf::Asset &amp;asset, <a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;<a class="el" href="namespacebgl_1_1scene.html">scene</a>, <a class="el" href="structbgl_1_1scene_1_1detail_1_1ProgressReporter.html">ProgressReporter</a> *reporter=nullptr)</td></tr>
 <tr class="memitem:a2b296da007c8151a9ede56eeb0f87931" id="r_a2b296da007c8151a9ede56eeb0f87931"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b296da007c8151a9ede56eeb0f87931">ParsePunctualLights</a> (const fastgltf::Asset &amp;asset, <a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;<a class="el" href="namespacebgl_1_1scene.html">scene</a>)</td></tr>
+<tr class="memitem:a7f20336338ceb0ae253f05885aecbd66" id="r_a7f20336338ceb0ae253f05885aecbd66"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f20336338ceb0ae253f05885aecbd66">ValidateAccessor</a> (const fastgltf::Asset &amp;asset, size_t accIdx, size_t minElemBytes, size_t maxAllowedCount, std::optional&lt; fastgltf::AccessorType &gt; requiredType=std::nullopt) noexcept</td></tr>
+<tr class="memitem:a53f741d1f6bc05a92fb92fda4697fc9a" id="r_a53f741d1f6bc05a92fb92fda4697fc9a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53f741d1f6bc05a92fb92fda4697fc9a">ValidateBufferViewSlice</a> (const fastgltf::Asset &amp;asset, size_t bvIdx, size_t accByteOffset, size_t elemBytes, size_t count, bool respectStride) noexcept</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a9660e86ee9d03a4b832da8e07a4b43f3" name="a9660e86ee9d03a4b832da8e07a4b43f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9660e86ee9d03a4b832da8e07a4b43f3">&#9670;&#160;</a></span>AccessorElementByteSize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t bgl::scene::detail::AccessorElementByteSize </td>
+          <td>(</td>
+          <td class="paramtype">fastgltf::AccessorType</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">fastgltf::ComponentType</td>          <td class="paramname"><span class="paramname"><em>comp</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a06a07e6f05acf9dfebc96229597e3091" name="a06a07e6f05acf9dfebc96229597e3091"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a06a07e6f05acf9dfebc96229597e3091">&#9670;&#160;</a></span>BuildSceneHierarchy()</h2>
 
@@ -170,6 +203,31 @@ Functions</h2></td></tr>
           <td class="paramtype"><a class="el" href="structbgl_1_1scene_1_1detail_1_1ProgressReporter.html">ProgressReporter</a> *</td>          <td class="paramname"><span class="paramname"><em>reporter</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a38faa96e10859e18eb4c7a25968e3b12" name="a38faa96e10859e18eb4c7a25968e3b12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38faa96e10859e18eb4c7a25968e3b12">&#9670;&#160;</a></span>ExtractContiguousSourceBytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::span&lt; const uint8_t &gt; bgl::scene::detail::ExtractContiguousSourceBytes </td>
+          <td>(</td>
+          <td class="paramtype">const fastgltf::DataSource &amp;</td>          <td class="paramname"><span class="paramname"><em>data</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -259,6 +317,99 @@ Functions</h2></td></tr>
           <td class="paramtype"><a class="el" href="structbgl_1_1scene_1_1Scene.html">Scene</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>scene</em></span>&#160;)</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7f20336338ceb0ae253f05885aecbd66" name="a7f20336338ceb0ae253f05885aecbd66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f20336338ceb0ae253f05885aecbd66">&#9670;&#160;</a></span>ValidateAccessor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::scene::detail::ValidateAccessor </td>
+          <td>(</td>
+          <td class="paramtype">const fastgltf::Asset &amp;</td>          <td class="paramname"><span class="paramname"><em>asset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>accIdx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>minElemBytes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>maxAllowedCount</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::optional&lt; fastgltf::AccessorType &gt;</td>          <td class="paramname"><span class="paramname"><em>requiredType</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::nullopt</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a53f741d1f6bc05a92fb92fda4697fc9a" name="a53f741d1f6bc05a92fb92fda4697fc9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53f741d1f6bc05a92fb92fda4697fc9a">&#9670;&#160;</a></span>ValidateBufferViewSlice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::scene::detail::ValidateBufferViewSlice </td>
+          <td>(</td>
+          <td class="paramtype">const fastgltf::Asset &amp;</td>          <td class="paramname"><span class="paramname"><em>asset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>bvIdx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>accByteOffset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>elemBytes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>respectStride</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

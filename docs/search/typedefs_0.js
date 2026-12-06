@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['adapterhandle_0',['AdapterHandle',['../namespacebgl_1_1gpu.html#a92143d014893460631dec5b6d18fb325',1,'bgl::gpu']]]
+  ['animatedbillboard_0',['AnimatedBillboard',['../namespacebgl.html#a87478c90450239810b20a3c1ea15fb43',1,'bgl']]],
+  ['animatedsprite_1',['AnimatedSprite',['../namespacebgl.html#afbf89b3211e48b3c2fcc03fbb48dbde7',1,'bgl']]]
 ];

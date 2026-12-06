@@ -7,10 +7,17 @@ var wasm__bridge_8cpp =
     [ "bgl_camera_pan", "wasm__bridge_8cpp.html#a343ba80d88dbea15317611388f47832b", null ],
     [ "bgl_camera_restore_bookmark", "wasm__bridge_8cpp.html#ac18fa5df7856ecdf5f2c9d9a8e81c15e", null ],
     [ "bgl_camera_save_bookmark", "wasm__bridge_8cpp.html#a6c4e97d673859dc03fa2ed769a2cef13", null ],
+    [ "bgl_camera_set", "wasm__bridge_8cpp.html#ab1e033515a8f43659ebd00f9d20b648f", null ],
     [ "bgl_camera_zoom", "wasm__bridge_8cpp.html#a1d03f955c6ea29f76cb1b5c159250741", null ],
     [ "bgl_clear_selection", "wasm__bridge_8cpp.html#aacd1c040f7c09a803a0a5efb610dca13", null ],
     [ "bgl_gamepad_state", "wasm__bridge_8cpp.html#a346050c9dc2f6413cc85faa925a9629c", null ],
+    [ "bgl_get_active_camera", "wasm__bridge_8cpp.html#aff797d1730677483604beaaf825fe230", null ],
     [ "bgl_get_camera_count", "wasm__bridge_8cpp.html#a5b9e68a8e90222482e0a644b8fa31f4c", null ],
+    [ "bgl_get_camera_distance", "wasm__bridge_8cpp.html#a9f4767066bd54366048a0d01966812b9", null ],
+    [ "bgl_get_camera_pitch", "wasm__bridge_8cpp.html#a9dd3ee83a488840c8965947ab57a49b4", null ],
+    [ "bgl_get_camera_yaw", "wasm__bridge_8cpp.html#aac32e24b629ce3fc8d4352b1892261ec", null ],
+    [ "bgl_get_selected_node", "wasm__bridge_8cpp.html#aaceaadaad58d8ad793a313674eb05b8c", null ],
+    [ "bgl_get_state_flags", "wasm__bridge_8cpp.html#a7b2de3f97a61acafe7eaaba50a361cf7", null ],
     [ "bgl_init", "wasm__bridge_8cpp.html#a52366d0bc0e8d5ad71e764d4c16bc332", null ],
     [ "bgl_load_file_buffer", "wasm__bridge_8cpp.html#ac41cd3bb1cb56827c2b674e5b9f7302d", null ],
     [ "bgl_pick_node", "wasm__bridge_8cpp.html#ad3795a8492c25a6556aa41676d83a1ab", null ],
@@ -27,6 +34,7 @@ var wasm__bridge_8cpp =
     [ "bgl_set_lens_flare_intensity", "wasm__bridge_8cpp.html#a70ce197c1bbc236081daa8b0c2f9c4f3", null ],
     [ "bgl_set_lod_bias", "wasm__bridge_8cpp.html#a3c4935b7da0906ab00cd3ac3fb34b7d4", null ],
     [ "bgl_set_parallax_scale", "wasm__bridge_8cpp.html#a4de0783f2e94d80c71259132e0dcf952", null ],
+    [ "bgl_set_show_bbox", "wasm__bridge_8cpp.html#ad9b40e5e44f157c8809f7b7cb062b534", null ],
     [ "bgl_set_ssao_intensity", "wasm__bridge_8cpp.html#a9ff9b3b319bdd33e8e3a8efc2c81be24", null ],
     [ "bgl_set_time_of_day", "wasm__bridge_8cpp.html#acb7eb28d3fb2ea13f61815aaf8b3a16b", null ],
     [ "bgl_set_turntable_speed", "wasm__bridge_8cpp.html#aa90ac08d2efffa7cef3f50065521addb", null ],
@@ -53,6 +61,5 @@ var wasm__bridge_8cpp =
     [ "bgl_toggle_ssao", "wasm__bridge_8cpp.html#a7f1b17d62b5c7b8e351d669ef29c0ac7", null ],
     [ "bgl_toggle_turntable", "wasm__bridge_8cpp.html#ac0334721fbfdd7c4c97fa2336c8eb5e4", null ],
     [ "free", "wasm__bridge_8cpp.html#afbedc913aa4651b3c3b4b3aecd9b4711", null ],
-    [ "malloc", "wasm__bridge_8cpp.html#a9c36d0fe3ec4675cbffdc9b52f5fb399", null ],
-    [ "__heap_base", "wasm__bridge_8cpp.html#a50b99839d37451f95dcc7cef2f92c67c", null ]
+    [ "malloc", "wasm__bridge_8cpp.html#a9c36d0fe3ec4675cbffdc9b52f5fb399", null ]
 ];

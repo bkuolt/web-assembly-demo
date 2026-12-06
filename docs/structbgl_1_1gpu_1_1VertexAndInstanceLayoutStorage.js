@@ -6,7 +6,7 @@ var structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage =
     [ "VertexAndInstanceLayoutStorage", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a3197a3b97b2af7545e7ed8be69704d62", null ],
     [ "operator=", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a4ecd290c8f61e503907e6c301801895b", null ],
     [ "operator=", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#ac99ace46b3d9cbf8fcc06c21fc1648d5", null ],
-    [ "instanceAttributes", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a3112e9b1ae7e14451682b69548ce2bb0", null ],
-    [ "layouts", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#aed59f30da4ff843af8663547033e4074", null ],
-    [ "vertexAttributes", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a4d2c5a0ca679824fb894df69d73291a6", null ]
+    [ "instanceAttributes", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a92c8c1260898249070d935c039a5acb4", null ],
+    [ "layouts", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a18beb2b562ed06f8f17a1893a90faf6e", null ],
+    [ "vertexAttributes", "structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#ada9e28265b92bfa4b5d63c6f28f54970", null ]
 ];

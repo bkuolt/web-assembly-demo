@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -110,9 +110,14 @@ $(function(){initNavTree('classbgl_1_1core_1_1NetworkFetcher.html','','classbgl_
 <div class="dynheader">
 Collaboration diagram for bgl::core::NetworkFetcher:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classbgl_1_1core_1_1NetworkFetcher__coll__graph.svg" width="188" height="330"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classbgl_1_1core_1_1NetworkFetcher__coll__graph.svg" width="210" height="351"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:ScopedAllowLoopbackHttpForTests" id="r_ScopedAllowLoopbackHttpForTests"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html">ScopedAllowLoopbackHttpForTests</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII scope allowing loopback HTTP(S) (<span class="tt">127.0.0.1</span> / <span class="tt">localhost</span>) fetches for local tests.  <a href="structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ae6bbe9f4409de486dc31cc393f12f746" id="r_ae6bbe9f4409de486dc31cc393f12f746"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6bbe9f4409de486dc31cc393f12f746">DecodeUrlPercent</a> (std::string_view input)</td></tr>
@@ -135,10 +140,17 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a92b874969b9f100eaad8f78bf9caa9f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if the URI uses HTTP or HTTPS protocol (<span class="tt"><a href="http://">http://</a></span> or <span class="tt"><a href="https://">https://</a></span>).  <br /></td></tr>
 <tr class="memitem:af9774a069aa4e9a885f77f8e3486caf7" id="r_af9774a069aa4e9a885f77f8e3486caf7"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9774a069aa4e9a885f77f8e3486caf7">IsUrl</a> (std::string_view uri) noexcept</td></tr>
 <tr class="memdesc:af9774a069aa4e9a885f77f8e3486caf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if the string is any supported URI scheme (<span class="tt"><a href="http://">http://</a></span>, <span class="tt"><a href="https://">https://</a></span>, <span class="tt"><a href="file://">file://</a></span>, <span class="tt">data:</span>).  <br /></td></tr>
+<tr class="memitem:a81d829f5fd2624f7502bb1badf50ad98" id="r_a81d829f5fd2624f7502bb1badf50ad98"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">Result</a>&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81d829f5fd2624f7502bb1badf50ad98">ResolveExternalAssetUri</a> (std::string_view baseUri, std::string_view relativeUri)</td></tr>
+<tr class="memdesc:a81d829f5fd2624f7502bb1badf50ad98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve and security-validate a subresource URI referenced by a glTF asset against <code class="param">baseUri</code>.  <br /></td></tr>
 <tr class="memitem:a49d81d6e3067852b9bfaf56f3cc31762" id="r_a49d81d6e3067852b9bfaf56f3cc31762"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49d81d6e3067852b9bfaf56f3cc31762">ResolveRelativeUri</a> (std::string_view baseUri, std::string_view relativeUri)</td></tr>
 <tr class="memdesc:a49d81d6e3067852b9bfaf56f3cc31762"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve a relative URI (such as <span class="tt">scene.bin</span> or <span class="tt">../textures/albedo.png</span>) against a base model URI (which may be an <span class="tt"><a href="http://">http://</a></span>/<span class="tt"><a href="https://">https://</a></span> URL, <span class="tt"><a href="file://">file://</a></span> URL, or local filesystem path).  <br /></td></tr>
 <tr class="memitem:a45869a6e2878802919ad5351ac9cdd8b" id="r_a45869a6e2878802919ad5351ac9cdd8b"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45869a6e2878802919ad5351ac9cdd8b">SanitizeUri</a> (std::string_view rawUri)</td></tr>
 <tr class="memdesc:a45869a6e2878802919ad5351ac9cdd8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clean raw drag-and-drop or CLI URI strings (handles text/uri-list comments, CRLF, quotes).  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:ad9c0b1bf1749fe78c3637e3618cced3e" id="r_ad9c0b1bf1749fe78c3637e3618cced3e"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9c0b1bf1749fe78c3637e3618cced3e">kMaxAssetFileSize</a> = 256ULL * 1024ULL * 1024ULL</td></tr>
+<tr class="memdesc:ad9c0b1bf1749fe78c3637e3618cced3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">256 MiB native asset cap  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Thread-safe URI resolver and synchronous/asynchronous asset downloader for glTF/GLB models, external binary buffers (.bin), and external textures (PNG, JPEG, WebP, KTX2). </p>
@@ -424,6 +436,38 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a81d829f5fd2624f7502bb1badf50ad98" name="a81d829f5fd2624f7502bb1badf50ad98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81d829f5fd2624f7502bb1badf50ad98">&#9670;&#160;</a></span>ResolveExternalAssetUri()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">Result</a>&lt; std::string &gt; bgl::core::NetworkFetcher::ResolveExternalAssetUri </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>baseUri</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>relativeUri</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Resolve and security-validate a subresource URI referenced by a glTF asset against <code class="param">baseUri</code>. </p>
+<p>Prevents scheme escalation (e.g. a remote <span class="tt">http(s)://</span> or inline <span class="tt">data:</span> asset referencing <span class="tt"><a href="file://">file://</a></span> or local filesystem paths) and rejects control/NUL byte injection. </p>
+
+</div>
+</div>
 <a id="a49d81d6e3067852b9bfaf56f3cc31762" name="a49d81d6e3067852b9bfaf56f3cc31762"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a49d81d6e3067852b9bfaf56f3cc31762">&#9670;&#160;</a></span>ResolveRelativeUri()</h2>
 
@@ -479,6 +523,31 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Clean raw drag-and-drop or CLI URI strings (handles text/uri-list comments, CRLF, quotes). </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ad9c0b1bf1749fe78c3637e3618cced3e" name="ad9c0b1bf1749fe78c3637e3618cced3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9c0b1bf1749fe78c3637e3618cced3e">&#9670;&#160;</a></span>kMaxAssetFileSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t bgl::core::NetworkFetcher::kMaxAssetFileSize = 256ULL * 1024ULL * 1024ULL</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>256 MiB native asset cap </p>
 
 </div>
 </div>

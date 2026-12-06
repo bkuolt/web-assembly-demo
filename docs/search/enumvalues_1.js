@@ -1,10 +1,21 @@
 var searchData=
 [
   ['b_0',['B',['../namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8a9d5ed678fe57bcca610140957afab571',1,'bgl']]],
-  ['backspace_1',['Backspace',['../namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8acd7d13ceea728b08555f7c818cfb13ef',1,'bgl']]],
-  ['bc7_2',['Bc7',['../namespacebgl_1_1scene.html#a91409fcea1c840e2af4903866d170426aa91d4aa7b8240d7becd011a13bc4369f',1,'bgl::scene']]],
-  ['bleachbypass_3',['BleachBypass',['../namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4a10866ededfd1ef00b6817f2e8b30c093',1,'bgl::gpu']]],
-  ['blend_4',['Blend',['../namespacebgl_1_1scene.html#af6713d116e1b0c548127c894e131a47ba09ac609fcdb514c9adca34e7f97b4ac4',1,'bgl::scene']]],
-  ['blurred_5',['Blurred',['../namespacebgl.html#ab83c691a520f03d6a1cc3bc756fa6978adb8bc9d8ed9ddae211f1523c2a583cd7',1,'bgl::Blurred'],['../namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20adb8bc9d8ed9ddae211f1523c2a583cd7',1,'bgl::gpu::Blurred']]],
-  ['bold_6',['Bold',['../namespacebgl_1_1text.html#adf193b9b2ea680d7e25a4c4f0831b3b2a114c3050111d8b8ddd830b99ccebd246',1,'bgl::text']]]
+  ['back_1',['Back',['../namespacebgl_1_1rhi.html#a3e619450d912955dbbd3dac16207252ba0557fa923dcee4d0f86b1409f5c2167f',1,'bgl::rhi']]],
+  ['backspace_2',['Backspace',['../namespacebgl.html#a7d4c48a119b88ef59ddd5d31e10f6cf8acd7d13ceea728b08555f7c818cfb13ef',1,'bgl']]],
+  ['badge_3',['Badge',['../namespacebgl_1_1ui.html#acab8bc27c62634e295fa3a2e8b4a7e73a454a5c95c970c24b3d747b01001fd13a',1,'bgl::ui']]],
+  ['bc7_4',['Bc7',['../namespacebgl_1_1scene.html#a91409fcea1c840e2af4903866d170426aa91d4aa7b8240d7becd011a13bc4369f',1,'bgl::scene']]],
+  ['bc7rgbaunorm_5',['BC7RGBAUnorm',['../namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfa9bf9ca8e5c89acd5fde65113e54e86f7',1,'bgl::rhi']]],
+  ['bc7rgbaunormsrgb_6',['BC7RGBAUnormSrgb',['../namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfaeff661ff15ed47af3a43a938c0a04335',1,'bgl::rhi']]],
+  ['bgra8unorm_7',['BGRA8Unorm',['../namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfae96ef9e0310789986bdee21bc2d2ae6b',1,'bgl::rhi']]],
+  ['bgra8unormsrgb_8',['BGRA8UnormSrgb',['../namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfa0196fc960d67382af6e023124e960ddf',1,'bgl::rhi']]],
+  ['bleachbypass_9',['BleachBypass',['../namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4a10866ededfd1ef00b6817f2e8b30c093',1,'bgl::gpu']]],
+  ['blend_10',['Blend',['../namespacebgl_1_1scene.html#af6713d116e1b0c548127c894e131a47ba09ac609fcdb514c9adca34e7f97b4ac4',1,'bgl::scene']]],
+  ['blue_11',['Blue',['../namespacebgl_1_1rhi.html#a9ec65916808d1a18080b2de6620e8cd9a9594eec95be70e7b1710f730fdda33d9',1,'bgl::rhi']]],
+  ['blurred_12',['Blurred',['../namespacebgl.html#ab83c691a520f03d6a1cc3bc756fa6978adb8bc9d8ed9ddae211f1523c2a583cd7',1,'bgl::Blurred'],['../namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20adb8bc9d8ed9ddae211f1523c2a583cd7',1,'bgl::gpu::Blurred']]],
+  ['bold_13',['Bold',['../namespacebgl_1_1ui_1_1font.html#ac13ba6bb31f5a55195bf008d5a026b1ea114c3050111d8b8ddd830b99ccebd246',1,'bgl::ui::font']]],
+  ['bottomleft_14',['BottomLeft',['../namespacebgl_1_1gui.html#aa62f8da543b4f846c8d4b7a50ce1becea98e5a1c44509157ebcaf46c515c78875',1,'bgl::gui::BottomLeft'],['../namespacebgl_1_1ui.html#a8d46b54e8085bb489472c185dfdb89b2a98e5a1c44509157ebcaf46c515c78875',1,'bgl::ui::BottomLeft']]],
+  ['bottomright_15',['BottomRight',['../namespacebgl_1_1gui.html#aa62f8da543b4f846c8d4b7a50ce1becea9146bfc669fddc88db2c4d89297d0e9a',1,'bgl::gui::BottomRight'],['../namespacebgl_1_1ui.html#a8d46b54e8085bb489472c185dfdb89b2a9146bfc669fddc88db2c4d89297d0e9a',1,'bgl::ui::BottomRight']]],
+  ['button_16',['Button',['../namespacebgl_1_1ui.html#acab8bc27c62634e295fa3a2e8b4a7e73a87b7760f14fbff78d8819291f36ab9a0',1,'bgl::ui']]],
+  ['buttontoggle_17',['ButtonToggle',['../namespacebgl_1_1gui.html#a6020c6ccfc1e70b7a1c8b22f761a3ccda2f545324e8ca109a83a77f166ef05962',1,'bgl::gui::ButtonToggle'],['../namespacebgl_1_1ui.html#ac497776dd9bf30e203dea4dbfe20b149a2f545324e8ca109a83a77f166ef05962',1,'bgl::ui::ButtonToggle']]]
 ];

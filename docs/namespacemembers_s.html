@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -102,23 +102,40 @@ $(function(){initNavTree('namespacemembers_s.html','',''); });
 <div class="textblock">Here is a list of all namespace members with links to the namespace documentation for each member:</div>
 
 <h3 class="doxsection"><a id="index_s" name="index_s"></a>- s -</h3><ul>
-<li>SamplerHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">bgl::gpu</a></li>
-<li>Section()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a286275d1b570fec0f1735d3c913a8224">bgl::gui</a></li>
-<li>Separator()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a630c11247e370ccc2eec2172fe839222">bgl::gui</a>, <a class="el" href="namespacebgl_1_1ui_1_1UI.html#a1f81d0b97175837a8127e33be6a12f22">bgl::ui::UI</a></li>
+<li>SamplerBindingType&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#aa853ec65c1cf9d25838b6f7675208aca">bgl::rhi</a></li>
+<li>SamplerHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#ab528aefdc1b6b167c122f32559cc1147">bgl::gpu</a>, <a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">bgl::rhi</a></li>
+<li>SanitizeForLog()&#160;:&#160;<a class="el" href="namespacebgl_1_1core.html#abe300811651a002f83ad6192a49230ac">bgl::core</a></li>
 <li>SetAccentColor()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a1facfa77a8f31696dd9cbd44c9e215bf">bgl::gui</a></li>
-<li>SetContext()&#160;:&#160;<a class="el" href="namespacebgl_1_1ui_1_1UI.html#a17b78b97dbf02a18ff94c210e2e971a1">bgl::ui::UI</a></li>
 <li>SetDefaultFont()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a85cd805f8f7e278836a345c55b9ecf13">bgl::gui</a></li>
 <li>SetHoverEffects()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a85436dca81eb6bf71072ca472e527fd7">bgl::gui</a></li>
-<li>ShaderModuleHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#ab489988b3b114126781d1c3f9fd87234">bgl::gpu</a></li>
+<li>ShaderHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#a0ac5327ef28509dcc4cf872f6e985618">bgl::rhi</a></li>
+<li>ShaderModuleHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a918976ccea236d5fb6e79fe2ae58fbdb">bgl::gpu</a></li>
+<li>ShaderStage&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#ac42c374ddb379562b8e751c6b5cb97c1">bgl::rhi</a></li>
+<li>SharedFreeTypeLibrary()&#160;:&#160;<a class="el" href="namespacebgl_1_1ui_1_1font.html#a7d3f0990a61eb4509c98ddf6e9fa4ed4">bgl::ui::font</a></li>
+<li>SharedFreeTypeMutex()&#160;:&#160;<a class="el" href="namespacebgl_1_1ui_1_1font.html#a2e670ef4bc6647333427ede6d633ea0d">bgl::ui::font</a></li>
 <li>ShowConfirm()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a6d00bc676af47f6172faf963ea7319cd">bgl::gui</a></li>
-<li>ShowLoadingScreen()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a96555bba14202b9666300e0b299a3cb4">bgl::gui</a></li>
+<li>ShowContextMenu()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a9afedbd6b5ae992b2a6d7ca6014d32ed">bgl::gui</a></li>
+<li>ShowLoadingScreen()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a56febad398cb918ea04a38571200e6db">bgl::gui</a></li>
 <li>ShowMessage()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a0ac9e32e335cda3ccedd2d91d86a0d24">bgl::gui</a></li>
+<li>ShowMessageBox()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a2e8e92dbaa73e2889a1c0aa714b68681">bgl::gui</a></li>
+<li>ShowPrompt()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a111d720910bb7e48e6562bf6b4d4aaa2">bgl::gui</a></li>
+<li>ShowToast()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a522b81bbfb13d2d2cf0c6f5d6e16265e">bgl::gui</a></li>
+<li>SkipWhitespace()&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#a785a2df858061441c9ca1d10600a612e">bgl::wasm_detail</a></li>
 <li>SkyboxMode&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a87d801489871bae6a60174935e8d5d20">bgl::gpu</a></li>
 <li>SkyboxStyle&#160;:&#160;<a class="el" href="namespacebgl.html#ab83c691a520f03d6a1cc3bc756fa6978">bgl</a></li>
-<li>Slider()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#af7a6d5f74f98a370afc100da5bb74dc0">bgl::gui</a></li>
-<li>SliderFloat()&#160;:&#160;<a class="el" href="namespacebgl_1_1ui_1_1UI.html#af569261bdbd1807ded6b4c9cfd61b992">bgl::ui::UI</a></li>
-<li>Sparkline()&#160;:&#160;<a class="el" href="namespacebgl_1_1gui.html#a9c1ce441c94ad93b50082b68d69c7d28">bgl::gui</a>, <a class="el" href="namespacebgl_1_1ui_1_1UI.html#a527386bc553121af90767a677e612217">bgl::ui::UI</a></li>
-<li>SurfaceHandle&#160;:&#160;<a class="el" href="namespacebgl_1_1gpu.html#a63f316c88de7d17d041ae98e396419f4">bgl::gpu</a></li>
+<li>SpanStartsWith()&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#aa3903f6fc7ff494f015b67d282869425">bgl::wasm_detail</a></li>
+<li>SplitFreeBlock()&#160;:&#160;<a class="el" href="namespacebgl_1_1wasm__detail.html#a8f29a146d33674ff7fc404ce0d9a344d">bgl::wasm_detail</a></li>
+<li>Sprite&#160;:&#160;<a class="el" href="namespacebgl.html#a601315429a3d32ca744b66409998b05a">bgl</a></li>
+<li>SpriteAnimator&#160;:&#160;<a class="el" href="namespacebgl.html#abc35d7354ed8517c3e5e2ec3dfc675b9">bgl</a></li>
+<li>SpriteBlend&#160;:&#160;<a class="el" href="namespacebgl.html#abc9b1cd6f328394347140de1a5aaed14">bgl</a></li>
+<li>SpriteBlendMode&#160;:&#160;<a class="el" href="namespacebgl_1_1core.html#a5ece50a0754652da82acc03e43665b01">bgl::core</a></li>
+<li>SpriteClip&#160;:&#160;<a class="el" href="namespacebgl.html#af7d7b50d9cf0a941e9dc52646d01996d">bgl</a></li>
+<li>SpriteFrame&#160;:&#160;<a class="el" href="namespacebgl.html#ab204fddcdbca856f71c5ffeec8a8b748">bgl</a></li>
+<li>SpritePlayback&#160;:&#160;<a class="el" href="namespacebgl.html#a7bf581fbc3fe87cd016fede2b582c11a">bgl</a></li>
+<li>SpritePlaybackMode&#160;:&#160;<a class="el" href="namespacebgl_1_1core.html#a63498527cc0b66f68b9aee67a47af779">bgl::core</a></li>
+<li>SpriteTexture&#160;:&#160;<a class="el" href="namespacebgl.html#ad8bb99e6eb9d40eaf88a9ec19f3ed22e">bgl</a></li>
+<li>StorageTextureAccess&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#a95f5366a70201e0a4a44d05df94e6c85">bgl::rhi</a></li>
+<li>StoreOp&#160;:&#160;<a class="el" href="namespacebgl_1_1rhi.html#aea4b1a20633ddc995ae4c0039aa2c293">bgl::rhi</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

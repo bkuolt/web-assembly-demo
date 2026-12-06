@@ -1,0 +1,8 @@
+<map id="src/wasm/WasmAllocator.hpp" name="src/wasm/WasmAllocator.hpp">
+<area shape="rect" id="Node000001" title="Freestanding 16&#45;byte aligned free&#45;list heap allocator over imported WebAssembly linear memory." alt="" coords="90,5,303,33"/>
+<area shape="rect" id="Node000002" href="$WasmGltfScanner_8hpp.html" title="Freestanding, zero&#45;libc glTF 2.0 / GLB v2 header validator and top&#45;level JSON array counter." alt="" coords="5,81,236,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="174,42,136,83,132,79,170,46"/>
+<area shape="rect" id="Node000003" href="$wasm__bridge_8cpp.html" title="Standalone C++23 WebAssembly engine bridge compiled via Emscripten to web/dist/bgl_engine...." alt="" coords="96,157,297,184"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="224,42,239,60,250,80,251,103,243,124,229,143,214,158,211,154,225,140,238,122,246,102,245,82,235,63,222,47"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="146,117,186,156,180,156,144,122"/>
+</map>

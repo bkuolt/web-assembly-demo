@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('classbgl_1_1engine_1_1EngineCore.html','','classbgl_1_
 </div><!--header-->
 <div class="contents">
 
-<p>Window + GPU + scene + render-sequence runtime shared by the viewer and the public <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">bgl::Engine</a>.  
+<p>Window + GPU + scene + render-sequence runtime shared by the viewer and the public <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">bgl::Engine</a>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="EngineCore_8hpp_source.html">engine/EngineCore.hpp</a>&gt;</code></p>
@@ -147,12 +147,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a36b06abc9f32426fe4bddcc37d29fb6d" id="r_a36b06abc9f32426fe4bddcc37d29fb6d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36b06abc9f32426fe4bddcc37d29fb6d">GetSelectedNodeIndex</a> () const noexcept</td></tr>
 <tr class="memitem:a4a8782dfde51c1c40b6f59e0077f9e91" id="r_a4a8782dfde51c1c40b6f59e0077f9e91"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1Skybox.html">gpu::Skybox</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a8782dfde51c1c40b6f59e0077f9e91">GetSkybox</a> () noexcept</td></tr>
 <tr class="memitem:a57497903612ca7a63ce4ab1b1d67e56e" id="r_a57497903612ca7a63ce4ab1b1d67e56e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1audio_1_1SoundEngine.html">audio::SoundEngine</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57497903612ca7a63ce4ab1b1d67e56e">GetSoundEngine</a> () noexcept</td></tr>
+<tr class="memitem:ae721b83e19f2e0f9242cc0bae3e8cd62" id="r_ae721b83e19f2e0f9242cc0bae3e8cd62"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">gpu::SpriteRenderer</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae721b83e19f2e0f9242cc0bae3e8cd62">GetSpriteRenderer</a> () noexcept</td></tr>
 <tr class="memitem:a4d2c9637a2f6883959d32b7c79204e8d" id="r_a4d2c9637a2f6883959d32b7c79204e8d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d2c9637a2f6883959d32b7c79204e8d">GetSunAzimuth</a> () const noexcept</td></tr>
 <tr class="memitem:a46bb6fc4bc0f032059a1211c141bed26" id="r_a46bb6fc4bc0f032059a1211c141bed26"><td class="memItemLeft" align="right" valign="top">glm::vec3&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46bb6fc4bc0f032059a1211c141bed26">GetSunDirection</a> () const noexcept</td></tr>
 <tr class="memitem:ac0dcf3bc214fed3ba6fb26a81c96752e" id="r_ac0dcf3bc214fed3ba6fb26a81c96752e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0dcf3bc214fed3ba6fb26a81c96752e">GetSunElevation</a> () const noexcept</td></tr>
 <tr class="memitem:a6ed5d000dbdc6e933a4e7c8a6b9653c1" id="r_a6ed5d000dbdc6e933a4e7c8a6b9653c1"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ed5d000dbdc6e933a4e7c8a6b9653c1">GetTimeOfDay</a> () const noexcept</td></tr>
 <tr class="memitem:a25cb528fbc09c449017b9fb2cb4a8525" id="r_a25cb528fbc09c449017b9fb2cb4a8525"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25cb528fbc09c449017b9fb2cb4a8525">Initialize</a> (const <a class="el" href="structbgl_1_1engine_1_1EngineCoreConfig.html">EngineCoreConfig</a> &amp;config)</td></tr>
-<tr class="memdesc:a25cb528fbc09c449017b9fb2cb4a8525"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates window (native), WebGPU context, pipelines, skybox, audio, glTF loader.  <br /></td></tr>
+<tr class="memdesc:a25cb528fbc09c449017b9fb2cb4a8525"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates window (native), RHI context, pipelines, skybox, audio, glTF loader.  <br /></td></tr>
 <tr class="memitem:ac31564a6e76d5ed6acf3e124f88fa311" id="r_ac31564a6e76d5ed6acf3e124f88fa311"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac31564a6e76d5ed6acf3e124f88fa311">IsAnimationPlaying</a> () const noexcept</td></tr>
 <tr class="memdesc:ac31564a6e76d5ed6acf3e124f88fa311"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queries whether animation playback is currently active.  <br /></td></tr>
 <tr class="memitem:ae61612af87a7b26414e7e9c04e080b35" id="r_ae61612af87a7b26414e7e9c04e080b35"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae61612af87a7b26414e7e9c04e080b35">IsBoundingBoxesEnabled</a> () const noexcept</td></tr>
@@ -187,8 +188,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab3cff314e8e979a3e058e37bb9c0c34b" id="r_ab3cff314e8e979a3e058e37bb9c0c34b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3cff314e8e979a3e058e37bb9c0c34b">SetSunAzimuthElevation</a> (float azimuthRad, float elevationRad) noexcept</td></tr>
 <tr class="memitem:a929531b154d1939a735c474680c98d32" id="r_a929531b154d1939a735c474680c98d32"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a929531b154d1939a735c474680c98d32">SetTimeOfDay</a> (float hour) noexcept</td></tr>
 <tr class="memdesc:a929531b154d1939a735c474680c98d32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sun position and diurnal cycle live controls.  <br /></td></tr>
-<tr class="memitem:a0936c1258fd66cdc230c4f4044d79d06" id="r_a0936c1258fd66cdc230c4f4044d79d06"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0936c1258fd66cdc230c4f4044d79d06">Shutdown</a> ()</td></tr>
+<tr class="memitem:a0936c1258fd66cdc230c4f4044d79d06" id="r_a0936c1258fd66cdc230c4f4044d79d06"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0936c1258fd66cdc230c4f4044d79d06">Shutdown</a> ()</td></tr>
 <tr class="memdesc:a0936c1258fd66cdc230c4f4044d79d06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases GPU resources and the native window.  <br /></td></tr>
+<tr class="memitem:a2327fd24c5cfd87aa364ce952e9ad576" id="r_a2327fd24c5cfd87aa364ce952e9ad576"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2327fd24c5cfd87aa364ce952e9ad576">SubmitBillboard</a> (const <a class="el" href="structbgl_1_1core_1_1Billboard.html">core::Billboard</a> &amp;billboard)</td></tr>
+<tr class="memdesc:a2327fd24c5cfd87aa364ce952e9ad576"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 3D billboard into the frame's HDR transparent pass batch.  <br /></td></tr>
+<tr class="memitem:ae91c49b208c4d24f793cd3cbd48f714f" id="r_ae91c49b208c4d24f793cd3cbd48f714f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae91c49b208c4d24f793cd3cbd48f714f">SubmitSprite</a> (const <a class="el" href="structbgl_1_1core_1_1Sprite.html">core::Sprite</a> &amp;sprite)</td></tr>
+<tr class="memdesc:ae91c49b208c4d24f793cd3cbd48f714f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 2D sprite into the frame's swapchain sprite batch.  <br /></td></tr>
 <tr class="memitem:a3b72fc69e61a747d75bd41ae65444d76" id="r_a3b72fc69e61a747d75bd41ae65444d76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b72fc69e61a747d75bd41ae65444d76">SyncCameraAndListener</a> () noexcept</td></tr>
 <tr class="memdesc:a3b72fc69e61a747d75bd41ae65444d76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronizes camera projection matrices and spatial audio listener with the current viewport.  <br /></td></tr>
 <tr class="memitem:a12b00e58d8bd86a5ad2c1a2da90d4eb2" id="r_a12b00e58d8bd86a5ad2c1a2da90d4eb2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12b00e58d8bd86a5ad2c1a2da90d4eb2">ToggleBoundingBoxes</a> () noexcept</td></tr>
@@ -206,8 +211,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a38906159447354bf6b1bccc436b6657d" id="r_a38906159447354bf6b1bccc436b6657d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38906159447354bf6b1bccc436b6657d">CacheSceneMetrics</a> ()</td></tr>
 <tr class="memitem:a05be8a8acff8affa20ce68cd35c3b33f" id="r_a05be8a8acff8affa20ce68cd35c3b33f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05be8a8acff8affa20ce68cd35c3b33f">OnPrepareOverlay</a> ()</td></tr>
 <tr class="memdesc:a05be8a8acff8affa20ce68cd35c3b33f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> right before the swapchain pass is opened.  <br /></td></tr>
-<tr class="memitem:a8fabd16c1c7488a02f99182b00e35a66" id="r_a8fabd16c1c7488a02f99182b00e35a66"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fabd16c1c7488a02f99182b00e35a66">OnRenderOverlay</a> (WGPURenderPassEncoder swapchainPass)</td></tr>
-<tr class="memdesc:a8fabd16c1c7488a02f99182b00e35a66"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> after tonemapping, with the swapchain pass still open.  <br /></td></tr>
+<tr class="memitem:a6bed28ea04be3649552bed3bcc3b5614" id="r_a6bed28ea04be3649552bed3bcc3b5614"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bed28ea04be3649552bed3bcc3b5614">OnRenderOverlay</a> (<a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;swapchainPass)</td></tr>
+<tr class="memdesc:a6bed28ea04be3649552bed3bcc3b5614"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> after tonemapping, with the swapchain pass still open.  <br /></td></tr>
 <tr class="memitem:ae77c108c95e82d7b27f5df81379b4b38" id="r_ae77c108c95e82d7b27f5df81379b4b38"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae77c108c95e82d7b27f5df81379b4b38">OnSceneActivated</a> (std::string_view sourceUri)</td></tr>
 <tr class="memdesc:ae77c108c95e82d7b27f5df81379b4b38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="#a7955208ad11f5ed469a13ef322ec7e59">ActivateScene()</a> after currentModelName_ is set.  <br /></td></tr>
 <tr class="memitem:a9238f182a84df9364a8adeccbdf33e0c" id="r_a9238f182a84df9364a8adeccbdf33e0c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9238f182a84df9364a8adeccbdf33e0c">PollShaderHotReload</a> (float deltaTime)</td></tr>
@@ -242,6 +247,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a7b1bc012f45c5e77d733fb5e0ea9f013" id="r_a7b1bc012f45c5e77d733fb5e0ea9f013"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b1bc012f45c5e77d733fb5e0ea9f013">showQuadtreeBounds_</a> {false}</td></tr>
 <tr class="memitem:ac219dc8c33d681116e7af0eab678fa1d" id="r_ac219dc8c33d681116e7af0eab678fa1d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1Skybox.html">gpu::Skybox</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac219dc8c33d681116e7af0eab678fa1d">skybox_</a> {}</td></tr>
 <tr class="memitem:a6ee89ca1cfb786457cea477592cbdb90" id="r_a6ee89ca1cfb786457cea477592cbdb90"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1audio_1_1SoundEngine.html">audio::SoundEngine</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ee89ca1cfb786457cea477592cbdb90">soundEngine_</a> {}</td></tr>
+<tr class="memitem:a83cfdfc2c2966f2e800e76010f4f691f" id="r_a83cfdfc2c2966f2e800e76010f4f691f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">gpu::SpriteRenderer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83cfdfc2c2966f2e800e76010f4f691f">spriteRenderer_</a> {}</td></tr>
 <tr class="memitem:a602f2fa96b68e56b89fefb95d1afd5d9" id="r_a602f2fa96b68e56b89fefb95d1afd5d9"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a602f2fa96b68e56b89fefb95d1afd5d9">sunAzimuth_</a> {0.8f}</td></tr>
 <tr class="memitem:aa44ffc2367d1df98dc29d4ead65630d1" id="r_aa44ffc2367d1df98dc29d4ead65630d1"><td class="memItemLeft" align="right" valign="top">glm::vec3&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa44ffc2367d1df98dc29d4ead65630d1">sunDir_</a> {0.35f, 1.0f, 0.25f}</td></tr>
 <tr class="memitem:a622544097c2b8ba4d1f127237ee6c369" id="r_a622544097c2b8ba4d1f127237ee6c369"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a622544097c2b8ba4d1f127237ee6c369">sunElevation_</a> {0.95f}</td></tr>
@@ -252,7 +258,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a6f043e57f98133f7d1bf36b1898891b6" id="r_a6f043e57f98133f7d1bf36b1898891b6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f043e57f98133f7d1bf36b1898891b6">wireframeMode_</a> {false}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Window + GPU + scene + render-sequence runtime shared by the viewer and the public <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">bgl::Engine</a>. </p>
+<div class="textblock"><p>Window + GPU + scene + render-sequence runtime shared by the viewer and the public <a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">bgl::Engine</a>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5b440a8c093a192dd4a3b60995c9760a" name="a5b440a8c093a192dd4a3b60995c9760a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5b440a8c093a192dd4a3b60995c9760a">&#9670;&#160;</a></span>EngineCore() <span class="overload">[1/2]</span></h2>
@@ -297,7 +303,7 @@ Protected Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span><span class="mlabel default">default</span></span>  </td>
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -892,6 +898,31 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ae721b83e19f2e0f9242cc0bae3e8cd62" name="ae721b83e19f2e0f9242cc0bae3e8cd62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae721b83e19f2e0f9242cc0bae3e8cd62">&#9670;&#160;</a></span>GetSpriteRenderer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">gpu::SpriteRenderer</a> &amp; bgl::engine::EngineCore::GetSpriteRenderer </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a4d2c9637a2f6883959d32b7c79204e8d" name="a4d2c9637a2f6883959d32b7c79204e8d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4d2c9637a2f6883959d32b7c79204e8d">&#9670;&#160;</a></span>GetSunAzimuth()</h2>
 
@@ -1007,7 +1038,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Creates window (native), WebGPU context, pipelines, skybox, audio, glTF loader. </p>
+<p>Creates window (native), RHI context, pipelines, skybox, audio, glTF loader. </p>
 <p>Does NOT load a scene. </p>
 
 </div>
@@ -1266,8 +1297,8 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a8fabd16c1c7488a02f99182b00e35a66" name="a8fabd16c1c7488a02f99182b00e35a66"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8fabd16c1c7488a02f99182b00e35a66">&#9670;&#160;</a></span>OnRenderOverlay()</h2>
+<a id="a6bed28ea04be3649552bed3bcc3b5614" name="a6bed28ea04be3649552bed3bcc3b5614"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6bed28ea04be3649552bed3bcc3b5614">&#9670;&#160;</a></span>OnRenderOverlay()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1278,7 +1309,7 @@ Protected Attributes</h2></td></tr>
         <tr>
           <td class="memname">virtual void bgl::engine::EngineCore::OnRenderOverlay </td>
           <td>(</td>
-          <td class="paramtype">WGPURenderPassEncoder</td>          <td class="paramname"><span class="paramname"><em>swapchainPass</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>swapchainPass</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1292,7 +1323,7 @@ Protected Attributes</h2></td></tr>
 <p>Called inside <a class="el" href="#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> after tonemapping, with the swapchain pass still open. </p>
 <p>Override to draw HUD/UI. </p>
 
-<p>Reimplemented in <a class="el" href="classbgl_1_1app_1_1Application.html#a477b66fac3621858b757fd3ca2bd9888">bgl::app::Application</a>, and <a class="el" href="structbgl_1_1Engine_1_1Impl.html#aeaca8480cbe54627292cac4ef4ddbc65">bgl::Engine::Impl</a>.</p>
+<p>Reimplemented in <a class="el" href="classbgl_1_1app_1_1Application.html#ad3d6b53ad3af697130d6084025ab9a12">bgl::app::Application</a>, and <a class="el" href="structbgl_1_1Engine_1_1Impl.html#a92abf94581e72044b0a2b966e14cff8a">bgl::Engine::Impl</a>.</p>
 
 </div>
 </div>
@@ -1721,6 +1752,9 @@ Protected Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void bgl::engine::EngineCore::Shutdown </td>
@@ -1729,10 +1763,71 @@ Protected Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 <p>Releases GPU resources and the native window. </p>
 <p>Safe to call twice. </p>
+
+<p>Reimplemented in <a class="el" href="classbgl_1_1app_1_1Application.html#af84a6a01fc420efeebdb77cb004a1a27">bgl::app::Application</a>, and <a class="el" href="structbgl_1_1Engine_1_1Impl.html#a9572461f8cf7815d6da7caf9fdeb19ba">bgl::Engine::Impl</a>.</p>
+
+</div>
+</div>
+<a id="a2327fd24c5cfd87aa364ce952e9ad576" name="a2327fd24c5cfd87aa364ce952e9ad576"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2327fd24c5cfd87aa364ce952e9ad576">&#9670;&#160;</a></span>SubmitBillboard()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::engine::EngineCore::SubmitBillboard </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1core_1_1Billboard.html">core::Billboard</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>billboard</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enqueues a 3D billboard into the frame's HDR transparent pass batch. </p>
+
+</div>
+</div>
+<a id="ae91c49b208c4d24f793cd3cbd48f714f" name="ae91c49b208c4d24f793cd3cbd48f714f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae91c49b208c4d24f793cd3cbd48f714f">&#9670;&#160;</a></span>SubmitSprite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::engine::EngineCore::SubmitSprite </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbgl_1_1core_1_1Sprite.html">core::Sprite</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>sprite</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enqueues a 2D sprite into the frame's swapchain sprite batch. </p>
 
 </div>
 </div>
@@ -2492,6 +2587,28 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classbgl_1_1audio_1_1SoundEngine.html">audio::SoundEngine</a> bgl::engine::EngineCore::soundEngine_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a83cfdfc2c2966f2e800e76010f4f691f" name="a83cfdfc2c2966f2e800e76010f4f691f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83cfdfc2c2966f2e800e76010f4f691f">&#9670;&#160;</a></span>spriteRenderer_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">gpu::SpriteRenderer</a> bgl::engine::EngineCore::spriteRenderer_ {}</td>
         </tr>
       </table>
   </td>

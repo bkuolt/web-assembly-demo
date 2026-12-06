@@ -1,0 +1,7 @@
+<map id="bgl::gui::GroupDesc" name="bgl::gui::GroupDesc">
+<area shape="rect" id="Node000001" title="Configuration for a bordered or collapsible widget group." alt="" coords="5,289,143,429"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="36,144,112,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="75,214,77,272,72,272,73,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="10,5,138,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="75,107,77,144,72,144,74,112"/>
+</map>

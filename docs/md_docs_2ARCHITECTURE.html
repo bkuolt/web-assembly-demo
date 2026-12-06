@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -109,18 +109,22 @@ Module Layers</h1>
 <div class="line">    SAMPLES[&quot;samples/* (only &lt;bgl/bgl.hpp&gt;)&quot;] --&gt; PUBLIC</div>
 <div class="line">    VIEWER[&quot;apps/viewer (Application : EngineCore)&quot;] --&gt; CORE_E</div>
 <div class="line">    PUBLIC[&quot;include/bgl (Engine, App, Input, Settings, Gui, Entity)&quot;] --&gt; IMPL[&quot;src/engine (Engine::Impl : EngineCore)&quot;]</div>
-<div class="line">    IMPL --&gt; CORE_E[&quot;EngineCore (window, GPU, scene, render loop)&quot;]</div>
-<div class="line">    CORE_E --&gt; LIBS[&quot;bgl_scene / bgl_gpu / bgl_audio / bgl_core&quot;]</div>
+<div class="line">    IMPL --&gt; CORE_E[&quot;EngineCore (window, RHI GPU, scene, render loop)&quot;]</div>
+<div class="line">    CORE_E --&gt; LIBS[&quot;bgl_scene / bgl_gpu / bgl_ui / bgl_audio&quot;]</div>
+<div class="line">    LIBS --&gt; RHI[&quot;bgl_rhi (C++23 RHI: Vulkan 1.3 &amp; WebGPU backends)&quot;]</div>
+<div class="line">    RHI --&gt; CORE[&quot;bgl_core&quot;]</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="layering-rules"></a>
 Layering Rules</h1>
 <p>Enforced automatically by <a href="../scripts/check_layering.py"><span class="tt">scripts/check_layering.py</span></a> (and CTest <span class="tt">LayeringCheck</span>):</p>
 <ol type="1">
-<li><b>Public headers (<span class="tt">include/bgl/</span>)</b> may only include <span class="tt">core/*</span> and <span class="tt">bgl/*</span>. They must <b>never</b> include <span class="tt">webgpu.h</span>, <span class="tt">WGPU*</span>, or <span class="tt">SDL*</span> headers.</li>
+<li><b>Public headers (<span class="tt">include/bgl/</span>)</b> may only include <span class="tt">core/*</span> and <span class="tt">bgl/*</span>. They must <b>never</b> include <span class="tt">webgpu.h</span>, <span class="tt">vulkan.hpp</span>, <span class="tt">vk_mem_alloc.h</span>, or <span class="tt">SDL*</span> headers.</li>
 <li><b>Samples (<span class="tt">samples/</span>)</b> may only include <span class="tt">bgl/*</span> (<span class="tt">&lt;<a class="el" href="bgl_8hpp.html" title="Umbrella header of the bgl Engine public API.">bgl/bgl.hpp</a>&gt;</span>).</li>
 <li><b>Engine core (<span class="tt">src/engine/</span>)</b> must never reference viewer code (<span class="tt">Application</span> or <span class="tt">apps/viewer/</span>).</li>
 <li><b>Core (<span class="tt">src/core/</span>)</b> depends on no other <span class="tt">src/*</span> module.</li>
-<li><b>Scene (<span class="tt">src/scene/</span>)</b> and <b>Audio (<span class="tt">src/audio/</span>)</b> depend only on <span class="tt">core/</span>.</li>
-<li><b>Text (<span class="tt">src/text/</span>)</b> depends only on <span class="tt">core/</span> and <span class="tt">gpu/</span>; <b>UI (<span class="tt">src/ui/</span>)</b> depends on <span class="tt">core/</span>, <span class="tt">gpu/</span>, and <span class="tt">text/</span>.</li>
+<li><b>RHI (<span class="tt">src/rhi/</span>)</b> depends only on <span class="tt">core/</span>; raw <span class="tt">&lt;webgpu/webgpu.h&gt;</span>, <span class="tt">&lt;vulkan/vulkan.hpp&gt;</span>, and <span class="tt">&lt;vk_mem_alloc.h&gt;</span> headers are strictly confined to <span class="tt">src/rhi/</span>.</li>
+<li><b>Scene (<span class="tt">src/scene/</span>)</b> depends only on <span class="tt">core/</span>, <span class="tt">rhi/</span>, and <span class="tt">audio/</span>; <b>Audio (<span class="tt">src/audio/</span>)</b> depends only on <span class="tt">core/</span>.</li>
+<li><b>UI &amp; Fonts (<span class="tt">src/ui/</span>, <span class="tt">src/ui/font/</span>)</b> depends only on <span class="tt">core/</span> and <span class="tt">rhi/</span>.</li>
+<li><b>GPU (<span class="tt">src/gpu/</span>)</b> depends only on <span class="tt">core/</span>, <span class="tt">rhi/</span>, and <span class="tt">scene/</span>.</li>
 </ol>
 <h1 class="doxsection"><a class="anchor" id="file-responsibilities"></a>
 File Responsibilities</h1>
@@ -128,14 +132,35 @@ File Responsibilities</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">Component  </th><th class="markdownTableHeadLeft">Location  </th><th class="markdownTableHeadLeft">Responsibility  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft">Public SDK  </td><td class="markdownTableBodyLeft"><span class="tt">include/bgl/*.hpp</span>  </td><td class="markdownTableBodyLeft">Backend-free API: <span class="tt">App</span>, <span class="tt">Engine</span>, <span class="tt">Entity</span>, <span class="tt">Gui</span>, <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt">Types</span>  </td></tr>
+<td class="markdownTableBodyLeft">Public SDK  </td><td class="markdownTableBodyLeft"><span class="tt">include/bgl/*.hpp</span>  </td><td class="markdownTableBodyLeft">Backend-free API: <span class="tt">App</span>, <span class="tt">Engine</span>, <span class="tt">Entity</span>, <span class="tt">Gui</span>, <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt">Sprite</span>, <span class="tt">Types</span> (<span class="tt">BackendType</span>)  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><span class="tt">EngineCore</span>  </td><td class="markdownTableBodyLeft"><span class="tt">src/engine/EngineCore.*</span>  </td><td class="markdownTableBodyLeft">Reusable runtime: SDL2 window, WebGPU context, scene loading, picking, sun/sky, full HDR render sequence  </td></tr>
+<td class="markdownTableBodyLeft">Core &amp; Math  </td><td class="markdownTableBodyLeft"><span class="tt">src/core/</span>  </td><td class="markdownTableBodyLeft"><span class="tt">Camera</span>, <span class="tt">CrashHandler</span>, <span class="tt">Gamepad</span>, <span class="tt">MemoryPool</span>, <span class="tt">MemoryTracker</span>, <span class="tt">NetworkFetcher</span>, <span class="tt">Sprite</span>, <span class="tt">ThreadPool</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><span class="tt">Engine::Impl</span>  </td><td class="markdownTableBodyLeft"><span class="tt">src/engine/EngineImpl.*</span>, <span class="tt"><a class="el" href="Engine_8cpp.html" title="Public bgl::Engine facade implementation delegating to Engine::Impl.">Engine.cpp</a></span>  </td><td class="markdownTableBodyLeft">Pimpl implementation of <span class="tt"><a class="el" href="classbgl_1_1Engine.html" title="Owns the window, WebGPU device, renderer, camera, and active scene.">bgl::Engine</a></span>: settings diffing, event pumping, default camera controls, GUI bracket  </td></tr>
+<td class="markdownTableBodyLeft">C++23 RHI  </td><td class="markdownTableBodyLeft"><span class="tt">src/rhi/</span>, <span class="tt">src/rhi/vulkan/</span>, <span class="tt">src/rhi/webgpu/</span>  </td><td class="markdownTableBodyLeft"><span class="tt">Device</span>, <span class="tt">CommandEncoder</span>, generational <span class="tt">Handle&lt;Tag&gt;</span> / <span class="tt">Unique&lt;H&gt;</span>, <span class="tt">SlotPool</span>, descriptors, and runtime-selectable native Vulkan 1.3 (<span class="tt">vulkan.hpp</span> + VMA) &amp; WebGPU (<span class="tt">wgpu-native</span>) backends  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><span class="tt">Application</span>  </td><td class="markdownTableBodyLeft"><span class="tt">apps/viewer/Application*</span>  </td><td class="markdownTableBodyLeft">Reference viewer app inheriting from <span class="tt">EngineCore</span>: hotkeys, studio UI, debug overlay, async preset loader, turntable  </td></tr>
+<td class="markdownTableBodyLeft">GPU Renderer  </td><td class="markdownTableBodyLeft"><span class="tt">src/gpu/</span>  </td><td class="markdownTableBodyLeft"><span class="tt">Context</span>, <span class="tt">Pipeline*</span>, <span class="tt">RayTracingScene*</span> (<span class="tt">Bvh</span>), <span class="tt">RayTracingPass*</span> (<span class="tt">Pipelines</span>, <span class="tt">Targets</span>), <span class="tt">PostProcessPass*</span>, <span class="tt">ShadowPass</span>, <span class="tt">Skybox</span>, <span class="tt">SpriteRenderer</span>, <span class="tt">AabbRenderer</span>, <span class="tt">GpuCuller</span>, <span class="tt">ShaderManager</span> (WGSL + SPIR-V <span class="tt">#embed</span>), <span class="tt">Owned*</span> RHI handles  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft">Scene &amp; glTF  </td><td class="markdownTableBodyLeft"><span class="tt">src/scene/</span>  </td><td class="markdownTableBodyLeft"><span class="tt">FastGltfLoader*</span>, <span class="tt">Scene.*</span> &amp; <span class="tt"><a class="el" href="SceneMeshOps_8cpp.html" title="MeshPrimitive geometry processing: tangent-space basis computation, multi-LOD generation,...">SceneMeshOps.cpp</a></span> (tangents/LOD/morphs), <span class="tt"><a class="el" href="SceneTraversal_8hpp.html" title="Iterative, cycle-safe scene-graph traversal utilities for bgl::scene.">SceneTraversal.hpp</a></span> (cycle-safe iterative DFS), <span class="tt">Animation</span>, <span class="tt">Quadtree</span>, <span class="tt">RayPicker</span>, <span class="tt">TextureDecoder*</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft">UI &amp; Fonts  </td><td class="markdownTableBodyLeft"><span class="tt">src/ui/</span>, <span class="tt">src/ui/font/</span>  </td><td class="markdownTableBodyLeft"><span class="tt">UiFontLibrary</span> (<span class="tt">libfontconfig</span>), <span class="tt">UiFontAtlas</span> (SDF + icons + auto-grow), <span class="tt">UiTextShaper</span> (LRU + rich text), <span class="tt">UiContext</span> / <span class="tt">UiWidget</span> (retained tree, 2-pass layout, focus/input, overlays, RHI GPU)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><span class="tt">EngineCore</span>  </td><td class="markdownTableBodyLeft"><span class="tt">src/engine/EngineCore*</span>  </td><td class="markdownTableBodyLeft">Reusable runtime: SDL2 window, RHI context, scene loading, picking, sun/sky, full HDR + desktop RT render sequence  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><span class="tt">Engine::Impl</span>  </td><td class="markdownTableBodyLeft"><span class="tt">src/engine/EngineImpl.*</span>, <span class="tt"><a class="el" href="Engine_8cpp.html" title="Public bgl::Engine facade implementation delegating to Engine::Impl.">Engine.cpp</a></span>  </td><td class="markdownTableBodyLeft">Pimpl implementation of <span class="tt"><a class="el" href="classbgl_1_1Engine.html" title="Owns the window, RHI device, renderer, camera, and active scene.">bgl::Engine</a></span>: settings diffing, event pumping, default camera controls, retained UI lifecycle  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><span class="tt">Application</span>  </td><td class="markdownTableBodyLeft"><span class="tt">apps/viewer/Application*</span>, <span class="tt">CommandLine.*</span>  </td><td class="markdownTableBodyLeft">Reference viewer app inheriting from <span class="tt">EngineCore</span>: table-driven hotkeys/CLI (<span class="tt">--backend vulkan\|webgpu\|auto</span>), studio UI, debug HUD, async model preset loader, turntable  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft">Web Runtime  </td><td class="markdownTableBodyLeft"><span class="tt">web/app.js</span>, <span class="tt">web/js/</span>  </td><td class="markdownTableBodyLeft">Browser coordinator, <span class="tt">core.js</span>, <span class="tt">gltf.js</span>, <span class="tt">math.js</span>, <span class="tt">shaders.js</span>, <span class="tt">renderer.js</span>, Web Worker, and <span class="tt">bgl_engine.wasm</span> bridge  </td></tr>
 </table>
+<h1 class="doxsection"><a class="anchor" id="reference-specifications--architecture-decision-records"></a>
+Reference Specifications &amp; Architecture Decision Records</h1>
+<ul>
+<li><b>WGSL &amp; SPIR-V Binding Contracts:</b> <a class="el" href="md_docs_2WGSL__SHADER__CONTRACTS.html"><span class="tt">docs/WGSL_SHADER_CONTRACTS.md</span></a></li>
+<li><b>AAA Feature &amp; Modularity Roadmap:</b> <a class="el" href="md_docs_2AAA__FEATURE__ROADMAP__REPORT.html"><span class="tt">docs/AAA_FEATURE_ROADMAP_REPORT.md</span></a></li>
+<li><b>ADR 0001 — Generational 64-Bit RHI Handles &amp; RAII Ownership:</b> <a class="el" href="md_docs_2ADR_20001-rhi-generational-handles.html"><span class="tt">docs/ADR/0001-rhi-generational-handles.md</span></a></li>
+<li><b>ADR 0002 — Linear HDR Working Space &amp; sRGB Surface Parity:</b> <a class="el" href="md_docs_2ADR_20002-color-space-and-depth-conventions.html"><span class="tt">docs/ADR/0002-color-space-and-depth-conventions.md</span></a></li>
+<li><b>ADR 0003 — WASM &amp; Native WebGPU Unification via <span class="tt">emdawnwebgpu</span>:</b> <a class="el" href="md_docs_2ADR_20003-wasm-emdawnwebgpu-unification.html"><span class="tt">docs/ADR/0003-wasm-emdawnwebgpu-unification.md</span></a> </li>
+</ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

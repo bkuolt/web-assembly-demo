@@ -1,5 +1,5 @@
 <map id="bgl::core::MemoryTracker" name="bgl::core::MemoryTracker">
-<area shape="rect" id="Node000001" title="Thread&#45;safe telemetry tracker for process RAM and WebGPU VRAM resources." alt="" coords="5,464,189,804"/>
+<area shape="rect" id="Node000001" title="Thread&#45;safe telemetry tracker for process RAM and RHI GPU VRAM resources." alt="" coords="5,464,189,804"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="22,296,173,368"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,365,100,447,95,447,97,370"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="36,151,158,223"/>

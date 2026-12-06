@@ -1,0 +1,17 @@
+<map id="bgl::rhi::PipelineLayoutDesc" name="bgl::rhi::PipelineLayoutDesc">
+<area shape="rect" id="Node000001" title="Pipeline layout descriptor ordering bind&#45;group layouts across @group(0..N)." alt="" coords="78,1073,269,1145"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="32,911,146,983"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,980,150,1058,144,1058,106,985"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,575,160,664"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="86,677,91,911,86,911,82,681"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="176,894,355,1000"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="238,998,204,1060,200,1056,234,1001"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="184,441,347,798"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="267,796,268,878,263,876,264,800"/>
+<area shape="rect" id="Node000006" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="172,5,334,346"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="254,358,257,417,258,441,253,441,252,417,253,363"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="394,584,502,656"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="438,668,407,767,383,821,353,871,332,896,328,892,348,868,378,818,402,765,435,672"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="451,139,469,212"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="460,209,452,567,447,567,458,214"/>
+</map>

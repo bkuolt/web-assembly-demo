@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('group__bgl__engine.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Backend-free public engine facade (<span class="tt">include/bgl/</span>), <span class="tt">EngineCore</span> runtime, <span class="tt">App</span> lifecycle, polling <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Immediate-mode debug UI helpers (Begin, End, Label, Button, Checkbox, Slider).">bgl::gui</a></span>, and <span class="tt">Entity</span> handles.  
+<p>Backend-free public engine facade (<span class="tt">include/bgl/</span>), <span class="tt">EngineCore</span> runtime, <span class="tt">App</span> lifecycle, polling <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span>, and <span class="tt">Entity</span> handles.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -111,10 +111,10 @@ Namespaces</h2></td></tr>
 <tr class="memitem:bgl_3A_3Aengine" id="r_bgl_3A_3Aengine"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html">bgl::engine</a></td></tr>
 <tr class="memdesc:namespacebgl_1_1engine"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable engine runtime (<span class="tt"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html" title="Window + GPU + scene + render-sequence runtime shared by the viewer and the public bgl::Engine.">EngineCore</a></span>), input state, entity scene-graph operations, and Pimpl internals. <br /></td></tr>
 <tr class="memitem:bgl_3A_3Agui" id="r_bgl_3A_3Agui"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gui.html">bgl::gui</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1gui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immediate-mode debug UI helpers (<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#a9465701b363e111e5d3e5cfc4dc24bdd" title="Opens a sleek glassmorphic window docked cleanly near the top-right corner.">Begin</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#a09599f696a376bced916da6193c978d3" title="Closes the current window started with Begin().">End</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#a7ded6f0b432e99cd7ef1cad3b432c4eb" title="Renders a plain text label inside the current window.">Label</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#af7cf8596a1d69b92cc3331b3a81b370d" title="Renders an interactive clickable button.">Button</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aaeeca278d9af65f56dbf624644214b15" title="Renders a boolean toggle checkbox.">Checkbox</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#af7a6d5f74f98a370afc100da5bb74dc0" title="Renders a continuous horizontal float slider.">Slider</a></span>). <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1gui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persistent retained-mode SDF UI SDK (<span class="tt"><a class="el" href="classbgl_1_1gui_1_1Widget.html" title="Lightweight copyable generational handle referencing a persistent retained UI widget.">Widget</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aa2ea1d68a9be4cbe6542227fceac52df" title="Creates a persistent top-level glassmorphic window.">CreateWindow</a></span>/<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aaf5534b6216e721e92419ad95b93f9e3" title="Creates a persistent standalone frosted-glass panel card.">CreatePanel</a></span>/<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#ae62912d6704e4628f66f861dcb8a51ef" title="Creates a persistent floating pill badge at arbitrary viewport coordinates.">CreateBadge</a></span>, containers/groups, controls, tooltips, modals, loading screens, and fonts). <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<p>Backend-free public engine facade (<span class="tt">include/bgl/</span>), <span class="tt">EngineCore</span> runtime, <span class="tt">App</span> lifecycle, polling <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Immediate-mode debug UI helpers (Begin, End, Label, Button, Checkbox, Slider).">bgl::gui</a></span>, and <span class="tt">Entity</span> handles. </p>
+<p>Backend-free public engine facade (<span class="tt">include/bgl/</span>), <span class="tt">EngineCore</span> runtime, <span class="tt">App</span> lifecycle, polling <span class="tt">Input</span>, <span class="tt">RenderSettings</span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span>, and <span class="tt">Entity</span> handles. </p>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

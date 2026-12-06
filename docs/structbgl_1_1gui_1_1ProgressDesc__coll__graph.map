@@ -1,0 +1,9 @@
+<map id="bgl::gui::ProgressDesc" name="bgl::gui::ProgressDesc">
+<area shape="rect" id="Node000001" title="Configuration for a determinate or indeterminate progress bar." alt="" coords="60,647,214,853"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,312,107,384"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="66,381,66,491,71,557,82,622,84,630,78,630,77,623,66,558,61,491,66,386"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,133,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="69,107,72,312,67,312,69,112"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1gui_1_1WidgetStyle.html" title="Per&#45;widget sparse style patch; only set std::optional fields override theme defaults." alt="" coords="131,144,277,551"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="184,549,173,623,171,631,167,629,168,622,181,554"/>
+</map>

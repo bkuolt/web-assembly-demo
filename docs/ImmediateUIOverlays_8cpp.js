@@ -1,6 +1,7 @@
 var ImmediateUIOverlays_8cpp =
 [
     [ "bgl::ui::UI::BeginContainer", "namespacebgl_1_1ui_1_1UI.html#a55755990388dffcb919c9419fc58a9dd", null ],
+    [ "bgl::ui::UI::BeginDisabled", "namespacebgl_1_1ui_1_1UI.html#ad36156c0640fdba5761d836e8af67f72", null ],
     [ "bgl::ui::UI::BeginGroup", "namespacebgl_1_1ui_1_1UI.html#a7c4aeca700d99817ef445018c45318d9", null ],
     [ "bgl::ui::UI::BeginPanel", "namespacebgl_1_1ui_1_1UI.html#a387d51e017cd41433a658c018c6eafda", null ],
     [ "bgl::ui::UI::BeginPanel", "namespacebgl_1_1ui_1_1UI.html#ac3f090e45e894f1ec12aaa9d236bfa17", null ],
@@ -11,6 +12,7 @@ var ImmediateUIOverlays_8cpp =
     [ "bgl::ui::UI::ColorEdit3", "namespacebgl_1_1ui_1_1UI.html#ae5d27699058a48f475b57e8ba5f3cc4c", null ],
     [ "bgl::ui::UI::Dropdown", "namespacebgl_1_1ui_1_1UI.html#a5a8d7585eccca901699e2ca714087692", null ],
     [ "bgl::ui::UI::EndContainer", "namespacebgl_1_1ui_1_1UI.html#ad6b05d6a19fd9704eb67fb827467bc37", null ],
+    [ "bgl::ui::UI::EndDisabled", "namespacebgl_1_1ui_1_1UI.html#ac7f6a1fd6a2f7c28696c809b900d6aad", null ],
     [ "bgl::ui::UI::EndGroup", "namespacebgl_1_1ui_1_1UI.html#ad0ba0fdd3530ff0c7c7b2397b7e120e8", null ],
     [ "bgl::ui::UI::EndPanel", "namespacebgl_1_1ui_1_1UI.html#ac403e98cf78ae56ad6bba59cb2509d29", null ],
     [ "bgl::ui::UI::EndScrollArea", "namespacebgl_1_1ui_1_1UI.html#af2e8b3783373be6b9c56b3ae72e2d8fc", null ],
@@ -24,9 +26,12 @@ var ImmediateUIOverlays_8cpp =
     [ "bgl::ui::UI::OptionGroup", "namespacebgl_1_1ui_1_1UI.html#a76b51bbe3e8a3505738373ae4131e075", null ],
     [ "bgl::ui::UI::PopFont", "namespacebgl_1_1ui_1_1UI.html#ac514e4330104e712c06847e5507b12d4", null ],
     [ "bgl::ui::UI::PopHover", "namespacebgl_1_1ui_1_1UI.html#a599c1288fbf3d8222c201cc074ab0273", null ],
+    [ "bgl::ui::UI::PopId", "namespacebgl_1_1ui_1_1UI.html#a73bf8dd1dbd4f5a0df9e7eb4464baa12", null ],
     [ "bgl::ui::UI::ProgressBar", "namespacebgl_1_1ui_1_1UI.html#adca421aa3c54bac3db05cebc8aa50df7", null ],
     [ "bgl::ui::UI::PushFont", "namespacebgl_1_1ui_1_1UI.html#a0121b580161a3cad591fabe917d16cbc", null ],
     [ "bgl::ui::UI::PushHover", "namespacebgl_1_1ui_1_1UI.html#af705545c6b18028588e82470f60ddd2a", null ],
+    [ "bgl::ui::UI::PushId", "namespacebgl_1_1ui_1_1UI.html#a4847732555a3766b9bd621e26b77d323", null ],
+    [ "bgl::ui::UI::PushId", "namespacebgl_1_1ui_1_1UI.html#ade33fee76eeb26bb9222749ccfa1b670", null ],
     [ "bgl::ui::UI::Separator", "namespacebgl_1_1ui_1_1UI.html#a1f81d0b97175837a8127e33be6a12f22", null ],
     [ "bgl::ui::UI::SetContext", "namespacebgl_1_1ui_1_1UI.html#a17b78b97dbf02a18ff94c210e2e971a1", null ],
     [ "bgl::ui::UI::SliderFloat", "namespacebgl_1_1ui_1_1UI.html#af569261bdbd1807ded6b4c9cfd61b992", null ],

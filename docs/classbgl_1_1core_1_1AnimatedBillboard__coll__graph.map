@@ -1,0 +1,34 @@
+<map id="bgl::core::AnimatedBillboard" name="bgl::core::AnimatedBillboard">
+<area shape="rect" id="Node000001" title="Billboard bundled with a SpriteAnimator for animated 3D world sprites/particles/effects." alt="" coords="147,1696,343,2036"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1core_1_1Billboard.html" title="3D world&#45;space camera&#45;facing quad rendered inside the MSAA HDR transparent pass." alt="" coords="57,1137,236,1567"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="191,1579,215,1696,210,1696,189,1584"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="56,919,236,1008"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="146,1005,149,1120,144,1120,146,1011"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1core_1_1SpriteTexture.html" title="CPU pixel payload &amp; sampler configuration lazily uploaded to the RHI device by SpriteRenderer." alt="" coords="103,573,264,846"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="163,848,158,902,152,902,164,843"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="126,396,281,469"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="201,466,197,556,192,556,201,471"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="206,173,324,245"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="232,261,220,292,209,347,206,397,200,396,204,346,215,291,233,256"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="271,919,422,1008"/>
+<area shape="poly" id="edge17_Node000010_Node000006" title=" " alt="" coords="289,256,303,291,322,380,336,472,350,652,354,808,351,920,346,919,348,808,345,652,330,472,317,381,298,292,290,262"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="602,388,752,477"/>
+<area shape="poly" id="edge16_Node000014_Node000006" title=" " alt="" coords="322,251,410,308,509,362,549,374,590,385,604,392,599,394,588,391,547,379,507,366,407,313,324,256"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="189,5,208,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="207,63,247,157,242,157,208,68"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="5,292,151,364"/>
+<area shape="poly" id="edge8_Node000008_Node000007" title=" " alt="" coords="188,67,102,277,97,275,189,62"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="72,382,67,468,63,585,71,716,80,782,94,845,107,883,124,919,119,920,103,885,89,847,75,783,65,716,58,585,61,468,72,376"/>
+<area shape="rect" id="Node000009" href="$classbgl_1_1core_1_1SpriteAnimator.html" title="Clip&#45;based timeline controller shared by AnimatedSprite and AnimatedBillboard." alt="" coords="260,1081,432,1623"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="294,1620,284,1680,279,1678,292,1625"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="347,1005,349,1065,344,1064,346,1011"/>
+<area shape="rect" id="Node000011" href="$structbgl_1_1core_1_1SpriteClip.html" title="Named sequence of SpriteFrame regions representing one animation state." alt="" coords="471,651,608,768"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="494,770,392,907,387,904,497,765"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="502,396,577,469"/>
+<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="540,466,542,634,537,634,539,471"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="501,164,629,254"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="559,266,546,397,541,396,558,271"/>
+<area shape="poly" id="edge14_Node000011_Node000014" title=" " alt="" coords="654,479,578,637,573,635,656,474"/>
+<area shape="rect" id="Node000015" href="$structbgl_1_1core_1_1SpriteFrame.html" title="Normalized atlas/sprite&#45;sheet region and frame display duration." alt="" coords="653,151,807,268"/>
+<area shape="poly" id="edge15_Node000014_Node000015" title=" " alt="" coords="717,265,694,372,689,371,716,270"/>
+</map>

@@ -1,0 +1,13 @@
+<map id="bgl::rhi::BufferDesc" name="bgl::rhi::BufferDesc">
+<area shape="rect" id="Node000001" title="Buffer allocation parameters for Device::CreateBuffer()." alt="" coords="91,475,226,570"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="26,322,140,394"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,391,133,460,127,461,98,396"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,151,160,240"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="83,252,85,322,80,321,82,258"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="164,313,308,402"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="217,400,190,462,185,459,213,404"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="184,159,291,232"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="238,244,239,314,234,312,236,249"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="228,5,247,78"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="238,75,240,143,235,142,237,80"/>
+</map>

@@ -1,0 +1,9 @@
+<map id="bgl::rhi::RenderPassEncoder" name="bgl::rhi::RenderPassEncoder">
+<area shape="rect" id="Node000001" title="Lightweight, move&#45;only inline recorder for draw commands inside a render pass." alt="" coords="43,849,233,1368"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1cmd_1_1RenderPassRecord.html" title="Recorded graphics pass attachments and command stream in PMR memory." alt="" coords="5,508,180,687"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="101,684,116,832,111,832,100,689"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="204,419,366,776"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="234,773,220,834,215,832,233,778"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="204,5,366,346"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="285,358,287,419,282,418,284,363"/>
+</map>

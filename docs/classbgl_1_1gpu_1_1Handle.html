@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('classbgl_1_1gpu_1_1Handle.html','','classbgl_1_1gpu_1_
 </div><!--header-->
 <div class="contents">
 
-<p>Move-only RAII wrapper for opaque WebGPU handles (<span class="tt">WGPUBuffer</span>, <span class="tt">WGPUTexture</span>, etc.).  
+<p>Move-only RAII wrapper parameterized by a custom release function <span class="tt">Deleter</span>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Handle_8hpp_source.html">gpu/Handle.hpp</a>&gt;</code></p>
@@ -115,7 +115,7 @@ Inheritance diagram for bgl::gpu::Handle&lt; T, Deleter &gt;:</div>
 <div class="dynheader">
 Collaboration diagram for bgl::gpu::Handle&lt; T, Deleter &gt;:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classbgl_1_1gpu_1_1Handle__coll__graph.svg" width="155" height="480"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classbgl_1_1gpu_1_1Handle__coll__graph.svg" width="155" height="435"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -124,36 +124,27 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abe99453832375ec1c39c16695da3f65f" id="r_abe99453832375ec1c39c16695da3f65f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe99453832375ec1c39c16695da3f65f">Handle</a> (const Handle &amp;)=delete</td></tr>
 <tr class="memitem:aac3233c25789285de08a222d47af7ebc" id="r_aac3233c25789285de08a222d47af7ebc"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac3233c25789285de08a222d47af7ebc">Handle</a> (Handle &amp;&amp;other) noexcept</td></tr>
 <tr class="memitem:a827e556408c138f9e1c18acaca0c76d6" id="r_a827e556408c138f9e1c18acaca0c76d6"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a827e556408c138f9e1c18acaca0c76d6">Handle</a> (std::nullptr_t) noexcept</td></tr>
-<tr class="memitem:a98eb83cf3251423b456c3524c5f9c4c6" id="r_a98eb83cf3251423b456c3524c5f9c4c6"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98eb83cf3251423b456c3524c5f9c4c6">Handle</a> (T handle) noexcept</td></tr>
+<tr class="memitem:a6c2cd24a59598e8bf2161b437a2bc4ca" id="r_a6c2cd24a59598e8bf2161b437a2bc4ca"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c2cd24a59598e8bf2161b437a2bc4ca">Handle</a> (T value) noexcept</td></tr>
 <tr class="memitem:a420ab33aebe050483f14b1e73f0064f0" id="r_a420ab33aebe050483f14b1e73f0064f0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a420ab33aebe050483f14b1e73f0064f0">~Handle</a> () noexcept</td></tr>
-<tr class="memitem:a90356ee8225436e671f856cfdb8b5877" id="r_a90356ee8225436e671f856cfdb8b5877"><td class="memItemLeft" align="right" valign="top">constexpr const T *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90356ee8225436e671f856cfdb8b5877">AddressOf</a> () const noexcept</td></tr>
 <tr class="memitem:a72060e9752071607fe18783247b7f2e1" id="r_a72060e9752071607fe18783247b7f2e1"><td class="memItemLeft" align="right" valign="top">constexpr T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72060e9752071607fe18783247b7f2e1">Get</a> () const noexcept</td></tr>
 <tr class="memitem:a5accc234e4edc6816cd6173548ffdbe1" id="r_a5accc234e4edc6816cd6173548ffdbe1"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5accc234e4edc6816cd6173548ffdbe1">operator bool</a> () const noexcept</td></tr>
 <tr class="memitem:a00880ace3ff18450b2afde1e08f4e78c" id="r_a00880ace3ff18450b2afde1e08f4e78c"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00880ace3ff18450b2afde1e08f4e78c">operator T</a> () const noexcept</td></tr>
 <tr class="memitem:a16c02c0fc54b04c3cbf5d918e2c77246" id="r_a16c02c0fc54b04c3cbf5d918e2c77246"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16c02c0fc54b04c3cbf5d918e2c77246">operator=</a> (const <a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;)=delete</td></tr>
 <tr class="memitem:af91304a9d013a914df60319a16b2bc00" id="r_af91304a9d013a914df60319a16b2bc00"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af91304a9d013a914df60319a16b2bc00">operator=</a> (<a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;&amp;other) noexcept</td></tr>
 <tr class="memitem:afa8f27797ad5d5106a55baee13b0371e" id="r_afa8f27797ad5d5106a55baee13b0371e"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa8f27797ad5d5106a55baee13b0371e">operator=</a> (std::nullptr_t) noexcept</td></tr>
-<tr class="memitem:a74591108efda603882c07ca335fedd86" id="r_a74591108efda603882c07ca335fedd86"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74591108efda603882c07ca335fedd86">operator=</a> (T rawHandle) noexcept</td></tr>
+<tr class="memitem:ae0bcc00ce8649387d46098425f23d78d" id="r_ae0bcc00ce8649387d46098425f23d78d"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0bcc00ce8649387d46098425f23d78d">operator==</a> (const <a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp;) const noexcept=default</td></tr>
 <tr class="memitem:a09f64a2c9f12d3a66dbddc937a5b8e2f" id="r_a09f64a2c9f12d3a66dbddc937a5b8e2f"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09f64a2c9f12d3a66dbddc937a5b8e2f">operator==</a> (std::nullptr_t) const noexcept</td></tr>
-<tr class="memitem:ad262018f24dad8bb772c622f918a83b7" id="r_ad262018f24dad8bb772c622f918a83b7"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad262018f24dad8bb772c622f918a83b7">operator==</a> (T other) const noexcept</td></tr>
 <tr class="memitem:a8408d6c2b2a6251b8dbcfc755b7ed7f0" id="r_a8408d6c2b2a6251b8dbcfc755b7ed7f0"><td class="memItemLeft" align="right" valign="top">constexpr T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8408d6c2b2a6251b8dbcfc755b7ed7f0">Release</a> () noexcept</td></tr>
-<tr class="memitem:a1ce5df2e05af77bd540cd1b7c144f9f0" id="r_a1ce5df2e05af77bd540cd1b7c144f9f0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ce5df2e05af77bd540cd1b7c144f9f0">Reset</a> (T newHandle=nullptr) noexcept</td></tr>
+<tr class="memitem:ad0fd0d91649c15ba4d63c066a6226d4d" id="r_ad0fd0d91649c15ba4d63c066a6226d4d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0fd0d91649c15ba4d63c066a6226d4d">Reset</a> (T next=T{}) noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a6b73d250bc07dd1deb0d04fbe56f4a8a" id="r_a6b73d250bc07dd1deb0d04fbe56f4a8a"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b73d250bc07dd1deb0d04fbe56f4a8a">handle_</a> {nullptr}</td></tr>
+<tr class="memitem:a3a050b1a43e937a28ebbc95620600009" id="r_a3a050b1a43e937a28ebbc95620600009"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a050b1a43e937a28ebbc95620600009">value_</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T, auto Deleter&gt;<br />
-requires std::is_pointer_v&lt;T&gt; &amp;&amp; std::invocable&lt;decltype(Deleter), T&gt;<br />
-class bgl::gpu::Handle&lt; T, Deleter &gt;</div><p>Move-only RAII wrapper for opaque WebGPU handles (<span class="tt">WGPUBuffer</span>, <span class="tt">WGPUTexture</span>, etc.). </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>The WebGPU pointer handle type. </td></tr>
-    <tr><td class="paramname">Deleter</td><td>Callable function pointer or stateless functor releasing the handle. </td></tr>
-  </table>
-  </dd>
-</dl>
+requires std::invocable&lt;decltype(Deleter), T&gt;<br />
+class bgl::gpu::Handle&lt; T, Deleter &gt;</div><p>Move-only RAII wrapper parameterized by a custom release function <span class="tt">Deleter</span>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a42741bf46b84b485388e88e19a68c348" name="a42741bf46b84b485388e88e19a68c348"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a42741bf46b84b485388e88e19a68c348">&#9670;&#160;</a></span>Handle() <span class="overload">[1/5]</span></h2>
@@ -209,8 +200,8 @@ template&lt;typename T, auto Deleter&gt; </div>
 
 </div>
 </div>
-<a id="a98eb83cf3251423b456c3524c5f9c4c6" name="a98eb83cf3251423b456c3524c5f9c4c6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a98eb83cf3251423b456c3524c5f9c4c6">&#9670;&#160;</a></span>Handle() <span class="overload">[3/5]</span></h2>
+<a id="a6c2cd24a59598e8bf2161b437a2bc4ca" name="a6c2cd24a59598e8bf2161b437a2bc4ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c2cd24a59598e8bf2161b437a2bc4ca">&#9670;&#160;</a></span>Handle() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -223,7 +214,7 @@ template&lt;typename T, auto Deleter&gt; </div>
         <tr>
           <td class="memname"><a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::Handle </td>
           <td>(</td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -318,33 +309,6 @@ template&lt;typename T, auto Deleter&gt; </div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a90356ee8225436e671f856cfdb8b5877" name="a90356ee8225436e671f856cfdb8b5877"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90356ee8225436e671f856cfdb8b5877">&#9670;&#160;</a></span>AddressOf()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T, auto Deleter&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const T * <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::AddressOf </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a72060e9752071607fe18783247b7f2e1" name="a72060e9752071607fe18783247b7f2e1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a72060e9752071607fe18783247b7f2e1">&#9670;&#160;</a></span>Get()</h2>
 
@@ -427,7 +391,7 @@ template&lt;typename T, auto Deleter&gt; </div>
 </div>
 </div>
 <a id="a16c02c0fc54b04c3cbf5d918e2c77246" name="a16c02c0fc54b04c3cbf5d918e2c77246"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a16c02c0fc54b04c3cbf5d918e2c77246">&#9670;&#160;</a></span>operator=() <span class="overload">[1/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a16c02c0fc54b04c3cbf5d918e2c77246">&#9670;&#160;</a></span>operator=() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -454,7 +418,7 @@ template&lt;typename T, auto Deleter&gt; </div>
 </div>
 </div>
 <a id="af91304a9d013a914df60319a16b2bc00" name="af91304a9d013a914df60319a16b2bc00"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af91304a9d013a914df60319a16b2bc00">&#9670;&#160;</a></span>operator=() <span class="overload">[2/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af91304a9d013a914df60319a16b2bc00">&#9670;&#160;</a></span>operator=() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -481,7 +445,7 @@ template&lt;typename T, auto Deleter&gt; </div>
 </div>
 </div>
 <a id="afa8f27797ad5d5106a55baee13b0371e" name="afa8f27797ad5d5106a55baee13b0371e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa8f27797ad5d5106a55baee13b0371e">&#9670;&#160;</a></span>operator=() <span class="overload">[3/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afa8f27797ad5d5106a55baee13b0371e">&#9670;&#160;</a></span>operator=() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -507,8 +471,8 @@ template&lt;typename T, auto Deleter&gt; </div>
 
 </div>
 </div>
-<a id="a74591108efda603882c07ca335fedd86" name="a74591108efda603882c07ca335fedd86"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a74591108efda603882c07ca335fedd86">&#9670;&#160;</a></span>operator=() <span class="overload">[4/4]</span></h2>
+<a id="ae0bcc00ce8649387d46098425f23d78d" name="ae0bcc00ce8649387d46098425f23d78d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae0bcc00ce8649387d46098425f23d78d">&#9670;&#160;</a></span>operator==() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -519,15 +483,15 @@ template&lt;typename T, auto Deleter&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a> &amp; <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::operator= </td>
+          <td class="memname">bool <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::operator== </td>
           <td>(</td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>rawHandle</em></span></td><td>)</td>
-          <td></td>
+          <td class="paramtype">const <a class="el" href="#a42741bf46b84b485388e88e19a68c348">Handle</a>&lt; T, Deleter &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -535,7 +499,7 @@ template&lt;typename T, auto Deleter&gt; </div>
 </div>
 </div>
 <a id="a09f64a2c9f12d3a66dbddc937a5b8e2f" name="a09f64a2c9f12d3a66dbddc937a5b8e2f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09f64a2c9f12d3a66dbddc937a5b8e2f">&#9670;&#160;</a></span>operator==() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a09f64a2c9f12d3a66dbddc937a5b8e2f">&#9670;&#160;</a></span>operator==() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -549,33 +513,6 @@ template&lt;typename T, auto Deleter&gt; </div>
           <td class="memname">bool <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::operator== </td>
           <td>(</td>
           <td class="paramtype">std::nullptr_t</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ad262018f24dad8bb772c622f918a83b7" name="ad262018f24dad8bb772c622f918a83b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad262018f24dad8bb772c622f918a83b7">&#9670;&#160;</a></span>operator==() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T, auto Deleter&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::operator== </td>
-          <td>(</td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -615,8 +552,8 @@ template&lt;typename T, auto Deleter&gt; </div>
 
 </div>
 </div>
-<a id="a1ce5df2e05af77bd540cd1b7c144f9f0" name="a1ce5df2e05af77bd540cd1b7c144f9f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1ce5df2e05af77bd540cd1b7c144f9f0">&#9670;&#160;</a></span>Reset()</h2>
+<a id="ad0fd0d91649c15ba4d63c066a6226d4d" name="ad0fd0d91649c15ba4d63c066a6226d4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad0fd0d91649c15ba4d63c066a6226d4d">&#9670;&#160;</a></span>Reset()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -629,7 +566,7 @@ template&lt;typename T, auto Deleter&gt; </div>
         <tr>
           <td class="memname">void <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::Reset </td>
           <td>(</td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>newHandle</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span></td><td>)</td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>next</em></span><span class="paramdefsep"> = </span><span class="paramdefval">T{}</span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -643,8 +580,8 @@ template&lt;typename T, auto Deleter&gt; </div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a6b73d250bc07dd1deb0d04fbe56f4a8a" name="a6b73d250bc07dd1deb0d04fbe56f4a8a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6b73d250bc07dd1deb0d04fbe56f4a8a">&#9670;&#160;</a></span>handle_</h2>
+<a id="a3a050b1a43e937a28ebbc95620600009" name="a3a050b1a43e937a28ebbc95620600009"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a050b1a43e937a28ebbc95620600009">&#9670;&#160;</a></span>value_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -655,7 +592,7 @@ template&lt;typename T, auto Deleter&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">T <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::handle_ {nullptr}</td>
+          <td class="memname">T <a class="el" href="classbgl_1_1gpu_1_1Handle.html">bgl::gpu::Handle</a>&lt; T, Deleter &gt;::value_ {}</td>
         </tr>
       </table>
   </td>

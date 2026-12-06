@@ -1,0 +1,27 @@
+var classbgl_1_1core_1_1SpriteAnimator =
+[
+    [ "ActiveClipName", "classbgl_1_1core_1_1SpriteAnimator.html#a9fb42dc8f347af92364168bc349950ff", null ],
+    [ "AddClip", "classbgl_1_1core_1_1SpriteAnimator.html#a3b626810c21aa4069f9e9bfd9c4785db", null ],
+    [ "ClearClips", "classbgl_1_1core_1_1SpriteAnimator.html#ad7f5f9821546352d8b88c2b7d5d610e0", null ],
+    [ "CurrentFrame", "classbgl_1_1core_1_1SpriteAnimator.html#a0cb3170cdd99c466459143dc022d0ba6", null ],
+    [ "CurrentFrameIndex", "classbgl_1_1core_1_1SpriteAnimator.html#aa76c077e7e657e0216b5bd055028e2c7", null ],
+    [ "GetSpeed", "classbgl_1_1core_1_1SpriteAnimator.html#ac4b8e73625cd042f1f9f2763364324a4", null ],
+    [ "HasClip", "classbgl_1_1core_1_1SpriteAnimator.html#ac35157c208a1d69ac4e5c97e458a0d1a", null ],
+    [ "IsFinished", "classbgl_1_1core_1_1SpriteAnimator.html#a6ca6d9aff9031bd70cea2d5df6e66ea8", null ],
+    [ "IsPlaying", "classbgl_1_1core_1_1SpriteAnimator.html#a7d5c571ffeb87b8791e19de23d3c8ea3", null ],
+    [ "Pause", "classbgl_1_1core_1_1SpriteAnimator.html#a6d57e3c6f51dfbc1914d2f2b624b265a", null ],
+    [ "Play", "classbgl_1_1core_1_1SpriteAnimator.html#a15c4ed127676a07de3e4909459a4ec07", null ],
+    [ "Resume", "classbgl_1_1core_1_1SpriteAnimator.html#a165b68b06d5407d344fcd2e46c9d7ced", null ],
+    [ "SetSpeed", "classbgl_1_1core_1_1SpriteAnimator.html#aae161f7a380e925a750a99dc3ab8b8ce", null ],
+    [ "Stop", "classbgl_1_1core_1_1SpriteAnimator.html#a296f11fffa1172b0a446b044aaf4a05b", null ],
+    [ "Update", "classbgl_1_1core_1_1SpriteAnimator.html#ae19cfe1eb7ec515f8baf37521afe593f", null ],
+    [ "activeClip_", "classbgl_1_1core_1_1SpriteAnimator.html#ae82d476e486f7057a0044fda21a64b81", null ],
+    [ "clips_", "classbgl_1_1core_1_1SpriteAnimator.html#a966c36955473966c8d850c7059e71b28", null ],
+    [ "finished_", "classbgl_1_1core_1_1SpriteAnimator.html#a7d5a76c9d40c00c3dd695c886680ade2", null ],
+    [ "frameIndex_", "classbgl_1_1core_1_1SpriteAnimator.html#af0dad0c7e3e885bb74ce758d6594ff47", null ],
+    [ "hasActiveClip_", "classbgl_1_1core_1_1SpriteAnimator.html#a4b4fe40f0bdead4e325a3a241937a5e6", null ],
+    [ "pingPongDir_", "classbgl_1_1core_1_1SpriteAnimator.html#a3171f96b4f62003b8eaf285b43209de8", null ],
+    [ "playing_", "classbgl_1_1core_1_1SpriteAnimator.html#a2daf705ad162da2615d6a256a2daccae", null ],
+    [ "speed_", "classbgl_1_1core_1_1SpriteAnimator.html#a11d6ad2d1f01e1608df96765fe3f1b2a", null ],
+    [ "timer_", "classbgl_1_1core_1_1SpriteAnimator.html#a588101c92b02ecff9c1add23b841d882", null ]
+];

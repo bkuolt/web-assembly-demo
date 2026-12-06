@@ -58,7 +58,7 @@ var sectionId = 'dynsection-0';
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Thread&#45;safe telemetry tracker for process RAM and WebGPU VRAM resources.">
+<g id="a_Node000001"><a xlink:title="Thread&#45;safe telemetry tracker for process RAM and RHI GPU VRAM resources.">
 <polygon fill="#999999" stroke="none" points="138,-255.25 0,-255.25 0,0 138,0 138,-255.25"/>
 <text xml:space="preserve" text-anchor="start" x="7.5" y="-241.75" font-family="Helvetica,sans-Serif" font-size="10.00">bgl::core::MemoryTracker</text>
 <text xml:space="preserve" text-anchor="start" x="67.5" y="-225" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>

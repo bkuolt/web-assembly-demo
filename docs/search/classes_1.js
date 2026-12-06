@@ -1,4 +1,19 @@
 var searchData=
 [
-  ['bloomuniformdata_0',['BloomUniformData',['../structbgl_1_1gpu_1_1detail_1_1BloomUniformData.html',1,'bgl::gpu::detail']]]
+  ['badgedata_0',['BadgeData',['../structbgl_1_1ui_1_1BadgeData.html',1,'bgl::ui']]],
+  ['badgedesc_1',['BadgeDesc',['../structbgl_1_1gui_1_1BadgeDesc.html',1,'bgl::gui::BadgeDesc'],['../structbgl_1_1ui_1_1BadgeDesc.html',1,'bgl::ui::BadgeDesc']]],
+  ['billboard_2',['Billboard',['../structbgl_1_1core_1_1Billboard.html',1,'bgl::core']]],
+  ['bindgroupdesc_3',['BindGroupDesc',['../structbgl_1_1rhi_1_1BindGroupDesc.html',1,'bgl::rhi']]],
+  ['bindgroupentry_4',['BindGroupEntry',['../structbgl_1_1rhi_1_1BindGroupEntry.html',1,'bgl::rhi']]],
+  ['bindgrouplayoutdesc_5',['BindGroupLayoutDesc',['../structbgl_1_1rhi_1_1BindGroupLayoutDesc.html',1,'bgl::rhi']]],
+  ['bindgrouplayoutentry_6',['BindGroupLayoutEntry',['../structbgl_1_1rhi_1_1BindGroupLayoutEntry.html',1,'bgl::rhi']]],
+  ['blendcomponent_7',['BlendComponent',['../structbgl_1_1rhi_1_1BlendComponent.html',1,'bgl::rhi']]],
+  ['blendstate_8',['BlendState',['../structbgl_1_1rhi_1_1BlendState.html',1,'bgl::rhi']]],
+  ['blockheader_9',['BlockHeader',['../structbgl_1_1wasm__detail_1_1BlockHeader.html',1,'bgl::wasm_detail']]],
+  ['bloomuniformdata_10',['BloomUniformData',['../structbgl_1_1gpu_1_1detail_1_1BloomUniformData.html',1,'bgl::gpu::detail']]],
+  ['buffercopylocation_11',['BufferCopyLocation',['../structbgl_1_1rhi_1_1BufferCopyLocation.html',1,'bgl::rhi']]],
+  ['bufferdesc_12',['BufferDesc',['../structbgl_1_1rhi_1_1BufferDesc.html',1,'bgl::rhi']]],
+  ['buttondata_13',['ButtonData',['../structbgl_1_1ui_1_1ButtonData.html',1,'bgl::ui']]],
+  ['buttondesc_14',['ButtonDesc',['../structbgl_1_1gui_1_1ButtonDesc.html',1,'bgl::gui::ButtonDesc'],['../structbgl_1_1ui_1_1ButtonDesc.html',1,'bgl::ui::ButtonDesc']]],
+  ['bytespan_15',['ByteSpan',['../structbgl_1_1wasm__detail_1_1ByteSpan.html',1,'bgl::wasm_detail']]]
 ];

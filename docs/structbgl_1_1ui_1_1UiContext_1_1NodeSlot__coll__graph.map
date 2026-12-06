@@ -1,0 +1,15 @@
+<map id="bgl::ui::UiContext::NodeSlot" name="bgl::ui::UiContext::NodeSlot">
+<area shape="rect" id="Node000001" title=" " alt="" coords="190,1172,314,1283"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1ui_1_1UiNode.html" title="Contiguous retained UI tree node stored inside UiContext&#39;s SlotPool." alt="" coords="182,736,321,1099"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="253,1096,254,1156,249,1154,250,1101"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1ui_1_1UiId.html" title="Lightweight 64&#45;bit generational identifier for retained UI nodes." alt="" coords="5,244,130,451"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="71,448,88,577,102,645,122,711,146,763,175,812,170,813,141,765,117,713,97,647,83,578,71,453"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1ui_1_1UiRect.html" title="Screen&#45;space axis&#45;aligned rectangle in logical pixels." alt="" coords="154,267,256,428"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="209,426,229,712,230,720,225,719,224,712,208,431"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="281,312,356,384"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="316,381,278,720,272,719,313,386"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="255,5,382,95"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="319,107,321,312,316,311,318,112"/>
+<area shape="rect" id="Node000007" href="$structbgl_1_1ui_1_1WidgetStyle.html" title="Per&#45;widget sparse style patch; only set std::optional fields override theme defaults." alt="" coords="380,144,518,551"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="408,549,387,633,360,713,331,779,326,776,355,711,382,632,406,554"/>
+</map>

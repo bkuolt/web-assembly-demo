@@ -1,0 +1,5 @@
+<map id="bgl::rhi::BlendState" name="bgl::rhi::BlendState">
+<area shape="rect" id="Node000001" title="Combined color + alpha blending state with common presets." alt="" coords="26,218,160,312"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1BlendComponent.html" title="Blend equation parameters for either color or alpha channels." alt="" coords="5,5,181,122"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,120,96,201,91,200,92,124"/>
+</map>

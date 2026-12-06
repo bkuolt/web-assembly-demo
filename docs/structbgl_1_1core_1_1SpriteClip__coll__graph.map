@@ -1,0 +1,15 @@
+<map id="bgl::core::SpriteClip" name="bgl::core::SpriteClip">
+<area shape="rect" id="Node000001" title="Named sequence of SpriteFrame regions representing one animation state." alt="" coords="83,503,221,620"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="46,349,122,422"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,419,126,488,121,488,96,424"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,164,133,254"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="75,266,84,349,78,349,74,271"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="159,341,310,430"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="216,428,189,489,184,486,212,431"/>
+<area shape="rect" id="Node000005" href="$structbgl_1_1core_1_1SpriteFrame.html" title="Normalized atlas/sprite&#45;sheet region and frame display duration." alt="" coords="158,151,311,268"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="235,265,237,325,232,323,234,270"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="336,173,453,245"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="367,256,322,318,296,343,292,339,318,315,364,260"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="385,5,404,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="396,75,397,157,392,155,393,80"/>
+</map>

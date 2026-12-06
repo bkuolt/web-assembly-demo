@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -121,6 +121,8 @@ Collaboration diagram for bgl::app::Application:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:AsyncLoadTask" id="r_AsyncLoadTask"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1AsyncLoadTask.html">AsyncLoadTask</a></td></tr>
+<tr class="memitem:HudTelemetryStats" id="r_HudTelemetryStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html">HudTelemetryStats</a></td></tr>
+<tr class="memitem:SceneNodeButtonEntry" id="r_SceneNodeButtonEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1Application_1_1SceneNodeButtonEntry.html">SceneNodeButtonEntry</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -137,17 +139,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2d0f8a6ea9073ee62fa2a1a71250985d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cycles HDR tonemapping operator (Khronos PBR Neutral -&gt; AgX -&gt; ACES).  <br /></td></tr>
 <tr class="memitem:a113291f2489c9b70309d252ad650c519" id="r_a113291f2489c9b70309d252ad650c519"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a113291f2489c9b70309d252ad650c519">CycleWeatherMode</a> () noexcept</td></tr>
 <tr class="memdesc:a113291f2489c9b70309d252ad650c519"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cycles atmospheric weather mode (None -&gt; Rain -&gt; Snow -&gt; None).  <br /></td></tr>
-<tr class="memitem:a1e408d17de98c2741c55d167c40da311" id="r_a1e408d17de98c2741c55d167c40da311"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1DebugOverlay.html">ui::DebugOverlay</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e408d17de98c2741c55d167c40da311">GetDebugOverlay</a> () noexcept</td></tr>
 <tr class="memitem:adca9cd6aea54cf0dc8039c844188145a" id="r_adca9cd6aea54cf0dc8039c844188145a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0842198743fc3d049a0dd160e851695b">gpu::DebugViewMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adca9cd6aea54cf0dc8039c844188145a">GetDebugViewMode</a> () const noexcept</td></tr>
-<tr class="memitem:a11ec5bed9b09aa8dbda08998e2b02b4d" id="r_a11ec5bed9b09aa8dbda08998e2b02b4d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11ec5bed9b09aa8dbda08998e2b02b4d">GetImmediateUI</a> () noexcept</td></tr>
 <tr class="memitem:acca2130eee56283aba9948a87de7d0dc" id="r_acca2130eee56283aba9948a87de7d0dc"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acca2130eee56283aba9948a87de7d0dc">GetLoadingProgress</a> () const noexcept</td></tr>
-<tr class="memitem:a7a049dbcafab3fb9d56e900190c0b557" id="r_a7a049dbcafab3fb9d56e900190c0b557"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a049dbcafab3fb9d56e900190c0b557">GetLoadingStatus</a> () const</td></tr>
+<tr class="memitem:ad7ddf8bddb39f80b91667650951f3dda" id="r_ad7ddf8bddb39f80b91667650951f3dda"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7ddf8bddb39f80b91667650951f3dda">GetLoadingStatus</a> () const noexcept</td></tr>
 <tr class="memitem:a06b0f3b2f8ac229c1b4b39b01f5a8dab" id="r_a06b0f3b2f8ac229c1b4b39b01f5a8dab"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06b0f3b2f8ac229c1b4b39b01f5a8dab">GetLodBias</a> () const noexcept</td></tr>
 <tr class="memitem:a9149c3b80bd3428a19581d6162e0d2f3" id="r_a9149c3b80bd3428a19581d6162e0d2f3"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9149c3b80bd3428a19581d6162e0d2f3">GetTurntableSpeed</a> () const noexcept</td></tr>
+<tr class="memitem:a866337fb88d31da9c62ff921446c4fe1" id="r_a866337fb88d31da9c62ff921446c4fe1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiContext.html">ui::UiContext</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a866337fb88d31da9c62ff921446c4fe1">GetUiContext</a> () noexcept</td></tr>
 <tr class="memitem:ae18cafddb208769b9a90d4733e35691d" id="r_ae18cafddb208769b9a90d4733e35691d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2b1e9ad6acd06a549eedcd36302b3232">gpu::WeatherMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae18cafddb208769b9a90d4733e35691d">GetWeatherMode</a> () const noexcept</td></tr>
 <tr class="memdesc:ae18cafddb208769b9a90d4733e35691d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queries current atmospheric weather mode.  <br /></td></tr>
 <tr class="memitem:ad6a52a79d16c98cfa085b88ca2f22777" id="r_ad6a52a79d16c98cfa085b88ca2f22777"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6a52a79d16c98cfa085b88ca2f22777">Initialize</a> (const <a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html">ApplicationConfig</a> &amp;config={})</td></tr>
-<tr class="memdesc:ad6a52a79d16c98cfa085b88ca2f22777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes all engine subsystems (WebGPU context, audio, pipelines, default scene).  <br /></td></tr>
+<tr class="memdesc:ad6a52a79d16c98cfa085b88ca2f22777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes all engine subsystems (RHI context, audio, pipelines, default scene).  <br /></td></tr>
 <tr class="memitem:a6b0e766807579417498b2eac11adfbc8" id="r_a6b0e766807579417498b2eac11adfbc8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b0e766807579417498b2eac11adfbc8">Initialize</a> (uint32_t width, uint32_t height)</td></tr>
 <tr class="memdesc:a6b0e766807579417498b2eac11adfbc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience overload initializing the application with given dimensions.  <br /></td></tr>
 <tr class="memitem:a1f01ed99bb90b2f893f47f12a919fc2e" id="r_a1f01ed99bb90b2f893f47f12a919fc2e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f01ed99bb90b2f893f47f12a919fc2e">IsAmbientOcclusionEnabled</a> () const noexcept</td></tr>
@@ -191,8 +192,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a75e80141d96dd237d343ea1fef67ea7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets atmospheric weather mode (None / Rain / Snow).  <br /></td></tr>
 <tr class="memitem:a0ee54940ce3ed3ebc990234b97737e03" id="r_a0ee54940ce3ed3ebc990234b97737e03"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ee54940ce3ed3ebc990234b97737e03">SetWindStrength</a> (float val) noexcept</td></tr>
 <tr class="memdesc:a0ee54940ce3ed3ebc990234b97737e03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets lateral wind direction and strength for precipitation.  <br /></td></tr>
-<tr class="memitem:abb789359f4ed47f08e02e80ca73384ac" id="r_abb789359f4ed47f08e02e80ca73384ac"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb789359f4ed47f08e02e80ca73384ac">Shutdown</a> ()</td></tr>
-<tr class="memdesc:abb789359f4ed47f08e02e80ca73384ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gracefully releases WebGPU device resources, pipelines, and native window handles.  <br /></td></tr>
+<tr class="memitem:af84a6a01fc420efeebdb77cb004a1a27" id="r_af84a6a01fc420efeebdb77cb004a1a27"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af84a6a01fc420efeebdb77cb004a1a27">Shutdown</a> () override</td></tr>
+<tr class="memdesc:af84a6a01fc420efeebdb77cb004a1a27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gracefully releases RHI device resources, pipelines, and native window handles.  <br /></td></tr>
 <tr class="memitem:a38ac52affd8f7c2f90dad5058620d205" id="r_a38ac52affd8f7c2f90dad5058620d205"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38ac52affd8f7c2f90dad5058620d205">ToggleAmbientOcclusion</a> () noexcept</td></tr>
 <tr class="memdesc:a38ac52affd8f7c2f90dad5058620d205"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggles glTF ambient occlusion map evaluation.  <br /></td></tr>
 <tr class="memitem:a5f0d3d3834678d1f61674755e0c92dd6" id="r_a5f0d3d3834678d1f61674755e0c92dd6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f0d3d3834678d1f61674755e0c92dd6">ToggleAutoLod</a> () noexcept</td></tr>
@@ -203,7 +204,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a01ead66df1b08c1fc44f5b13f225cf53" id="r_a01ead66df1b08c1fc44f5b13f225cf53"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01ead66df1b08c1fc44f5b13f225cf53">ToggleCameraMode</a> () noexcept</td></tr>
 <tr class="memdesc:a01ead66df1b08c1fc44f5b13f225cf53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggles between Orbit and First-Person Fly camera modes.  <br /></td></tr>
 <tr class="memitem:a6f69db4998bbd850b91afb23771f45dc" id="r_a6f69db4998bbd850b91afb23771f45dc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f69db4998bbd850b91afb23771f45dc">ToggleDebugOverlay</a> () noexcept</td></tr>
-<tr class="memdesc:a6f69db4998bbd850b91afb23771f45dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggles visibility of the in-engine FreeType2/HarfBuzz telemetry HUD overlay.  <br /></td></tr>
+<tr class="memdesc:a6f69db4998bbd850b91afb23771f45dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggles visibility of the in-engine telemetry HUD overlay.  <br /></td></tr>
 <tr class="memitem:ae904f1ddb046cad48b9a30f70f4ed42c" id="r_ae904f1ddb046cad48b9a30f70f4ed42c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae904f1ddb046cad48b9a30f70f4ed42c">ToggleFog</a> () noexcept</td></tr>
 <tr class="memdesc:ae904f1ddb046cad48b9a30f70f4ed42c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggles volumetric height/distance fog simulation on/off.  <br /></td></tr>
 <tr class="memitem:a26f3ff9d87aefa7811e0e88d14b46b4b" id="r_a26f3ff9d87aefa7811e0e88d14b46b4b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26f3ff9d87aefa7811e0e88d14b46b4b">ToggleLensFlare</a> () noexcept</td></tr>
@@ -264,12 +265,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a36b06abc9f32426fe4bddcc37d29fb6d inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a36b06abc9f32426fe4bddcc37d29fb6d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a36b06abc9f32426fe4bddcc37d29fb6d">GetSelectedNodeIndex</a> () const noexcept</td></tr>
 <tr class="memitem:a4a8782dfde51c1c40b6f59e0077f9e91 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a4a8782dfde51c1c40b6f59e0077f9e91"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1Skybox.html">gpu::Skybox</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a4a8782dfde51c1c40b6f59e0077f9e91">GetSkybox</a> () noexcept</td></tr>
 <tr class="memitem:a57497903612ca7a63ce4ab1b1d67e56e inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a57497903612ca7a63ce4ab1b1d67e56e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1audio_1_1SoundEngine.html">audio::SoundEngine</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a57497903612ca7a63ce4ab1b1d67e56e">GetSoundEngine</a> () noexcept</td></tr>
+<tr class="memitem:ae721b83e19f2e0f9242cc0bae3e8cd62 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_ae721b83e19f2e0f9242cc0bae3e8cd62"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">gpu::SpriteRenderer</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ae721b83e19f2e0f9242cc0bae3e8cd62">GetSpriteRenderer</a> () noexcept</td></tr>
 <tr class="memitem:a4d2c9637a2f6883959d32b7c79204e8d inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a4d2c9637a2f6883959d32b7c79204e8d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a4d2c9637a2f6883959d32b7c79204e8d">GetSunAzimuth</a> () const noexcept</td></tr>
 <tr class="memitem:a46bb6fc4bc0f032059a1211c141bed26 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a46bb6fc4bc0f032059a1211c141bed26"><td class="memItemLeft" align="right" valign="top">glm::vec3&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a46bb6fc4bc0f032059a1211c141bed26">GetSunDirection</a> () const noexcept</td></tr>
 <tr class="memitem:ac0dcf3bc214fed3ba6fb26a81c96752e inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_ac0dcf3bc214fed3ba6fb26a81c96752e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ac0dcf3bc214fed3ba6fb26a81c96752e">GetSunElevation</a> () const noexcept</td></tr>
 <tr class="memitem:a6ed5d000dbdc6e933a4e7c8a6b9653c1 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a6ed5d000dbdc6e933a4e7c8a6b9653c1"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a6ed5d000dbdc6e933a4e7c8a6b9653c1">GetTimeOfDay</a> () const noexcept</td></tr>
 <tr class="memitem:a25cb528fbc09c449017b9fb2cb4a8525 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a25cb528fbc09c449017b9fb2cb4a8525"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a25cb528fbc09c449017b9fb2cb4a8525">Initialize</a> (const <a class="el" href="structbgl_1_1engine_1_1EngineCoreConfig.html">EngineCoreConfig</a> &amp;config)</td></tr>
-<tr class="memdesc:a25cb528fbc09c449017b9fb2cb4a8525 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates window (native), WebGPU context, pipelines, skybox, audio, glTF loader.  <br /></td></tr>
+<tr class="memdesc:a25cb528fbc09c449017b9fb2cb4a8525 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates window (native), RHI context, pipelines, skybox, audio, glTF loader.  <br /></td></tr>
 <tr class="memitem:ac31564a6e76d5ed6acf3e124f88fa311 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_ac31564a6e76d5ed6acf3e124f88fa311"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ac31564a6e76d5ed6acf3e124f88fa311">IsAnimationPlaying</a> () const noexcept</td></tr>
 <tr class="memdesc:ac31564a6e76d5ed6acf3e124f88fa311 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queries whether animation playback is currently active.  <br /></td></tr>
 <tr class="memitem:ae61612af87a7b26414e7e9c04e080b35 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_ae61612af87a7b26414e7e9c04e080b35"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ae61612af87a7b26414e7e9c04e080b35">IsBoundingBoxesEnabled</a> () const noexcept</td></tr>
@@ -302,8 +304,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab3cff314e8e979a3e058e37bb9c0c34b inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_ab3cff314e8e979a3e058e37bb9c0c34b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ab3cff314e8e979a3e058e37bb9c0c34b">SetSunAzimuthElevation</a> (float azimuthRad, float elevationRad) noexcept</td></tr>
 <tr class="memitem:a929531b154d1939a735c474680c98d32 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a929531b154d1939a735c474680c98d32"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a929531b154d1939a735c474680c98d32">SetTimeOfDay</a> (float hour) noexcept</td></tr>
 <tr class="memdesc:a929531b154d1939a735c474680c98d32 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sun position and diurnal cycle live controls.  <br /></td></tr>
-<tr class="memitem:a0936c1258fd66cdc230c4f4044d79d06 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a0936c1258fd66cdc230c4f4044d79d06"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a0936c1258fd66cdc230c4f4044d79d06">Shutdown</a> ()</td></tr>
-<tr class="memdesc:a0936c1258fd66cdc230c4f4044d79d06 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases GPU resources and the native window.  <br /></td></tr>
+<tr class="memitem:a2327fd24c5cfd87aa364ce952e9ad576 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a2327fd24c5cfd87aa364ce952e9ad576"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a2327fd24c5cfd87aa364ce952e9ad576">SubmitBillboard</a> (const <a class="el" href="structbgl_1_1core_1_1Billboard.html">core::Billboard</a> &amp;billboard)</td></tr>
+<tr class="memdesc:a2327fd24c5cfd87aa364ce952e9ad576 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 3D billboard into the frame's HDR transparent pass batch.  <br /></td></tr>
+<tr class="memitem:ae91c49b208c4d24f793cd3cbd48f714f inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_ae91c49b208c4d24f793cd3cbd48f714f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ae91c49b208c4d24f793cd3cbd48f714f">SubmitSprite</a> (const <a class="el" href="structbgl_1_1core_1_1Sprite.html">core::Sprite</a> &amp;sprite)</td></tr>
+<tr class="memdesc:ae91c49b208c4d24f793cd3cbd48f714f inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 2D sprite into the frame's swapchain sprite batch.  <br /></td></tr>
 <tr class="memitem:a3b72fc69e61a747d75bd41ae65444d76 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a3b72fc69e61a747d75bd41ae65444d76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a3b72fc69e61a747d75bd41ae65444d76">SyncCameraAndListener</a> () noexcept</td></tr>
 <tr class="memdesc:a3b72fc69e61a747d75bd41ae65444d76 inherit pub_methods_classbgl_1_1engine_1_1EngineCore"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronizes camera projection matrices and spatial audio listener with the current viewport.  <br /></td></tr>
 <tr class="memitem:a12b00e58d8bd86a5ad2c1a2da90d4eb2 inherit pub_methods_classbgl_1_1engine_1_1EngineCore" id="r_a12b00e58d8bd86a5ad2c1a2da90d4eb2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a12b00e58d8bd86a5ad2c1a2da90d4eb2">ToggleBoundingBoxes</a> () noexcept</td></tr>
@@ -326,8 +330,8 @@ Static Public Member Functions</h2></td></tr>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:ab2fa23ab5135e7cce38a85565b9b7803" id="r_ab2fa23ab5135e7cce38a85565b9b7803"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2fa23ab5135e7cce38a85565b9b7803">OnPrepareOverlay</a> () override</td></tr>
 <tr class="memdesc:ab2fa23ab5135e7cce38a85565b9b7803"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> right before the swapchain pass is opened.  <br /></td></tr>
-<tr class="memitem:a477b66fac3621858b757fd3ca2bd9888" id="r_a477b66fac3621858b757fd3ca2bd9888"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a477b66fac3621858b757fd3ca2bd9888">OnRenderOverlay</a> (WGPURenderPassEncoder swapchainPass) override</td></tr>
-<tr class="memdesc:a477b66fac3621858b757fd3ca2bd9888"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> after tonemapping, with the swapchain pass still open.  <br /></td></tr>
+<tr class="memitem:ad3d6b53ad3af697130d6084025ab9a12" id="r_ad3d6b53ad3af697130d6084025ab9a12"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3d6b53ad3af697130d6084025ab9a12">OnRenderOverlay</a> (<a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;swapchainPass) override</td></tr>
+<tr class="memdesc:ad3d6b53ad3af697130d6084025ab9a12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> after tonemapping, with the swapchain pass still open.  <br /></td></tr>
 <tr class="memitem:acb41dd40d8ee147a2bb8a95dc2e6d82f" id="r_acb41dd40d8ee147a2bb8a95dc2e6d82f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb41dd40d8ee147a2bb8a95dc2e6d82f">OnSceneActivated</a> (std::string_view sourceUri) override</td></tr>
 <tr class="memdesc:acb41dd40d8ee147a2bb8a95dc2e6d82f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called inside <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a7955208ad11f5ed469a13ef322ec7e59">ActivateScene()</a> after currentModelName_ is set.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classbgl_1_1engine_1_1EngineCore"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classbgl_1_1engine_1_1EngineCore')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classbgl_1_1engine_1_1EngineCore.html">bgl::engine::EngineCore</a></td></tr>
@@ -337,53 +341,124 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:a68ae8803a5c5cef7124f0faec487d068" id="r_a68ae8803a5c5cef7124f0faec487d068"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68ae8803a5c5cef7124f0faec487d068">BuildSettingsUI</a> ()</td></tr>
 <tr class="memitem:a85789fa51dc9fa505575c1539fab1442" id="r_a85789fa51dc9fa505575c1539fab1442"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85789fa51dc9fa505575c1539fab1442">CancelPendingSceneLoads</a> () noexcept</td></tr>
-<tr class="memitem:a31c043e9de6adc5368a68fd4d1e085b4" id="r_a31c043e9de6adc5368a68fd4d1e085b4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31c043e9de6adc5368a68fd4d1e085b4">DrawAtmosphereWeatherSection</a> ()</td></tr>
-<tr class="memitem:a12c4f838a9cd973fe8d9e445b5e31c2f" id="r_a12c4f838a9cd973fe8d9e445b5e31c2f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12c4f838a9cd973fe8d9e445b5e31c2f">DrawCameraSceneSection</a> ()</td></tr>
-<tr class="memitem:a5e32edd3ea1df1d0c09e5b013fedc907" id="r_a5e32edd3ea1df1d0c09e5b013fedc907"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e32edd3ea1df1d0c09e5b013fedc907">DrawEngineThemeSection</a> ()</td></tr>
-<tr class="memitem:ac9346ceb29ad4a88114c6c416dbe0c59" id="r_ac9346ceb29ad4a88114c6c416dbe0c59"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9346ceb29ad4a88114c6c416dbe0c59">DrawModelSelectorSection</a> (bool showLoadingUi)</td></tr>
-<tr class="memitem:ac9da885f5f3db54fc977a5c89dc817f6" id="r_ac9da885f5f3db54fc977a5c89dc817f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9da885f5f3db54fc977a5c89dc817f6">DrawPostProcessSection</a> ()</td></tr>
-<tr class="memitem:ac733877b6564e2c5a52070396ee4d1f0" id="r_ac733877b6564e2c5a52070396ee4d1f0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac733877b6564e2c5a52070396ee4d1f0">DrawSelectionFloatingBadge</a> (uint32_t vpW, uint32_t vpH)</td></tr>
+<tr class="memitem:a9e18f07524a12ed2501dfc330174d942" id="r_a9e18f07524a12ed2501dfc330174d942"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e18f07524a12ed2501dfc330174d942">NotifyError</a> (std::string_view title, std::string_view message, std::string_view details={}, std::function&lt; void()&gt; retryFn={})</td></tr>
 <tr class="memitem:a4ffd5e9e302b597fb57c9787c9373d5d" id="r_a4ffd5e9e302b597fb57c9787c9373d5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ffd5e9e302b597fb57c9787c9373d5d">PollAsyncSceneLoad</a> (float deltaTime)</td></tr>
+<tr class="memitem:a13efa097468304cea29abc315c4fecd9" id="r_a13efa097468304cea29abc315c4fecd9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13efa097468304cea29abc315c4fecd9">RebuildSceneHierarchyUI</a> ()</td></tr>
 <tr class="memitem:a1922ae02e9597960e089cb83fcca264e" id="r_a1922ae02e9597960e089cb83fcca264e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1922ae02e9597960e089cb83fcca264e">RetireActiveLoadAsync</a> () noexcept</td></tr>
 <tr class="memitem:aa32821e6b308de23171aeff5c22fe892" id="r_aa32821e6b308de23171aeff5c22fe892"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa32821e6b308de23171aeff5c22fe892">SetLoadingFailedState</a> (std::string_view titleName, std::string_view errorMsg, bool revertSelection)</td></tr>
 <tr class="memitem:aed085a4879e73cd09b5681f8aa27834e" id="r_aed085a4879e73cd09b5681f8aa27834e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed085a4879e73cd09b5681f8aa27834e">SetLoadingSucceededState</a> ()</td></tr>
+<tr class="memitem:a5a8f05fc961656742b3ceb7e5b6f2b14" id="r_a5a8f05fc961656742b3ceb7e5b6f2b14"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a8f05fc961656742b3ceb7e5b6f2b14">ShutdownImpl</a> ()</td></tr>
 <tr class="memitem:aa7e286e02ed5380f8da34fbf3270d29f" id="r_aa7e286e02ed5380f8da34fbf3270d29f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e286e02ed5380f8da34fbf3270d29f">SyncModelSelectionFromUri</a> (std::string_view sourceUri)</td></tr>
-<tr class="memitem:a1a5d67f19d903d704931f82e17127128" id="r_a1a5d67f19d903d704931f82e17127128"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a5d67f19d903d704931f82e17127128">UpdateSettingsUI</a> ()</td></tr>
+<tr class="memitem:a3db1573645e4b2fe52d4378745060746" id="r_a3db1573645e4b2fe52d4378745060746"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3db1573645e4b2fe52d4378745060746">SyncSettingsUI</a> ()</td></tr>
+<tr class="memitem:a84b066e0bed1bae9e13032f47cceec9f" id="r_a84b066e0bed1bae9e13032f47cceec9f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84b066e0bed1bae9e13032f47cceec9f">UpdateSelectionFloatingBadge</a> (uint32_t vpW, uint32_t vpH)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
+<tr class="memitem:ae4b051bcc743edcbd03770546a31576f" id="r_ae4b051bcc743edcbd03770546a31576f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4b051bcc743edcbd03770546a31576f">accentColorPicker_</a> {}</td></tr>
 <tr class="memitem:a5432c8dbe1649db28c104d0db3ebcd29" id="r_a5432c8dbe1649db28c104d0db3ebcd29"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="structbgl_1_1app_1_1Application_1_1AsyncLoadTask.html">AsyncLoadTask</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5432c8dbe1649db28c104d0db3ebcd29">activeLoad_</a> {}</td></tr>
+<tr class="memitem:a5e8f52763838329f76933ea225eac78c" id="r_a5e8f52763838329f76933ea225eac78c"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e8f52763838329f76933ea225eac78c">activeStudioTab_</a> {0}</td></tr>
+<tr class="memitem:aa435ad59f463b263e329a7e4a700e6b6" id="r_aa435ad59f463b263e329a7e4a700e6b6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa435ad59f463b263e329a7e4a700e6b6">anchorsCheck_</a> {}</td></tr>
+<tr class="memitem:a72da16947dc6da08b025db45e57e7734" id="r_a72da16947dc6da08b025db45e57e7734"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72da16947dc6da08b025db45e57e7734">autoExpToggle_</a> {}</td></tr>
+<tr class="memitem:a93450725bc06965f01ce3c865ae48cf8" id="r_a93450725bc06965f01ce3c865ae48cf8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93450725bc06965f01ce3c865ae48cf8">bboxCheck_</a> {}</td></tr>
+<tr class="memitem:aec26d06064534c323257b340735f6fce" id="r_aec26d06064534c323257b340735f6fce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec26d06064534c323257b340735f6fce">bloomIntSlider_</a> {}</td></tr>
+<tr class="memitem:a286d8c7e3a39a97c0a69c570e2525f35" id="r_a286d8c7e3a39a97c0a69c570e2525f35"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a286d8c7e3a39a97c0a69c570e2525f35">bloomToggle_</a> {}</td></tr>
 <tr class="memitem:a7b495515408f6b7e2b68e18e75bbe438" id="r_a7b495515408f6b7e2b68e18e75bbe438"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1core_1_1MemoryTelemetry.html">core::MemoryTelemetry</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b495515408f6b7e2b68e18e75bbe438">cachedMemTelemetry_</a> {}</td></tr>
-<tr class="memitem:aae79662048d939a2637d18c3b4065a16" id="r_aae79662048d939a2637d18c3b4065a16"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1OverlayStats.html">ui::OverlayStats</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae79662048d939a2637d18c3b4065a16">cachedOverlayStats_</a> {}</td></tr>
+<tr class="memitem:aca1f166b6f4316f0e123af66b1458621" id="r_aca1f166b6f4316f0e123af66b1458621"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html">HudTelemetryStats</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca1f166b6f4316f0e123af66b1458621">cachedOverlayStats_</a> {}</td></tr>
 <tr class="memitem:a0a222bbd453a3142e5609870e1eb9e43" id="r_a0a222bbd453a3142e5609870e1eb9e43"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::unique_ptr&lt; <a class="el" href="structbgl_1_1app_1_1Application_1_1AsyncLoadTask.html">AsyncLoadTask</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a222bbd453a3142e5609870e1eb9e43">cancellingLoads_</a> {}</td></tr>
 <tr class="memitem:a784c2b879909e113b4c15f4294aed196" id="r_a784c2b879909e113b4c15f4294aed196"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a784c2b879909e113b4c15f4294aed196">customModelLabel_</a> {}</td></tr>
-<tr class="memitem:a2a7e900c32223ea776795172e037fdb4" id="r_a2a7e900c32223ea776795172e037fdb4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1DebugOverlay.html">ui::DebugOverlay</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a7e900c32223ea776795172e037fdb4">debugOverlay_</a> {}</td></tr>
+<tr class="memitem:afb549f7161b7d7fd14fa9c776076ab03" id="r_afb549f7161b7d7fd14fa9c776076ab03"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb549f7161b7d7fd14fa9c776076ab03">dayNightCheck_</a> {}</td></tr>
+<tr class="memitem:a19c14d33a00eee9606e3f5b2079bea2e" id="r_a19c14d33a00eee9606e3f5b2079bea2e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19c14d33a00eee9606e3f5b2079bea2e">discoveredFontFamilies_</a> {}</td></tr>
+<tr class="memitem:a67d7925305556d79a2fcd0262a4cc5f5" id="r_a67d7925305556d79a2fcd0262a4cc5f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67d7925305556d79a2fcd0262a4cc5f5">dofCheck_</a> {}</td></tr>
+<tr class="memitem:acb63612efaa2b7ec471cc0d718a90771" id="r_acb63612efaa2b7ec471cc0d718a90771"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb63612efaa2b7ec471cc0d718a90771">dofFocusDistSlider_</a> {}</td></tr>
+<tr class="memitem:a6e623976718c452f1ff0c03357f89d14" id="r_a6e623976718c452f1ff0c03357f89d14"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e623976718c452f1ff0c03357f89d14">dofFocusRangeSlider_</a> {}</td></tr>
+<tr class="memitem:ab7859cdcf9bcf1e60700ab96a3c1475b" id="r_ab7859cdcf9bcf1e60700ab96a3c1475b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7859cdcf9bcf1e60700ab96a3c1475b">envPresetDropdown_</a> {}</td></tr>
+<tr class="memitem:af071449ccf1c4f82846171707e5caebd" id="r_af071449ccf1c4f82846171707e5caebd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af071449ccf1c4f82846171707e5caebd">exposureSlider_</a> {}</td></tr>
 <tr class="memitem:aebf604e15e139b9ead7b6a28c068a3ca" id="r_aebf604e15e139b9ead7b6a28c068a3ca"><td class="memItemLeft" align="right" valign="top">std::array&lt; float, 48 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebf604e15e139b9ead7b6a28c068a3ca">fpsHistory_</a> {}</td></tr>
 <tr class="memitem:a9d1a24b22461135b9f0cde1879f5e3ee" id="r_a9d1a24b22461135b9f0cde1879f5e3ee"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d1a24b22461135b9f0cde1879f5e3ee">fpsHistoryCount_</a> {0}</td></tr>
 <tr class="memitem:afd6f05f17cb70b414e870c7fb322ab2c" id="r_afd6f05f17cb70b414e870c7fb322ab2c"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd6f05f17cb70b414e870c7fb322ab2c">fpsSampleTimer_</a> {0.0f}</td></tr>
+<tr class="memitem:a41aa2cbfb2841bcdc1c07a0c1d41e2ca" id="r_a41aa2cbfb2841bcdc1c07a0c1d41e2ca"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41aa2cbfb2841bcdc1c07a0c1d41e2ca">fpsSparkline_</a> {}</td></tr>
+<tr class="memitem:a69240a4c40a3d1bb7c0c6df2d6f2f707" id="r_a69240a4c40a3d1bb7c0c6df2d6f2f707"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69240a4c40a3d1bb7c0c6df2d6f2f707">fxaaToggle_</a> {}</td></tr>
+<tr class="memitem:a15e2baad045eb3f9edbdd17c7f0adc8d" id="r_a15e2baad045eb3f9edbdd17c7f0adc8d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15e2baad045eb3f9edbdd17c7f0adc8d">godRaysCheck_</a> {}</td></tr>
+<tr class="memitem:a92ba01341408f42be5cfc48e99113f78" id="r_a92ba01341408f42be5cfc48e99113f78"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92ba01341408f42be5cfc48e99113f78">gradingDropdown_</a> {}</td></tr>
+<tr class="memitem:a27f3ad11678cca902fe3a74a5848713d" id="r_a27f3ad11678cca902fe3a74a5848713d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27f3ad11678cca902fe3a74a5848713d">gtaoCheck_</a> {}</td></tr>
+<tr class="memitem:acb2a3a1a4102609b925d37e2713eb85b" id="r_acb2a3a1a4102609b925d37e2713eb85b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb2a3a1a4102609b925d37e2713eb85b">gtaoIntSlider_</a> {}</td></tr>
+<tr class="memitem:ac79d9238cd7e9890cf6d06f677443655" id="r_ac79d9238cd7e9890cf6d06f677443655"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac79d9238cd7e9890cf6d06f677443655">hoverEffectsToggle_</a> {}</td></tr>
+<tr class="memitem:a47738d06e60c5b0df5a02a0dbf58fb01" id="r_a47738d06e60c5b0df5a02a0dbf58fb01"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47738d06e60c5b0df5a02a0dbf58fb01">hudFpsLabel_</a> {}</td></tr>
+<tr class="memitem:a10d5086285f069f0977b0f2519910627" id="r_a10d5086285f069f0977b0f2519910627"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10d5086285f069f0977b0f2519910627">hudGpuLabel_</a> {}</td></tr>
+<tr class="memitem:aa1fe3b680509723f623a39981db84a88" id="r_aa1fe3b680509723f623a39981db84a88"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1fe3b680509723f623a39981db84a88">hudPanel_</a> {}</td></tr>
+<tr class="memitem:a9bf67be40590759a7310c3413654fd91" id="r_a9bf67be40590759a7310c3413654fd91"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9bf67be40590759a7310c3413654fd91">hudSceneLabel_</a> {}</td></tr>
+<tr class="memitem:a0a7905fb989c5da1b29a5a20696a7e70" id="r_a0a7905fb989c5da1b29a5a20696a7e70"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a7905fb989c5da1b29a5a20696a7e70">ktxDropdown_</a> {}</td></tr>
 <tr class="memitem:a3917464a213966a08dd43d13d049d5c3" id="r_a3917464a213966a08dd43d13d049d5c3"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3917464a213966a08dd43d13d049d5c3">lastCommittedModelOption_</a> {0}</td></tr>
 <tr class="memitem:aca2c9727122a1b49722ad3719a77a394" id="r_aca2c9727122a1b49722ad3719a77a394"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca2c9727122a1b49722ad3719a77a394">lastTextureVramBytes_</a> {0}</td></tr>
 <tr class="memitem:aa6acb19264527dd9363542d385aa21a8" id="r_aa6acb19264527dd9363542d385aa21a8"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6acb19264527dd9363542d385aa21a8">lastVramBytes_</a> {0}</td></tr>
+<tr class="memitem:a65f0e1b8f130f870fcb273da410c93eb" id="r_a65f0e1b8f130f870fcb273da410c93eb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65f0e1b8f130f870fcb273da410c93eb">loadingBanner_</a> {}</td></tr>
 <tr class="memitem:af973cece4d4312dc3a94e7566b33a416" id="r_af973cece4d4312dc3a94e7566b33a416"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af973cece4d4312dc3a94e7566b33a416">loadingBannerTimer_</a> {0.0f}</td></tr>
 <tr class="memitem:aae87adbad91302bc652f9c53fc96dcea" id="r_aae87adbad91302bc652f9c53fc96dcea"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae87adbad91302bc652f9c53fc96dcea">loadingHasError_</a> {false}</td></tr>
+<tr class="memitem:a8a71022afa52b612481311fad2562d1e" id="r_a8a71022afa52b612481311fad2562d1e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a71022afa52b612481311fad2562d1e">loadingProgress_</a> {}</td></tr>
 <tr class="memitem:aa0f30dc5ae3ee218348455490e9f864d" id="r_aa0f30dc5ae3ee218348455490e9f864d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0f30dc5ae3ee218348455490e9f864d">loadingStatus_</a> {}</td></tr>
 <tr class="memitem:ae6e4f5e6c117af975ac51ffe1724cfe5" id="r_ae6e4f5e6c117af975ac51ffe1724cfe5"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6e4f5e6c117af975ac51ffe1724cfe5">loadingTargetProgress_</a> {0.0f}</td></tr>
 <tr class="memitem:aeb23ff17f742f97268bd46dd041ff7ed" id="r_aeb23ff17f742f97268bd46dd041ff7ed"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb23ff17f742f97268bd46dd041ff7ed">loadingTitle_</a> {}</td></tr>
 <tr class="memitem:a00ea64591e7d24129207aa9fa96a9887" id="r_a00ea64591e7d24129207aa9fa96a9887"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00ea64591e7d24129207aa9fa96a9887">loadingVisualProgress_</a> {0.0f}</td></tr>
 <tr class="memitem:a113cad04c5acc634d14d4f29524a94c7" id="r_a113cad04c5acc634d14d4f29524a94c7"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a113cad04c5acc634d14d4f29524a94c7">memTelemetryTimer_</a> {0.25f}</td></tr>
+<tr class="memitem:a9106f1366ea02e60a6ebe18b4ce2b329" id="r_a9106f1366ea02e60a6ebe18b4ce2b329"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9106f1366ea02e60a6ebe18b4ce2b329">mipmapsCheck_</a> {}</td></tr>
+<tr class="memitem:aed7022a46a31d8aa9d89786f4379a7e1" id="r_aed7022a46a31d8aa9d89786f4379a7e1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed7022a46a31d8aa9d89786f4379a7e1">modelDropdown_</a> {}</td></tr>
 <tr class="memitem:afd06995c16599489636a077b19737e29" id="r_afd06995c16599489636a077b19737e29"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd06995c16599489636a077b19737e29">prevGamepadX_</a> {false}</td></tr>
 <tr class="memitem:a8bf1024ca86fac7215b1dfc4ba9ef9c6" id="r_a8bf1024ca86fac7215b1dfc4ba9ef9c6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bf1024ca86fac7215b1dfc4ba9ef9c6">prevGamepadY_</a> {false}</td></tr>
+<tr class="memitem:a73439a6898200e82517a71c10601974f" id="r_a73439a6898200e82517a71c10601974f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73439a6898200e82517a71c10601974f">rtAoCheck_</a> {}</td></tr>
+<tr class="memitem:a0ac1e4eda9a0a4b885798e965a2397cb" id="r_a0ac1e4eda9a0a4b885798e965a2397cb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ac1e4eda9a0a4b885798e965a2397cb">rtAoRadiusSlider_</a> {}</td></tr>
+<tr class="memitem:a0860ecd669cb11e9a4dbe5720f6cfd19" id="r_a0860ecd669cb11e9a4dbe5720f6cfd19"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0860ecd669cb11e9a4dbe5720f6cfd19">rtBouncesSlider_</a> {}</td></tr>
+<tr class="memitem:a428fd60f305808fb30f308f1508baf28" id="r_a428fd60f305808fb30f308f1508baf28"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a428fd60f305808fb30f308f1508baf28">rtEnableCheck_</a> {}</td></tr>
+<tr class="memitem:a931b09c0662b5f3c2fc3ed98b77d1099" id="r_a931b09c0662b5f3c2fc3ed98b77d1099"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a931b09c0662b5f3c2fc3ed98b77d1099">rtHalfResCheck_</a> {}</td></tr>
+<tr class="memitem:a56fb4381c835ae2e0083638953d72474" id="r_a56fb4381c835ae2e0083638953d72474"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56fb4381c835ae2e0083638953d72474">rtHybridGroup_</a> {}</td></tr>
+<tr class="memitem:a1a0b8ea0a9530d01f5706a95b946eee0" id="r_a1a0b8ea0a9530d01f5706a95b946eee0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a0b8ea0a9530d01f5706a95b946eee0">rtPathCheck_</a> {}</td></tr>
+<tr class="memitem:a19a0364ef93d76f21dc167a3e22d77b7" id="r_a19a0364ef93d76f21dc167a3e22d77b7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19a0364ef93d76f21dc167a3e22d77b7">rtPathGroup_</a> {}</td></tr>
+<tr class="memitem:a2babfbf77c3f629926c68ba9e2945a17" id="r_a2babfbf77c3f629926c68ba9e2945a17"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2babfbf77c3f629926c68ba9e2945a17">rtPathSamplesLabel_</a> {}</td></tr>
+<tr class="memitem:a5a9cfcd5e85835cff6299e1f33275607" id="r_a5a9cfcd5e85835cff6299e1f33275607"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a9cfcd5e85835cff6299e1f33275607">rtReflCheck_</a> {}</td></tr>
+<tr class="memitem:ac4e1670f99212a39c469a1c025a3a9a0" id="r_ac4e1670f99212a39c469a1c025a3a9a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4e1670f99212a39c469a1c025a3a9a0">rtReflIntSlider_</a> {}</td></tr>
+<tr class="memitem:a63e648c9bf08f70732d1f4d150ffa357" id="r_a63e648c9bf08f70732d1f4d150ffa357"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63e648c9bf08f70732d1f4d150ffa357">rtShadowsCheck_</a> {}</td></tr>
+<tr class="memitem:a480a8ae39ada28bcd53946d4f2f32231" id="r_a480a8ae39ada28bcd53946d4f2f32231"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a480a8ae39ada28bcd53946d4f2f32231">rtSoftnessSlider_</a> {}</td></tr>
+<tr class="memitem:a6258e9652935b05ca8b00ab6c1182964" id="r_a6258e9652935b05ca8b00ab6c1182964"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6258e9652935b05ca8b00ab6c1182964">rtStatsLabel_</a> {}</td></tr>
+<tr class="memitem:a36c09ae7315ba0fe007e082ba93ff5de" id="r_a36c09ae7315ba0fe007e082ba93ff5de"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36c09ae7315ba0fe007e082ba93ff5de">rtUnavailableLabel_</a> {}</td></tr>
+<tr class="memitem:a6e35854b9e82dc49ff73cb052b690307" id="r_a6e35854b9e82dc49ff73cb052b690307"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structbgl_1_1app_1_1Application_1_1SceneNodeButtonEntry.html">SceneNodeButtonEntry</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e35854b9e82dc49ff73cb052b690307">sceneNodeButtons_</a> {}</td></tr>
+<tr class="memitem:a507d8e4b204e67163bdc14fb71670482" id="r_a507d8e4b204e67163bdc14fb71670482"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a507d8e4b204e67163bdc14fb71670482">sceneNodesLabel_</a> {}</td></tr>
+<tr class="memitem:a29671ec26b22d907e16136ab88740eec" id="r_a29671ec26b22d907e16136ab88740eec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29671ec26b22d907e16136ab88740eec">sceneNodesScroll_</a> {}</td></tr>
+<tr class="memitem:ab59b9f216c2eaaef72e1bcec6ec735ae" id="r_ab59b9f216c2eaaef72e1bcec6ec735ae"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab59b9f216c2eaaef72e1bcec6ec735ae">sceneSearchBox_</a> {}</td></tr>
+<tr class="memitem:aa0183126756e9469acee3c45971457a6" id="r_aa0183126756e9469acee3c45971457a6"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0183126756e9469acee3c45971457a6">sceneSearchQuery_</a> {}</td></tr>
+<tr class="memitem:af7506514c65110f730361ac4a0b2f825" id="r_af7506514c65110f730361ac4a0b2f825"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7506514c65110f730361ac4a0b2f825">sectionsScroll_</a> {}</td></tr>
 <tr class="memitem:abd9d0093308295c326989e99c7043db7" id="r_abd9d0093308295c326989e99c7043db7"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd9d0093308295c326989e99c7043db7">selectedKtxOption_</a> {0}</td></tr>
 <tr class="memitem:ad0e784a1d4918ce1009d776f7c5c56a1" id="r_ad0e784a1d4918ce1009d776f7c5c56a1"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0e784a1d4918ce1009d776f7c5c56a1">selectedModelOption_</a> {0}</td></tr>
 <tr class="memitem:a6ca36264aeeb5351ef8f1515791e11a3" id="r_a6ca36264aeeb5351ef8f1515791e11a3"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ca36264aeeb5351ef8f1515791e11a3">selectedUiFontIdx_</a> {0}</td></tr>
-<tr class="memitem:a37e9166471f1328c515652caceb1fbbf" id="r_a37e9166471f1328c515652caceb1fbbf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a37e9166471f1328c515652caceb1fbbf">settingsUi_</a> {}</td></tr>
+<tr class="memitem:a8f8d2c41d7d00fca0aaf4bf2ac4bbf16" id="r_a8f8d2c41d7d00fca0aaf4bf2ac4bbf16"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f8d2c41d7d00fca0aaf4bf2ac4bbf16">selectionBadge_</a> {}</td></tr>
+<tr class="memitem:a651933be5b4ef869937e6d65729022ba" id="r_a651933be5b4ef869937e6d65729022ba"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiContext.html">ui::UiContext</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a651933be5b4ef869937e6d65729022ba">settingsUi_</a> {}</td></tr>
+<tr class="memitem:a97edbe64ec65afc64fc7cbea01fa37b2" id="r_a97edbe64ec65afc64fc7cbea01fa37b2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97edbe64ec65afc64fc7cbea01fa37b2">shadingDropdown_</a> {}</td></tr>
+<tr class="memitem:afb2a4f748ae7c013fc389c70e89e20bb" id="r_afb2a4f748ae7c013fc389c70e89e20bb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb2a4f748ae7c013fc389c70e89e20bb">shadowsCheck_</a> {}</td></tr>
+<tr class="memitem:abbc3551bac441b39b180834f434cdd02" id="r_abbc3551bac441b39b180834f434cdd02"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbc3551bac441b39b180834f434cdd02">showHudOverlay_</a> {true}</td></tr>
 <tr class="memitem:a6ae559f32ff67e72fed12862ec0d349a" id="r_a6ae559f32ff67e72fed12862ec0d349a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ae559f32ff67e72fed12862ec0d349a">showSelectionAnchors_</a> {true}</td></tr>
 <tr class="memitem:a15ada60e260f12f0e87999eb759817d6" id="r_a15ada60e260f12f0e87999eb759817d6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15ada60e260f12f0e87999eb759817d6">showSettingsUi_</a> {true}</td></tr>
+<tr class="memitem:a2ff7d84e6b8c10cc8148f8cd825f68c2" id="r_a2ff7d84e6b8c10cc8148f8cd825f68c2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ff7d84e6b8c10cc8148f8cd825f68c2">ssrCheck_</a> {}</td></tr>
+<tr class="memitem:ab1ec071657ccab36a01e9df9f18b9227" id="r_ab1ec071657ccab36a01e9df9f18b9227"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1ec071657ccab36a01e9df9f18b9227">studioTabs_</a> {}</td></tr>
+<tr class="memitem:a78ad21bfa674e8203584b625c1a6f5f3" id="r_a78ad21bfa674e8203584b625c1a6f5f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78ad21bfa674e8203584b625c1a6f5f3">studioWindow_</a> {}</td></tr>
+<tr class="memitem:ae6b02b0e26217da3b606aae31e078670" id="r_ae6b02b0e26217da3b606aae31e078670"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6b02b0e26217da3b606aae31e078670">syncedCustomModelLabel_</a> {}</td></tr>
+<tr class="memitem:af11c1d6d205b2a7f326ee5053a83407f" id="r_af11c1d6d205b2a7f326ee5053a83407f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af11c1d6d205b2a7f326ee5053a83407f">syncedEnvHadCustom_</a> {false}</td></tr>
+<tr class="memitem:a9aefc6685d4f506e048b0c111a2e456c" id="r_a9aefc6685d4f506e048b0c111a2e456c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9aefc6685d4f506e048b0c111a2e456c">syncedSelectedNodeIndex_</a> {-1}</td></tr>
+<tr class="memitem:ada59be517c7a71bdf15181468105b2e9" id="r_ada59be517c7a71bdf15181468105b2e9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada59be517c7a71bdf15181468105b2e9">syncedTurntableActive_</a> {false}</td></tr>
+<tr class="memitem:a3b17dcfeb9a69a97a363f490bc69adfb" id="r_a3b17dcfeb9a69a97a363f490bc69adfb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b17dcfeb9a69a97a363f490bc69adfb">telemetryRhiLabel_</a> {}</td></tr>
+<tr class="memitem:ad308914730acb200431add8d07b2c0d6" id="r_ad308914730acb200431add8d07b2c0d6"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad308914730acb200431add8d07b2c0d6">telemetryUiTimer_</a> {0.15f}</td></tr>
+<tr class="memitem:a3905764b7bf7ca788b54f88e93857319" id="r_a3905764b7bf7ca788b54f88e93857319"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3905764b7bf7ca788b54f88e93857319">telemetryVramLabel_</a> {}</td></tr>
+<tr class="memitem:a5ad10bdd86664e6d296b099d9aa755f7" id="r_a5ad10bdd86664e6d296b099d9aa755f7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ad10bdd86664e6d296b099d9aa755f7">timeOfDaySlider_</a> {}</td></tr>
+<tr class="memitem:af2fc682e60c4f5226d175a48a37a991e" id="r_af2fc682e60c4f5226d175a48a37a991e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2fc682e60c4f5226d175a48a37a991e">toneMapperOpts_</a> {}</td></tr>
 <tr class="memitem:a58fb2a7deb9a6f0dac8f13e9ce412f41" id="r_a58fb2a7deb9a6f0dac8f13e9ce412f41"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58fb2a7deb9a6f0dac8f13e9ce412f41">turntableActive_</a> {false}</td></tr>
+<tr class="memitem:af0aa06d432656965a407f9c960ee7e95" id="r_af0aa06d432656965a407f9c960ee7e95"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af0aa06d432656965a407f9c960ee7e95">turntableBtn_</a> {}</td></tr>
 <tr class="memitem:a768aca83e6aac982c431a482e4ec4e39" id="r_a768aca83e6aac982c431a482e4ec4e39"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a768aca83e6aac982c431a482e4ec4e39">turntableSpeed_</a> {0.35f}</td></tr>
 <tr class="memitem:a9004f900fd6f2a12d9295b5e25930e79" id="r_a9004f900fd6f2a12d9295b5e25930e79"><td class="memItemLeft" align="right" valign="top">glm::vec3&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9004f900fd6f2a12d9295b5e25930e79">uiAccentColor_</a> {0.24f, 0.62f, 0.96f}</td></tr>
+<tr class="memitem:a869c962a509c128cbec211bb7a572107" id="r_a869c962a509c128cbec211bb7a572107"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a869c962a509c128cbec211bb7a572107">uiFontDropdown_</a> {}</td></tr>
 <tr class="memitem:a3d4763dbd85cfebddfdcda246329f91a" id="r_a3d4763dbd85cfebddfdcda246329f91a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbgl_1_1ui_1_1UiInputState.html">ui::UiInputState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d4763dbd85cfebddfdcda246329f91a">uiInput_</a> {}</td></tr>
+<tr class="memitem:a8a1bfaab8cd2fd56a6d68087437126aa" id="r_a8a1bfaab8cd2fd56a6d68087437126aa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a1bfaab8cd2fd56a6d68087437126aa">vignetteSlider_</a> {}</td></tr>
+<tr class="memitem:a796a43741901002a4c51e6c5d723bfcf" id="r_a796a43741901002a4c51e6c5d723bfcf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a796a43741901002a4c51e6c5d723bfcf">weatherDropdown_</a> {}</td></tr>
+<tr class="memitem:a8b1f94b86308f30ecacc3dec4e283f42" id="r_a8b1f94b86308f30ecacc3dec4e283f42"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b1f94b86308f30ecacc3dec4e283f42">weatherIntSlider_</a> {}</td></tr>
+<tr class="memitem:addf7243e5e09635d81996c5385a05bdd" id="r_addf7243e5e09635d81996c5385a05bdd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addf7243e5e09635d81996c5385a05bdd">wireframeToggle_</a> {}</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -416,6 +491,7 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:a7b1bc012f45c5e77d733fb5e0ea9f013 inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_a7b1bc012f45c5e77d733fb5e0ea9f013"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a7b1bc012f45c5e77d733fb5e0ea9f013">showQuadtreeBounds_</a> {false}</td></tr>
 <tr class="memitem:ac219dc8c33d681116e7af0eab678fa1d inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_ac219dc8c33d681116e7af0eab678fa1d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1Skybox.html">gpu::Skybox</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#ac219dc8c33d681116e7af0eab678fa1d">skybox_</a> {}</td></tr>
 <tr class="memitem:a6ee89ca1cfb786457cea477592cbdb90 inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_a6ee89ca1cfb786457cea477592cbdb90"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1audio_1_1SoundEngine.html">audio::SoundEngine</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a6ee89ca1cfb786457cea477592cbdb90">soundEngine_</a> {}</td></tr>
+<tr class="memitem:a83cfdfc2c2966f2e800e76010f4f691f inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_a83cfdfc2c2966f2e800e76010f4f691f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1gpu_1_1SpriteRenderer.html">gpu::SpriteRenderer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a83cfdfc2c2966f2e800e76010f4f691f">spriteRenderer_</a> {}</td></tr>
 <tr class="memitem:a602f2fa96b68e56b89fefb95d1afd5d9 inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_a602f2fa96b68e56b89fefb95d1afd5d9"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a602f2fa96b68e56b89fefb95d1afd5d9">sunAzimuth_</a> {0.8f}</td></tr>
 <tr class="memitem:aa44ffc2367d1df98dc29d4ead65630d1 inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_aa44ffc2367d1df98dc29d4ead65630d1"><td class="memItemLeft" align="right" valign="top">glm::vec3&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#aa44ffc2367d1df98dc29d4ead65630d1">sunDir_</a> {0.35f, 1.0f, 0.25f}</td></tr>
 <tr class="memitem:a622544097c2b8ba4d1f127237ee6c369 inherit pro_attribs_classbgl_1_1engine_1_1EngineCore" id="r_a622544097c2b8ba4d1f127237ee6c369"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a622544097c2b8ba4d1f127237ee6c369">sunElevation_</a> {0.95f}</td></tr>
@@ -503,6 +579,31 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Adjusts the current HDR exposure level by a given delta value. </p>
+
+</div>
+</div>
+<a id="a68ae8803a5c5cef7124f0faec487d068" name="a68ae8803a5c5cef7124f0faec487d068"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68ae8803a5c5cef7124f0faec487d068">&#9670;&#160;</a></span>BuildSettingsUI()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::BuildSettingsUI </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -664,160 +765,6 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a31c043e9de6adc5368a68fd4d1e085b4" name="a31c043e9de6adc5368a68fd4d1e085b4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a31c043e9de6adc5368a68fd4d1e085b4">&#9670;&#160;</a></span>DrawAtmosphereWeatherSection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::app::Application::DrawAtmosphereWeatherSection </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a12c4f838a9cd973fe8d9e445b5e31c2f" name="a12c4f838a9cd973fe8d9e445b5e31c2f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12c4f838a9cd973fe8d9e445b5e31c2f">&#9670;&#160;</a></span>DrawCameraSceneSection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::app::Application::DrawCameraSceneSection </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a5e32edd3ea1df1d0c09e5b013fedc907" name="a5e32edd3ea1df1d0c09e5b013fedc907"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e32edd3ea1df1d0c09e5b013fedc907">&#9670;&#160;</a></span>DrawEngineThemeSection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::app::Application::DrawEngineThemeSection </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac9346ceb29ad4a88114c6c416dbe0c59" name="ac9346ceb29ad4a88114c6c416dbe0c59"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac9346ceb29ad4a88114c6c416dbe0c59">&#9670;&#160;</a></span>DrawModelSelectorSection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::app::Application::DrawModelSelectorSection </td>
-          <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>showLoadingUi</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac9da885f5f3db54fc977a5c89dc817f6" name="ac9da885f5f3db54fc977a5c89dc817f6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac9da885f5f3db54fc977a5c89dc817f6">&#9670;&#160;</a></span>DrawPostProcessSection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::app::Application::DrawPostProcessSection </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac733877b6564e2c5a52070396ee4d1f0" name="ac733877b6564e2c5a52070396ee4d1f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac733877b6564e2c5a52070396ee4d1f0">&#9670;&#160;</a></span>DrawSelectionFloatingBadge()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void bgl::app::Application::DrawSelectionFloatingBadge </td>
-          <td>(</td>
-          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>vpW</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>vpH</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="af9ee3d9d56358777aaeea35fb3db4289" name="af9ee3d9d56358777aaeea35fb3db4289"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af9ee3d9d56358777aaeea35fb3db4289">&#9670;&#160;</a></span>GetBuiltinModelPresets()</h2>
 
@@ -845,31 +792,6 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a1e408d17de98c2741c55d167c40da311" name="a1e408d17de98c2741c55d167c40da311"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1e408d17de98c2741c55d167c40da311">&#9670;&#160;</a></span>GetDebugOverlay()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1DebugOverlay.html">ui::DebugOverlay</a> &amp; bgl::app::Application::GetDebugOverlay </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="adca9cd6aea54cf0dc8039c844188145a" name="adca9cd6aea54cf0dc8039c844188145a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adca9cd6aea54cf0dc8039c844188145a">&#9670;&#160;</a></span>GetDebugViewMode()</h2>
 
@@ -884,31 +806,6 @@ Additional Inherited Members</h2></td></tr>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a11ec5bed9b09aa8dbda08998e2b02b4d" name="a11ec5bed9b09aa8dbda08998e2b02b4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a11ec5bed9b09aa8dbda08998e2b02b4d">&#9670;&#160;</a></span>GetImmediateUI()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a> &amp; bgl::app::Application::GetImmediateUI </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
         </tr>
       </table>
   </td>
@@ -945,8 +842,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a7a049dbcafab3fb9d56e900190c0b557" name="a7a049dbcafab3fb9d56e900190c0b557"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a049dbcafab3fb9d56e900190c0b557">&#9670;&#160;</a></span>GetLoadingStatus()</h2>
+<a id="ad7ddf8bddb39f80b91667650951f3dda" name="ad7ddf8bddb39f80b91667650951f3dda"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7ddf8bddb39f80b91667650951f3dda">&#9670;&#160;</a></span>GetLoadingStatus()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -955,7 +852,7 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string bgl::app::Application::GetLoadingStatus </td>
+          <td class="memname">const std::string &amp; bgl::app::Application::GetLoadingStatus </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -963,7 +860,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1020,6 +917,31 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a866337fb88d31da9c62ff921446c4fe1" name="a866337fb88d31da9c62ff921446c4fe1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a866337fb88d31da9c62ff921446c4fe1">&#9670;&#160;</a></span>GetUiContext()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiContext.html">ui::UiContext</a> &amp; bgl::app::Application::GetUiContext </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ae18cafddb208769b9a90d4733e35691d" name="ae18cafddb208769b9a90d4733e35691d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae18cafddb208769b9a90d4733e35691d">&#9670;&#160;</a></span>GetWeatherMode()</h2>
 
@@ -1062,7 +984,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initializes all engine subsystems (WebGPU context, audio, pipelines, default scene). </p>
+<p>Initializes all engine subsystems (RHI context, audio, pipelines, default scene). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">config</td><td><a class="el" href="classbgl_1_1app_1_1Application.html" title="Main engine application runtime coordinating rendering, physics, audio, and inputs.">Application</a> startup parameters, window geometry, and initial feature states. </td></tr>
@@ -1459,6 +1381,45 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a9e18f07524a12ed2501dfc330174d942" name="a9e18f07524a12ed2501dfc330174d942"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e18f07524a12ed2501dfc330174d942">&#9670;&#160;</a></span>NotifyError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::NotifyError </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>title</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>message</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>details</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>retryFn</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab0261a6576cf9f3098e71fbae9cb4131" name="ab0261a6576cf9f3098e71fbae9cb4131"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab0261a6576cf9f3098e71fbae9cb4131">&#9670;&#160;</a></span>OnFileDrop()</h2>
 
@@ -1529,8 +1490,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a477b66fac3621858b757fd3ca2bd9888" name="a477b66fac3621858b757fd3ca2bd9888"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a477b66fac3621858b757fd3ca2bd9888">&#9670;&#160;</a></span>OnRenderOverlay()</h2>
+<a id="ad3d6b53ad3af697130d6084025ab9a12" name="ad3d6b53ad3af697130d6084025ab9a12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3d6b53ad3af697130d6084025ab9a12">&#9670;&#160;</a></span>OnRenderOverlay()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1541,7 +1502,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void bgl::app::Application::OnRenderOverlay </td>
           <td>(</td>
-          <td class="paramtype">WGPURenderPassEncoder</td>          <td class="paramname"><span class="paramname"><em>swapchainPass</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>swapchainPass</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1555,7 +1516,7 @@ Additional Inherited Members</h2></td></tr>
 <p>Called inside <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a67d55e87b9bb70bf8405f77399dc66ea" title="Records and submits all rendering passes (shadow map, HDR clustered PBR, post-process,...">Render()</a> after tonemapping, with the swapchain pass still open. </p>
 <p>Override to draw HUD/UI. </p>
 
-<p>Reimplemented from <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a8fabd16c1c7488a02f99182b00e35a66">bgl::engine::EngineCore</a>.</p>
+<p>Reimplemented from <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a6bed28ea04be3649552bed3bcc3b5614">bgl::engine::EngineCore</a>.</p>
 
 </div>
 </div>
@@ -1602,6 +1563,31 @@ Additional Inherited Members</h2></td></tr>
           <td class="memname">void bgl::app::Application::PollAsyncSceneLoad </td>
           <td>(</td>
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>deltaTime</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a13efa097468304cea29abc315c4fecd9" name="a13efa097468304cea29abc315c4fecd9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13efa097468304cea29abc315c4fecd9">&#9670;&#160;</a></span>RebuildSceneHierarchyUI()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::RebuildSceneHierarchyUI </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -2118,11 +2104,14 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="abb789359f4ed47f08e02e80ca73384ac" name="abb789359f4ed47f08e02e80ca73384ac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abb789359f4ed47f08e02e80ca73384ac">&#9670;&#160;</a></span>Shutdown()</h2>
+<a id="af84a6a01fc420efeebdb77cb004a1a27" name="af84a6a01fc420efeebdb77cb004a1a27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af84a6a01fc420efeebdb77cb004a1a27">&#9670;&#160;</a></span>Shutdown()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void bgl::app::Application::Shutdown </td>
@@ -2131,9 +2120,41 @@ Additional Inherited Members</h2></td></tr>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p>Gracefully releases WebGPU device resources, pipelines, and native window handles. </p>
+<p>Gracefully releases RHI device resources, pipelines, and native window handles. </p>
+
+<p>Reimplemented from <a class="el" href="classbgl_1_1engine_1_1EngineCore.html#a0936c1258fd66cdc230c4f4044d79d06">bgl::engine::EngineCore</a>.</p>
+
+</div>
+</div>
+<a id="a5a8f05fc961656742b3ceb7e5b6f2b14" name="a5a8f05fc961656742b3ceb7e5b6f2b14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a8f05fc961656742b3ceb7e5b6f2b14">&#9670;&#160;</a></span>ShutdownImpl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::ShutdownImpl </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -2150,6 +2171,31 @@ Additional Inherited Members</h2></td></tr>
           <td class="memname">void bgl::app::Application::SyncModelSelectionFromUri </td>
           <td>(</td>
           <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>sourceUri</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3db1573645e4b2fe52d4378745060746" name="a3db1573645e4b2fe52d4378745060746"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3db1573645e4b2fe52d4378745060746">&#9670;&#160;</a></span>SyncSettingsUI()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bgl::app::Application::SyncSettingsUI </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -2318,7 +2364,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Toggles visibility of the in-engine FreeType2/HarfBuzz telemetry HUD overlay. </p>
+<p>Toggles visibility of the in-engine telemetry HUD overlay. </p>
 
 </div>
 </div>
@@ -2775,8 +2821,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a1a5d67f19d903d704931f82e17127128" name="a1a5d67f19d903d704931f82e17127128"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a5d67f19d903d704931f82e17127128">&#9670;&#160;</a></span>UpdateSettingsUI()</h2>
+<a id="a84b066e0bed1bae9e13032f47cceec9f" name="a84b066e0bed1bae9e13032f47cceec9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84b066e0bed1bae9e13032f47cceec9f">&#9670;&#160;</a></span>UpdateSelectionFloatingBadge()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2785,10 +2831,14 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void bgl::app::Application::UpdateSettingsUI </td>
+          <td class="memname">void bgl::app::Application::UpdateSelectionFloatingBadge </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>vpW</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>vpH</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2801,6 +2851,28 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ae4b051bcc743edcbd03770546a31576f" name="ae4b051bcc743edcbd03770546a31576f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4b051bcc743edcbd03770546a31576f">&#9670;&#160;</a></span>accentColorPicker_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::accentColorPicker_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a5432c8dbe1649db28c104d0db3ebcd29" name="a5432c8dbe1649db28c104d0db3ebcd29"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5432c8dbe1649db28c104d0db3ebcd29">&#9670;&#160;</a></span>activeLoad_</h2>
 
@@ -2812,6 +2884,138 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">std::unique_ptr&lt;<a class="el" href="structbgl_1_1app_1_1Application_1_1AsyncLoadTask.html">AsyncLoadTask</a>&gt; bgl::app::Application::activeLoad_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5e8f52763838329f76933ea225eac78c" name="a5e8f52763838329f76933ea225eac78c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e8f52763838329f76933ea225eac78c">&#9670;&#160;</a></span>activeStudioTab_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t bgl::app::Application::activeStudioTab_ {0}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa435ad59f463b263e329a7e4a700e6b6" name="aa435ad59f463b263e329a7e4a700e6b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa435ad59f463b263e329a7e4a700e6b6">&#9670;&#160;</a></span>anchorsCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::anchorsCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a72da16947dc6da08b025db45e57e7734" name="a72da16947dc6da08b025db45e57e7734"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72da16947dc6da08b025db45e57e7734">&#9670;&#160;</a></span>autoExpToggle_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::autoExpToggle_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a93450725bc06965f01ce3c865ae48cf8" name="a93450725bc06965f01ce3c865ae48cf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93450725bc06965f01ce3c865ae48cf8">&#9670;&#160;</a></span>bboxCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::bboxCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aec26d06064534c323257b340735f6fce" name="aec26d06064534c323257b340735f6fce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec26d06064534c323257b340735f6fce">&#9670;&#160;</a></span>bloomIntSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::bloomIntSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a286d8c7e3a39a97c0a69c570e2525f35" name="a286d8c7e3a39a97c0a69c570e2525f35"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a286d8c7e3a39a97c0a69c570e2525f35">&#9670;&#160;</a></span>bloomToggle_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::bloomToggle_ {}</td>
         </tr>
       </table>
   </td>
@@ -2845,8 +3049,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="aae79662048d939a2637d18c3b4065a16" name="aae79662048d939a2637d18c3b4065a16"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aae79662048d939a2637d18c3b4065a16">&#9670;&#160;</a></span>cachedOverlayStats_</h2>
+<a id="aca1f166b6f4316f0e123af66b1458621" name="aca1f166b6f4316f0e123af66b1458621"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca1f166b6f4316f0e123af66b1458621">&#9670;&#160;</a></span>cachedOverlayStats_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2855,7 +3059,7 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structbgl_1_1ui_1_1OverlayStats.html">ui::OverlayStats</a> bgl::app::Application::cachedOverlayStats_ {}</td>
+          <td class="memname"><a class="el" href="structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html">HudTelemetryStats</a> bgl::app::Application::cachedOverlayStats_ {}</td>
         </tr>
       </table>
   </td>
@@ -2911,8 +3115,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a2a7e900c32223ea776795172e037fdb4" name="a2a7e900c32223ea776795172e037fdb4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a7e900c32223ea776795172e037fdb4">&#9670;&#160;</a></span>debugOverlay_</h2>
+<a id="afb549f7161b7d7fd14fa9c776076ab03" name="afb549f7161b7d7fd14fa9c776076ab03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb549f7161b7d7fd14fa9c776076ab03">&#9670;&#160;</a></span>dayNightCheck_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2921,7 +3125,139 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1DebugOverlay.html">ui::DebugOverlay</a> bgl::app::Application::debugOverlay_ {}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::dayNightCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a19c14d33a00eee9606e3f5b2079bea2e" name="a19c14d33a00eee9606e3f5b2079bea2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19c14d33a00eee9606e3f5b2079bea2e">&#9670;&#160;</a></span>discoveredFontFamilies_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; bgl::app::Application::discoveredFontFamilies_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a67d7925305556d79a2fcd0262a4cc5f5" name="a67d7925305556d79a2fcd0262a4cc5f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a67d7925305556d79a2fcd0262a4cc5f5">&#9670;&#160;</a></span>dofCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::dofCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acb63612efaa2b7ec471cc0d718a90771" name="acb63612efaa2b7ec471cc0d718a90771"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb63612efaa2b7ec471cc0d718a90771">&#9670;&#160;</a></span>dofFocusDistSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::dofFocusDistSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6e623976718c452f1ff0c03357f89d14" name="a6e623976718c452f1ff0c03357f89d14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e623976718c452f1ff0c03357f89d14">&#9670;&#160;</a></span>dofFocusRangeSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::dofFocusRangeSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab7859cdcf9bcf1e60700ab96a3c1475b" name="ab7859cdcf9bcf1e60700ab96a3c1475b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7859cdcf9bcf1e60700ab96a3c1475b">&#9670;&#160;</a></span>envPresetDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::envPresetDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af071449ccf1c4f82846171707e5caebd" name="af071449ccf1c4f82846171707e5caebd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af071449ccf1c4f82846171707e5caebd">&#9670;&#160;</a></span>exposureSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::exposureSlider_ {}</td>
         </tr>
       </table>
   </td>
@@ -2999,6 +3335,270 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a41aa2cbfb2841bcdc1c07a0c1d41e2ca" name="a41aa2cbfb2841bcdc1c07a0c1d41e2ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41aa2cbfb2841bcdc1c07a0c1d41e2ca">&#9670;&#160;</a></span>fpsSparkline_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::fpsSparkline_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a69240a4c40a3d1bb7c0c6df2d6f2f707" name="a69240a4c40a3d1bb7c0c6df2d6f2f707"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69240a4c40a3d1bb7c0c6df2d6f2f707">&#9670;&#160;</a></span>fxaaToggle_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::fxaaToggle_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a15e2baad045eb3f9edbdd17c7f0adc8d" name="a15e2baad045eb3f9edbdd17c7f0adc8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15e2baad045eb3f9edbdd17c7f0adc8d">&#9670;&#160;</a></span>godRaysCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::godRaysCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a92ba01341408f42be5cfc48e99113f78" name="a92ba01341408f42be5cfc48e99113f78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92ba01341408f42be5cfc48e99113f78">&#9670;&#160;</a></span>gradingDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::gradingDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a27f3ad11678cca902fe3a74a5848713d" name="a27f3ad11678cca902fe3a74a5848713d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27f3ad11678cca902fe3a74a5848713d">&#9670;&#160;</a></span>gtaoCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::gtaoCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acb2a3a1a4102609b925d37e2713eb85b" name="acb2a3a1a4102609b925d37e2713eb85b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb2a3a1a4102609b925d37e2713eb85b">&#9670;&#160;</a></span>gtaoIntSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::gtaoIntSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac79d9238cd7e9890cf6d06f677443655" name="ac79d9238cd7e9890cf6d06f677443655"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac79d9238cd7e9890cf6d06f677443655">&#9670;&#160;</a></span>hoverEffectsToggle_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::hoverEffectsToggle_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a47738d06e60c5b0df5a02a0dbf58fb01" name="a47738d06e60c5b0df5a02a0dbf58fb01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47738d06e60c5b0df5a02a0dbf58fb01">&#9670;&#160;</a></span>hudFpsLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::hudFpsLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a10d5086285f069f0977b0f2519910627" name="a10d5086285f069f0977b0f2519910627"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10d5086285f069f0977b0f2519910627">&#9670;&#160;</a></span>hudGpuLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::hudGpuLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa1fe3b680509723f623a39981db84a88" name="aa1fe3b680509723f623a39981db84a88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1fe3b680509723f623a39981db84a88">&#9670;&#160;</a></span>hudPanel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::hudPanel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9bf67be40590759a7310c3413654fd91" name="a9bf67be40590759a7310c3413654fd91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9bf67be40590759a7310c3413654fd91">&#9670;&#160;</a></span>hudSceneLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::hudSceneLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0a7905fb989c5da1b29a5a20696a7e70" name="a0a7905fb989c5da1b29a5a20696a7e70"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a7905fb989c5da1b29a5a20696a7e70">&#9670;&#160;</a></span>ktxDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::ktxDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3917464a213966a08dd43d13d049d5c3" name="a3917464a213966a08dd43d13d049d5c3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3917464a213966a08dd43d13d049d5c3">&#9670;&#160;</a></span>lastCommittedModelOption_</h2>
 
@@ -3065,6 +3665,28 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a65f0e1b8f130f870fcb273da410c93eb" name="a65f0e1b8f130f870fcb273da410c93eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65f0e1b8f130f870fcb273da410c93eb">&#9670;&#160;</a></span>loadingBanner_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::loadingBanner_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af973cece4d4312dc3a94e7566b33a416" name="af973cece4d4312dc3a94e7566b33a416"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af973cece4d4312dc3a94e7566b33a416">&#9670;&#160;</a></span>loadingBannerTimer_</h2>
 
@@ -3098,6 +3720,28 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool bgl::app::Application::loadingHasError_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8a71022afa52b612481311fad2562d1e" name="a8a71022afa52b612481311fad2562d1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a71022afa52b612481311fad2562d1e">&#9670;&#160;</a></span>loadingProgress_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::loadingProgress_ {}</td>
         </tr>
       </table>
   </td>
@@ -3219,6 +3863,50 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a9106f1366ea02e60a6ebe18b4ce2b329" name="a9106f1366ea02e60a6ebe18b4ce2b329"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9106f1366ea02e60a6ebe18b4ce2b329">&#9670;&#160;</a></span>mipmapsCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::mipmapsCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aed7022a46a31d8aa9d89786f4379a7e1" name="aed7022a46a31d8aa9d89786f4379a7e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed7022a46a31d8aa9d89786f4379a7e1">&#9670;&#160;</a></span>modelDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::modelDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="afd06995c16599489636a077b19737e29" name="afd06995c16599489636a077b19737e29"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afd06995c16599489636a077b19737e29">&#9670;&#160;</a></span>prevGamepadX_</h2>
 
@@ -3252,6 +3940,468 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool bgl::app::Application::prevGamepadY_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a73439a6898200e82517a71c10601974f" name="a73439a6898200e82517a71c10601974f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73439a6898200e82517a71c10601974f">&#9670;&#160;</a></span>rtAoCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtAoCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0ac1e4eda9a0a4b885798e965a2397cb" name="a0ac1e4eda9a0a4b885798e965a2397cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ac1e4eda9a0a4b885798e965a2397cb">&#9670;&#160;</a></span>rtAoRadiusSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtAoRadiusSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0860ecd669cb11e9a4dbe5720f6cfd19" name="a0860ecd669cb11e9a4dbe5720f6cfd19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0860ecd669cb11e9a4dbe5720f6cfd19">&#9670;&#160;</a></span>rtBouncesSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtBouncesSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a428fd60f305808fb30f308f1508baf28" name="a428fd60f305808fb30f308f1508baf28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a428fd60f305808fb30f308f1508baf28">&#9670;&#160;</a></span>rtEnableCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtEnableCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a931b09c0662b5f3c2fc3ed98b77d1099" name="a931b09c0662b5f3c2fc3ed98b77d1099"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a931b09c0662b5f3c2fc3ed98b77d1099">&#9670;&#160;</a></span>rtHalfResCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtHalfResCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a56fb4381c835ae2e0083638953d72474" name="a56fb4381c835ae2e0083638953d72474"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56fb4381c835ae2e0083638953d72474">&#9670;&#160;</a></span>rtHybridGroup_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtHybridGroup_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1a0b8ea0a9530d01f5706a95b946eee0" name="a1a0b8ea0a9530d01f5706a95b946eee0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a0b8ea0a9530d01f5706a95b946eee0">&#9670;&#160;</a></span>rtPathCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtPathCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a19a0364ef93d76f21dc167a3e22d77b7" name="a19a0364ef93d76f21dc167a3e22d77b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19a0364ef93d76f21dc167a3e22d77b7">&#9670;&#160;</a></span>rtPathGroup_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtPathGroup_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2babfbf77c3f629926c68ba9e2945a17" name="a2babfbf77c3f629926c68ba9e2945a17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2babfbf77c3f629926c68ba9e2945a17">&#9670;&#160;</a></span>rtPathSamplesLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtPathSamplesLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5a9cfcd5e85835cff6299e1f33275607" name="a5a9cfcd5e85835cff6299e1f33275607"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a9cfcd5e85835cff6299e1f33275607">&#9670;&#160;</a></span>rtReflCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtReflCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac4e1670f99212a39c469a1c025a3a9a0" name="ac4e1670f99212a39c469a1c025a3a9a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4e1670f99212a39c469a1c025a3a9a0">&#9670;&#160;</a></span>rtReflIntSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtReflIntSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a63e648c9bf08f70732d1f4d150ffa357" name="a63e648c9bf08f70732d1f4d150ffa357"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63e648c9bf08f70732d1f4d150ffa357">&#9670;&#160;</a></span>rtShadowsCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtShadowsCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a480a8ae39ada28bcd53946d4f2f32231" name="a480a8ae39ada28bcd53946d4f2f32231"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a480a8ae39ada28bcd53946d4f2f32231">&#9670;&#160;</a></span>rtSoftnessSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtSoftnessSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6258e9652935b05ca8b00ab6c1182964" name="a6258e9652935b05ca8b00ab6c1182964"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6258e9652935b05ca8b00ab6c1182964">&#9670;&#160;</a></span>rtStatsLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtStatsLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a36c09ae7315ba0fe007e082ba93ff5de" name="a36c09ae7315ba0fe007e082ba93ff5de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a36c09ae7315ba0fe007e082ba93ff5de">&#9670;&#160;</a></span>rtUnavailableLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::rtUnavailableLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6e35854b9e82dc49ff73cb052b690307" name="a6e35854b9e82dc49ff73cb052b690307"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e35854b9e82dc49ff73cb052b690307">&#9670;&#160;</a></span>sceneNodeButtons_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structbgl_1_1app_1_1Application_1_1SceneNodeButtonEntry.html">SceneNodeButtonEntry</a>&gt; bgl::app::Application::sceneNodeButtons_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a507d8e4b204e67163bdc14fb71670482" name="a507d8e4b204e67163bdc14fb71670482"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a507d8e4b204e67163bdc14fb71670482">&#9670;&#160;</a></span>sceneNodesLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::sceneNodesLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a29671ec26b22d907e16136ab88740eec" name="a29671ec26b22d907e16136ab88740eec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29671ec26b22d907e16136ab88740eec">&#9670;&#160;</a></span>sceneNodesScroll_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::sceneNodesScroll_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab59b9f216c2eaaef72e1bcec6ec735ae" name="ab59b9f216c2eaaef72e1bcec6ec735ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab59b9f216c2eaaef72e1bcec6ec735ae">&#9670;&#160;</a></span>sceneSearchBox_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::sceneSearchBox_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa0183126756e9469acee3c45971457a6" name="aa0183126756e9469acee3c45971457a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0183126756e9469acee3c45971457a6">&#9670;&#160;</a></span>sceneSearchQuery_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string bgl::app::Application::sceneSearchQuery_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af7506514c65110f730361ac4a0b2f825" name="af7506514c65110f730361ac4a0b2f825"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7506514c65110f730361ac4a0b2f825">&#9670;&#160;</a></span>sectionsScroll_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::sectionsScroll_ {}</td>
         </tr>
       </table>
   </td>
@@ -3329,8 +4479,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a37e9166471f1328c515652caceb1fbbf" name="a37e9166471f1328c515652caceb1fbbf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a37e9166471f1328c515652caceb1fbbf">&#9670;&#160;</a></span>settingsUi_</h2>
+<a id="a8f8d2c41d7d00fca0aaf4bf2ac4bbf16" name="a8f8d2c41d7d00fca0aaf4bf2ac4bbf16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f8d2c41d7d00fca0aaf4bf2ac4bbf16">&#9670;&#160;</a></span>selectionBadge_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3339,7 +4489,95 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a> bgl::app::Application::settingsUi_ {}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::selectionBadge_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a651933be5b4ef869937e6d65729022ba" name="a651933be5b4ef869937e6d65729022ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a651933be5b4ef869937e6d65729022ba">&#9670;&#160;</a></span>settingsUi_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiContext.html">ui::UiContext</a> bgl::app::Application::settingsUi_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a97edbe64ec65afc64fc7cbea01fa37b2" name="a97edbe64ec65afc64fc7cbea01fa37b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97edbe64ec65afc64fc7cbea01fa37b2">&#9670;&#160;</a></span>shadingDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::shadingDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afb2a4f748ae7c013fc389c70e89e20bb" name="afb2a4f748ae7c013fc389c70e89e20bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb2a4f748ae7c013fc389c70e89e20bb">&#9670;&#160;</a></span>shadowsCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::shadowsCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abbc3551bac441b39b180834f434cdd02" name="abbc3551bac441b39b180834f434cdd02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbc3551bac441b39b180834f434cdd02">&#9670;&#160;</a></span>showHudOverlay_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::app::Application::showHudOverlay_ {true}</td>
         </tr>
       </table>
   </td>
@@ -3395,6 +4633,270 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a2ff7d84e6b8c10cc8148f8cd825f68c2" name="a2ff7d84e6b8c10cc8148f8cd825f68c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ff7d84e6b8c10cc8148f8cd825f68c2">&#9670;&#160;</a></span>ssrCheck_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::ssrCheck_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab1ec071657ccab36a01e9df9f18b9227" name="ab1ec071657ccab36a01e9df9f18b9227"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1ec071657ccab36a01e9df9f18b9227">&#9670;&#160;</a></span>studioTabs_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::studioTabs_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a78ad21bfa674e8203584b625c1a6f5f3" name="a78ad21bfa674e8203584b625c1a6f5f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78ad21bfa674e8203584b625c1a6f5f3">&#9670;&#160;</a></span>studioWindow_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::studioWindow_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae6b02b0e26217da3b606aae31e078670" name="ae6b02b0e26217da3b606aae31e078670"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6b02b0e26217da3b606aae31e078670">&#9670;&#160;</a></span>syncedCustomModelLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string bgl::app::Application::syncedCustomModelLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af11c1d6d205b2a7f326ee5053a83407f" name="af11c1d6d205b2a7f326ee5053a83407f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af11c1d6d205b2a7f326ee5053a83407f">&#9670;&#160;</a></span>syncedEnvHadCustom_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::app::Application::syncedEnvHadCustom_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9aefc6685d4f506e048b0c111a2e456c" name="a9aefc6685d4f506e048b0c111a2e456c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9aefc6685d4f506e048b0c111a2e456c">&#9670;&#160;</a></span>syncedSelectedNodeIndex_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int bgl::app::Application::syncedSelectedNodeIndex_ {-1}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ada59be517c7a71bdf15181468105b2e9" name="ada59be517c7a71bdf15181468105b2e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada59be517c7a71bdf15181468105b2e9">&#9670;&#160;</a></span>syncedTurntableActive_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::app::Application::syncedTurntableActive_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3b17dcfeb9a69a97a363f490bc69adfb" name="a3b17dcfeb9a69a97a363f490bc69adfb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b17dcfeb9a69a97a363f490bc69adfb">&#9670;&#160;</a></span>telemetryRhiLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::telemetryRhiLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad308914730acb200431add8d07b2c0d6" name="ad308914730acb200431add8d07b2c0d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad308914730acb200431add8d07b2c0d6">&#9670;&#160;</a></span>telemetryUiTimer_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float bgl::app::Application::telemetryUiTimer_ {0.15f}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3905764b7bf7ca788b54f88e93857319" name="a3905764b7bf7ca788b54f88e93857319"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3905764b7bf7ca788b54f88e93857319">&#9670;&#160;</a></span>telemetryVramLabel_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::telemetryVramLabel_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5ad10bdd86664e6d296b099d9aa755f7" name="a5ad10bdd86664e6d296b099d9aa755f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ad10bdd86664e6d296b099d9aa755f7">&#9670;&#160;</a></span>timeOfDaySlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::timeOfDaySlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af2fc682e60c4f5226d175a48a37a991e" name="af2fc682e60c4f5226d175a48a37a991e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2fc682e60c4f5226d175a48a37a991e">&#9670;&#160;</a></span>toneMapperOpts_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::toneMapperOpts_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a58fb2a7deb9a6f0dac8f13e9ce412f41" name="a58fb2a7deb9a6f0dac8f13e9ce412f41"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a58fb2a7deb9a6f0dac8f13e9ce412f41">&#9670;&#160;</a></span>turntableActive_</h2>
 
@@ -3406,6 +4908,28 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool bgl::app::Application::turntableActive_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af0aa06d432656965a407f9c960ee7e95" name="af0aa06d432656965a407f9c960ee7e95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0aa06d432656965a407f9c960ee7e95">&#9670;&#160;</a></span>turntableBtn_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::turntableBtn_ {}</td>
         </tr>
       </table>
   </td>
@@ -3461,6 +4985,28 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a869c962a509c128cbec211bb7a572107" name="a869c962a509c128cbec211bb7a572107"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a869c962a509c128cbec211bb7a572107">&#9670;&#160;</a></span>uiFontDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::uiFontDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3d4763dbd85cfebddfdcda246329f91a" name="a3d4763dbd85cfebddfdcda246329f91a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3d4763dbd85cfebddfdcda246329f91a">&#9670;&#160;</a></span>uiInput_</h2>
 
@@ -3472,6 +5018,94 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="structbgl_1_1ui_1_1UiInputState.html">ui::UiInputState</a> bgl::app::Application::uiInput_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8a1bfaab8cd2fd56a6d68087437126aa" name="a8a1bfaab8cd2fd56a6d68087437126aa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a1bfaab8cd2fd56a6d68087437126aa">&#9670;&#160;</a></span>vignetteSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::vignetteSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a796a43741901002a4c51e6c5d723bfcf" name="a796a43741901002a4c51e6c5d723bfcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a796a43741901002a4c51e6c5d723bfcf">&#9670;&#160;</a></span>weatherDropdown_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::weatherDropdown_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8b1f94b86308f30ecacc3dec4e283f42" name="a8b1f94b86308f30ecacc3dec4e283f42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b1f94b86308f30ecacc3dec4e283f42">&#9670;&#160;</a></span>weatherIntSlider_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::weatherIntSlider_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="addf7243e5e09635d81996c5385a05bdd" name="addf7243e5e09635d81996c5385a05bdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#addf7243e5e09635d81996c5385a05bdd">&#9670;&#160;</a></span>wireframeToggle_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html">ui::UiWidget</a> bgl::app::Application::wireframeToggle_ {}</td>
         </tr>
       </table>
   </td>

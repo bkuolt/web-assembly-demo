@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -106,11 +106,12 @@ $(function(){initNavTree('Log_8cpp.html','',''); });
 <p>Implementation of logging initialisation for <a class="el" href="namespacebgl_1_1core.html" title="Math types, AABB/Frustum/Ray primitives, camera controller, memory pools, thread pool,...">bgl::core</a>.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="Log_8hpp_source.html">core/Log.hpp</a>&quot;</code><br />
+<code>#include &lt;cstdio&gt;</code><br />
 <code>#include &lt;spdlog/sinks/stdout_color_sinks.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for Log.cpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="Log_8cpp__incl.svg" width="443" height="207"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="Log_8cpp__incl.svg" width="528" height="207"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -124,6 +125,8 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a3703791732202f5fc5e1d485ce613c97" id="r_a3703791732202f5fc5e1d485ce613c97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1core.html#a3703791732202f5fc5e1d485ce613c97">bgl::core::InitLogging</a> (std::string_view logLevel=&quot;info&quot;)</td></tr>
 <tr class="memdesc:a3703791732202f5fc5e1d485ce613c97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize logger configuration and set log level.  <br /></td></tr>
+<tr class="memitem:abe300811651a002f83ad6192a49230ac" id="r_abe300811651a002f83ad6192a49230ac"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1core.html#abe300811651a002f83ad6192a49230ac">bgl::core::SanitizeForLog</a> (std::string_view input)</td></tr>
+<tr class="memdesc:abe300811651a002f83ad6192a49230ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escape ASCII control characters (CR/LF/ESC/NUL) and truncate untrusted strings before logging (CWE-117).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of logging initialisation for <a class="el" href="namespacebgl_1_1core.html" title="Math types, AABB/Frustum/Ray primitives, camera controller, memory pools, thread pool,...">bgl::core</a>. </p>

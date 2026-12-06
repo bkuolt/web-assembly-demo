@@ -1,0 +1,26 @@
+<map id="bgl::ui::UiContext::ModalLayout" name="bgl::ui::UiContext::ModalLayout">
+<area shape="rect" id="Node000001" title=" " alt="" coords="268,590,391,679"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1ui_1_1UiRect.html" title="Screen&#45;space axis&#45;aligned rectangle in logical pixels." alt="" coords="5,168,107,329"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="22,332,15,370,10,413,14,454,30,493,50,519,75,542,132,578,194,603,254,621,249,622,192,608,130,583,71,546,46,523,25,496,9,456,4,412,9,369,23,326"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="174,404,309,493"/>
+<area shape="poly" id="edge12_Node000011_Node000002" title=" " alt="" coords="107,308,170,376,184,391,179,392,166,380,107,313"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="333,412,508,484"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="412,482,399,525,380,567,374,578,370,574,375,564,394,523,408,486"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="661,212,737,285"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="705,282,703,334,694,359,679,380,666,389,647,394,602,399,555,400,519,405,508,409,506,404,518,400,554,395,601,393,646,389,664,384,676,376,690,356,698,333,702,286"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="623,5,751,95"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="692,107,699,214,694,212,689,112"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="343,212,460,285"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="400,297,405,378,412,413,407,412,400,379,398,302"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="531,404,691,493"/>
+<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="449,292,538,376,567,404,561,404,535,380,448,297"/>
+<area shape="poly" id="edge13_Node000011_Node000006" title=" " alt="" coords="329,292,297,321,268,355,256,379,249,405,244,403,251,377,264,352,294,317,333,288"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="392,14,411,86"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="403,83,404,197,399,195,400,88"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="580,491,544,533,502,568,456,593,408,613,407,608,454,589,499,563,541,529,575,494"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="783,212,897,285"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="837,283,823,334,811,358,794,380,754,410,708,430,706,425,751,405,790,376,806,356,819,332,833,287"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="775,5,930,95"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="850,107,845,214,840,212,847,112"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="254,490,267,528,283,564,288,576,283,574,278,567,262,530,251,495"/>
+</map>

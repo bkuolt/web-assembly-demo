@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,16 +103,19 @@ $(function(){initNavTree('Context_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Native &amp; WebAssembly WebGPU Context management with 4x MSAA support.  
+<p>Backend-agnostic GPU Context managing <span class="tt">rhi::Device</span>, swapchain presentation, and 4x MSAA HDR render targets.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="src_2core_2Types_8hpp_source.html">core/Types.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Handle_8hpp_source.html">gpu/Handle.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="CommandList_8hpp_source.html">rhi/CommandList.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Device_8hpp_source.html">rhi/Device.hpp</a>&quot;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
-<code>#include &lt;webgpu/webgpu.h&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for Context.hpp:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="Context_8hpp__incl.svg" width="100%" height="442"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="Context_8hpp__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
@@ -125,19 +128,19 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:bgl_3A_3Agpu_3A_3AContext" id="r_bgl_3A_3Agpu_3A_3AContext"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbgl_1_1gpu_1_1Context.html">bgl::gpu::Context</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII Manager for WebGPU Instance, Adapter, Device, Queue, Surface, MSAA, and RenderPass.  <a href="classbgl_1_1gpu_1_1Context.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII Manager for <span class="tt"><a class="el" href="classbgl_1_1rhi_1_1Device.html" title="High-level, value-semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu).">rhi::Device</a></span>, Swapchain/Headless Surface, MSAA HDR targets, and Frame RenderPass encoding.  <a href="classbgl_1_1gpu_1_1Context.html#details">More...</a><br /></td></tr>
 <tr class="memitem:bgl_3A_3Agpu_3A_3AContextConfig" id="r_bgl_3A_3Agpu_3A_3AContextConfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gpu_1_1ContextConfig.html">bgl::gpu::ContextConfig</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Window and surface configuration for WebGPU setup.  <a href="structbgl_1_1gpu_1_1ContextConfig.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Window, surface, MSAA, and runtime backend configuration for <span class="tt"><a class="el" href="classbgl_1_1gpu_1_1Context.html" title="RAII Manager for rhi::Device, Swapchain/Headless Surface, MSAA HDR targets, and Frame RenderPass enco...">gpu::Context</a></span>.  <a href="structbgl_1_1gpu_1_1ContextConfig.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:bgl" id="r_bgl"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl.html">bgl</a></td></tr>
 <tr class="memdesc:namespacebgl"><td class="mdescLeft">&#160;</td><td class="mdescRight">Root namespace containing all bgl-Engine version constants and modular subsystems. <br /></td></tr>
 <tr class="memitem:bgl_3A_3Agpu" id="r_bgl_3A_3Agpu"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gpu.html">bgl::gpu</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hardware WebGPU abstractions, RAII handles, PBR/IBL/Shadow/PostProcess pipelines, shader preprocessing, and GPU compute culling/picking. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1gpu"><td class="mdescLeft">&#160;</td><td class="mdescRight">RHI-backed rendering context, PBR/IBL/Shadow/PostProcess pipelines, Desktop 2-level BVH Hybrid Ray Tracing &amp; Path Tracer, sprite/billboard rendering, WGSL/SPIR-V <span class="tt">#embed</span> shader manager, and GPU compute culling/picking. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Native &amp; WebAssembly WebGPU Context management with 4x MSAA support. </p>
+<div class="textblock"><p>Backend-agnostic GPU Context managing <span class="tt">rhi::Device</span>, swapchain presentation, and 4x MSAA HDR render targets. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

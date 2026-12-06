@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.0</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,7 +103,7 @@ $(function(){initNavTree('classbgl_1_1text_1_1FontAtlas.html','','classbgl_1_1te
 </div><!--header-->
 <div class="contents">
 
-<p>Manages FreeType face loading (including fallback faces), glyph rasterization, HarfBuzz font handles, and dynamic packing into an RGBA8 WebGPU texture atlas.  
+<p>Manages FreeType face loading (including fallback faces), glyph rasterization, HarfBuzz font handles, and dynamic packing into an RGBA8 RHI texture atlas.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="FontAtlas_8hpp_source.html">text/FontAtlas.hpp</a>&gt;</code></p>
@@ -132,10 +132,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a464cb721e442be7c868bcb9d434d3d84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves glyph metrics and atlas UVs for a primary face glyph index.  <br /></td></tr>
 <tr class="memitem:aba05cb6a34bca5ff8b05b88a52d9a719" id="r_aba05cb6a34bca5ff8b05b88a52d9a719"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structbgl_1_1text_1_1GlyphInfo.html">GlyphInfo</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba05cb6a34bca5ff8b05b88a52d9a719">GetGlyphOrFallback</a> (uint32_t primaryGlyphIndex, uint32_t utf32Codepoint, bool &amp;usedFallback)</td></tr>
 <tr class="memdesc:aba05cb6a34bca5ff8b05b88a52d9a719"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves primary glyph or resolves <span class="tt">utf32Codepoint</span> from registered fallback faces into the same atlas.  <br /></td></tr>
-<tr class="memitem:a51d62be10a909086d265d97639dd00fa" id="r_a51d62be10a909086d265d97639dd00fa"><td class="memItemLeft" align="right" valign="top">WGPUSampler&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51d62be10a909086d265d97639dd00fa">GetGPUSampler</a> () const noexcept</td></tr>
-<tr class="memitem:ad5b1f67af07b0a29f8b93846c4b77389" id="r_ad5b1f67af07b0a29f8b93846c4b77389"><td class="memItemLeft" align="right" valign="top">WGPUTexture&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5b1f67af07b0a29f8b93846c4b77389">GetGPUTexture</a> () const noexcept</td></tr>
+<tr class="memitem:a568d3691e0e83bb32a78efae9f26c3ac" id="r_a568d3691e0e83bb32a78efae9f26c3ac"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a568d3691e0e83bb32a78efae9f26c3ac">GetGPUSampler</a> () const noexcept</td></tr>
+<tr class="memitem:ae795241095a4b1517389b4f1b4eac85f" id="r_ae795241095a4b1517389b4f1b4eac85f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#af540425cec591d1decf3ce235bab3f9c">rhi::TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae795241095a4b1517389b4f1b4eac85f">GetGPUTexture</a> () const noexcept</td></tr>
 <tr class="memitem:ae58b8a68bd2ead2ea953d1682203df00" id="r_ae58b8a68bd2ead2ea953d1682203df00"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae58b8a68bd2ead2ea953d1682203df00">GetGpuTextureGeneration</a> () const noexcept</td></tr>
-<tr class="memitem:a3213a13b6eb481b945858b9f12b7f769" id="r_a3213a13b6eb481b945858b9f12b7f769"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3213a13b6eb481b945858b9f12b7f769">GetGPUTextureView</a> () const noexcept</td></tr>
+<tr class="memitem:a8a0b6a9dcafdb1a88b9341a1b1a1c9c6" id="r_a8a0b6a9dcafdb1a88b9341a1b1a1c9c6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a0b6a9dcafdb1a88b9341a1b1a1c9c6">GetGPUTextureView</a> () const noexcept</td></tr>
 <tr class="memitem:a1a36460fc35afe0ce7a74d64cffbee33" id="r_a1a36460fc35afe0ce7a74d64cffbee33"><td class="memItemLeft" align="right" valign="top"><a class="el" href="FontAtlas_8hpp.html#a42d25f92deea355808af04ec20060cb6">hb_font_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a36460fc35afe0ce7a74d64cffbee33">GetHarfBuzzFont</a> () const noexcept</td></tr>
 <tr class="memitem:ab7e6424e605339231a24bca37053b634" id="r_ab7e6424e605339231a24bca37053b634"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7e6424e605339231a24bca37053b634">GetLineHeight</a> () const noexcept</td></tr>
 <tr class="memitem:a6dc3913c74cdc03055ba9f3bdbd7b172" id="r_a6dc3913c74cdc03055ba9f3bdbd7b172"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dc3913c74cdc03055ba9f3bdbd7b172">GetPixelSize</a> () const noexcept</td></tr>
@@ -155,8 +155,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aa0332a33d785bea3d2032c8d7a67dea3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-warms the atlas with all standard ASCII printable characters (32 to 126).  <br /></td></tr>
 <tr class="memitem:a7897cbc1ecfe4cb0d96c407e3d1b09f0" id="r_a7897cbc1ecfe4cb0d96c407e3d1b09f0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7897cbc1ecfe4cb0d96c407e3d1b09f0">Shutdown</a> () noexcept</td></tr>
 <tr class="memdesc:a7897cbc1ecfe4cb0d96c407e3d1b09f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases GPU texture/sampler resources as well as FreeType and HarfBuzz handles.  <br /></td></tr>
-<tr class="memitem:a646f74627d81c9731dbf996b9e9b60f9" id="r_a646f74627d81c9731dbf996b9e9b60f9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a646f74627d81c9731dbf996b9e9b60f9">SyncGPU</a> (WGPUDevice device, WGPUQueue queue)</td></tr>
-<tr class="memdesc:a646f74627d81c9731dbf996b9e9b60f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronizes the CPU pixel buffer to the WebGPU texture if dirty.  <br /></td></tr>
+<tr class="memitem:a0cf97465f8ec0770516ccf5f3bd89d92" id="r_a0cf97465f8ec0770516ccf5f3bd89d92"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cf97465f8ec0770516ccf5f3bd89d92">SyncGPU</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> &amp;device)</td></tr>
+<tr class="memdesc:a0cf97465f8ec0770516ccf5f3bd89d92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronizes the CPU pixel buffer to the RHI GPU texture if dirty.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -177,9 +177,9 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:aef02deb91f210b6b228bb6901bf40231" id="r_aef02deb91f210b6b228bb6901bf40231"><td class="memItemLeft" align="right" valign="top"><a class="el" href="FontAtlas_8hpp.html#a92857f8bf079b7b9ef5d3ce74cf89ef5">FT_Library</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef02deb91f210b6b228bb6901bf40231">ftLibrary_</a> {nullptr}</td></tr>
 <tr class="memitem:a76d142ead7b56c89b6b71b882a9243c8" id="r_a76d142ead7b56c89b6b71b882a9243c8"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; uint32_t, <a class="el" href="structbgl_1_1text_1_1GlyphInfo.html">GlyphInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76d142ead7b56c89b6b71b882a9243c8">glyphCache_</a> {}</td></tr>
 <tr class="memitem:a7125a390b11780c80cc4d085badc845b" id="r_a7125a390b11780c80cc4d085badc845b"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7125a390b11780c80cc4d085badc845b">gpuGeneration_</a> {0}</td></tr>
-<tr class="memitem:a41de7a42cb427ec0fb1e0e0dca4dedbc" id="r_a41de7a42cb427ec0fb1e0e0dca4dedbc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">gpu::SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41de7a42cb427ec0fb1e0e0dca4dedbc">gpuSampler_</a> {}</td></tr>
-<tr class="memitem:aebf78faefe9d64adc5bc902dbdd4cd25" id="r_aebf78faefe9d64adc5bc902dbdd4cd25"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">gpu::TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebf78faefe9d64adc5bc902dbdd4cd25">gpuTexture_</a> {}</td></tr>
-<tr class="memitem:a67cb858406e68390d40c05e4b1554ea9" id="r_a67cb858406e68390d40c05e4b1554ea9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">gpu::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67cb858406e68390d40c05e4b1554ea9">gpuTextureView_</a> {}</td></tr>
+<tr class="memitem:a7cafec47c9296b59792e478229aaca43" id="r_a7cafec47c9296b59792e478229aaca43"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a15ba4cd4a722408ce5e6d029b5ecdbd4">rhi::UniqueSampler</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7cafec47c9296b59792e478229aaca43">gpuSampler_</a> {}</td></tr>
+<tr class="memitem:ab2f811d3ddc05fcc4d98aa9016417a28" id="r_ab2f811d3ddc05fcc4d98aa9016417a28"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2f811d3ddc05fcc4d98aa9016417a28">gpuTexture_</a> {}</td></tr>
+<tr class="memitem:a282077ae8285ab680f6b752bbe049960" id="r_a282077ae8285ab680f6b752bbe049960"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a282077ae8285ab680f6b752bbe049960">gpuTextureView_</a> {}</td></tr>
 <tr class="memitem:ad2de919d63d59a4f45155b47618e828b" id="r_ad2de919d63d59a4f45155b47618e828b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="FontAtlas_8hpp.html#a42d25f92deea355808af04ec20060cb6">hb_font_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2de919d63d59a4f45155b47618e828b">hbFont_</a> {nullptr}</td></tr>
 <tr class="memitem:aed4236f4dfa4292548bce01ac0293d11" id="r_aed4236f4dfa4292548bce01ac0293d11"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed4236f4dfa4292548bce01ac0293d11">isDirty_</a> {false}</td></tr>
 <tr class="memitem:ad4e3d1f33311ca186bdf4c38f72ac988" id="r_ad4e3d1f33311ca186bdf4c38f72ac988"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4e3d1f33311ca186bdf4c38f72ac988">lineHeight_</a> {22.0f}</td></tr>
@@ -193,10 +193,10 @@ Private Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
-<tr class="memitem:ac33f67593ef44cdffdf4b627ed2433b5" id="r_ac33f67593ef44cdffdf4b627ed2433b5"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac33f67593ef44cdffdf4b627ed2433b5">kMaxFallbackFaces</a> = 4</td></tr>
+<tr class="memitem:ac33f67593ef44cdffdf4b627ed2433b5" id="r_ac33f67593ef44cdffdf4b627ed2433b5"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac33f67593ef44cdffdf4b627ed2433b5">kMaxFallbackFaces</a> {4}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Manages FreeType face loading (including fallback faces), glyph rasterization, HarfBuzz font handles, and dynamic packing into an RGBA8 WebGPU texture atlas. </p>
+<div class="textblock"><p>Manages FreeType face loading (including fallback faces), glyph rasterization, HarfBuzz font handles, and dynamic packing into an RGBA8 RHI texture atlas. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a3ebaab6d5af502f53b1a6249321f9fbb" name="a3ebaab6d5af502f53b1a6249321f9fbb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3ebaab6d5af502f53b1a6249321f9fbb">&#9670;&#160;</a></span>FontAtlas() <span class="overload">[1/3]</span></h2>
@@ -531,19 +531,11 @@ Static Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Retrieves primary glyph or resolves <span class="tt">utf32Codepoint</span> from registered fallback faces into the same atlas. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">primaryGlyphIndex</td><td>Glyph index produced by HarfBuzz for the primary face (<span class="tt">0</span> indicates missing glyph). </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">utf32Codepoint</td><td>Unicode scalar value used to query fallback faces when <span class="tt">primaryGlyphIndex == 0</span>. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">usedFallback</td><td>Set to <span class="tt">true</span> when resolved via a fallback face (use <span class="tt">info.advance</span> for stepping). </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
-<a id="a51d62be10a909086d265d97639dd00fa" name="a51d62be10a909086d265d97639dd00fa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a51d62be10a909086d265d97639dd00fa">&#9670;&#160;</a></span>GetGPUSampler()</h2>
+<a id="a568d3691e0e83bb32a78efae9f26c3ac" name="a568d3691e0e83bb32a78efae9f26c3ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a568d3691e0e83bb32a78efae9f26c3ac">&#9670;&#160;</a></span>GetGPUSampler()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -552,7 +544,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUSampler bgl::text::FontAtlas::GetGPUSampler </td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a6ef000d9b19c68be075ea1dbd6ac35ef">rhi::SamplerHandle</a> bgl::text::FontAtlas::GetGPUSampler </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -567,8 +559,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ad5b1f67af07b0a29f8b93846c4b77389" name="ad5b1f67af07b0a29f8b93846c4b77389"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad5b1f67af07b0a29f8b93846c4b77389">&#9670;&#160;</a></span>GetGPUTexture()</h2>
+<a id="ae795241095a4b1517389b4f1b4eac85f" name="ae795241095a4b1517389b4f1b4eac85f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae795241095a4b1517389b4f1b4eac85f">&#9670;&#160;</a></span>GetGPUTexture()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -577,7 +569,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTexture bgl::text::FontAtlas::GetGPUTexture </td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#af540425cec591d1decf3ce235bab3f9c">rhi::TextureHandle</a> bgl::text::FontAtlas::GetGPUTexture </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -617,8 +609,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a3213a13b6eb481b945858b9f12b7f769" name="a3213a13b6eb481b945858b9f12b7f769"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3213a13b6eb481b945858b9f12b7f769">&#9670;&#160;</a></span>GetGPUTextureView()</h2>
+<a id="a8a0b6a9dcafdb1a88b9341a1b1a1c9c6" name="a8a0b6a9dcafdb1a88b9341a1b1a1c9c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a0b6a9dcafdb1a88b9341a1b1a1c9c6">&#9670;&#160;</a></span>GetGPUTextureView()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -627,7 +619,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::text::FontAtlas::GetGPUTextureView </td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::text::FontAtlas::GetGPUTextureView </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -827,16 +819,6 @@ Static Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initializes the font atlas by reading a TrueType/OpenType font file from disk. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">filePath</td><td>Path to the font file. </td></tr>
-    <tr><td class="paramname">pixelSize</td><td>Font size in pixels. </td></tr>
-    <tr><td class="paramname">atlasDim</td><td>Atlas dimension in pixels. </td></tr>
-    <tr><td class="paramname">useSdf</td><td>Enable FreeType Signed Distance Field (SDF) rasterization. </td></tr>
-    <tr><td class="paramname">faceIndex</td><td>Collection face index (default 0). </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -875,16 +857,6 @@ Static Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initializes the font atlas from TrueType/OpenType font binary data in memory. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">fontData</td><td>Span of font file bytes. </td></tr>
-    <tr><td class="paramname">pixelSize</td><td>Font size in pixels (e.g. 18 or 24 for SDF). </td></tr>
-    <tr><td class="paramname">atlasDim</td><td>Atlas width and height in pixels (default 1024). </td></tr>
-    <tr><td class="paramname">useSdf</td><td>Enable FreeType Signed Distance Field (SDF) rasterization for crisp scaling. </td></tr>
-    <tr><td class="paramname">faceIndex</td><td>Collection face index (default 0). </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -1086,8 +1058,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a646f74627d81c9731dbf996b9e9b60f9" name="a646f74627d81c9731dbf996b9e9b60f9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a646f74627d81c9731dbf996b9e9b60f9">&#9670;&#160;</a></span>SyncGPU()</h2>
+<a id="a0cf97465f8ec0770516ccf5f3bd89d92" name="a0cf97465f8ec0770516ccf5f3bd89d92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0cf97465f8ec0770516ccf5f3bd89d92">&#9670;&#160;</a></span>SyncGPU()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1095,17 +1067,13 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::text::FontAtlas::SyncGPU </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>device</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Synchronizes the CPU pixel buffer to the WebGPU texture if dirty. </p>
+<p>Synchronizes the CPU pixel buffer to the RHI GPU texture if dirty. </p>
 
 </div>
 </div>
@@ -1374,8 +1342,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a41de7a42cb427ec0fb1e0e0dca4dedbc" name="a41de7a42cb427ec0fb1e0e0dca4dedbc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41de7a42cb427ec0fb1e0e0dca4dedbc">&#9670;&#160;</a></span>gpuSampler_</h2>
+<a id="a7cafec47c9296b59792e478229aaca43" name="a7cafec47c9296b59792e478229aaca43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7cafec47c9296b59792e478229aaca43">&#9670;&#160;</a></span>gpuSampler_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1384,7 +1352,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">gpu::SamplerHandle</a> bgl::text::FontAtlas::gpuSampler_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a15ba4cd4a722408ce5e6d029b5ecdbd4">rhi::UniqueSampler</a> bgl::text::FontAtlas::gpuSampler_ {}</td>
         </tr>
       </table>
   </td>
@@ -1396,8 +1364,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aebf78faefe9d64adc5bc902dbdd4cd25" name="aebf78faefe9d64adc5bc902dbdd4cd25"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aebf78faefe9d64adc5bc902dbdd4cd25">&#9670;&#160;</a></span>gpuTexture_</h2>
+<a id="ab2f811d3ddc05fcc4d98aa9016417a28" name="ab2f811d3ddc05fcc4d98aa9016417a28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2f811d3ddc05fcc4d98aa9016417a28">&#9670;&#160;</a></span>gpuTexture_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1406,7 +1374,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">gpu::TextureHandle</a> bgl::text::FontAtlas::gpuTexture_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a92e1ff3439ab4e213abf2a4f7b576a97">rhi::UniqueTexture</a> bgl::text::FontAtlas::gpuTexture_ {}</td>
         </tr>
       </table>
   </td>
@@ -1418,8 +1386,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a67cb858406e68390d40c05e4b1554ea9" name="a67cb858406e68390d40c05e4b1554ea9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67cb858406e68390d40c05e4b1554ea9">&#9670;&#160;</a></span>gpuTextureView_</h2>
+<a id="a282077ae8285ab680f6b752bbe049960" name="a282077ae8285ab680f6b752bbe049960"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a282077ae8285ab680f6b752bbe049960">&#9670;&#160;</a></span>gpuTextureView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1428,7 +1396,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">gpu::TextureViewHandle</a> bgl::text::FontAtlas::gpuTextureView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#abdc91e86f1c8ed3b002ebf0b83a3a336">rhi::UniqueTextureView</a> bgl::text::FontAtlas::gpuTextureView_ {}</td>
         </tr>
       </table>
   </td>
@@ -1494,7 +1462,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t bgl::text::FontAtlas::kMaxFallbackFaces = 4</td>
+          <td class="memname">size_t bgl::text::FontAtlas::kMaxFallbackFaces {4}</td>
         </tr>
       </table>
   </td>

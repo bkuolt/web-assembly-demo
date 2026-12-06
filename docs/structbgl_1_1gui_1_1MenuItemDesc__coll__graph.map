@@ -1,0 +1,7 @@
+<map id="bgl::gui::MenuItemDesc" name="bgl::gui::MenuItemDesc">
+<area shape="rect" id="Node000001" title="Entry descriptor for a floating right&#45;click context menu." alt="" coords="5,289,170,406"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="50,144,126,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,214,90,273,85,272,87,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="24,5,152,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="88,107,90,144,85,144,87,112"/>
+</map>

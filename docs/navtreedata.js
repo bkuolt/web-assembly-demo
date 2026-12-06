@@ -25,11 +25,12 @@
 var NAVTREE =
 [
   [ "bgl Engine", "index.html", [
-    [ "bgl Engine (v1.0.0)", "index.html", "index" ],
+    [ "bgl Engine (v1.4.1)", "index.html", "index" ],
     [ "bgl Engine Architecture", "md_docs_2ARCHITECTURE.html", [
       [ "Module Layers", "md_docs_2ARCHITECTURE.html#module-layers", null ],
       [ "Layering Rules", "md_docs_2ARCHITECTURE.html#layering-rules", null ],
-      [ "File Responsibilities", "md_docs_2ARCHITECTURE.html#file-responsibilities", null ]
+      [ "File Responsibilities", "md_docs_2ARCHITECTURE.html#file-responsibilities", null ],
+      [ "Reference Specifications &amp; Architecture Decision Records", "md_docs_2ARCHITECTURE.html#reference-specifications--architecture-decision-records", null ]
     ] ],
     [ "Getting Started with bgl Engine", "md_docs_2GETTING__STARTED.html", [
       [ "1. Prerequisites &amp; Build", "md_docs_2GETTING__STARTED.html#autotoc_md1-prerequisites--build", null ],
@@ -41,8 +42,54 @@ var NAVTREE =
       [ "App Lifecycle", "md_docs_2CHEATSHEET.html#app-lifecycle", null ],
       [ "Common Calls", "md_docs_2CHEATSHEET.html#common-calls", null ]
     ] ],
+    [ "WGSL Shader Binding &amp; Layout Contracts", "md_docs_2WGSL__SHADER__CONTRACTS.html", [
+      [ "1. Global Alignment &amp; ABI Rules", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md1-global-alignment--abi-rules", null ],
+      [ "2. Primary Forward+ PBR Bind Group Layout (<span class=\"tt\">pbr.wgsl</span>)", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md2-primary-forward-pbr-bind-group-layout-pbrwgsl", null ],
+      [ "3. Auxiliary Pass Contracts", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md3-auxiliary-pass-contracts", null ],
+      [ "4. Color-Space &amp; Depth Conventions", "md_docs_2WGSL__SHADER__CONTRACTS.html#autotoc_md4-color-space--depth-conventions", null ]
+    ] ],
+    [ "bgl-Engine AAA Feature Roadmap &amp; Module Architecture Report", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html", [
+      [ "1. Application Layer (<span class=\"tt\">apps/viewer/</span> &amp; <span class=\"tt\">web/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md1-application-layer-appsviewer--web", [
+        [ "1.1 Live Material &amp; Post-FX Inspector", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md11-live-material--post-fx-inspector", null ],
+        [ "1.2 GPU Pass Profiler &amp; Diagnostic Views", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md12-gpu-pass-profiler--diagnostic-views", null ],
+        [ "1.3 High-Resolution Offscreen Capture &amp; Material Variants", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md13-high-resolution-offscreen-capture--material-variants", null ]
+      ] ],
+      [ "2. <span class=\"tt\">bgl_rhi</span> Module (<span class=\"tt\">src/rhi/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md2-bgl_rhi-module-srcrhi", null ],
+      [ "3. <span class=\"tt\">bgl_gpu</span> Module (<span class=\"tt\">src/gpu/</span> &amp; <span class=\"tt\">src/gpu/shaders/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md3-bgl_gpu-module-srcgpu--srcgpushaders", [
+        [ "3.1 4-Cascade Shadow Maps (Texel-Snapped CSM)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md31-4-cascade-shadow-maps-texel-snapped-csm", null ],
+        [ "3.2 Temporal Anti-Aliasing (TAA) &amp; Motion Vectors", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md32-temporal-anti-aliasing-taa--motion-vectors", null ],
+        [ "3.3 256-Bin Luminance Histogram Auto-Exposure", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md33-256-bin-luminance-histogram-auto-exposure", null ],
+        [ "3.4 Roughness-Aware Hi-Z SSR &amp; Ambient-Only GTAO", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md34-roughness-aware-hi-z-ssr--ambient-only-gtao", null ],
+        [ "3.5 GPU-Driven Indirect Culling &amp; Compute Skinning", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md35-gpu-driven-indirect-culling--compute-skinning", null ]
+      ] ],
+      [ "4. <span class=\"tt\">bgl_scene</span> Module (<span class=\"tt\">src/scene/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md4-bgl_scene-module-srcscene", null ],
+      [ "5. <span class=\"tt\">bgl_ui</span> Module (<span class=\"tt\">src/ui/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md5-bgl_ui-module-srcui", null ],
+      [ "6. <span class=\"tt\">bgl_engine</span> (<span class=\"tt\">src/engine/</span>) &amp; <span class=\"tt\">bgl_audio</span> (<span class=\"tt\">src/audio/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md6-bgl_engine-srcengine--bgl_audio-srcaudio", null ],
+      [ "7. Browser WebGPU (<span class=\"tt\">web/js/</span>) &amp; WebAssembly (<span class=\"tt\">src/wasm/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md7-browser-webgpu-webjs--webassembly-srcwasm", null ],
+      [ "8. Testing &amp; CI (<span class=\"tt\">tests/</span>, <span class=\"tt\">.github/workflows/</span>)", "md_docs_2AAA__FEATURE__ROADMAP__REPORT.html#autotoc_md8-testing--ci-tests-githubworkflows", null ]
+    ] ],
+    [ "ADR 0001: Generational 64-Bit RHI Handles &amp; RAII Ownership", "md_docs_2ADR_20001-rhi-generational-handles.html", null ],
+    [ "ADR 0002: Linear HDR Working Space &amp; sRGB Surface Parity", "md_docs_2ADR_20002-color-space-and-depth-conventions.html", null ],
+    [ "ADR 0003: WASM &amp; Native WebGPU Unification via <span class=\"tt\">emdawnwebgpu</span>", "md_docs_2ADR_20003-wasm-emdawnwebgpu-unification.html", null ],
     [ "Changelog", "md_CHANGELOG.html", [
-      [ "[Unreleased]", "md_CHANGELOG.html#unreleased", [
+      [ "[Unreleased]", "md_CHANGELOG.html#unreleased", null ],
+      [ "[1.4.1] - 2026-12-06", "md_CHANGELOG.html#autotoc_md141---2026-12-06", [
+        [ "WebGPU &amp; Vulkan RHI Hardening, Unified Scene Traversal, Browser WebGPU Fixes &amp; Parity Verification", "md_CHANGELOG.html#webgpu--vulkan-rhi-hardening-unified-scene-traversal-browser-webgpu-fixes--parity-verification", null ]
+      ] ],
+      [ "[1.4.0] - 2026-12-05", "md_CHANGELOG.html#autotoc_md140---2026-12-05", [
+        [ "Retained-Mode SDF UI (<span class=\"tt\">UiContext</span>, <span class=\"tt\">UiWidget</span>), Hardened WASM Binary &amp; Documentation Alignment", "md_CHANGELOG.html#retained-mode-sdf-ui-uicontext-uiwidget-hardened-wasm-binary--documentation-alignment", null ]
+      ] ],
+      [ "[1.3.0] - 2026-11-29", "md_CHANGELOG.html#autotoc_md130---2026-11-29", [
+        [ "C++23 Render Hardware Interface (<span class=\"tt\">bgl::rhi</span>) &amp; Runtime Vulkan 1.3 / WebGPU Backends", "md_CHANGELOG.html#c23-render-hardware-interface-bglrhi--runtime-vulkan-13--webgpu-backends", null ]
+      ] ],
+      [ "[1.2.0] - 2026-11-22", "md_CHANGELOG.html#autotoc_md120---2026-11-22", [
+        [ "Comprehensive Security Hardening, Web CSP &amp; Compliance, CI Sanitizers &amp; Expanded Verification", "md_CHANGELOG.html#comprehensive-security-hardening-web-csp--compliance-ci-sanitizers--expanded-verification", null ]
+      ] ],
+      [ "[1.1.0] - 2026-11-22", "md_CHANGELOG.html#autotoc_md110---2026-11-22", [
+        [ "Modularity, Security Hardening, Documentation &amp; Test Coverage (<span class=\"tt\">src/</span>, <span class=\"tt\">apps/viewer/</span>, <span class=\"tt\">web/</span>, <span class=\"tt\">tests/</span>, <span class=\"tt\">.github/</span>, <span class=\"tt\">docs/</span>)", "md_CHANGELOG.html#modularity-security-hardening-documentation--test-coverage-src-appsviewer-web-tests-github-docs", null ],
+        [ "Desktop Compute-Shader Ray Tracing, Bindless Texture Arrays &amp; Progressive Path Tracer (<span class=\"tt\">src/gpu/</span>, <span class=\"tt\">src/engine/</span>, <span class=\"tt\">apps/viewer/</span>, <span class=\"tt\">include/bgl/</span>, <span class=\"tt\">tests/test_ray_tracing.cpp</span>)", "md_CHANGELOG.html#desktop-compute-shader-ray-tracing-bindless-texture-arrays--progressive-path-tracer-srcgpu-srcengine-appsviewer-includebgl-teststest_ray_tracingcpp", null ],
+        [ "Simplified Table-Driven Viewer CLI (<span class=\"tt\">apps/viewer/ApplicationConfig.hpp</span>, <span class=\"tt\">CommandLine.*</span>, <span class=\"tt\">main.cpp</span>)", "md_CHANGELOG.html#simplified-table-driven-viewer-cli-appsviewerapplicationconfighpp-commandline-maincpp", null ],
+        [ "Sprites, Animated Sprites &amp; 3D Billboards (<span class=\"tt\">include/bgl/Sprite.hpp</span>, <span class=\"tt\">src/core/Sprite.*</span>, <span class=\"tt\">src/gpu/SpriteRenderer.*</span>, <span class=\"tt\">src/gpu/shaders/sprite.wgsl</span>, <span class=\"tt\">samples/03_sprites_and_billboards/</span>)", "md_CHANGELOG.html#sprites-animated-sprites--3d-billboards-includebglspritehpp-srccoresprite-srcgpuspriterenderer-srcgpushadersspritewgsl-samples03_sprites_and_billboards", null ],
         [ "Simplified UI API, Optional Hover Effects, Modals &amp; Cross-Platform Font Discovery (<span class=\"tt\">include/bgl/</span>, <span class=\"tt\">src/text/</span>, <span class=\"tt\">src/ui/</span>, <span class=\"tt\">src/engine/</span>, <span class=\"tt\">apps/viewer/</span>)", "md_CHANGELOG.html#simplified-ui-api-optional-hover-effects-modals--cross-platform-font-discovery-includebgl-srctext-srcui-srcengine-appsviewer", null ],
         [ "Engine Architecture &amp; Public SDK (<span class=\"tt\">include/bgl/</span>, <span class=\"tt\">src/engine/</span>, <span class=\"tt\">apps/viewer/</span>, <span class=\"tt\">samples/</span>)", "md_CHANGELOG.html#engine-architecture--public-sdk-includebgl-srcengine-appsviewer-samples", null ],
         [ "Custom UI Studio Upgrade, Advanced Post-Processing Suite &amp; Physically Based Shader Extensions", "md_CHANGELOG.html#custom-ui-studio-upgrade-advanced-post-processing-suite--physically-based-shader-extensions", null ]
@@ -182,7 +229,7 @@ var NAVTREE =
     [ "Master Specification &amp; Architecture Guide (bgl-Engine)", "md_AGENT__INSTRUCTIONS.html", [
       [ "1. Core Architectural Directives", "md_AGENT__INSTRUCTIONS.html#autotoc_md1-core-architectural-directives", null ],
       [ "2. Conan 2.x Dependency Management", "md_AGENT__INSTRUCTIONS.html#autotoc_md2-conan-2x-dependency-management", null ],
-      [ "3. WebGPU Material &amp; Rendering Pipeline", "md_AGENT__INSTRUCTIONS.html#autotoc_md3-webgpu-material--rendering-pipeline", null ],
+      [ "3. RHI Material &amp; Rendering Pipeline", "md_AGENT__INSTRUCTIONS.html#autotoc_md3-rhi-material--rendering-pipeline", null ],
       [ "4. Interactive Controls &amp; Hotkeys", "md_AGENT__INSTRUCTIONS.html#autotoc_md4-interactive-controls--hotkeys", null ],
       [ "5. Web Client Runtime Architecture (<span class=\"tt\">web/js/</span>, <span class=\"tt\">web/app.js</span>)", "md_AGENT__INSTRUCTIONS.html#autotoc_md5-web-client-runtime-architecture-webjs-webappjs", null ]
     ] ],
@@ -238,6 +285,7 @@ var NAVTREE =
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
     ] ],
+    [ "Concepts", "concepts.html", "concepts" ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
@@ -266,30 +314,50 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AabbRenderer_8cpp.html",
-"classbgl_1_1Engine.html#a572fdccf6edb09fc05d5b99216ac688d",
-"classbgl_1_1app_1_1Application.html#abd9d0093308295c326989e99c7043db7",
-"classbgl_1_1core_1_1MemoryPool.html#a4de907d42065c5fb419ec1c11537fe4a",
-"classbgl_1_1engine_1_1EngineCore.html#a6f043e57f98133f7d1bf36b1898891b6",
-"classbgl_1_1gpu_1_1Context.html#a3276d351c9f4bb27cd82986957ab0e90",
-"classbgl_1_1gpu_1_1GpuRayPicker.html#a7237a79f9f61aa00fe77093fa2b225bd",
-"classbgl_1_1gpu_1_1PipelineManager.html#a3d771ae197a0d9ff9909d8a6faaf1cf8",
-"classbgl_1_1gpu_1_1PipelineManager.html#ab0d0150a5d85d2b6f72fc1a41ddefc7d",
-"classbgl_1_1gpu_1_1PostProcessPass.html#a49a570950d8d2c91d1eb4f68985b580c",
-"classbgl_1_1gpu_1_1PostProcessPass.html#af710d7046a6bc5285733a1e0189b2c76",
-"classbgl_1_1scene_1_1FastGltfLoader.html",
-"classbgl_1_1text_1_1FontAtlas.html#a2511660a1c7f5fee6060b0c93ee8fd35",
-"classbgl_1_1ui_1_1ImmediateUI.html#a12d7148a7ba2d2c62c5576a67a530a72",
-"classbgl_1_1ui_1_1ImmediateUI.html#aac9b058de371e3e6fea98ac5b48bbab1",
-"index.html#autotoc_md1-install-dependencies-with-conan",
-"namespacebgl.html#a7fe9a0280342a2f9c757eaae715b0c4f",
-"namespacebgl_1_1scene_1_1detail.html#aa7d0f7cc221680ed624972ef73c52fce",
-"structbgl_1_1app_1_1ApplicationConfig.html#a1dab8aaa8940938f6f40f89b86e8f33f",
-"structbgl_1_1core_1_1MemoryTelemetry.html#a49039802aedb1fd274deedfbb8c374f5",
-"structbgl_1_1gpu_1_1PipelineManager_1_1RenderItem.html#a83cbd52165099e8a43195b102f8fbc0d",
-"structbgl_1_1scene_1_1DecodedImage.html",
-"structbgl_1_1scene_1_1QuadtreeItem.html#ae47d31bd8b5dd58a2b038176cc9cfbcf",
-"structbgl_1_1ui_1_1ContainerOptions.html#a887ec3777a9ffb9d8c42e3948f4763dc",
-"structbgl_1_1ui_1_1PanelOptions.html#a078c86518224bf7a99132a3d427d1093"
+"classSpritesAndBillboardsSample.html#a532f6667961e6d0eecc2191d415b9399",
+"classbgl_1_1app_1_1Application.html#a41aa2cbfb2841bcdc1c07a0c1d41e2ca",
+"classbgl_1_1app_1_1Application.html#af071449ccf1c4f82846171707e5caebd",
+"classbgl_1_1core_1_1MemoryPool.html",
+"classbgl_1_1engine_1_1EngineCore.html#a25cb528fbc09c449017b9fb2cb4a8525",
+"classbgl_1_1gpu_1_1AabbRenderer.html#a5dbca9857589966275b955515f520467",
+"classbgl_1_1gpu_1_1GpuCuller.html#a20095a3148821f566ffc2aee9f7de6d6",
+"classbgl_1_1gpu_1_1PipelineManager.html#a1ffe1e30c36c30135f357cf63a190f4a",
+"classbgl_1_1gpu_1_1PipelineManager.html#a761ee9fb1826fbeaa8403ab969148439",
+"classbgl_1_1gpu_1_1PipelineManager.html#ad751882ba8a12fe2d80121885724cbc7",
+"classbgl_1_1gpu_1_1PostProcessPass.html#a8793121657cbac15e3cda42d42add225",
+"classbgl_1_1gpu_1_1RayTracingPass.html#a2aef8148d4e79ce3bcdc1d67e9fa3fb6",
+"classbgl_1_1gpu_1_1RayTracingPass.html#af6efcad255103d5af265690065142ccc",
+"classbgl_1_1gpu_1_1ShadowPass.html#af2ebf671f6ca6e50a60d3eefec46ca67",
+"classbgl_1_1gui_1_1Widget.html#a5baec57e8ad7fe96db0a81df884a3244",
+"classbgl_1_1rhi_1_1Device.html#a9f15d1d0a7d0b6514b581845d379b1c0",
+"classbgl_1_1scene_1_1AssetManager.html#a9a573ac07306c6b9da4eb89c434524bd",
+"classbgl_1_1ui_1_1UiContext.html#a0e44c6cb6c8448709bd5378f2eb8aad1",
+"classbgl_1_1ui_1_1UiContext.html#a904668ba32684a849be313d14c51fcbe",
+"classbgl_1_1ui_1_1UiWidget.html#a61177ad06fae57a774e136d2755e3e33",
+"classbgl_1_1ui_1_1font_1_1FontAtlas.html#ada6ffd33185bec7364379cfb977f1527",
+"md_CHANGELOG.html#atmospheric-weather-simulation-rain-snow-fog-smoke-dynamic-daynight-cycle--sponza-webgpu-texturing",
+"namespacebgl.html#a84bfcdfd23de36e04bfb948d1ac61172",
+"namespacebgl_1_1gui.html#ac1818542dcf1358dd1c334bdf573f441",
+"namespacebgl_1_1scene.html#ad679fbe8aa4dd201e5b0fa1864f9882fabc050383dcd36a2e1f9481e562332cfa",
+"structbgl_1_1Engine_1_1Impl.html#aff64b40b5cad85d731a315188d2497c9",
+"structbgl_1_1app_1_1Application_1_1HudTelemetryStats.html#ae0611a0046fc242a2a4848e8c437069a",
+"structbgl_1_1core_1_1NetworkFetcher_1_1ScopedAllowLoopbackHttpForTests.html#a8afcadec174a3724bad53238022e7e1c",
+"structbgl_1_1gpu_1_1MaterialUniforms.html#a2bbb40bdca9cd63654e4477f006c902a",
+"structbgl_1_1gpu_1_1RtCpuHit.html#a4bd42489ad1a141e1079a2be5a960c69",
+"structbgl_1_1gpu_1_1VertexAndInstanceLayoutStorage.html#a4ecd290c8f61e503907e6c301801895b",
+"structbgl_1_1gui_1_1MessageBoxDesc.html#a4992bb60be74157f200f05858ec6a09e",
+"structbgl_1_1gui_1_1TreeNodeDesc.html#a8dd466d260219858998866b243639b15",
+"structbgl_1_1rhi_1_1DeviceCapabilities.html#a1490cb5977ad70b007226d33857c0cb6",
+"structbgl_1_1rhi_1_1SlotPool_1_1Slot.html#a0281251c75a76980851692c63b328e1e",
+"structbgl_1_1rhi_1_1cmd_1_1SetVertexBuffer.html",
+"structbgl_1_1scene_1_1MeshPrimitive.html#a50d99f1034af346e32aac2713a3a0ef0",
+"structbgl_1_1scene_1_1TextureGpuResource.html#a5e3ccec6055cb5e0735c98b6bf0681b6",
+"structbgl_1_1ui_1_1ContextMenuState.html#a605a71223d56d2ffd420a3d803782443",
+"structbgl_1_1ui_1_1OptionDesc.html#a97823f6c411137e638c09ad8d27df7f4",
+"structbgl_1_1ui_1_1SliderData.html#a80564d47a394de72fb4b39b66abfb2e7",
+"structbgl_1_1ui_1_1TreeNodeData.html#a061832bfec80d171203cb46c97aa66cb",
+"structbgl_1_1ui_1_1UiInputState.html#a6a67037e2a91e89d5e919e17891e3db7",
+"structbgl_1_1ui_1_1WindowData.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

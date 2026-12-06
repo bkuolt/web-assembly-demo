@@ -1,0 +1,3 @@
+<map id="bgl::gui::WidgetStyle" name="bgl::gui::WidgetStyle">
+<area shape="rect" id="Node000001" title="Per&#45;widget sparse style patch; only set std::optional fields override theme defaults." alt="" coords="5,5,151,413"/>
+</map>

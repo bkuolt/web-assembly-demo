@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,65 +103,115 @@ $(function(){initNavTree('structbgl_1_1app_1_1CliOptions.html','','structbgl_1_1
 </div><!--header-->
 <div class="contents">
 
-<p>Processed command-line arguments for the desktop viewer.  
+<p>Parsed <span class="tt">bgl_viewer</span> startup configuration extended with CLI execution flags.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="CommandLine_8hpp_source.html">/home/bastian/code/bgl-wasm/apps/viewer/CommandLine.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for bgl::app::CliOptions:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="structbgl_1_1app_1_1CliOptions__inherit__graph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
 <div class="dynheader">
 Collaboration diagram for bgl::app::CliOptions:</div>
 <div class="dyncontent">
 <div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="structbgl_1_1app_1_1CliOptions__coll__graph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:acb9feb70c302552e64d0212c4e2bef3f" id="r_acb9feb70c302552e64d0212c4e2bef3f"><td class="memItemLeft" align="right" valign="top">std::optional&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb9feb70c302552e64d0212c4e2bef3f">DispatchInfoAction</a> (std::string_view programName) const</td></tr>
+<tr class="memdesc:acb9feb70c302552e64d0212c4e2bef3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes early-exit informational flags (<span class="tt">--help</span>, <span class="tt">--version</span>, <span class="tt">--formats</span>).  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:aefff5eadd48190101765392fa65dd57c" id="r_aefff5eadd48190101765392fa65dd57c"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structbgl_1_1app_1_1CliOptions.html">CliOptions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefff5eadd48190101765392fa65dd57c">Parse</a> (int argc, char **argv)</td></tr>
-<tr class="memdesc:aefff5eadd48190101765392fa65dd57c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses argc and argv into a validated <a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Processed command-line arguments for the desktop viewer.">CliOptions</a> structure.  <br /></td></tr>
+<tr class="memdesc:aefff5eadd48190101765392fa65dd57c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses <span class="tt">argc</span>/<span class="tt">argv</span> into a validated <span class="tt"><a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Parsed bgl_viewer startup configuration extended with CLI execution flags.">CliOptions</a></span> struct.  <br /></td></tr>
 <tr class="memitem:a1cb204b8c85b4e70c92a363f1fef7f37" id="r_a1cb204b8c85b4e70c92a363f1fef7f37"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structbgl_1_1app_1_1CliOptions.html">CliOptions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cb204b8c85b4e70c92a363f1fef7f37">Parse</a> (std::span&lt; const char *const &gt; args)</td></tr>
-<tr class="memdesc:a1cb204b8c85b4e70c92a363f1fef7f37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a span of command-line arguments into a validated <a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Processed command-line arguments for the desktop viewer.">CliOptions</a> structure.  <br /></td></tr>
+<tr class="memdesc:a1cb204b8c85b4e70c92a363f1fef7f37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a span of command-line arguments into a validated <span class="tt"><a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Parsed bgl_viewer startup configuration extended with CLI execution flags.">CliOptions</a></span> struct.  <br /></td></tr>
 <tr class="memitem:a89deffd43ad1456d42ac07ab7705f10a" id="r_a89deffd43ad1456d42ac07ab7705f10a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89deffd43ad1456d42ac07ab7705f10a">PrintFormats</a> ()</td></tr>
-<tr class="memdesc:a89deffd43ad1456d42ac07ab7705f10a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints supported texture and asset formats.  <br /></td></tr>
+<tr class="memdesc:a89deffd43ad1456d42ac07ab7705f10a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints compiled asset, texture, font, and audio support.  <br /></td></tr>
 <tr class="memitem:a43a23d889d5e111fc278d14f0926eefe" id="r_a43a23d889d5e111fc278d14f0926eefe"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43a23d889d5e111fc278d14f0926eefe">PrintHelp</a> (std::string_view programName)</td></tr>
-<tr class="memdesc:a43a23d889d5e111fc278d14f0926eefe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints standard help text showing all options and hotkey controls.  <br /></td></tr>
+<tr class="memdesc:a43a23d889d5e111fc278d14f0926eefe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints CLI help generated from the declarative option table plus runtime controls.  <br /></td></tr>
 <tr class="memitem:afb8445ec6f2abf6effec6ca51eb798e4" id="r_afb8445ec6f2abf6effec6ca51eb798e4"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb8445ec6f2abf6effec6ca51eb798e4">PrintVersion</a> ()</td></tr>
-<tr class="memdesc:afb8445ec6f2abf6effec6ca51eb798e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints version information.  <br /></td></tr>
+<tr class="memdesc:afb8445ec6f2abf6effec6ca51eb798e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints engine and viewer version information.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a1d04b64182e2e12898321cc9cdcb8560" id="r_a1d04b64182e2e12898321cc9cdcb8560"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d04b64182e2e12898321cc9cdcb8560">assetPath</a> {}</td></tr>
-<tr class="memitem:aa4016ed4c3ab8273d3d77df0a4a893a5" id="r_aa4016ed4c3ab8273d3d77df0a4a893a5"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4016ed4c3ab8273d3d77df0a4a893a5">dayNightSpeed</a> {1.0f}</td></tr>
-<tr class="memitem:ae7c949ce1334eee0c73479533daf2e6c" id="r_ae7c949ce1334eee0c73479533daf2e6c"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7c949ce1334eee0c73479533daf2e6c">debugViewMode</a> {0}</td></tr>
-<tr class="memitem:af5b65d6a75b4e038844c77a6d417652a" id="r_af5b65d6a75b4e038844c77a6d417652a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5b65d6a75b4e038844c77a6d417652a">enableAmbientOcclusion</a> {true}</td></tr>
-<tr class="memitem:a2b2454bd9fbd984e1f51861b98c3c430" id="r_a2b2454bd9fbd984e1f51861b98c3c430"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b2454bd9fbd984e1f51861b98c3c430">enableAutoLod</a> {false}</td></tr>
-<tr class="memitem:a23d87796e81c369c27831afaa96ecd90" id="r_a23d87796e81c369c27831afaa96ecd90"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23d87796e81c369c27831afaa96ecd90">enableBoundingBoxes</a> {true}</td></tr>
-<tr class="memitem:a03fa7541e4aad84469f276985e86e8c2" id="r_a03fa7541e4aad84469f276985e86e8c2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03fa7541e4aad84469f276985e86e8c2">enableBumpMapping</a> {true}</td></tr>
-<tr class="memitem:af2d6541a15bd9b92234dbb0258163b2d" id="r_af2d6541a15bd9b92234dbb0258163b2d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2d6541a15bd9b92234dbb0258163b2d">enableDayNightCycle</a> {false}</td></tr>
-<tr class="memitem:aacae76deea06927c47a4b0d6f1a00523" id="r_aacae76deea06927c47a4b0d6f1a00523"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacae76deea06927c47a4b0d6f1a00523">enableDebugOverlay</a> {true}</td></tr>
-<tr class="memitem:acbdd8eaf941f11d5c188eb49035a513a" id="r_acbdd8eaf941f11d5c188eb49035a513a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbdd8eaf941f11d5c188eb49035a513a">enableLod</a> {true}</td></tr>
-<tr class="memitem:a91fc8cff79abf87a1fd282ed3a0986c8" id="r_a91fc8cff79abf87a1fd282ed3a0986c8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91fc8cff79abf87a1fd282ed3a0986c8">enableMipmapping</a> {true}</td></tr>
-<tr class="memitem:a35c2854870523bf74606fb0a091f3910" id="r_a35c2854870523bf74606fb0a091f3910"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35c2854870523bf74606fb0a091f3910">enableOcclusionCulling</a> {true}</td></tr>
-<tr class="memitem:a2f84a0fd911a8a8d888c113f132d59cb" id="r_a2f84a0fd911a8a8d888c113f132d59cb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f84a0fd911a8a8d888c113f132d59cb">enableQuadtreeBounds</a> {false}</td></tr>
-<tr class="memitem:a398d3baa3b034cdd58a0e8751da02f00" id="r_a398d3baa3b034cdd58a0e8751da02f00"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a398d3baa3b034cdd58a0e8751da02f00">enableReflections</a> {true}</td></tr>
-<tr class="memitem:a091e936a6e9318f2de9401420f1ba4c2" id="r_a091e936a6e9318f2de9401420f1ba4c2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a091e936a6e9318f2de9401420f1ba4c2">enableShadows</a> {true}</td></tr>
-<tr class="memitem:a1654c981019a1779a8c888dbbc246d04" id="r_a1654c981019a1779a8c888dbbc246d04"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1654c981019a1779a8c888dbbc246d04">enableSkybox</a> {true}</td></tr>
-<tr class="memitem:ab4e9f1c1e85cabe83795c077dcd4f4cd" id="r_ab4e9f1c1e85cabe83795c077dcd4f4cd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4e9f1c1e85cabe83795c077dcd4f4cd">headless</a> {false}</td></tr>
-<tr class="memitem:a861817ccd8ae355e59f337c104727e57" id="r_a861817ccd8ae355e59f337c104727e57"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a861817ccd8ae355e59f337c104727e57">height</a> {720}</td></tr>
 <tr class="memitem:a7c81cb00045ff914619e9194714388fe" id="r_a7c81cb00045ff914619e9194714388fe"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c81cb00045ff914619e9194714388fe">listFormats</a> {false}</td></tr>
-<tr class="memitem:a9b917ded8356f7d3a191110e11bf76e7" id="r_a9b917ded8356f7d3a191110e11bf76e7"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b917ded8356f7d3a191110e11bf76e7">lodBias</a> {1.0f}</td></tr>
 <tr class="memitem:a70708e20c43fadacc5292cb7cb0289e3" id="r_a70708e20c43fadacc5292cb7cb0289e3"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70708e20c43fadacc5292cb7cb0289e3">logLevel</a> {&quot;info&quot;}</td></tr>
 <tr class="memitem:a6bf6e587788040324d1a6d06ec3f2f7b" id="r_a6bf6e587788040324d1a6d06ec3f2f7b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bf6e587788040324d1a6d06ec3f2f7b">showHelp</a> {false}</td></tr>
 <tr class="memitem:a4597ccf084a0a8519d86d9d1aa020072" id="r_a4597ccf084a0a8519d86d9d1aa020072"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4597ccf084a0a8519d86d9d1aa020072">showVersion</a> {false}</td></tr>
 <tr class="memitem:ad1165ec1155110ec42f0397cdf00ccdb" id="r_ad1165ec1155110ec42f0397cdf00ccdb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1165ec1155110ec42f0397cdf00ccdb">testCrash</a> {false}</td></tr>
 <tr class="memitem:aa2d032dd21f197c121a6d6173c34d493" id="r_aa2d032dd21f197c121a6d6173c34d493"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2d032dd21f197c121a6d6173c34d493">testCrashSignal</a> {0}</td></tr>
-<tr class="memitem:a2e9c39ef5b72efb5b36697a3dde6c4c1" id="r_a2e9c39ef5b72efb5b36697a3dde6c4c1"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e9c39ef5b72efb5b36697a3dde6c4c1">timeOfDay</a> {14.0f}</td></tr>
-<tr class="memitem:a62bb53204454f5f13f1b60c6d4edce13" id="r_a62bb53204454f5f13f1b60c6d4edce13"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62bb53204454f5f13f1b60c6d4edce13">weatherIntensity</a> {1.0f}</td></tr>
-<tr class="memitem:a3e0736e705fdaebf63cb9820c0a6476e" id="r_a3e0736e705fdaebf63cb9820c0a6476e"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e0736e705fdaebf63cb9820c0a6476e">weatherMode</a> {0}</td></tr>
-<tr class="memitem:a4837d9888ec87f27740da683a146f4a9" id="r_a4837d9888ec87f27740da683a146f4a9"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4837d9888ec87f27740da683a146f4a9">width</a> {1280}</td></tr>
-<tr class="memitem:aab2a097f2459cd138d7621ad2c8cf23d" id="r_aab2a097f2459cd138d7621ad2c8cf23d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab2a097f2459cd138d7621ad2c8cf23d">windStrength</a> {0.3f}</td></tr>
+<tr class="memdesc:aa2d032dd21f197c121a6d6173c34d493"><td class="mdescLeft">&#160;</td><td class="mdescRight">0=SIGSEGV, 1=SIGABRT, 2=SIGFPE  <br /></td></tr>
+<tr class="inherit_header pub_attribs_structbgl_1_1app_1_1ApplicationConfig"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_structbgl_1_1app_1_1ApplicationConfig')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html">bgl::app::ApplicationConfig</a></td></tr>
+<tr class="memitem:a832f4653cc84fd9fc3bd00a2fff69368 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a832f4653cc84fd9fc3bd00a2fff69368"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a832f4653cc84fd9fc3bd00a2fff69368">assetPath</a> {}</td></tr>
+<tr class="memitem:a6040b08449b04552de48790a53fe2831 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a6040b08449b04552de48790a53fe2831"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ad7354a6bb8f325eafc70547417a703b4">core::BackendType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a6040b08449b04552de48790a53fe2831">backend</a> {core::BackendType::Auto}</td></tr>
+<tr class="memitem:a5275fbcd6bb2c46a6b0295a8623d8033 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a5275fbcd6bb2c46a6b0295a8623d8033"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a5275fbcd6bb2c46a6b0295a8623d8033">dayNightSpeed</a> {1.0f}</td></tr>
+<tr class="memitem:ad1e416d2403e6ceae66d68bbd7b1005b inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_ad1e416d2403e6ceae66d68bbd7b1005b"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#ad1e416d2403e6ceae66d68bbd7b1005b">debugViewMode</a></td></tr>
+<tr class="memdesc:ad1e416d2403e6ceae66d68bbd7b1005b inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig"><td class="mdescLeft">&#160;</td><td class="mdescRight">0=LitPbr, 1=LodHeatmap, 2=Normals, 3=MetallicRoughnessAo, 4=UvChecker, 5=Clay, 6=Toon  <br /></td></tr>
+<tr class="memitem:a56eecf717b60d309f3eace9b6171f750 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a56eecf717b60d309f3eace9b6171f750"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a56eecf717b60d309f3eace9b6171f750">enableAmbientOcclusion</a> {true}</td></tr>
+<tr class="memitem:a1dab8aaa8940938f6f40f89b86e8f33f inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a1dab8aaa8940938f6f40f89b86e8f33f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a1dab8aaa8940938f6f40f89b86e8f33f">enableAutoLod</a> {false}</td></tr>
+<tr class="memitem:a3ed85089aba63eab991fadc9a3f3d649 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a3ed85089aba63eab991fadc9a3f3d649"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a3ed85089aba63eab991fadc9a3f3d649">enableBoundingBoxes</a> {true}</td></tr>
+<tr class="memitem:ace82c445c2e96333d90bdc3b9e60d1f1 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_ace82c445c2e96333d90bdc3b9e60d1f1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#ace82c445c2e96333d90bdc3b9e60d1f1">enableBumpMapping</a> {true}</td></tr>
+<tr class="memitem:a95859ced1536ea8734e9048130a7df2c inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a95859ced1536ea8734e9048130a7df2c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a95859ced1536ea8734e9048130a7df2c">enableDayNightCycle</a> {false}</td></tr>
+<tr class="memitem:a08412ce28ea00e68ae427c4dce507d0a inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a08412ce28ea00e68ae427c4dce507d0a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a08412ce28ea00e68ae427c4dce507d0a">enableDebugOverlay</a> {true}</td></tr>
+<tr class="memitem:acbe63bbe1ab49c0d5065acc5a290c2b2 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_acbe63bbe1ab49c0d5065acc5a290c2b2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#acbe63bbe1ab49c0d5065acc5a290c2b2">enableLod</a> {true}</td></tr>
+<tr class="memitem:a0cd083d8a745e2cc19873bc52e190742 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a0cd083d8a745e2cc19873bc52e190742"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a0cd083d8a745e2cc19873bc52e190742">enableMipmapping</a> {true}</td></tr>
+<tr class="memitem:a7ee06b02a40ffcf341aa88c0f254e972 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a7ee06b02a40ffcf341aa88c0f254e972"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a7ee06b02a40ffcf341aa88c0f254e972">enableOcclusionCulling</a> {true}</td></tr>
+<tr class="memitem:a21af808ab0d09ef3bfcdb765fb4916c6 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a21af808ab0d09ef3bfcdb765fb4916c6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a21af808ab0d09ef3bfcdb765fb4916c6">enableQuadtreeBounds</a> {false}</td></tr>
+<tr class="memitem:a0d95aefa9643f94a25c12acf25973211 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a0d95aefa9643f94a25c12acf25973211"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a0d95aefa9643f94a25c12acf25973211">enableReflections</a> {true}</td></tr>
+<tr class="memitem:ab7d04e0a29c2188e8f1d589f94aac125 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_ab7d04e0a29c2188e8f1d589f94aac125"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#ab7d04e0a29c2188e8f1d589f94aac125">enableShadows</a> {true}</td></tr>
+<tr class="memitem:a7bd0ea72caad26cbaf4878aea96e9ce8 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a7bd0ea72caad26cbaf4878aea96e9ce8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a7bd0ea72caad26cbaf4878aea96e9ce8">enableSkybox</a> {true}</td></tr>
+<tr class="memitem:a28257de6d658668353195ed62da153e7 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a28257de6d658668353195ed62da153e7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a28257de6d658668353195ed62da153e7">enableValidation</a> {false}</td></tr>
+<tr class="memitem:a535ea29336f8555be32c383c94b48098 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a535ea29336f8555be32c383c94b48098"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a535ea29336f8555be32c383c94b48098">headless</a> {false}</td></tr>
+<tr class="memitem:acc42802f01a841b88b0fdc698a800244 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_acc42802f01a841b88b0fdc698a800244"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#acc42802f01a841b88b0fdc698a800244">height</a> {720}</td></tr>
+<tr class="memitem:a0a03e0529eacb18549bc93aa2ea04501 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a0a03e0529eacb18549bc93aa2ea04501"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a0a03e0529eacb18549bc93aa2ea04501">lodBias</a> {1.0f}</td></tr>
+<tr class="memitem:a3893cbf460122e75ebea276b6303fbf2 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a3893cbf460122e75ebea276b6303fbf2"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a3893cbf460122e75ebea276b6303fbf2">timeOfDay</a> {14.0f}</td></tr>
+<tr class="memitem:a2a1dfacb7004e53cf59bd8c77e635fab inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_a2a1dfacb7004e53cf59bd8c77e635fab"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#a2a1dfacb7004e53cf59bd8c77e635fab">weatherIntensity</a> {1.0f}</td></tr>
+<tr class="memitem:aa19f2316bb1e4f09fb8c784c0e3f76eb inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_aa19f2316bb1e4f09fb8c784c0e3f76eb"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#aa19f2316bb1e4f09fb8c784c0e3f76eb">weatherMode</a> {0}</td></tr>
+<tr class="memdesc:aa19f2316bb1e4f09fb8c784c0e3f76eb inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig"><td class="mdescLeft">&#160;</td><td class="mdescRight">0=None/Clear, 1=Rain, 2=Snow, 3=Fog, 4=Smoke  <br /></td></tr>
+<tr class="memitem:aa6ade5da9eb9b5a4d331f2a9bb7f7f5b inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_aa6ade5da9eb9b5a4d331f2a9bb7f7f5b"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#aa6ade5da9eb9b5a4d331f2a9bb7f7f5b">width</a> {1280}</td></tr>
+<tr class="memitem:ac48d0a15057104022fda13c60ab0a934 inherit pub_attribs_structbgl_1_1app_1_1ApplicationConfig" id="r_ac48d0a15057104022fda13c60ab0a934"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1app_1_1ApplicationConfig.html#ac48d0a15057104022fda13c60ab0a934">windStrength</a> {0.3f}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Processed command-line arguments for the desktop viewer. </p>
+<div class="textblock"><p>Parsed <span class="tt">bgl_viewer</span> startup configuration extended with CLI execution flags. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="acb9feb70c302552e64d0212c4e2bef3f" name="acb9feb70c302552e64d0212c4e2bef3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb9feb70c302552e64d0212c4e2bef3f">&#9670;&#160;</a></span>DispatchInfoAction()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; int &gt; bgl::app::CliOptions::DispatchInfoAction </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>programName</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Executes early-exit informational flags (<span class="tt">--help</span>, <span class="tt">--version</span>, <span class="tt">--formats</span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">programName</td><td>Executable name (typically <span class="tt">argv[0]</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Process exit code (<span class="tt">0</span>) if an info command ran, or <span class="tt">std::nullopt</span> to continue. </dd></dl>
+
+</div>
+</div>
 <a id="aefff5eadd48190101765392fa65dd57c" name="aefff5eadd48190101765392fa65dd57c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aefff5eadd48190101765392fa65dd57c">&#9670;&#160;</a></span>Parse() <span class="overload">[1/2]</span></h2>
 
@@ -184,12 +234,12 @@ Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Parses argc and argv into a validated <a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Processed command-line arguments for the desktop viewer.">CliOptions</a> structure. </p>
+<p>Parses <span class="tt">argc</span>/<span class="tt">argv</span> into a validated <span class="tt"><a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Parsed bgl_viewer startup configuration extended with CLI execution flags.">CliOptions</a></span> struct. </p>
 
 </div>
 </div>
@@ -211,12 +261,12 @@ Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Parses a span of command-line arguments into a validated <a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Processed command-line arguments for the desktop viewer.">CliOptions</a> structure. </p>
+<p>Parses a span of command-line arguments into a validated <span class="tt"><a class="el" href="structbgl_1_1app_1_1CliOptions.html" title="Parsed bgl_viewer startup configuration extended with CLI execution flags.">CliOptions</a></span> struct. </p>
 
 </div>
 </div>
@@ -243,7 +293,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Prints supported texture and asset formats. </p>
+<p>Prints compiled asset, texture, font, and audio support. </p>
 
 </div>
 </div>
@@ -270,7 +320,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Prints standard help text showing all options and hotkey controls. </p>
+<p>Prints CLI help generated from the declarative option table plus runtime controls. </p>
 
 </div>
 </div>
@@ -297,263 +347,11 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Prints version information. </p>
+<p>Prints engine and viewer version information. </p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a1d04b64182e2e12898321cc9cdcb8560" name="a1d04b64182e2e12898321cc9cdcb8560"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d04b64182e2e12898321cc9cdcb8560">&#9670;&#160;</a></span>assetPath</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::string bgl::app::CliOptions::assetPath {}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aa4016ed4c3ab8273d3d77df0a4a893a5" name="aa4016ed4c3ab8273d3d77df0a4a893a5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa4016ed4c3ab8273d3d77df0a4a893a5">&#9670;&#160;</a></span>dayNightSpeed</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::app::CliOptions::dayNightSpeed {1.0f}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ae7c949ce1334eee0c73479533daf2e6c" name="ae7c949ce1334eee0c73479533daf2e6c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae7c949ce1334eee0c73479533daf2e6c">&#9670;&#160;</a></span>debugViewMode</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint32_t bgl::app::CliOptions::debugViewMode {0}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="af5b65d6a75b4e038844c77a6d417652a" name="af5b65d6a75b4e038844c77a6d417652a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af5b65d6a75b4e038844c77a6d417652a">&#9670;&#160;</a></span>enableAmbientOcclusion</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableAmbientOcclusion {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a2b2454bd9fbd984e1f51861b98c3c430" name="a2b2454bd9fbd984e1f51861b98c3c430"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b2454bd9fbd984e1f51861b98c3c430">&#9670;&#160;</a></span>enableAutoLod</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableAutoLod {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a23d87796e81c369c27831afaa96ecd90" name="a23d87796e81c369c27831afaa96ecd90"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a23d87796e81c369c27831afaa96ecd90">&#9670;&#160;</a></span>enableBoundingBoxes</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableBoundingBoxes {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a03fa7541e4aad84469f276985e86e8c2" name="a03fa7541e4aad84469f276985e86e8c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03fa7541e4aad84469f276985e86e8c2">&#9670;&#160;</a></span>enableBumpMapping</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableBumpMapping {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="af2d6541a15bd9b92234dbb0258163b2d" name="af2d6541a15bd9b92234dbb0258163b2d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af2d6541a15bd9b92234dbb0258163b2d">&#9670;&#160;</a></span>enableDayNightCycle</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableDayNightCycle {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aacae76deea06927c47a4b0d6f1a00523" name="aacae76deea06927c47a4b0d6f1a00523"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aacae76deea06927c47a4b0d6f1a00523">&#9670;&#160;</a></span>enableDebugOverlay</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableDebugOverlay {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="acbdd8eaf941f11d5c188eb49035a513a" name="acbdd8eaf941f11d5c188eb49035a513a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acbdd8eaf941f11d5c188eb49035a513a">&#9670;&#160;</a></span>enableLod</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableLod {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a91fc8cff79abf87a1fd282ed3a0986c8" name="a91fc8cff79abf87a1fd282ed3a0986c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91fc8cff79abf87a1fd282ed3a0986c8">&#9670;&#160;</a></span>enableMipmapping</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableMipmapping {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a35c2854870523bf74606fb0a091f3910" name="a35c2854870523bf74606fb0a091f3910"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a35c2854870523bf74606fb0a091f3910">&#9670;&#160;</a></span>enableOcclusionCulling</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableOcclusionCulling {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a2f84a0fd911a8a8d888c113f132d59cb" name="a2f84a0fd911a8a8d888c113f132d59cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f84a0fd911a8a8d888c113f132d59cb">&#9670;&#160;</a></span>enableQuadtreeBounds</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableQuadtreeBounds {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a398d3baa3b034cdd58a0e8751da02f00" name="a398d3baa3b034cdd58a0e8751da02f00"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a398d3baa3b034cdd58a0e8751da02f00">&#9670;&#160;</a></span>enableReflections</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableReflections {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a091e936a6e9318f2de9401420f1ba4c2" name="a091e936a6e9318f2de9401420f1ba4c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a091e936a6e9318f2de9401420f1ba4c2">&#9670;&#160;</a></span>enableShadows</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableShadows {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a1654c981019a1779a8c888dbbc246d04" name="a1654c981019a1779a8c888dbbc246d04"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1654c981019a1779a8c888dbbc246d04">&#9670;&#160;</a></span>enableSkybox</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::enableSkybox {true}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ab4e9f1c1e85cabe83795c077dcd4f4cd" name="ab4e9f1c1e85cabe83795c077dcd4f4cd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab4e9f1c1e85cabe83795c077dcd4f4cd">&#9670;&#160;</a></span>headless</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool bgl::app::CliOptions::headless {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a861817ccd8ae355e59f337c104727e57" name="a861817ccd8ae355e59f337c104727e57"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a861817ccd8ae355e59f337c104727e57">&#9670;&#160;</a></span>height</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint32_t bgl::app::CliOptions::height {720}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a7c81cb00045ff914619e9194714388fe" name="a7c81cb00045ff914619e9194714388fe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7c81cb00045ff914619e9194714388fe">&#9670;&#160;</a></span>listFormats</h2>
 
@@ -562,20 +360,6 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool bgl::app::CliOptions::listFormats {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a9b917ded8356f7d3a191110e11bf76e7" name="a9b917ded8356f7d3a191110e11bf76e7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9b917ded8356f7d3a191110e11bf76e7">&#9670;&#160;</a></span>lodBias</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::app::CliOptions::lodBias {1.0f}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -650,75 +434,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-</div>
-</div>
-<a id="a2e9c39ef5b72efb5b36697a3dde6c4c1" name="a2e9c39ef5b72efb5b36697a3dde6c4c1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e9c39ef5b72efb5b36697a3dde6c4c1">&#9670;&#160;</a></span>timeOfDay</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::app::CliOptions::timeOfDay {14.0f}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a62bb53204454f5f13f1b60c6d4edce13" name="a62bb53204454f5f13f1b60c6d4edce13"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62bb53204454f5f13f1b60c6d4edce13">&#9670;&#160;</a></span>weatherIntensity</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::app::CliOptions::weatherIntensity {1.0f}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a3e0736e705fdaebf63cb9820c0a6476e" name="a3e0736e705fdaebf63cb9820c0a6476e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e0736e705fdaebf63cb9820c0a6476e">&#9670;&#160;</a></span>weatherMode</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint32_t bgl::app::CliOptions::weatherMode {0}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a4837d9888ec87f27740da683a146f4a9" name="a4837d9888ec87f27740da683a146f4a9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4837d9888ec87f27740da683a146f4a9">&#9670;&#160;</a></span>width</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint32_t bgl::app::CliOptions::width {1280}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aab2a097f2459cd138d7621ad2c8cf23d" name="aab2a097f2459cd138d7621ad2c8cf23d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aab2a097f2459cd138d7621ad2c8cf23d">&#9670;&#160;</a></span>windStrength</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float bgl::app::CliOptions::windStrength {0.3f}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
+<p>0=SIGSEGV, 1=SIGABRT, 2=SIGFPE </p>
 
 </div>
 </div>

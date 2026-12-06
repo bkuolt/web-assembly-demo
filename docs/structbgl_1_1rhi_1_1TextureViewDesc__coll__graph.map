@@ -1,0 +1,7 @@
+<map id="bgl::rhi::TextureViewDesc" name="bgl::rhi::TextureViewDesc">
+<area shape="rect" id="Node000001" title="Subresource view configuration passed to Device::CreateTextureView()." alt="" coords="5,289,181,496"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="36,144,150,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,214,96,273,91,272,93,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="16,5,170,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="94,107,96,144,91,144,93,112"/>
+</map>

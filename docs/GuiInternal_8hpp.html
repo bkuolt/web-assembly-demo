@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -103,9 +103,9 @@ $(function(){initNavTree('GuiInternal_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Internal thread-local active ImmediateUI context for <a class="el" href="namespacebgl_1_1gui.html" title="Immediate-mode debug UI helpers (Begin, End, Label, Button, Checkbox, Slider).">bgl::gui</a>.  
+<p>Internal thread-local active retained UI anchor for <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span>.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
+<div class="textblock"><code>#include &lt;memory&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for GuiInternal.hpp:</div>
 <div class="dyncontent">
@@ -114,32 +114,37 @@ Include dependency graph for GuiInternal.hpp:</div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="GuiInternal_8hpp__dep__incl.svg" width="555" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="GuiInternal_8hpp__dep__incl.svg" width="590" height="190"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="GuiInternal_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:bgl_3A_3Agui_3A_3Adetail_3A_3AGuiAnchor" id="r_bgl_3A_3Agui_3A_3Adetail_3A_3AGuiAnchor"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbgl_1_1gui_1_1detail_1_1GuiAnchor.html">bgl::gui::detail::GuiAnchor</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:bgl" id="r_bgl"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl.html">bgl</a></td></tr>
 <tr class="memdesc:namespacebgl"><td class="mdescLeft">&#160;</td><td class="mdescRight">Root namespace containing all bgl-Engine version constants and modular subsystems. <br /></td></tr>
 <tr class="memitem:bgl_3A_3Aengine" id="r_bgl_3A_3Aengine"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html">bgl::engine</a></td></tr>
 <tr class="memdesc:namespacebgl_1_1engine"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable engine runtime (<span class="tt"><a class="el" href="classbgl_1_1engine_1_1EngineCore.html" title="Window + GPU + scene + render-sequence runtime shared by the viewer and the public bgl::Engine.">EngineCore</a></span>), input state, entity scene-graph operations, and Pimpl internals. <br /></td></tr>
+<tr class="memitem:bgl_3A_3Agui" id="r_bgl_3A_3Agui"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gui.html">bgl::gui</a></td></tr>
+<tr class="memdesc:namespacebgl_1_1gui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persistent retained-mode SDF UI SDK (<span class="tt"><a class="el" href="classbgl_1_1gui_1_1Widget.html" title="Lightweight copyable generational handle referencing a persistent retained UI widget.">Widget</a></span>, <span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aa2ea1d68a9be4cbe6542227fceac52df" title="Creates a persistent top-level glassmorphic window.">CreateWindow</a></span>/<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#aaf5534b6216e721e92419ad95b93f9e3" title="Creates a persistent standalone frosted-glass panel card.">CreatePanel</a></span>/<span class="tt"><a class="el" href="namespacebgl_1_1gui.html#ae62912d6704e4628f66f861dcb8a51ef" title="Creates a persistent floating pill badge at arbitrary viewport coordinates.">CreateBadge</a></span>, containers/groups, controls, tooltips, modals, loading screens, and fonts). <br /></td></tr>
+<tr class="memitem:bgl_3A_3Agui_3A_3Adetail" id="r_bgl_3A_3Agui_3A_3Adetail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1gui_1_1detail.html">bgl::gui::detail</a></td></tr>
 <tr class="memitem:bgl_3A_3Aui" id="r_bgl_3A_3Aui"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1ui.html">bgl::ui</a></td></tr>
-<tr class="memdesc:namespacebgl_1_1ui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immediate-mode SDF studio widgets, scroll areas, interactive HSV picker, frosted loading banner, and overlay telemetry HUD. <br /></td></tr>
+<tr class="memdesc:namespacebgl_1_1ui"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retained-mode SDF studio widgets (<span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiContext.html" title="Persistent Retained-Mode SDF UI context with generational SlotPool, 2-pass layout,...">UiContext</a></span>, <span class="tt"><a class="el" href="classbgl_1_1ui_1_1UiWidget.html" title="Copyable generational handle referencing a persistent node inside a UiContext.">UiWidget</a></span>), FreeType2/HarfBuzz font &amp; atlas subsystem (<span class="tt"><a class="el" href="namespacebgl_1_1ui_1_1font.html">bgl::ui::font</a></span>), tabs, dialogs, toasts, and telemetry HUD. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a3cc0dd6df25bf16bf6f99bedc5038efa" id="r_a3cc0dd6df25bf16bf6f99bedc5038efa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html#a3cc0dd6df25bf16bf6f99bedc5038efa">bgl::engine::ActiveOrRegisteredGui</a> () noexcept</td></tr>
+<tr class="memitem:af3ff237abd67db11e4cb16007fe663be" id="r_af3ff237abd67db11e4cb16007fe663be"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1UiContext.html">ui::UiContext</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html#af3ff237abd67db11e4cb16007fe663be">bgl::engine::ActiveUiContext</a> () noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a6682e9727bb1949aee3cc33eba1562f6" id="r_a6682e9727bb1949aee3cc33eba1562f6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html#a6682e9727bb1949aee3cc33eba1562f6">bgl::engine::g_currentGui</a> {nullptr}</td></tr>
-<tr class="memitem:a4f4b622ee02e8fb65c4c858b572f82b0" id="r_a4f4b622ee02e8fb65c4c858b572f82b0"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html#a4f4b622ee02e8fb65c4c858b572f82b0">bgl::engine::g_currentViewportWidth</a> {1280}</td></tr>
-<tr class="memitem:a62782399f64823bc6b17e9b0810d8be6" id="r_a62782399f64823bc6b17e9b0810d8be6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1ui_1_1ImmediateUI.html">ui::ImmediateUI</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html#a62782399f64823bc6b17e9b0810d8be6">bgl::engine::g_registeredEngineGui</a> {nullptr}</td></tr>
+<tr class="memitem:a37271c3e9ebcefaf4d2713638a2e5977" id="r_a37271c3e9ebcefaf4d2713638a2e5977"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="structbgl_1_1gui_1_1detail_1_1GuiAnchor.html">gui::detail::GuiAnchor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebgl_1_1engine.html#a37271c3e9ebcefaf4d2713638a2e5977">bgl::engine::g_registeredGuiAnchor</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Internal thread-local active ImmediateUI context for <a class="el" href="namespacebgl_1_1gui.html" title="Immediate-mode debug UI helpers (Begin, End, Label, Button, Checkbox, Slider).">bgl::gui</a>. </p>
+<div class="textblock"><p>Internal thread-local active retained UI anchor for <span class="tt"><a class="el" href="namespacebgl_1_1gui.html" title="Persistent retained-mode SDF UI SDK (Widget, CreateWindow/CreatePanel/CreateBadge,...">bgl::gui</a></span>. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

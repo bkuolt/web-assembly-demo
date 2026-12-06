@@ -36,9 +36,9 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">bgl Engine<span id="projectnumber">&#160;1.4.1</span>
    </div>
-   <div id="projectbrief">Modular C++23 WebGPU &amp; glTF 2.0/2.1 3D Graphics Engine</div>
+   <div id="projectbrief">Modular C++23 Vulkan 1.3 / WebGPU RHI &amp; glTF 2.0/2.1 3D Graphics Engine</div>
   </td>
  </tr>
  </tbody>
@@ -133,10 +133,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a71ec10f3ed40f489e7168c2b34f27e0d" id="r_a71ec10f3ed40f489e7168c2b34f27e0d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71ec10f3ed40f489e7168c2b34f27e0d">GetSsaoRadius</a> () const noexcept</td></tr>
 <tr class="memitem:aa33152b36d00388abed1a59e39f6eeed" id="r_aa33152b36d00388abed1a59e39f6eeed"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa33152b36d00388abed1a59e39f6eeed">GetSsrIntensity</a> () const noexcept</td></tr>
 <tr class="memitem:a98fdb1c6fa8fa1742776fc6c10b1a2ab" id="r_a98fdb1c6fa8fa1742776fc6c10b1a2ab"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#adb6d122f4e823293e68bdc09b335c891">ToneMapOperator</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98fdb1c6fa8fa1742776fc6c10b1a2ab">GetToneMapOperator</a> () const noexcept</td></tr>
-<tr class="memitem:a26517510d5b201dcec72128ecec4ef75" id="r_a26517510d5b201dcec72128ecec4ef75"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26517510d5b201dcec72128ecec4ef75">GetUiBackdropView</a> () const noexcept</td></tr>
-<tr class="memdesc:a26517510d5b201dcec72128ecec4ef75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns blurred Bloom Mip-2 view suitable for frosted UI glassmorphism panels (nullable).  <br /></td></tr>
+<tr class="memitem:a5306953d172bba755a121f3d65e8cd94" id="r_a5306953d172bba755a121f3d65e8cd94"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5306953d172bba755a121f3d65e8cd94">GetUiBackdropView</a> () const noexcept</td></tr>
+<tr class="memdesc:a5306953d172bba755a121f3d65e8cd94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns blurred Bloom Mip-2 view suitable for frosted UI glassmorphism panels (nullable).  <br /></td></tr>
 <tr class="memitem:ac809b7b09a3f89c24ca7c89f56dbdaf7" id="r_ac809b7b09a3f89c24ca7c89f56dbdaf7"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac809b7b09a3f89c24ca7c89f56dbdaf7">GetVignetteIntensity</a> () const noexcept</td></tr>
-<tr class="memitem:a4f2fdfa99d82b8e637c80ab4dadeca27" id="r_a4f2fdfa99d82b8e637c80ab4dadeca27"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f2fdfa99d82b8e637c80ab4dadeca27">Initialize</a> (WGPUDevice device, WGPUQueue queue, WGPUTextureFormat surfaceFormat)</td></tr>
+<tr class="memitem:abc2235c203d46058ac24caace7caa194" id="r_abc2235c203d46058ac24caace7caa194"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc2235c203d46058ac24caace7caa194">Initialize</a> (<a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *device, <a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> surfaceFormat)</td></tr>
 <tr class="memitem:a3e6d8a84ae034b6f50a7caf139693454" id="r_a3e6d8a84ae034b6f50a7caf139693454"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e6d8a84ae034b6f50a7caf139693454">InvalidateBindGroup</a> () noexcept</td></tr>
 <tr class="memdesc:a3e6d8a84ae034b6f50a7caf139693454"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invalidates cached HDR/depth bind groups (e.g., after swapchain/HDR resize).  <br /></td></tr>
 <tr class="memitem:a8793121657cbac15e3cda42d42add225" id="r_a8793121657cbac15e3cda42d42add225"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8793121657cbac15e3cda42d42add225">IsAutoExposureEnabled</a> () const noexcept</td></tr>
@@ -150,11 +150,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:acfd7e005c860bd5440d05e74a0d8f361" id="r_acfd7e005c860bd5440d05e74a0d8f361"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfd7e005c860bd5440d05e74a0d8f361">IsSsrEnabled</a> () const noexcept</td></tr>
 <tr class="memitem:ae601b39f9c8aec9337eb2366c61a7a75" id="r_ae601b39f9c8aec9337eb2366c61a7a75"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a493a0bb03c6998dd0bae4089ba66aeff">PostProcessPass</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae601b39f9c8aec9337eb2366c61a7a75">operator=</a> (const <a class="el" href="#a493a0bb03c6998dd0bae4089ba66aeff">PostProcessPass</a> &amp;)=delete</td></tr>
 <tr class="memitem:a8f27b49172b20a2f734f3cb184649869" id="r_a8f27b49172b20a2f734f3cb184649869"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a493a0bb03c6998dd0bae4089ba66aeff">PostProcessPass</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f27b49172b20a2f734f3cb184649869">operator=</a> (<a class="el" href="#a493a0bb03c6998dd0bae4089ba66aeff">PostProcessPass</a> &amp;&amp;other) noexcept</td></tr>
-<tr class="memitem:afcfbc11ffba2890b71fc6408dbd1b255" id="r_afcfbc11ffba2890b71fc6408dbd1b255"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcfbc11ffba2890b71fc6408dbd1b255">Prepare</a> (WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView, WGPUTextureView depthReadView, uint32_t sampleCount, const glm::mat4 &amp;viewProj, const glm::mat4 &amp;projMatrix, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH, float deltaTime, float elapsedTime)</td></tr>
-<tr class="memdesc:afcfbc11ffba2890b71fc6408dbd1b255"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes pre-swapchain GPU passes (Depth Linearize, GTAO + blur, 5-Mip Bloom, GPU Auto-Exposure, and optional Tonemap-&gt;LDR prepass when FXAA is active).  <br /></td></tr>
+<tr class="memitem:a568748519fc401044348620aba4a6790" id="r_a568748519fc401044348620aba4a6790"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a568748519fc401044348620aba4a6790">Prepare</a> (<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;encoder, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> hdrResolveView, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> depthReadView, uint32_t sampleCount, const glm::mat4 &amp;viewProj, const glm::mat4 &amp;projMatrix, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH, float deltaTime, float elapsedTime, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> aoOverrideView=nullptr, bool suppressSsr=false)</td></tr>
+<tr class="memdesc:a568748519fc401044348620aba4a6790"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes pre-swapchain GPU passes (Depth Linearize, GTAO + blur, 5-Mip Bloom, GPU Auto-Exposure, and optional Tonemap-&gt;LDR prepass when FXAA is active).  <br /></td></tr>
 <tr class="memitem:abe51ac45e8a0c934c8905740e5d0753f" id="r_abe51ac45e8a0c934c8905740e5d0753f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe51ac45e8a0c934c8905740e5d0753f">ReloadShader</a> ()</td></tr>
-<tr class="memitem:ad19bb6569f1355729c77074f20f26ad1" id="r_ad19bb6569f1355729c77074f20f26ad1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad19bb6569f1355729c77074f20f26ad1">Render</a> (WGPURenderPassEncoder swapchainPass, WGPUTextureView hdrResolveView, const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH)</td></tr>
-<tr class="memdesc:ad19bb6569f1355729c77074f20f26ad1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Records final swapchain pass (FXAA edge antialiasing when active, else fullscreen Tonemap).  <br /></td></tr>
+<tr class="memitem:acf0be74b9d459bbf7842937c502cc9fa" id="r_acf0be74b9d459bbf7842937c502cc9fa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf0be74b9d459bbf7842937c502cc9fa">Render</a> (<a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;swapchainPass, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> hdrResolveView, const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH)</td></tr>
+<tr class="memdesc:acf0be74b9d459bbf7842937c502cc9fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Records final swapchain pass (FXAA edge antialiasing when active, else fullscreen Tonemap).  <br /></td></tr>
 <tr class="memitem:ab8c7c0c9b98fb55ffb2ca19ac3f5065f" id="r_ab8c7c0c9b98fb55ffb2ca19ac3f5065f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8c7c0c9b98fb55ffb2ca19ac3f5065f">SetAutoExposureEnabled</a> (bool enable) noexcept</td></tr>
 <tr class="memitem:a7654d1bf6b516770aa4cf4bbc4c35f40" id="r_a7654d1bf6b516770aa4cf4bbc4c35f40"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7654d1bf6b516770aa4cf4bbc4c35f40">SetBloomEnabled</a> (bool enable) noexcept</td></tr>
 <tr class="memitem:a5b6a31c77868655a4eb8f75bb37818fb" id="r_a5b6a31c77868655a4eb8f75bb37818fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b6a31c77868655a4eb8f75bb37818fb">SetBloomIntensity</a> (float intensity) noexcept</td></tr>
@@ -188,59 +188,59 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:aba4a4d94310adfacf66eaacd4c8f458b" id="r_aba4a4d94310adfacf66eaacd4c8f458b"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba4a4d94310adfacf66eaacd4c8f458b">ComputeDoFCoc</a> (float linearDepth, float focusDist, float focusRange) noexcept</td></tr>
 <tr class="memdesc:aba4a4d94310adfacf66eaacd4c8f458b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deterministic CPU helper computing Circle of Confusion [0..1] matching tonemap.wgsl DoF curve.  <br /></td></tr>
-<tr class="memitem:ab273f6f275c3436b1f5144020aa2b507" id="r_ab273f6f275c3436b1f5144020aa2b507"><td class="memItemLeft" align="right" valign="top">static const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab273f6f275c3436b1f5144020aa2b507">GetColorGradingPresetName</a> (<a class="el" href="namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4">ColorGradingPreset</a> preset) noexcept</td></tr>
+<tr class="memitem:acf013b25c9f44664f11457e50aef2381" id="r_acf013b25c9f44664f11457e50aef2381"><td class="memItemLeft" align="right" valign="top">static std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf013b25c9f44664f11457e50aef2381">GetColorGradingPresetName</a> (<a class="el" href="namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4">ColorGradingPreset</a> preset) noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:a622157f6a40a0ca2d5c9d6451e800af0" id="r_a622157f6a40a0ca2d5c9d6451e800af0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a622157f6a40a0ca2d5c9d6451e800af0">CreateFallbackResources</a> ()</td></tr>
 <tr class="memitem:a42e9bc560b6486fefd723dc12ef917fc" id="r_a42e9bc560b6486fefd723dc12ef917fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42e9bc560b6486fefd723dc12ef917fc">CreatePipelines</a> (bool validateScope)</td></tr>
 <tr class="memitem:ac3afe24c42ad50753397e8a29329a975" id="r_ac3afe24c42ad50753397e8a29329a975"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3afe24c42ad50753397e8a29329a975">EnsureResolutionTargets</a> (uint32_t width, uint32_t height)</td></tr>
-<tr class="memitem:acb3a62ed854b15bfaf041f6b0b4b48b3" id="r_acb3a62ed854b15bfaf041f6b0b4b48b3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb3a62ed854b15bfaf041f6b0b4b48b3">EnsureTonemapBindGroup</a> (WGPUTextureView hdrResolveView, WGPUTextureView depthView, WGPUTextureView bloomView, WGPUTextureView gtaoView)</td></tr>
+<tr class="memitem:a1d3043c8942a4a8a4f4329e6b5f4b37e" id="r_a1d3043c8942a4a8a4f4329e6b5f4b37e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d3043c8942a4a8a4f4329e6b5f4b37e">EnsureTonemapBindGroup</a> (<a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> hdrResolveView, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> depthView, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bloomView, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> gtaoView)</td></tr>
 <tr class="memitem:a0fef0f4b94889d3dd1756e67340c77a4" id="r_a0fef0f4b94889d3dd1756e67340c77a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0fef0f4b94889d3dd1756e67340c77a4">MoveFrom</a> (<a class="el" href="#a493a0bb03c6998dd0bae4089ba66aeff">PostProcessPass</a> &amp;other) noexcept</td></tr>
-<tr class="memitem:ac7be1b3a31ff8a638a7d7ccd24744e6a" id="r_ac7be1b3a31ff8a638a7d7ccd24744e6a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7be1b3a31ff8a638a7d7ccd24744e6a">PrepareAutoExposurePass</a> (WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView, float deltaTime)</td></tr>
-<tr class="memitem:af6c5f30359bccd48648e239e575ff16c" id="r_af6c5f30359bccd48648e239e575ff16c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6c5f30359bccd48648e239e575ff16c">PrepareBloomAndBackdropPasses</a> (WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView)</td></tr>
-<tr class="memitem:a831de433c48c0ae490bd12bc1029bf0e" id="r_a831de433c48c0ae490bd12bc1029bf0e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a831de433c48c0ae490bd12bc1029bf0e">PrepareDepthAndGtaoPasses</a> (WGPUCommandEncoder encoder, WGPUTextureView depthReadView, uint32_t sampleCount)</td></tr>
-<tr class="memitem:a3e8062d1de2ec54f67bf82bf89e2f1d9" id="r_a3e8062d1de2ec54f67bf82bf89e2f1d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e8062d1de2ec54f67bf82bf89e2f1d9">PrepareFxaaTonemapPass</a> (WGPUCommandEncoder encoder, WGPUTextureView hdrResolveView, WGPUTextureView depthReadView, const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH)</td></tr>
+<tr class="memitem:ae4e7823e816a1e7ec6434080a396257e" id="r_ae4e7823e816a1e7ec6434080a396257e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4e7823e816a1e7ec6434080a396257e">PrepareAutoExposurePass</a> (<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;encoder, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> hdrResolveView, float deltaTime)</td></tr>
+<tr class="memitem:aca5885d9fb0634c01ce0aab84f5265f4" id="r_aca5885d9fb0634c01ce0aab84f5265f4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca5885d9fb0634c01ce0aab84f5265f4">PrepareBloomAndBackdropPasses</a> (<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;encoder, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> hdrResolveView)</td></tr>
+<tr class="memitem:a9f6afd5add9d766af3a355de7cdddb63" id="r_a9f6afd5add9d766af3a355de7cdddb63"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f6afd5add9d766af3a355de7cdddb63">PrepareDepthAndGtaoPasses</a> (<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;encoder, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> depthReadView, uint32_t sampleCount)</td></tr>
+<tr class="memitem:ad197c18d5deb54585025802471e455d6" id="r_ad197c18d5deb54585025802471e455d6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad197c18d5deb54585025802471e455d6">PrepareFxaaTonemapPass</a> (<a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;encoder, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> hdrResolveView, <a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> depthReadView, const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH)</td></tr>
 <tr class="memitem:abe04a33dc7d467a9a5da90f9d469ac9d" id="r_abe04a33dc7d467a9a5da90f9d469ac9d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe04a33dc7d467a9a5da90f9d469ac9d">ReleaseResolutionTargets</a> () noexcept</td></tr>
 <tr class="memitem:af710d7046a6bc5285733a1e0189b2c76" id="r_af710d7046a6bc5285733a1e0189b2c76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af710d7046a6bc5285733a1e0189b2c76">UploadTonemapUniforms</a> (const glm::mat4 &amp;viewProj, const glm::vec3 &amp;cameraPos, const glm::vec3 &amp;lightDir, float envRotation, uint32_t viewportW, uint32_t viewportH)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:aabfae12124e45359a855c61bd4770e02" id="r_aabfae12124e45359a855c61bd4770e02"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabfae12124e45359a855c61bd4770e02">autoExpBgl_</a> {}</td></tr>
-<tr class="memitem:a99c68d2205184104863e8d649e3b9097" id="r_a99c68d2205184104863e8d649e3b9097"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99c68d2205184104863e8d649e3b9097">autoExpBindGroup_</a> {}</td></tr>
-<tr class="memitem:a416b66e1f472bfca2f7788582858028a" id="r_a416b66e1f472bfca2f7788582858028a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a416b66e1f472bfca2f7788582858028a">autoExpPipeline_</a> {}</td></tr>
-<tr class="memitem:a83786e0ce78340b041dcdac1eae4bd67" id="r_a83786e0ce78340b041dcdac1eae4bd67"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83786e0ce78340b041dcdac1eae4bd67">autoExpPl_</a> {}</td></tr>
-<tr class="memitem:aaa2099407c27196512ee8a7179e4bad4" id="r_aaa2099407c27196512ee8a7179e4bad4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa2099407c27196512ee8a7179e4bad4">autoExpUniformBuffer_</a> {}</td></tr>
-<tr class="memitem:a6dd9ea685a91f87692cefdacd8b192e5" id="r_a6dd9ea685a91f87692cefdacd8b192e5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dd9ea685a91f87692cefdacd8b192e5">bloomBgl_</a> {}</td></tr>
-<tr class="memitem:a163260bb0b6da5c287e9d54f894468cb" id="r_a163260bb0b6da5c287e9d54f894468cb"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> *2u &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a163260bb0b6da5c287e9d54f894468cb">bloomBindGroups_</a> {}</td></tr>
-<tr class="memitem:a6f82a5ef20a0bcf57b40979224aa7640" id="r_a6f82a5ef20a0bcf57b40979224aa7640"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f82a5ef20a0bcf57b40979224aa7640">bloomDownPipeline_</a> {}</td></tr>
+<tr class="memitem:aabfae12124e45359a855c61bd4770e02" id="r_aabfae12124e45359a855c61bd4770e02"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabfae12124e45359a855c61bd4770e02">autoExpBgl_</a> {}</td></tr>
+<tr class="memitem:a99c68d2205184104863e8d649e3b9097" id="r_a99c68d2205184104863e8d649e3b9097"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99c68d2205184104863e8d649e3b9097">autoExpBindGroup_</a> {}</td></tr>
+<tr class="memitem:a416b66e1f472bfca2f7788582858028a" id="r_a416b66e1f472bfca2f7788582858028a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a416b66e1f472bfca2f7788582858028a">autoExpPipeline_</a> {}</td></tr>
+<tr class="memitem:a83786e0ce78340b041dcdac1eae4bd67" id="r_a83786e0ce78340b041dcdac1eae4bd67"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83786e0ce78340b041dcdac1eae4bd67">autoExpPl_</a> {}</td></tr>
+<tr class="memitem:aaa2099407c27196512ee8a7179e4bad4" id="r_aaa2099407c27196512ee8a7179e4bad4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa2099407c27196512ee8a7179e4bad4">autoExpUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:a6dd9ea685a91f87692cefdacd8b192e5" id="r_a6dd9ea685a91f87692cefdacd8b192e5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dd9ea685a91f87692cefdacd8b192e5">bloomBgl_</a> {}</td></tr>
+<tr class="memitem:a163260bb0b6da5c287e9d54f894468cb" id="r_a163260bb0b6da5c287e9d54f894468cb"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> *2u &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a163260bb0b6da5c287e9d54f894468cb">bloomBindGroups_</a> {}</td></tr>
+<tr class="memitem:a6f82a5ef20a0bcf57b40979224aa7640" id="r_a6f82a5ef20a0bcf57b40979224aa7640"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f82a5ef20a0bcf57b40979224aa7640">bloomDownPipeline_</a> {}</td></tr>
 <tr class="memitem:abab42f0c060ca85e032bca5d97fee829" id="r_abab42f0c060ca85e032bca5d97fee829"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abab42f0c060ca85e032bca5d97fee829">bloomIntensity_</a> {0.65f}</td></tr>
 <tr class="memitem:a879bc4f59c87ee93c73579f3e177a9aa" id="r_a879bc4f59c87ee93c73579f3e177a9aa"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a879bc4f59c87ee93c73579f3e177a9aa">bloomMipCount_</a> {0}</td></tr>
-<tr class="memitem:ab837332bcf4b1e3011645cd532a2b192" id="r_ab837332bcf4b1e3011645cd532a2b192"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab837332bcf4b1e3011645cd532a2b192">bloomMipViews_</a> {}</td></tr>
-<tr class="memitem:ab71efd7f2aa8ada2f89c870ca47b6a2e" id="r_ab71efd7f2aa8ada2f89c870ca47b6a2e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab71efd7f2aa8ada2f89c870ca47b6a2e">bloomPl_</a> {}</td></tr>
-<tr class="memitem:aa751d9b5434681ba24057398663917b3" id="r_aa751d9b5434681ba24057398663917b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa751d9b5434681ba24057398663917b3">bloomTex_</a> {}</td></tr>
+<tr class="memitem:ab837332bcf4b1e3011645cd532a2b192" id="r_ab837332bcf4b1e3011645cd532a2b192"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab837332bcf4b1e3011645cd532a2b192">bloomMipViews_</a> {}</td></tr>
+<tr class="memitem:ab71efd7f2aa8ada2f89c870ca47b6a2e" id="r_ab71efd7f2aa8ada2f89c870ca47b6a2e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab71efd7f2aa8ada2f89c870ca47b6a2e">bloomPl_</a> {}</td></tr>
+<tr class="memitem:aa751d9b5434681ba24057398663917b3" id="r_aa751d9b5434681ba24057398663917b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa751d9b5434681ba24057398663917b3">bloomTex_</a> {}</td></tr>
 <tr class="memitem:a883b531e7f3fa931fc2f0497ef07f57a" id="r_a883b531e7f3fa931fc2f0497ef07f57a"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a883b531e7f3fa931fc2f0497ef07f57a">bloomThreshold_</a> {1.05f}</td></tr>
-<tr class="memitem:accd873fd3b9a34473dbc7c8409763b39" id="r_accd873fd3b9a34473dbc7c8409763b39"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accd873fd3b9a34473dbc7c8409763b39">bloomUniformBuffer_</a> {}</td></tr>
-<tr class="memitem:af7c8b32a10d078ba4962eaef461ae709" id="r_af7c8b32a10d078ba4962eaef461ae709"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7c8b32a10d078ba4962eaef461ae709">bloomUpPipeline_</a> {}</td></tr>
-<tr class="memitem:a01583f953c41c9f99fcaba8d44675dc4" id="r_a01583f953c41c9f99fcaba8d44675dc4"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01583f953c41c9f99fcaba8d44675dc4">cachedAutoExpHdrView_</a> {nullptr}</td></tr>
-<tr class="memitem:a4481e261d5224aa589c72c9d58bbed9b" id="r_a4481e261d5224aa589c72c9d58bbed9b"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4481e261d5224aa589c72c9d58bbed9b">cachedBloomHdrView_</a> {nullptr}</td></tr>
-<tr class="memitem:aa3073ffe276c358fd31c273187b1d9ce" id="r_aa3073ffe276c358fd31c273187b1d9ce"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3073ffe276c358fd31c273187b1d9ce">cachedBloomView_</a> {nullptr}</td></tr>
-<tr class="memitem:a91795c32c901942ca4051be075a8d6bd" id="r_a91795c32c901942ca4051be075a8d6bd"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91795c32c901942ca4051be075a8d6bd">cachedDepthReadView_</a> {nullptr}</td></tr>
+<tr class="memitem:accd873fd3b9a34473dbc7c8409763b39" id="r_accd873fd3b9a34473dbc7c8409763b39"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accd873fd3b9a34473dbc7c8409763b39">bloomUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:af7c8b32a10d078ba4962eaef461ae709" id="r_af7c8b32a10d078ba4962eaef461ae709"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7c8b32a10d078ba4962eaef461ae709">bloomUpPipeline_</a> {}</td></tr>
+<tr class="memitem:a2e58ebe8325dfd8470055912c3c853a0" id="r_a2e58ebe8325dfd8470055912c3c853a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e58ebe8325dfd8470055912c3c853a0">cachedAutoExpHdrView_</a> {}</td></tr>
+<tr class="memitem:a2c63e28d1529e5a717e8b15718b6961e" id="r_a2c63e28d1529e5a717e8b15718b6961e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c63e28d1529e5a717e8b15718b6961e">cachedBloomHdrView_</a> {}</td></tr>
+<tr class="memitem:a9430a5a8cca1c22ca4356ce879416dcd" id="r_a9430a5a8cca1c22ca4356ce879416dcd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9430a5a8cca1c22ca4356ce879416dcd">cachedBloomView_</a> {}</td></tr>
+<tr class="memitem:a8df9c61bfb7b441cb2a98b6e7931226a" id="r_a8df9c61bfb7b441cb2a98b6e7931226a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8df9c61bfb7b441cb2a98b6e7931226a">cachedDepthReadView_</a> {}</td></tr>
 <tr class="memitem:a010b4ce8bd0398add9eac0211a2e0de2" id="r_a010b4ce8bd0398add9eac0211a2e0de2"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a010b4ce8bd0398add9eac0211a2e0de2">cachedDepthSampleCount_</a> {0}</td></tr>
-<tr class="memitem:ad2aa01497d48713692a292832cd753b9" id="r_ad2aa01497d48713692a292832cd753b9"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2aa01497d48713692a292832cd753b9">cachedGtaoView_</a> {nullptr}</td></tr>
-<tr class="memitem:acdbfcbafb410b710ade1b575a25aaed9" id="r_acdbfcbafb410b710ade1b575a25aaed9"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdbfcbafb410b710ade1b575a25aaed9">cachedHdrResolveView_</a> {nullptr}</td></tr>
-<tr class="memitem:ae664c52504a9dae5e4c235886f55c004" id="r_ae664c52504a9dae5e4c235886f55c004"><td class="memItemLeft" align="right" valign="top">WGPUTextureView&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae664c52504a9dae5e4c235886f55c004">cachedLinearDepthView_</a> {nullptr}</td></tr>
+<tr class="memitem:aeb05d2d1d9595ba148b66f35fb2b76f2" id="r_aeb05d2d1d9595ba148b66f35fb2b76f2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb05d2d1d9595ba148b66f35fb2b76f2">cachedGtaoView_</a> {}</td></tr>
+<tr class="memitem:a4dee3713c15810a0957b8fe2851b2d87" id="r_a4dee3713c15810a0957b8fe2851b2d87"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4dee3713c15810a0957b8fe2851b2d87">cachedHdrResolveView_</a> {}</td></tr>
+<tr class="memitem:a5e1f34ff878824691ca98ca01777f90e" id="r_a5e1f34ff878824691ca98ca01777f90e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e1f34ff878824691ca98ca01777f90e">cachedLinearDepthView_</a> {}</td></tr>
 <tr class="memitem:aeac08bbbebbe9d4bd4ea1e706fa3cb78" id="r_aeac08bbbebbe9d4bd4ea1e706fa3cb78"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeac08bbbebbe9d4bd4ea1e706fa3cb78">chromaAberration_</a> {0.22f}</td></tr>
 <tr class="memitem:acdfbe3ea86da742834b28c0ad916b913" id="r_acdfbe3ea86da742834b28c0ad916b913"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4">ColorGradingPreset</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdfbe3ea86da742834b28c0ad916b913">colorGradingPreset_</a> {<a class="el" href="namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4ae9bb5320b3890b6747c91b5a71ae5a01">ColorGradingPreset::Neutral</a>}</td></tr>
-<tr class="memitem:a49b25159758063a4d9ec164c237a1715" id="r_a49b25159758063a4d9ec164c237a1715"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49b25159758063a4d9ec164c237a1715">depthLin1xBgl_</a> {}</td></tr>
-<tr class="memitem:a11ae8fefac510595cad7cb6f9a41b1b9" id="r_a11ae8fefac510595cad7cb6f9a41b1b9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11ae8fefac510595cad7cb6f9a41b1b9">depthLin1xPipeline_</a> {}</td></tr>
-<tr class="memitem:aa2085529f2f10911489ef065307797d1" id="r_aa2085529f2f10911489ef065307797d1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2085529f2f10911489ef065307797d1">depthLin1xPl_</a> {}</td></tr>
-<tr class="memitem:a0f53e7f6fdce95d6b3c28841bf0407af" id="r_a0f53e7f6fdce95d6b3c28841bf0407af"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f53e7f6fdce95d6b3c28841bf0407af">depthLinBindGroup_</a> {}</td></tr>
-<tr class="memitem:ad585725f40507e72879b77e9e4f9f67d" id="r_ad585725f40507e72879b77e9e4f9f67d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad585725f40507e72879b77e9e4f9f67d">depthLinMsaaBgl_</a> {}</td></tr>
-<tr class="memitem:abce1d017a9276fbbadc4ca92235d451a" id="r_abce1d017a9276fbbadc4ca92235d451a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abce1d017a9276fbbadc4ca92235d451a">depthLinMsaaPipeline_</a> {}</td></tr>
-<tr class="memitem:a7a33d7c73ee5e3a2f6019145fa91b792" id="r_a7a33d7c73ee5e3a2f6019145fa91b792"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a33d7c73ee5e3a2f6019145fa91b792">depthLinMsaaPl_</a> {}</td></tr>
-<tr class="memitem:acfc6437afa368b3daa867ce8474cd7b5" id="r_acfc6437afa368b3daa867ce8474cd7b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfc6437afa368b3daa867ce8474cd7b5">depthLinUniformBuffer_</a> {}</td></tr>
-<tr class="memitem:a13a10fd2fbe62d55e4dc18ac0a7a8b56" id="r_a13a10fd2fbe62d55e4dc18ac0a7a8b56"><td class="memItemLeft" align="right" valign="top">WGPUDevice&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13a10fd2fbe62d55e4dc18ac0a7a8b56">device_</a> {nullptr}</td></tr>
+<tr class="memitem:a49b25159758063a4d9ec164c237a1715" id="r_a49b25159758063a4d9ec164c237a1715"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49b25159758063a4d9ec164c237a1715">depthLin1xBgl_</a> {}</td></tr>
+<tr class="memitem:a11ae8fefac510595cad7cb6f9a41b1b9" id="r_a11ae8fefac510595cad7cb6f9a41b1b9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11ae8fefac510595cad7cb6f9a41b1b9">depthLin1xPipeline_</a> {}</td></tr>
+<tr class="memitem:aa2085529f2f10911489ef065307797d1" id="r_aa2085529f2f10911489ef065307797d1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2085529f2f10911489ef065307797d1">depthLin1xPl_</a> {}</td></tr>
+<tr class="memitem:a0f53e7f6fdce95d6b3c28841bf0407af" id="r_a0f53e7f6fdce95d6b3c28841bf0407af"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f53e7f6fdce95d6b3c28841bf0407af">depthLinBindGroup_</a> {}</td></tr>
+<tr class="memitem:ad585725f40507e72879b77e9e4f9f67d" id="r_ad585725f40507e72879b77e9e4f9f67d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad585725f40507e72879b77e9e4f9f67d">depthLinMsaaBgl_</a> {}</td></tr>
+<tr class="memitem:abce1d017a9276fbbadc4ca92235d451a" id="r_abce1d017a9276fbbadc4ca92235d451a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abce1d017a9276fbbadc4ca92235d451a">depthLinMsaaPipeline_</a> {}</td></tr>
+<tr class="memitem:a7a33d7c73ee5e3a2f6019145fa91b792" id="r_a7a33d7c73ee5e3a2f6019145fa91b792"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a33d7c73ee5e3a2f6019145fa91b792">depthLinMsaaPl_</a> {}</td></tr>
+<tr class="memitem:acfc6437afa368b3daa867ce8474cd7b5" id="r_acfc6437afa368b3daa867ce8474cd7b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfc6437afa368b3daa867ce8474cd7b5">depthLinUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:afe5351f2268bcc4637c7998b485b647c" id="r_afe5351f2268bcc4637c7998b485b647c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe5351f2268bcc4637c7998b485b647c">device_</a> {nullptr}</td></tr>
 <tr class="memitem:ade4bd3b51d0042784c95140306bb54ba" id="r_ade4bd3b51d0042784c95140306bb54ba"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade4bd3b51d0042784c95140306bb54ba">dofFocusDistance_</a> {6.0f}</td></tr>
 <tr class="memitem:afcea8f7d37275d4d9112d1478167998f" id="r_afcea8f7d37275d4d9112d1478167998f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcea8f7d37275d4d9112d1478167998f">dofFocusRange_</a> {4.5f}</td></tr>
 <tr class="memitem:a5733bd2911867e4560c558530c76df19" id="r_a5733bd2911867e4560c558530c76df19"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5733bd2911867e4560c558530c76df19">dofMaxBlurPx_</a> {6.0f}</td></tr>
@@ -254,62 +254,65 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a6635e56e210b7c39816b0318d36c0b1e" id="r_a6635e56e210b7c39816b0318d36c0b1e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6635e56e210b7c39816b0318d36c0b1e">enableSsao_</a> {true}</td></tr>
 <tr class="memitem:aa0895ad18c49ff1620feb88a109f1678" id="r_aa0895ad18c49ff1620feb88a109f1678"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0895ad18c49ff1620feb88a109f1678">enableSsr_</a> {true}</td></tr>
 <tr class="memitem:aa0dab11f42532addb71a954abcf17075" id="r_aa0dab11f42532addb71a954abcf17075"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0dab11f42532addb71a954abcf17075">exposure_</a> {1.0f}</td></tr>
-<tr class="memitem:aa41ab950e6c20220f03304fa68f73b94" id="r_aa41ab950e6c20220f03304fa68f73b94"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa41ab950e6c20220f03304fa68f73b94">exposureStateBuffer_</a> {}</td></tr>
-<tr class="memitem:a1dbe5a6398729662c8c28e2c71a1b02b" id="r_a1dbe5a6398729662c8c28e2c71a1b02b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dbe5a6398729662c8c28e2c71a1b02b">extraUniformBuffer_</a> {}</td></tr>
-<tr class="memitem:a23b15cc82c2a567d7591d21e382a813f" id="r_a23b15cc82c2a567d7591d21e382a813f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23b15cc82c2a567d7591d21e382a813f">fallbackBlackTex_</a> {}</td></tr>
-<tr class="memitem:aed61cc72a29f5b27e106c30e5dcc61b0" id="r_aed61cc72a29f5b27e106c30e5dcc61b0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed61cc72a29f5b27e106c30e5dcc61b0">fallbackBlackView_</a> {}</td></tr>
-<tr class="memitem:aedaf616153507f7acfcca4bfcde0b56a" id="r_aedaf616153507f7acfcca4bfcde0b56a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedaf616153507f7acfcca4bfcde0b56a">fallbackDepthTex_</a> {}</td></tr>
-<tr class="memitem:aeea65769db6d578889bd2c2223637eeb" id="r_aeea65769db6d578889bd2c2223637eeb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeea65769db6d578889bd2c2223637eeb">fallbackDepthView_</a> {}</td></tr>
-<tr class="memitem:a380d26b723a2d646b44a83fe7dcb2b2f" id="r_a380d26b723a2d646b44a83fe7dcb2b2f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a380d26b723a2d646b44a83fe7dcb2b2f">fallbackWhiteTex_</a> {}</td></tr>
-<tr class="memitem:ae81ebf0c665c77c0299ae23bb0a62e57" id="r_ae81ebf0c665c77c0299ae23bb0a62e57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae81ebf0c665c77c0299ae23bb0a62e57">fallbackWhiteView_</a> {}</td></tr>
+<tr class="memitem:aa41ab950e6c20220f03304fa68f73b94" id="r_aa41ab950e6c20220f03304fa68f73b94"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa41ab950e6c20220f03304fa68f73b94">exposureStateBuffer_</a> {}</td></tr>
+<tr class="memitem:a9167aee23c2bcf454eef102870bce606" id="r_a9167aee23c2bcf454eef102870bce606"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9167aee23c2bcf454eef102870bce606">externalAoView_</a> {}</td></tr>
+<tr class="memitem:a1dbe5a6398729662c8c28e2c71a1b02b" id="r_a1dbe5a6398729662c8c28e2c71a1b02b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dbe5a6398729662c8c28e2c71a1b02b">extraUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:a23b15cc82c2a567d7591d21e382a813f" id="r_a23b15cc82c2a567d7591d21e382a813f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23b15cc82c2a567d7591d21e382a813f">fallbackBlackTex_</a> {}</td></tr>
+<tr class="memitem:aed61cc72a29f5b27e106c30e5dcc61b0" id="r_aed61cc72a29f5b27e106c30e5dcc61b0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed61cc72a29f5b27e106c30e5dcc61b0">fallbackBlackView_</a> {}</td></tr>
+<tr class="memitem:aedaf616153507f7acfcca4bfcde0b56a" id="r_aedaf616153507f7acfcca4bfcde0b56a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedaf616153507f7acfcca4bfcde0b56a">fallbackDepthTex_</a> {}</td></tr>
+<tr class="memitem:aeea65769db6d578889bd2c2223637eeb" id="r_aeea65769db6d578889bd2c2223637eeb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeea65769db6d578889bd2c2223637eeb">fallbackDepthView_</a> {}</td></tr>
+<tr class="memitem:a380d26b723a2d646b44a83fe7dcb2b2f" id="r_a380d26b723a2d646b44a83fe7dcb2b2f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a380d26b723a2d646b44a83fe7dcb2b2f">fallbackWhiteTex_</a> {}</td></tr>
+<tr class="memitem:ae81ebf0c665c77c0299ae23bb0a62e57" id="r_ae81ebf0c665c77c0299ae23bb0a62e57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae81ebf0c665c77c0299ae23bb0a62e57">fallbackWhiteView_</a> {}</td></tr>
 <tr class="memitem:ad5c9aadaf92f821c4835c3eb954411a6" id="r_ad5c9aadaf92f821c4835c3eb954411a6"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5c9aadaf92f821c4835c3eb954411a6">filmGrainIntensity_</a> {0.20f}</td></tr>
-<tr class="memitem:aff949b5bc4453ea0e8c1976ea6de402f" id="r_aff949b5bc4453ea0e8c1976ea6de402f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff949b5bc4453ea0e8c1976ea6de402f">fxaaBgl_</a> {}</td></tr>
-<tr class="memitem:ac5ed893f6f08eb085f23e56eac37b395" id="r_ac5ed893f6f08eb085f23e56eac37b395"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5ed893f6f08eb085f23e56eac37b395">fxaaBindGroup_</a> {}</td></tr>
-<tr class="memitem:ae799b60009c1f4f9b136e795a057b95b" id="r_ae799b60009c1f4f9b136e795a057b95b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae799b60009c1f4f9b136e795a057b95b">fxaaPipeline_</a> {}</td></tr>
-<tr class="memitem:aa966686482a260de2f154eaeefef04f3" id="r_aa966686482a260de2f154eaeefef04f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa966686482a260de2f154eaeefef04f3">fxaaPl_</a> {}</td></tr>
-<tr class="memitem:ad7f970827007e17ed2ea52c95241a7cd" id="r_ad7f970827007e17ed2ea52c95241a7cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7f970827007e17ed2ea52c95241a7cd">fxaaUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:aff949b5bc4453ea0e8c1976ea6de402f" id="r_aff949b5bc4453ea0e8c1976ea6de402f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff949b5bc4453ea0e8c1976ea6de402f">fxaaBgl_</a> {}</td></tr>
+<tr class="memitem:ac5ed893f6f08eb085f23e56eac37b395" id="r_ac5ed893f6f08eb085f23e56eac37b395"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5ed893f6f08eb085f23e56eac37b395">fxaaBindGroup_</a> {}</td></tr>
+<tr class="memitem:ae799b60009c1f4f9b136e795a057b95b" id="r_ae799b60009c1f4f9b136e795a057b95b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae799b60009c1f4f9b136e795a057b95b">fxaaPipeline_</a> {}</td></tr>
+<tr class="memitem:aa966686482a260de2f154eaeefef04f3" id="r_aa966686482a260de2f154eaeefef04f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa966686482a260de2f154eaeefef04f3">fxaaPl_</a> {}</td></tr>
+<tr class="memitem:ad7f970827007e17ed2ea52c95241a7cd" id="r_ad7f970827007e17ed2ea52c95241a7cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7f970827007e17ed2ea52c95241a7cd">fxaaUniformBuffer_</a> {}</td></tr>
 <tr class="memitem:a4af2a7dc87eeb8944d6374615bb93dbc" id="r_a4af2a7dc87eeb8944d6374615bb93dbc"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4af2a7dc87eeb8944d6374615bb93dbc">godRaysIntensity_</a> {0.55f}</td></tr>
-<tr class="memitem:a2c3b9403c49ad81c54aaa73745e325cc" id="r_a2c3b9403c49ad81c54aaa73745e325cc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c3b9403c49ad81c54aaa73745e325cc">gtaoBgl_</a> {}</td></tr>
-<tr class="memitem:aaca4e698851e2483cd7baf894875afe1" id="r_aaca4e698851e2483cd7baf894875afe1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaca4e698851e2483cd7baf894875afe1">gtaoBindGroup_</a> {}</td></tr>
-<tr class="memitem:a1663ac1de8bc5755af4206722f2faa75" id="r_a1663ac1de8bc5755af4206722f2faa75"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1663ac1de8bc5755af4206722f2faa75">gtaoBlurBgl_</a> {}</td></tr>
-<tr class="memitem:aba606e9961c2b5234a83854cded9e686" id="r_aba606e9961c2b5234a83854cded9e686"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba606e9961c2b5234a83854cded9e686">gtaoBlurBindGroup_</a> {}</td></tr>
-<tr class="memitem:a12dded61c1ec3c590aff1e5d4a3b6a9f" id="r_a12dded61c1ec3c590aff1e5d4a3b6a9f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12dded61c1ec3c590aff1e5d4a3b6a9f">gtaoBlurPipeline_</a> {}</td></tr>
-<tr class="memitem:abb3778d900c8e9ce58ace1b358ebc718" id="r_abb3778d900c8e9ce58ace1b358ebc718"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb3778d900c8e9ce58ace1b358ebc718">gtaoBlurPl_</a> {}</td></tr>
-<tr class="memitem:a62d19d6dcd41995107125c1da17e6d1f" id="r_a62d19d6dcd41995107125c1da17e6d1f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62d19d6dcd41995107125c1da17e6d1f">gtaoBlurTex_</a> {}</td></tr>
-<tr class="memitem:acbba5aef2debde7f2204c4d408fcac60" id="r_acbba5aef2debde7f2204c4d408fcac60"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbba5aef2debde7f2204c4d408fcac60">gtaoBlurView_</a> {}</td></tr>
-<tr class="memitem:a9a7dda952839cbcd027f7e3f342bb26d" id="r_a9a7dda952839cbcd027f7e3f342bb26d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a7dda952839cbcd027f7e3f342bb26d">gtaoPipeline_</a> {}</td></tr>
-<tr class="memitem:a89272a652158559443a42c79367f1297" id="r_a89272a652158559443a42c79367f1297"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89272a652158559443a42c79367f1297">gtaoPl_</a> {}</td></tr>
-<tr class="memitem:a75fcd0f65ce42f5cfe05ad625e847f71" id="r_a75fcd0f65ce42f5cfe05ad625e847f71"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75fcd0f65ce42f5cfe05ad625e847f71">gtaoRawTex_</a> {}</td></tr>
-<tr class="memitem:a4197f799a8bc7f5abaec16ac5979416e" id="r_a4197f799a8bc7f5abaec16ac5979416e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4197f799a8bc7f5abaec16ac5979416e">gtaoRawView_</a> {}</td></tr>
-<tr class="memitem:aaa8d5298e3b8b25c30f5a7bd3759e768" id="r_aaa8d5298e3b8b25c30f5a7bd3759e768"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa8d5298e3b8b25c30f5a7bd3759e768">gtaoUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:a2c3b9403c49ad81c54aaa73745e325cc" id="r_a2c3b9403c49ad81c54aaa73745e325cc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c3b9403c49ad81c54aaa73745e325cc">gtaoBgl_</a> {}</td></tr>
+<tr class="memitem:aaca4e698851e2483cd7baf894875afe1" id="r_aaca4e698851e2483cd7baf894875afe1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaca4e698851e2483cd7baf894875afe1">gtaoBindGroup_</a> {}</td></tr>
+<tr class="memitem:a1663ac1de8bc5755af4206722f2faa75" id="r_a1663ac1de8bc5755af4206722f2faa75"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1663ac1de8bc5755af4206722f2faa75">gtaoBlurBgl_</a> {}</td></tr>
+<tr class="memitem:aba606e9961c2b5234a83854cded9e686" id="r_aba606e9961c2b5234a83854cded9e686"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba606e9961c2b5234a83854cded9e686">gtaoBlurBindGroup_</a> {}</td></tr>
+<tr class="memitem:a12dded61c1ec3c590aff1e5d4a3b6a9f" id="r_a12dded61c1ec3c590aff1e5d4a3b6a9f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12dded61c1ec3c590aff1e5d4a3b6a9f">gtaoBlurPipeline_</a> {}</td></tr>
+<tr class="memitem:abb3778d900c8e9ce58ace1b358ebc718" id="r_abb3778d900c8e9ce58ace1b358ebc718"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb3778d900c8e9ce58ace1b358ebc718">gtaoBlurPl_</a> {}</td></tr>
+<tr class="memitem:a62d19d6dcd41995107125c1da17e6d1f" id="r_a62d19d6dcd41995107125c1da17e6d1f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62d19d6dcd41995107125c1da17e6d1f">gtaoBlurTex_</a> {}</td></tr>
+<tr class="memitem:acbba5aef2debde7f2204c4d408fcac60" id="r_acbba5aef2debde7f2204c4d408fcac60"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbba5aef2debde7f2204c4d408fcac60">gtaoBlurView_</a> {}</td></tr>
+<tr class="memitem:a9a7dda952839cbcd027f7e3f342bb26d" id="r_a9a7dda952839cbcd027f7e3f342bb26d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a7dda952839cbcd027f7e3f342bb26d">gtaoPipeline_</a> {}</td></tr>
+<tr class="memitem:a89272a652158559443a42c79367f1297" id="r_a89272a652158559443a42c79367f1297"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89272a652158559443a42c79367f1297">gtaoPl_</a> {}</td></tr>
+<tr class="memitem:a75fcd0f65ce42f5cfe05ad625e847f71" id="r_a75fcd0f65ce42f5cfe05ad625e847f71"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75fcd0f65ce42f5cfe05ad625e847f71">gtaoRawTex_</a> {}</td></tr>
+<tr class="memitem:a4197f799a8bc7f5abaec16ac5979416e" id="r_a4197f799a8bc7f5abaec16ac5979416e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4197f799a8bc7f5abaec16ac5979416e">gtaoRawView_</a> {}</td></tr>
+<tr class="memitem:aaa8d5298e3b8b25c30f5a7bd3759e768" id="r_aaa8d5298e3b8b25c30f5a7bd3759e768"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa8d5298e3b8b25c30f5a7bd3759e768">gtaoUniformBuffer_</a> {}</td></tr>
 <tr class="memitem:a9b6e27e2e2b9255602f1c4f4ae82dadc" id="r_a9b6e27e2e2b9255602f1c4f4ae82dadc"><td class="memItemLeft" align="right" valign="top">glm::mat4&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b6e27e2e2b9255602f1c4f4ae82dadc">invProjMatrix_</a> {1.0f}</td></tr>
-<tr class="memitem:ae5f506cf7b077e842b0529d13a0d97b3" id="r_ae5f506cf7b077e842b0529d13a0d97b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5f506cf7b077e842b0529d13a0d97b3">ldrSceneTex_</a> {}</td></tr>
-<tr class="memitem:a18b92196272a98c11a06efb54eaf2cea" id="r_a18b92196272a98c11a06efb54eaf2cea"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18b92196272a98c11a06efb54eaf2cea">ldrSceneView_</a> {}</td></tr>
+<tr class="memitem:ae5f506cf7b077e842b0529d13a0d97b3" id="r_ae5f506cf7b077e842b0529d13a0d97b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5f506cf7b077e842b0529d13a0d97b3">ldrSceneTex_</a> {}</td></tr>
+<tr class="memitem:a18b92196272a98c11a06efb54eaf2cea" id="r_a18b92196272a98c11a06efb54eaf2cea"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18b92196272a98c11a06efb54eaf2cea">ldrSceneView_</a> {}</td></tr>
 <tr class="memitem:ac0a114e540177651813d42a37f44509f" id="r_ac0a114e540177651813d42a37f44509f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0a114e540177651813d42a37f44509f">lensFlareIntensity_</a> {0.75f}</td></tr>
-<tr class="memitem:a925504cd3953c90643ded827fa6b7499" id="r_a925504cd3953c90643ded827fa6b7499"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a925504cd3953c90643ded827fa6b7499">linearDepthTex_</a> {}</td></tr>
-<tr class="memitem:a528ef93eaed76e5a175a003c4f48ee7a" id="r_a528ef93eaed76e5a175a003c4f48ee7a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a528ef93eaed76e5a175a003c4f48ee7a">linearDepthView_</a> {}</td></tr>
-<tr class="memitem:a640dc75e7d19082550db95af6c82cde8" id="r_a640dc75e7d19082550db95af6c82cde8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a640dc75e7d19082550db95af6c82cde8">linearSampler_</a> {}</td></tr>
+<tr class="memitem:a925504cd3953c90643ded827fa6b7499" id="r_a925504cd3953c90643ded827fa6b7499"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a925504cd3953c90643ded827fa6b7499">linearDepthTex_</a> {}</td></tr>
+<tr class="memitem:a528ef93eaed76e5a175a003c4f48ee7a" id="r_a528ef93eaed76e5a175a003c4f48ee7a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a528ef93eaed76e5a175a003c4f48ee7a">linearDepthView_</a> {}</td></tr>
+<tr class="memitem:a640dc75e7d19082550db95af6c82cde8" id="r_a640dc75e7d19082550db95af6c82cde8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ab528aefdc1b6b167c122f32559cc1147">SamplerHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a640dc75e7d19082550db95af6c82cde8">linearSampler_</a> {}</td></tr>
+<tr class="memitem:a24e65f04058c5f95d1c00f96108c1fcb" id="r_a24e65f04058c5f95d1c00f96108c1fcb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24e65f04058c5f95d1c00f96108c1fcb">preparedDepthThisFrame_</a> {false}</td></tr>
+<tr class="memitem:aae8f9ea339857a73a66ef45569ebaddc" id="r_aae8f9ea339857a73a66ef45569ebaddc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae8f9ea339857a73a66ef45569ebaddc">preparedGtaoThisFrame_</a> {false}</td></tr>
 <tr class="memitem:a0e10813537fd36d3aca22c74f826fe9a" id="r_a0e10813537fd36d3aca22c74f826fe9a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e10813537fd36d3aca22c74f826fe9a">preparedLdrThisFrame_</a> {false}</td></tr>
 <tr class="memitem:a7d7cd749ab63a8ee4b6c327b87a997a1" id="r_a7d7cd749ab63a8ee4b6c327b87a997a1"><td class="memItemLeft" align="right" valign="top">glm::mat4&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d7cd749ab63a8ee4b6c327b87a997a1">projMatrix_</a> {1.0f}</td></tr>
-<tr class="memitem:aeca195b9883b92233ec0659e06239e00" id="r_aeca195b9883b92233ec0659e06239e00"><td class="memItemLeft" align="right" valign="top">WGPUQueue&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeca195b9883b92233ec0659e06239e00">queue_</a> {nullptr}</td></tr>
 <tr class="memitem:afb4ba51d7a8f37e6ad237b8206a9d0db" id="r_afb4ba51d7a8f37e6ad237b8206a9d0db"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb4ba51d7a8f37e6ad237b8206a9d0db">ssaoIntensity_</a> {0.75f}</td></tr>
 <tr class="memitem:ac074ba8c38ae0914d9ef3a69e55e72b9" id="r_ac074ba8c38ae0914d9ef3a69e55e72b9"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac074ba8c38ae0914d9ef3a69e55e72b9">ssaoRadius_</a> {0.02f}</td></tr>
 <tr class="memitem:ad68bd7aa0bed9cf624acba0c35d8110d" id="r_ad68bd7aa0bed9cf624acba0c35d8110d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad68bd7aa0bed9cf624acba0c35d8110d">ssrIntensity_</a> {0.45f}</td></tr>
-<tr class="memitem:a345a0a6858721463ffa77c7975b1cf7c" id="r_a345a0a6858721463ffa77c7975b1cf7c"><td class="memItemLeft" align="right" valign="top">WGPUTextureFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a345a0a6858721463ffa77c7975b1cf7c">surfaceFormat_</a> {WGPUTextureFormat_BGRA8Unorm}</td></tr>
+<tr class="memitem:a270b47dca0c366f39fa3d75889361c6a" id="r_a270b47dca0c366f39fa3d75889361c6a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a270b47dca0c366f39fa3d75889361c6a">suppressSsr_</a> {false}</td></tr>
+<tr class="memitem:abcc3e2907b75542ccd38dbcee68f4628" id="r_abcc3e2907b75542ccd38dbcee68f4628"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abcc3e2907b75542ccd38dbcee68f4628">surfaceFormat_</a> {<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfae96ef9e0310789986bdee21bc2d2ae6b">rhi::Format::BGRA8Unorm</a>}</td></tr>
 <tr class="memitem:a3f2022d5dc1c3d387897a387d284b6da" id="r_a3f2022d5dc1c3d387897a387d284b6da"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f2022d5dc1c3d387897a387d284b6da">targetHeight_</a> {0}</td></tr>
 <tr class="memitem:abc8f731a8e08a4385540ea00bc9c0643" id="r_abc8f731a8e08a4385540ea00bc9c0643"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc8f731a8e08a4385540ea00bc9c0643">targetWidth_</a> {0}</td></tr>
-<tr class="memitem:a0b322bcf9dc69acf9f86f3eaf21abd10" id="r_a0b322bcf9dc69acf9f86f3eaf21abd10"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b322bcf9dc69acf9f86f3eaf21abd10">tonemapBindGroup_</a> {}</td></tr>
-<tr class="memitem:a8476ac3880e2d7c116868a1d6624d559" id="r_a8476ac3880e2d7c116868a1d6624d559"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8476ac3880e2d7c116868a1d6624d559">tonemapBindGroupLayout_</a> {}</td></tr>
-<tr class="memitem:aed8355b78dace9547c280645ca2e06a8" id="r_aed8355b78dace9547c280645ca2e06a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed8355b78dace9547c280645ca2e06a8">tonemapLdrPipeline_</a> {}</td></tr>
+<tr class="memitem:a0b322bcf9dc69acf9f86f3eaf21abd10" id="r_a0b322bcf9dc69acf9f86f3eaf21abd10"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b322bcf9dc69acf9f86f3eaf21abd10">tonemapBindGroup_</a> {}</td></tr>
+<tr class="memitem:a8476ac3880e2d7c116868a1d6624d559" id="r_a8476ac3880e2d7c116868a1d6624d559"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8476ac3880e2d7c116868a1d6624d559">tonemapBindGroupLayout_</a> {}</td></tr>
+<tr class="memitem:aed8355b78dace9547c280645ca2e06a8" id="r_aed8355b78dace9547c280645ca2e06a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed8355b78dace9547c280645ca2e06a8">tonemapLdrPipeline_</a> {}</td></tr>
 <tr class="memitem:acec878341bab9756de5c9b621db92b27" id="r_acec878341bab9756de5c9b621db92b27"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#adb6d122f4e823293e68bdc09b335c891">ToneMapOperator</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acec878341bab9756de5c9b621db92b27">toneMapOp_</a> {<a class="el" href="namespacebgl_1_1gpu.html#adb6d122f4e823293e68bdc09b335c891ac09f36d882482dc94af40b7b424daf94">ToneMapOperator::KhronosPbrNeutral</a>}</td></tr>
-<tr class="memitem:acbfd53c8033262837d15e933b2047f68" id="r_acbfd53c8033262837d15e933b2047f68"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbfd53c8033262837d15e933b2047f68">tonemapPipeline_</a> {}</td></tr>
-<tr class="memitem:afd04dbd8039f8e27a73832c4bf17f04f" id="r_afd04dbd8039f8e27a73832c4bf17f04f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd04dbd8039f8e27a73832c4bf17f04f">tonemapPipelineLayout_</a> {}</td></tr>
-<tr class="memitem:a55f2e71cecd4e5082e57ad4d9d11ddf9" id="r_a55f2e71cecd4e5082e57ad4d9d11ddf9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55f2e71cecd4e5082e57ad4d9d11ddf9">tonemapUniformBuffer_</a> {}</td></tr>
+<tr class="memitem:acbfd53c8033262837d15e933b2047f68" id="r_acbfd53c8033262837d15e933b2047f68"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbfd53c8033262837d15e933b2047f68">tonemapPipeline_</a> {}</td></tr>
+<tr class="memitem:afd04dbd8039f8e27a73832c4bf17f04f" id="r_afd04dbd8039f8e27a73832c4bf17f04f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd04dbd8039f8e27a73832c4bf17f04f">tonemapPipelineLayout_</a> {}</td></tr>
+<tr class="memitem:a55f2e71cecd4e5082e57ad4d9d11ddf9" id="r_a55f2e71cecd4e5082e57ad4d9d11ddf9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55f2e71cecd4e5082e57ad4d9d11ddf9">tonemapUniformBuffer_</a> {}</td></tr>
 <tr class="memitem:a3d3177928ecbea29b8bc7cb0ec301259" id="r_a3d3177928ecbea29b8bc7cb0ec301259"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d3177928ecbea29b8bc7cb0ec301259">vignetteIntensity_</a> {0.25f}</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
-<tr class="memitem:a5edfe25e77288c6057d7faefd36efa09" id="r_a5edfe25e77288c6057d7faefd36efa09"><td class="memItemLeft" align="right" valign="top">static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> = 5u</td></tr>
+<tr class="memitem:a5edfe25e77288c6057d7faefd36efa09" id="r_a5edfe25e77288c6057d7faefd36efa09"><td class="memItemLeft" align="right" valign="top">static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> {5u}</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a493a0bb03c6998dd0bae4089ba66aeff" name="a493a0bb03c6998dd0bae4089ba66aeff"></a>
@@ -570,8 +573,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="acb3a62ed854b15bfaf041f6b0b4b48b3" name="acb3a62ed854b15bfaf041f6b0b4b48b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acb3a62ed854b15bfaf041f6b0b4b48b3">&#9670;&#160;</a></span>EnsureTonemapBindGroup()</h2>
+<a id="a1d3043c8942a4a8a4f4329e6b5f4b37e" name="a1d3043c8942a4a8a4f4329e6b5f4b37e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d3043c8942a4a8a4f4329e6b5f4b37e">&#9670;&#160;</a></span>EnsureTonemapBindGroup()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -582,22 +585,22 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::EnsureTonemapBindGroup </td>
           <td>(</td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>depthView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>depthView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>bloomView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>bloomView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>gtaoView</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>gtaoView</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -709,8 +712,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ab273f6f275c3436b1f5144020aa2b507" name="ab273f6f275c3436b1f5144020aa2b507"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab273f6f275c3436b1f5144020aa2b507">&#9670;&#160;</a></span>GetColorGradingPresetName()</h2>
+<a id="acf013b25c9f44664f11457e50aef2381" name="acf013b25c9f44664f11457e50aef2381"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf013b25c9f44664f11457e50aef2381">&#9670;&#160;</a></span>GetColorGradingPresetName()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -719,7 +722,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const char * bgl::gpu::PostProcessPass::GetColorGradingPresetName </td>
+          <td class="memname">std::string_view bgl::gpu::PostProcessPass::GetColorGradingPresetName </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacebgl_1_1gpu.html#a1d664d05740f7a095722704b2f4832e4">ColorGradingPreset</a></td>          <td class="paramname"><span class="paramname"><em>preset</em></span></td><td>)</td>
           <td></td>
@@ -1009,8 +1012,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a26517510d5b201dcec72128ecec4ef75" name="a26517510d5b201dcec72128ecec4ef75"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a26517510d5b201dcec72128ecec4ef75">&#9670;&#160;</a></span>GetUiBackdropView()</h2>
+<a id="a5306953d172bba755a121f3d65e8cd94" name="a5306953d172bba755a121f3d65e8cd94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5306953d172bba755a121f3d65e8cd94">&#9670;&#160;</a></span>GetUiBackdropView()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1019,7 +1022,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::GetUiBackdropView </td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::GetUiBackdropView </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -1061,8 +1064,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a4f2fdfa99d82b8e637c80ab4dadeca27" name="a4f2fdfa99d82b8e637c80ab4dadeca27"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f2fdfa99d82b8e637c80ab4dadeca27">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="abc2235c203d46058ac24caace7caa194" name="abc2235c203d46058ac24caace7caa194"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc2235c203d46058ac24caace7caa194">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1070,17 +1073,12 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="namespacebgl_1_1core.html#ab4417333124b988b59f187d38dfaebed">core::Result</a>&lt; void &gt; bgl::gpu::PostProcessPass::Initialize </td>
           <td>(</td>
-          <td class="paramtype">WGPUDevice</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUQueue</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">WGPUTextureFormat</td>          <td class="paramname"><span class="paramname"><em>surfaceFormat</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a></td>          <td class="paramname"><span class="paramname"><em>surfaceFormat</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1414,8 +1412,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="afcfbc11ffba2890b71fc6408dbd1b255" name="afcfbc11ffba2890b71fc6408dbd1b255"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afcfbc11ffba2890b71fc6408dbd1b255">&#9670;&#160;</a></span>Prepare()</h2>
+<a id="a568748519fc401044348620aba4a6790" name="a568748519fc401044348620aba4a6790"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a568748519fc401044348620aba4a6790">&#9670;&#160;</a></span>Prepare()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1423,17 +1421,17 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::Prepare </td>
           <td>(</td>
-          <td class="paramtype">WGPUCommandEncoder</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>depthReadView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>depthReadView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1483,7 +1481,17 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>elapsedTime</em></span>&#160;)</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>elapsedTime</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>aoOverrideView</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>suppressSsr</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1492,8 +1500,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ac7be1b3a31ff8a638a7d7ccd24744e6a" name="ac7be1b3a31ff8a638a7d7ccd24744e6a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac7be1b3a31ff8a638a7d7ccd24744e6a">&#9670;&#160;</a></span>PrepareAutoExposurePass()</h2>
+<a id="ae4e7823e816a1e7ec6434080a396257e" name="ae4e7823e816a1e7ec6434080a396257e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4e7823e816a1e7ec6434080a396257e">&#9670;&#160;</a></span>PrepareAutoExposurePass()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1504,12 +1512,12 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::PrepareAutoExposurePass </td>
           <td>(</td>
-          <td class="paramtype">WGPUCommandEncoder</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1526,8 +1534,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="af6c5f30359bccd48648e239e575ff16c" name="af6c5f30359bccd48648e239e575ff16c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af6c5f30359bccd48648e239e575ff16c">&#9670;&#160;</a></span>PrepareBloomAndBackdropPasses()</h2>
+<a id="aca5885d9fb0634c01ce0aab84f5265f4" name="aca5885d9fb0634c01ce0aab84f5265f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca5885d9fb0634c01ce0aab84f5265f4">&#9670;&#160;</a></span>PrepareBloomAndBackdropPasses()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1538,12 +1546,12 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::PrepareBloomAndBackdropPasses </td>
           <td>(</td>
-          <td class="paramtype">WGPUCommandEncoder</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -1555,8 +1563,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a831de433c48c0ae490bd12bc1029bf0e" name="a831de433c48c0ae490bd12bc1029bf0e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a831de433c48c0ae490bd12bc1029bf0e">&#9670;&#160;</a></span>PrepareDepthAndGtaoPasses()</h2>
+<a id="a9f6afd5add9d766af3a355de7cdddb63" name="a9f6afd5add9d766af3a355de7cdddb63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f6afd5add9d766af3a355de7cdddb63">&#9670;&#160;</a></span>PrepareDepthAndGtaoPasses()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1567,12 +1575,12 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::PrepareDepthAndGtaoPasses </td>
           <td>(</td>
-          <td class="paramtype">WGPUCommandEncoder</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>depthReadView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>depthReadView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1589,8 +1597,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a3e8062d1de2ec54f67bf82bf89e2f1d9" name="a3e8062d1de2ec54f67bf82bf89e2f1d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e8062d1de2ec54f67bf82bf89e2f1d9">&#9670;&#160;</a></span>PrepareFxaaTonemapPass()</h2>
+<a id="ad197c18d5deb54585025802471e455d6" name="ad197c18d5deb54585025802471e455d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad197c18d5deb54585025802471e455d6">&#9670;&#160;</a></span>PrepareFxaaTonemapPass()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1601,17 +1609,17 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::PrepareFxaaTonemapPass </td>
           <td>(</td>
-          <td class="paramtype">WGPUCommandEncoder</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1CommandEncoder.html">rhi::CommandEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>encoder</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>depthReadView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>depthReadView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1695,8 +1703,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ad19bb6569f1355729c77074f20f26ad1" name="ad19bb6569f1355729c77074f20f26ad1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad19bb6569f1355729c77074f20f26ad1">&#9670;&#160;</a></span>Render()</h2>
+<a id="acf0be74b9d459bbf7842937c502cc9fa" name="acf0be74b9d459bbf7842937c502cc9fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf0be74b9d459bbf7842937c502cc9fa">&#9670;&#160;</a></span>Render()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1704,12 +1712,12 @@ Static Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void bgl::gpu::PostProcessPass::Render </td>
           <td>(</td>
-          <td class="paramtype">WGPURenderPassEncoder</td>          <td class="paramname"><span class="paramname"><em>swapchainPass</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classbgl_1_1rhi_1_1RenderPassEncoder.html">rhi::RenderPassEncoder</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>swapchainPass</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WGPUTextureView</td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a></td>          <td class="paramname"><span class="paramname"><em>hdrResolveView</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -2508,7 +2516,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::autoExpBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::autoExpBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -2530,7 +2538,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::PostProcessPass::autoExpBindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::PostProcessPass::autoExpBindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -2552,7 +2560,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a48e5a7d03dcaf99ee50c229a52e952c5">ComputePipelineHandle</a> bgl::gpu::PostProcessPass::autoExpPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#adfc39ab7cca2aac9ca83fd1999b025c3">ComputePipelineHandle</a> bgl::gpu::PostProcessPass::autoExpPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -2574,7 +2582,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::autoExpPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::autoExpPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -2596,7 +2604,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::autoExpUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::autoExpUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -2618,7 +2626,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::bloomBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::bloomBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -2640,7 +2648,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;<a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> * 2u&gt; bgl::gpu::PostProcessPass::bloomBindGroups_ {}</td>
+          <td class="memname">std::array&lt;<a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a> * 2u&gt; bgl::gpu::PostProcessPass::bloomBindGroups_ {}</td>
         </tr>
       </table>
   </td>
@@ -2662,7 +2670,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::bloomDownPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::bloomDownPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -2728,7 +2736,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;<a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a>&gt; bgl::gpu::PostProcessPass::bloomMipViews_ {}</td>
+          <td class="memname">std::array&lt;<a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a>, <a class="el" href="#a5edfe25e77288c6057d7faefd36efa09">kMaxBloomMips</a>&gt; bgl::gpu::PostProcessPass::bloomMipViews_ {}</td>
         </tr>
       </table>
   </td>
@@ -2750,7 +2758,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::bloomPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::bloomPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -2772,7 +2780,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::bloomTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::bloomTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -2816,7 +2824,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::bloomUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::bloomUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -2838,7 +2846,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::bloomUpPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::bloomUpPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -2850,8 +2858,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a01583f953c41c9f99fcaba8d44675dc4" name="a01583f953c41c9f99fcaba8d44675dc4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a01583f953c41c9f99fcaba8d44675dc4">&#9670;&#160;</a></span>cachedAutoExpHdrView_</h2>
+<a id="a2e58ebe8325dfd8470055912c3c853a0" name="a2e58ebe8325dfd8470055912c3c853a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e58ebe8325dfd8470055912c3c853a0">&#9670;&#160;</a></span>cachedAutoExpHdrView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2860,7 +2868,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedAutoExpHdrView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedAutoExpHdrView_ {}</td>
         </tr>
       </table>
   </td>
@@ -2872,8 +2880,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a4481e261d5224aa589c72c9d58bbed9b" name="a4481e261d5224aa589c72c9d58bbed9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4481e261d5224aa589c72c9d58bbed9b">&#9670;&#160;</a></span>cachedBloomHdrView_</h2>
+<a id="a2c63e28d1529e5a717e8b15718b6961e" name="a2c63e28d1529e5a717e8b15718b6961e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c63e28d1529e5a717e8b15718b6961e">&#9670;&#160;</a></span>cachedBloomHdrView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2882,7 +2890,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedBloomHdrView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedBloomHdrView_ {}</td>
         </tr>
       </table>
   </td>
@@ -2894,8 +2902,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aa3073ffe276c358fd31c273187b1d9ce" name="aa3073ffe276c358fd31c273187b1d9ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa3073ffe276c358fd31c273187b1d9ce">&#9670;&#160;</a></span>cachedBloomView_</h2>
+<a id="a9430a5a8cca1c22ca4356ce879416dcd" name="a9430a5a8cca1c22ca4356ce879416dcd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9430a5a8cca1c22ca4356ce879416dcd">&#9670;&#160;</a></span>cachedBloomView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2904,7 +2912,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedBloomView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedBloomView_ {}</td>
         </tr>
       </table>
   </td>
@@ -2916,8 +2924,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a91795c32c901942ca4051be075a8d6bd" name="a91795c32c901942ca4051be075a8d6bd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91795c32c901942ca4051be075a8d6bd">&#9670;&#160;</a></span>cachedDepthReadView_</h2>
+<a id="a8df9c61bfb7b441cb2a98b6e7931226a" name="a8df9c61bfb7b441cb2a98b6e7931226a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8df9c61bfb7b441cb2a98b6e7931226a">&#9670;&#160;</a></span>cachedDepthReadView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2926,7 +2934,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedDepthReadView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedDepthReadView_ {}</td>
         </tr>
       </table>
   </td>
@@ -2960,8 +2968,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ad2aa01497d48713692a292832cd753b9" name="ad2aa01497d48713692a292832cd753b9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2aa01497d48713692a292832cd753b9">&#9670;&#160;</a></span>cachedGtaoView_</h2>
+<a id="aeb05d2d1d9595ba148b66f35fb2b76f2" name="aeb05d2d1d9595ba148b66f35fb2b76f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb05d2d1d9595ba148b66f35fb2b76f2">&#9670;&#160;</a></span>cachedGtaoView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2970,7 +2978,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedGtaoView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedGtaoView_ {}</td>
         </tr>
       </table>
   </td>
@@ -2982,8 +2990,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="acdbfcbafb410b710ade1b575a25aaed9" name="acdbfcbafb410b710ade1b575a25aaed9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acdbfcbafb410b710ade1b575a25aaed9">&#9670;&#160;</a></span>cachedHdrResolveView_</h2>
+<a id="a4dee3713c15810a0957b8fe2851b2d87" name="a4dee3713c15810a0957b8fe2851b2d87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4dee3713c15810a0957b8fe2851b2d87">&#9670;&#160;</a></span>cachedHdrResolveView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2992,7 +3000,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedHdrResolveView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedHdrResolveView_ {}</td>
         </tr>
       </table>
   </td>
@@ -3004,8 +3012,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ae664c52504a9dae5e4c235886f55c004" name="ae664c52504a9dae5e4c235886f55c004"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae664c52504a9dae5e4c235886f55c004">&#9670;&#160;</a></span>cachedLinearDepthView_</h2>
+<a id="a5e1f34ff878824691ca98ca01777f90e" name="a5e1f34ff878824691ca98ca01777f90e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e1f34ff878824691ca98ca01777f90e">&#9670;&#160;</a></span>cachedLinearDepthView_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3014,7 +3022,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureView bgl::gpu::PostProcessPass::cachedLinearDepthView_ {nullptr}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::cachedLinearDepthView_ {}</td>
         </tr>
       </table>
   </td>
@@ -3080,7 +3088,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::depthLin1xBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::depthLin1xBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3102,7 +3110,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::depthLin1xPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::depthLin1xPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -3124,7 +3132,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::depthLin1xPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::depthLin1xPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3146,7 +3154,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::PostProcessPass::depthLinBindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::PostProcessPass::depthLinBindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -3168,7 +3176,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::depthLinMsaaBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::depthLinMsaaBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3190,7 +3198,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::depthLinMsaaPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::depthLinMsaaPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -3212,7 +3220,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::depthLinMsaaPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::depthLinMsaaPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3234,7 +3242,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::depthLinUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::depthLinUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -3246,8 +3254,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a13a10fd2fbe62d55e4dc18ac0a7a8b56" name="a13a10fd2fbe62d55e4dc18ac0a7a8b56"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13a10fd2fbe62d55e4dc18ac0a7a8b56">&#9670;&#160;</a></span>device_</h2>
+<a id="afe5351f2268bcc4637c7998b485b647c" name="afe5351f2268bcc4637c7998b485b647c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe5351f2268bcc4637c7998b485b647c">&#9670;&#160;</a></span>device_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3256,7 +3264,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUDevice bgl::gpu::PostProcessPass::device_ {nullptr}</td>
+          <td class="memname"><a class="el" href="classbgl_1_1rhi_1_1Device.html">rhi::Device</a>* bgl::gpu::PostProcessPass::device_ {nullptr}</td>
         </tr>
       </table>
   </td>
@@ -3564,7 +3572,29 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::exposureStateBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::exposureStateBuffer_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9167aee23c2bcf454eef102870bce606" name="a9167aee23c2bcf454eef102870bce606"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9167aee23c2bcf454eef102870bce606">&#9670;&#160;</a></span>externalAoView_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#afc637d44a9495b984c20fd9cbdecfcc4">rhi::TextureViewHandle</a> bgl::gpu::PostProcessPass::externalAoView_ {}</td>
         </tr>
       </table>
   </td>
@@ -3586,7 +3616,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::extraUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::extraUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -3608,7 +3638,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::fallbackBlackTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::fallbackBlackTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -3630,7 +3660,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::fallbackBlackView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::fallbackBlackView_ {}</td>
         </tr>
       </table>
   </td>
@@ -3652,7 +3682,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::fallbackDepthTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::fallbackDepthTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -3674,7 +3704,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::fallbackDepthView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::fallbackDepthView_ {}</td>
         </tr>
       </table>
   </td>
@@ -3696,7 +3726,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::fallbackWhiteTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::fallbackWhiteTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -3718,7 +3748,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::fallbackWhiteView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::fallbackWhiteView_ {}</td>
         </tr>
       </table>
   </td>
@@ -3762,7 +3792,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::fxaaBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::fxaaBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3784,7 +3814,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::PostProcessPass::fxaaBindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::PostProcessPass::fxaaBindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -3806,7 +3836,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::fxaaPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::fxaaPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -3828,7 +3858,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::fxaaPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::fxaaPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3850,7 +3880,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::fxaaUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::fxaaUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -3894,7 +3924,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3916,7 +3946,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::PostProcessPass::gtaoBindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::PostProcessPass::gtaoBindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -3938,7 +3968,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoBlurBgl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoBlurBgl_ {}</td>
         </tr>
       </table>
   </td>
@@ -3960,7 +3990,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::PostProcessPass::gtaoBlurBindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::PostProcessPass::gtaoBlurBindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -3982,7 +4012,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::gtaoBlurPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::gtaoBlurPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -4004,7 +4034,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoBlurPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoBlurPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -4026,7 +4056,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::gtaoBlurTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::gtaoBlurTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -4048,7 +4078,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::gtaoBlurView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::gtaoBlurView_ {}</td>
         </tr>
       </table>
   </td>
@@ -4070,7 +4100,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::gtaoPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::gtaoPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -4092,7 +4122,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoPl_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::gtaoPl_ {}</td>
         </tr>
       </table>
   </td>
@@ -4114,7 +4144,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::gtaoRawTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::gtaoRawTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -4136,7 +4166,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::gtaoRawView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::gtaoRawView_ {}</td>
         </tr>
       </table>
   </td>
@@ -4158,7 +4188,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::gtaoUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::gtaoUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>
@@ -4202,7 +4232,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">uint32_t bgl::gpu::PostProcessPass::kMaxBloomMips = 5u</td>
+          <td class="memname">uint32_t bgl::gpu::PostProcessPass::kMaxBloomMips {5u}</td>
         </tr>
       </table>
   </td>
@@ -4224,7 +4254,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::ldrSceneTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::ldrSceneTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -4246,7 +4276,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::ldrSceneView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::ldrSceneView_ {}</td>
         </tr>
       </table>
   </td>
@@ -4290,7 +4320,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a0e9d18eaa0112d69c955a4f95e590bd2">TextureHandle</a> bgl::gpu::PostProcessPass::linearDepthTex_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a8580260432f13960f18d6187881422f0">TextureHandle</a> bgl::gpu::PostProcessPass::linearDepthTex_ {}</td>
         </tr>
       </table>
   </td>
@@ -4312,7 +4342,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#aac2433ed6eadb2e7f89c4f9ae0f44091">TextureViewHandle</a> bgl::gpu::PostProcessPass::linearDepthView_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a30cb8ac58bf902e0e0ef2e93ff025ee4">TextureViewHandle</a> bgl::gpu::PostProcessPass::linearDepthView_ {}</td>
         </tr>
       </table>
   </td>
@@ -4334,7 +4364,51 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a499a8048404869804e215d0d01ff1619">SamplerHandle</a> bgl::gpu::PostProcessPass::linearSampler_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ab528aefdc1b6b167c122f32559cc1147">SamplerHandle</a> bgl::gpu::PostProcessPass::linearSampler_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a24e65f04058c5f95d1c00f96108c1fcb" name="a24e65f04058c5f95d1c00f96108c1fcb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24e65f04058c5f95d1c00f96108c1fcb">&#9670;&#160;</a></span>preparedDepthThisFrame_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::gpu::PostProcessPass::preparedDepthThisFrame_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aae8f9ea339857a73a66ef45569ebaddc" name="aae8f9ea339857a73a66ef45569ebaddc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae8f9ea339857a73a66ef45569ebaddc">&#9670;&#160;</a></span>preparedGtaoThisFrame_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bgl::gpu::PostProcessPass::preparedGtaoThisFrame_ {false}</td>
         </tr>
       </table>
   </td>
@@ -4379,28 +4453,6 @@ Static Private Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">glm::mat4 bgl::gpu::PostProcessPass::projMatrix_ {1.0f}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aeca195b9883b92233ec0659e06239e00" name="aeca195b9883b92233ec0659e06239e00"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeca195b9883b92233ec0659e06239e00">&#9670;&#160;</a></span>queue_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">WGPUQueue bgl::gpu::PostProcessPass::queue_ {nullptr}</td>
         </tr>
       </table>
   </td>
@@ -4478,8 +4530,8 @@ Static Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a345a0a6858721463ffa77c7975b1cf7c" name="a345a0a6858721463ffa77c7975b1cf7c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a345a0a6858721463ffa77c7975b1cf7c">&#9670;&#160;</a></span>surfaceFormat_</h2>
+<a id="a270b47dca0c366f39fa3d75889361c6a" name="a270b47dca0c366f39fa3d75889361c6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a270b47dca0c366f39fa3d75889361c6a">&#9670;&#160;</a></span>suppressSsr_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4488,7 +4540,29 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">WGPUTextureFormat bgl::gpu::PostProcessPass::surfaceFormat_ {WGPUTextureFormat_BGRA8Unorm}</td>
+          <td class="memname">bool bgl::gpu::PostProcessPass::suppressSsr_ {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abcc3e2907b75542ccd38dbcee68f4628" name="abcc3e2907b75542ccd38dbcee68f4628"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abcc3e2907b75542ccd38dbcee68f4628">&#9670;&#160;</a></span>surfaceFormat_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749df">rhi::Format</a> bgl::gpu::PostProcessPass::surfaceFormat_ {<a class="el" href="namespacebgl_1_1rhi.html#a2c71616d42e7fcb81aa1e4e99dc749dfae96ef9e0310789986bdee21bc2d2ae6b">rhi::Format::BGRA8Unorm</a>}</td>
         </tr>
       </table>
   </td>
@@ -4554,7 +4628,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a399f4b254c7daba923c929de242073bf">BindGroupHandle</a> bgl::gpu::PostProcessPass::tonemapBindGroup_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a5c9a8a0bed0082194adde913f241a5d5">BindGroupHandle</a> bgl::gpu::PostProcessPass::tonemapBindGroup_ {}</td>
         </tr>
       </table>
   </td>
@@ -4576,7 +4650,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a400f7e84432b5931ba40e4d832ed67ca">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::tonemapBindGroupLayout_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a6c4cf6c8f1c1b21a97e4175907660fa6">BindGroupLayoutHandle</a> bgl::gpu::PostProcessPass::tonemapBindGroupLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -4598,7 +4672,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::tonemapLdrPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::tonemapLdrPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -4642,7 +4716,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#ad10d60528b7a15ed16a95d96658862b1">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::tonemapPipeline_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a64883f4d71eec3a8e695d5e4d7f7ec3e">RenderPipelineHandle</a> bgl::gpu::PostProcessPass::tonemapPipeline_ {}</td>
         </tr>
       </table>
   </td>
@@ -4664,7 +4738,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a055d923708ab5566fecd07392a900e60">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::tonemapPipelineLayout_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a84529ae3d405af4e9a368933d9a616a6">PipelineLayoutHandle</a> bgl::gpu::PostProcessPass::tonemapPipelineLayout_ {}</td>
         </tr>
       </table>
   </td>
@@ -4686,7 +4760,7 @@ Static Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#afd718ae79a10f458b6b7228fd9964017">BufferHandle</a> bgl::gpu::PostProcessPass::tonemapUniformBuffer_ {}</td>
+          <td class="memname"><a class="el" href="namespacebgl_1_1gpu.html#a2cacb88eef53b46d1b0b8958bdb7f61b">BufferHandle</a> bgl::gpu::PostProcessPass::tonemapUniformBuffer_ {}</td>
         </tr>
       </table>
   </td>

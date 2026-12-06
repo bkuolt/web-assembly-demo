@@ -1,0 +1,7 @@
+<map id="bgl::gui::ButtonDesc" name="bgl::gui::ButtonDesc">
+<area shape="rect" id="Node000001" title="Configuration for a clickable button widget." alt="" coords="5,312,147,429"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="38,144,114,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="77,214,79,295,74,294,75,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="12,5,140,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="77,107,79,144,74,144,76,112"/>
+</map>

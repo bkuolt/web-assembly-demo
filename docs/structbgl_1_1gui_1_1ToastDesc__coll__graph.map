@@ -1,0 +1,7 @@
+<map id="bgl::gui::ToastDesc" name="bgl::gui::ToastDesc">
+<area shape="rect" id="Node000001" title="Configuration for a non&#45;blocking timed toast notification." alt="" coords="5,289,138,406"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="34,144,110,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,214,74,273,69,272,71,219"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="8,5,136,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="72,107,74,144,69,144,71,112"/>
+</map>

@@ -14,6 +14,8 @@ var dir_aebb8dcc11953d78e620bbef0b9e2183 =
     [ "MemoryTracker.hpp", "MemoryTracker_8hpp.html", "MemoryTracker_8hpp" ],
     [ "NetworkFetcher.cpp", "NetworkFetcher_8cpp.html", null ],
     [ "NetworkFetcher.hpp", "NetworkFetcher_8hpp.html", "NetworkFetcher_8hpp" ],
+    [ "Sprite.cpp", "Sprite_8cpp.html", null ],
+    [ "Sprite.hpp", "src_2core_2Sprite_8hpp.html", "src_2core_2Sprite_8hpp" ],
     [ "ThreadPool.cpp", "ThreadPool_8cpp.html", null ],
     [ "ThreadPool.hpp", "ThreadPool_8hpp.html", "ThreadPool_8hpp" ],
     [ "Types.hpp", "src_2core_2Types_8hpp.html", "src_2core_2Types_8hpp" ],

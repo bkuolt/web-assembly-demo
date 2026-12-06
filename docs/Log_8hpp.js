@@ -10,5 +10,6 @@ var Log_8hpp =
     [ "BGL_LOG_WARN", "Log_8hpp.html#a2a9aaebb00c7551181fc9cdedd7d32fe", null ],
     [ "BGL_PROFILE_SCOPE", "Log_8hpp.html#ad5f2559f0cc3f6b461c7b1405726f643", null ],
     [ "SPDLOG_ACTIVE_LEVEL", "Log_8hpp.html#ae4fda6f71f35120e2ff48157fca961b5", null ],
-    [ "bgl::core::InitLogging", "namespacebgl_1_1core.html#a3703791732202f5fc5e1d485ce613c97", null ]
+    [ "bgl::core::InitLogging", "namespacebgl_1_1core.html#a3703791732202f5fc5e1d485ce613c97", null ],
+    [ "bgl::core::SanitizeForLog", "namespacebgl_1_1core.html#abe300811651a002f83ad6192a49230ac", null ]
 ];

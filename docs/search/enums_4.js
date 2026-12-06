@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['fontstyle_0',['FontStyle',['../namespacebgl_1_1text.html#a194a011dbca88f8a4ceff45527ed3038',1,'bgl::text']]],
-  ['fontweight_1',['FontWeight',['../namespacebgl_1_1text.html#adf193b9b2ea680d7e25a4c4f0831b3b2',1,'bgl::text']]]
+  ['environment_0',['Environment',['../namespacebgl.html#a29a0e0e2138536f94942cb01230e7543',1,'bgl']]],
+  ['environmentpreset_1',['EnvironmentPreset',['../namespacebgl_1_1gpu.html#a4aa0cbce83e4125f178c689ff1bafef5',1,'bgl::gpu']]]
 ];

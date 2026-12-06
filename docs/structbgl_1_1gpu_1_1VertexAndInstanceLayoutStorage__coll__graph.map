@@ -1,15 +1,26 @@
 <map id="bgl::gpu::VertexAndInstanceLayoutStorage" name="bgl::gpu::VertexAndInstanceLayoutStorage">
-<area shape="rect" id="Node000001" title="Non&#45;movable storage backing the 2&#45;slot vertex + instance buffer layout (locations 0...." alt="" coords="291,458,544,676"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,304,264,377"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="179,374,280,455,275,456,178,379"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="362,151,473,223"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="345,201,283,219,250,233,219,249,187,276,161,306,156,303,183,272,217,245,248,228,282,214,350,197"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="288,304,547,377"/>
-<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="419,236,420,306,415,304,416,240"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="571,296,781,385"/>
-<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="487,194,554,211,588,226,619,245,642,268,660,297,654,296,638,271,616,249,586,231,553,216,488,199"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="408,5,427,78"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="418,75,420,134,415,133,416,80"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="419,374,420,443,415,440,416,379"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="628,384,556,450,553,445,624,387"/>
+<area shape="rect" id="Node000001" title="Non&#45;movable storage backing the 2&#45;slot vertex + instance buffer layout (locations 0...." alt="" coords="209,878,462,1096"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="416,363,564,452"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="491,449,489,521,481,610,465,709,438,806,412,864,408,861,433,804,459,708,476,610,484,521,489,454"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1VertexAttribute.html" title="Vertex attribute stream mapping (location, byte offset, and format)." alt="" coords="526,151,689,268"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="604,265,597,305,580,340,571,352,567,349,576,338,592,303,602,270"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="81,363,230,452"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="525,263,495,293,487,306,484,317,479,329,469,341,438,353,383,367,248,393,245,389,382,362,437,348,466,337,475,327,479,316,482,304,491,290,528,259"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="639,363,797,452"/>
+<area shape="poly" id="edge11_Node000009_Node000003" title=" " alt="" coords="672,265,691,290,703,318,712,348,707,346,698,320,686,293,671,270"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="85,173,196,245"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="194,253,232,290,247,316,252,326,263,337,299,359,338,375,418,397,413,399,337,380,297,363,260,341,248,330,242,318,228,293,195,258"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="72,244,47,266,26,293,19,316,26,338,51,364,84,384,79,387,47,368,22,340,14,316,22,290,43,262,74,240"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="248,715,423,805"/>
+<area shape="poly" id="edge14_Node000007_Node000004" title=" " alt="" coords="71,239,40,262,25,276,14,293,9,305,8,314,14,338,24,372,35,398,71,451,115,511,152,555,195,594,253,640,275,651,286,655,297,665,314,689,326,716,321,716,309,691,293,668,283,660,273,656,250,645,191,598,149,558,111,514,66,454,30,400,19,374,9,340,3,315,4,303,9,290,21,273,36,258,74,234"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="383,5,402,78"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="382,51,210,166,206,162,385,46"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="743,173,850,245"/>
+<area shape="poly" id="edge13_Node000010_Node000005" title=" " alt="" coords="401,43,523,79,612,111,702,148,731,164,725,165,700,153,610,116,521,84,402,48"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="159,450,169,521,184,610,206,708,239,804,267,863,262,863,234,806,201,710,178,611,164,522,158,455"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="337,802,338,862,333,860,334,807"/>
+<area shape="rect" id="Node000008" href="$structbgl_1_1rhi_1_1VertexBufferLayout.html" title="Vertex buffer binding stride and attribute span for a render pipeline." alt="" coords="264,548,452,642"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="353,640,346,700,341,698,350,644"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="637,451,464,542,461,538,641,447"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="809,258,812,300,802,340,785,365,780,361,797,338,806,299,807,263"/>
 </map>

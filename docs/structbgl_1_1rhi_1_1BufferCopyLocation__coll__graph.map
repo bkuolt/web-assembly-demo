@@ -1,0 +1,9 @@
+<map id="bgl::rhi::BufferCopyLocation" name="bgl::rhi::BufferCopyLocation">
+<area shape="rect" id="Node000001" title="Buffer copy endpoint with texel layout for CommandEncoder::CopyTextureToBuffer." alt="" coords="91,849,282,921"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1rhi_1_1Handle.html" title=" " alt="" coords="5,419,167,776"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,773,148,824,153,835,148,834,143,826,125,778"/>
+<area shape="rect" id="Node000003" href="$structbgl_1_1rhi_1_1Handle.html" title="Lightweight, trivially&#45;copyable 64&#45;bit generational resource identifier." alt="" coords="5,5,167,346"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="86,358,89,419,84,419,86,364"/>
+<area shape="rect" id="Node000004" href="$structbgl_1_1rhi_1_1TextureDataLayout.html" title="Linear memory stride and slice layout for texture transfers." alt="" coords="192,539,378,656"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="268,655,206,835,201,832,263,657"/>
+</map>

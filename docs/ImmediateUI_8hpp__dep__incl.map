@@ -8,7 +8,7 @@
 <area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="2082,36,1845,83,1844,78,2077,37"/>
 <area shape="rect" id="Node000014" href="$ImmediateUI_8cpp.html" title="Frame lifecycle, PMR arena management, multi&#45;font slots, hover animation evaluator,..." alt="" coords="1869,81,2042,109"/>
 <area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="2116,38,1994,83,1992,78,2111,39"/>
-<area shape="rect" id="Node000015" href="$ImmediateUIGpu_8cpp.html" title="WebGPU shader/pipeline/buffer setup, multi&#45;font bind&#45;group management, and batched submission for Imm..." alt="" coords="2066,81,2264,109"/>
+<area shape="rect" id="Node000015" href="$ImmediateUIGpu_8cpp.html" title="RHI shader/pipeline/buffer setup, multi&#45;font bind&#45;group management, and batched submission for Immedi..." alt="" coords="2066,81,2264,109"/>
 <area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2167,47,2167,82,2163,79,2163,51"/>
 <area shape="rect" id="Node000016" href="$ImmediateUILayout_8cpp.html" title="Layout containers, panels, visual groups, and toggle/option widgets for ImmediateUI." alt="" coords="2289,81,2505,109"/>
 <area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2221,35,2358,81,2353,80,2221,41"/>
@@ -18,9 +18,9 @@
 <area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2267,28,2775,82,2769,82,2267,33"/>
 <area shape="rect" id="Node000019" href="$ImmediateUIWidgets_8cpp.html" title="Immediate&#45;mode windowing and SDF widgets with unified optional hover animations." alt="" coords="3027,81,3252,109"/>
 <area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2267,24,2599,46,3014,78,3029,82,3024,82,3014,84,2599,52,2267,29"/>
-<area shape="rect" id="Node000003" href="$Application_8cpp.html" title="Core application loop, SDL2 window management, WebGPU pipeline and scene orchestration." alt="" coords="5,165,210,193"/>
+<area shape="rect" id="Node000003" href="$Application_8cpp.html" title="Core application loop, SDL2 window management, RHI pipeline and scene orchestration." alt="" coords="5,165,210,193"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="726,105,494,128,223,159,174,167,173,162,222,154,494,122,731,104"/>
-<area shape="rect" id="Node000004" href="$ApplicationInput_8cpp.html" title="Desktop SDL2 keyboard shortcut handler for the bgl reference viewer." alt="" coords="234,165,472,193"/>
+<area shape="rect" id="Node000004" href="$ApplicationInput_8cpp.html" title="Table&#45;driven desktop SDL2 keyboard shortcut handler for the bgl reference viewer." alt="" coords="234,165,472,193"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="755,112,433,167,432,162,749,112"/>
 <area shape="rect" id="Node000005" href="$ApplicationModelLoader_8cpp.html" title="Built&#45;in glTF model preset catalog, async/sync scene loading, node selection, and camera framing." alt="" coords="496,157,714,201"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="796,114,670,159,668,153,790,115"/>

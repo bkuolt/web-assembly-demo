@@ -1,11 +1,31 @@
 <map id="bgl::gpu::DynamicInstanceBuffer" name="bgl::gpu::DynamicInstanceBuffer">
-<area shape="rect" id="Node000001" title="Dynamic WebGPU slot&#45;1 instance matrix vertex buffer keeping an identity matrix permanently at index 0..." alt="" coords="97,1134,297,1603"/>
-<area shape="rect" id="Node000002" href="$classbgl_1_1gpu_1_1Handle.html" title=" " alt="" coords="5,570,221,1061"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="151,1058,162,1117,156,1117,150,1064"/>
-<area shape="rect" id="Node000003" href="$classbgl_1_1gpu_1_1Handle.html" title="Move&#45;only RAII wrapper for opaque WebGPU handles (WGPUBuffer, WGPUTexture, etc.)." alt="" coords="24,5,168,474"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="103,487,108,570,103,570,103,492"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="254,779,330,852"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="287,849,243,1118,238,1117,285,854"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="237,195,365,284"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="301,297,295,780,290,779,299,302"/>
+<area shape="rect" id="Node000001" title="Dynamic RHI slot&#45;1 instance matrix vertex buffer keeping an identity matrix permanently at index 0." alt="" coords="233,2114,433,2561"/>
+<area shape="rect" id="Node000002" href="$classbgl_1_1rhi_1_1Device.html" title="High&#45;level, value&#45;semantic C++23 graphics device owning the active RHI backend (Vulkan or WebGpu)." alt="" coords="234,1592,432,2021"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="334,2019,336,2097,330,2096,332,2024"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="252,1240,414,1329"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="334,1326,336,1575,330,1574,332,1331"/>
+<area shape="rect" id="Node000004" href="$classbgl_1_1rhi_1_1IDeviceBackend.html" title="Internal control&#45;plane contract for hardware graphics backends." alt="" coords="229,589,437,996"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="333,993,336,1223,330,1222,333,999"/>
+<area shape="rect" id="Node000005" href="$classbgl_1_1rhi_1_1IDeviceDeleter.html" title="Internal destruction sink implemented by RHI backends and referenced weakly by Unique&lt;H&gt;." alt="" coords="201,151,401,469"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="328,481,332,492,337,589,331,589,326,493,328,486"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="50,748,206,837"/>
+<area shape="poly" id="edge10_Node000010_Node000005" title=" " alt="" coords="287,471,279,527,263,567,252,576,241,580,230,583,219,591,194,624,173,660,145,732,140,731,169,658,189,621,215,587,227,578,239,575,250,572,259,563,274,525,288,466"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="398,493,543,565"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="474,577,479,660,478,764,470,881,452,997,436,1046,411,1112,355,1240,350,1239,406,1110,431,1044,446,996,465,880,472,764,473,660,473,582"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="268,5,286,78"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="285,45,314,58,349,81,385,111,415,149,435,190,451,234,470,323,477,407,477,476,471,476,471,408,464,324,446,235,431,192,411,152,382,115,346,85,311,63,287,49"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="27,274,164,346"/>
+<area shape="poly" id="edge12_Node000011_Node000007" title=" " alt="" coords="267,56,234,96,191,152,125,259,120,258,187,149,230,93,269,51"/>
+<area shape="rect" id="Node000008" href="$classbgl_1_1rhi_1_1Unique.html" title=" " alt="" coords="46,1572,210,2041"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="210,2015,243,2098,238,2098,209,2021"/>
+<area shape="rect" id="Node000009" href="$classbgl_1_1rhi_1_1Unique.html" title="Move&#45;only RAII owner for an RHI Handle&lt;Tag&gt;." alt="" coords="53,1069,202,1499"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="128,1511,130,1572,125,1572,127,1516"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="128,834,130,1053,125,1053,128,840"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="88,364,76,493,73,529,76,565,94,663,117,748,111,748,89,665,70,565,68,529,70,492,88,358"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="5,756,26,829"/>
+<area shape="poly" id="edge13_Node000009_Node000012" title=" " alt="" coords="17,826,27,906,41,996,54,1053,49,1053,36,997,22,906,18,831"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="460,1770,536,1843"/>
+<area shape="poly" id="edge14_Node000001_Node000013" title=" " alt="" coords="493,1840,475,1934,446,2042,428,2099,423,2097,441,2040,470,1932,490,1845"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="438,1240,566,1329"/>
+<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="503,1341,501,1771,496,1770,501,1346"/>
 </map>

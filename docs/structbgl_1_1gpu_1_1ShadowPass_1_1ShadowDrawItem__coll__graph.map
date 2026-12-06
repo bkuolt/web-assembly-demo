@@ -1,31 +1,35 @@
 <map id="bgl::gpu::ShadowPass::ShadowDrawItem" name="bgl::gpu::ShadowPass::ShadowDrawItem">
-<area shape="rect" id="Node000001" title=" " alt="" coords="451,1877,602,2033"/>
-<area shape="rect" id="Node000002" href="$structbgl_1_1scene_1_1MeshPrimitive.html" title="PMR&#45;backed mesh primitive holding GPU vertices, indices, multi&#45;tier LOD slices, and WebGPU buffers." alt="" coords="416,1084,638,1804"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="528,1802,529,1861,524,1858,525,1806"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="382,531,538,620"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="461,617,469,791,482,1011,486,1068,481,1067,476,1011,464,791,460,622"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="303,318,465,391"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="377,388,376,447,379,477,388,506,394,517,388,517,383,508,374,478,370,447,376,393"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="244,151,362,223"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="326,234,370,318,364,319,327,239"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="160,807,320,897"/>
-<area shape="poly" id="edge15_Node000010_Node000005" title=" " alt="" coords="229,216,161,250,127,272,95,298,63,331,43,360,28,393,15,438,8,492,15,546,33,599,59,649,91,696,125,739,192,807,187,809,121,742,86,699,55,652,28,601,10,548,3,492,10,436,23,392,38,358,59,328,92,294,123,268,159,245,232,211"/>
-<area shape="rect" id="Node000012" title=" " alt="" coords="105,318,279,391"/>
-<area shape="poly" id="edge14_Node000012_Node000005" title=" " alt="" coords="236,236,228,248,210,284,200,319,195,318,206,282,224,246,239,231"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="421,5,440,78"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="420,56,347,140,343,137,423,51"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="490,318,601,391"/>
-<area shape="poly" id="edge7_Node000007_Node000006" title=" " alt="" coords="440,57,463,101,502,207,533,302,528,302,497,209,458,103,440,62"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="512,406,499,438,482,486,471,532,465,530,477,484,494,436,514,401"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="597,531,750,620"/>
-<area shape="poly" id="edge10_Node000008_Node000007" title=" " alt="" coords="612,398,646,436,658,459,666,483,674,531,669,531,661,485,653,461,642,438,613,403"/>
-<area shape="poly" id="edge8_Node000002_Node000008" title=" " alt="" coords="641,622,625,656,608,694,598,744,587,831,562,1068,557,1066,581,831,593,743,603,692,620,653,644,618"/>
-<area shape="rect" id="Node000009" href="$structbgl_1_1scene_1_1LodSubMesh.html" title="Index buffer slice and error metric for a single geometry LOD tier." alt="" coords="831,296,998,413"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="917,410,910,463,900,487,885,508,859,531,830,547,799,559,768,567,765,563,797,554,828,542,856,526,881,505,895,484,904,461,915,415"/>
-<area shape="poly" id="edge11_Node000002_Node000010" title=" " alt="" coords="259,894,336,1059,411,1212,406,1212,331,1061,259,899"/>
-<area shape="rect" id="Node000011" href="$structbgl_1_1scene_1_1MorphTarget.html" title="Delta attributes for morph target blending." alt="" coords="157,539,323,612"/>
-<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="240,609,243,791,237,790,240,614"/>
-<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="200,388,213,436,232,523,227,523,208,438,200,393"/>
-<area shape="rect" id="Node000013" href="$structbgl_1_1core_1_1AABB.html" title="Axis&#45;Aligned Bounding Box with min and max bounds." alt="" coords="698,693,816,1011"/>
-<area shape="poly" id="edge16_Node000002_Node000013" title=" " alt="" coords="700,1002,646,1145,641,1143,697,1006"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="635,1983,786,2117"/>
+<area shape="rect" id="Node000002" href="$structbgl_1_1scene_1_1MeshPrimitive.html" title="PMR&#45;backed mesh primitive holding GPU vertices, indices, multi&#45;tier LOD slices, and RHI GPU buffers." alt="" coords="483,1190,705,1910"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="680,1908,694,1968,689,1966,677,1912"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="383,531,539,620"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="458,617,456,711,453,834,457,975,471,1117,483,1183,477,1182,466,1118,451,975,448,834,450,710,457,622"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="304,318,466,391"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="378,388,377,447,380,477,389,506,395,517,389,517,384,508,375,478,371,447,377,393"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="245,151,363,223"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="327,234,371,318,365,319,328,239"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="161,860,321,950"/>
+<area shape="poly" id="edge15_Node000010_Node000005" title=" " alt="" coords="230,216,162,250,128,272,96,298,64,331,44,360,29,393,16,438,10,469,8,500,15,562,34,622,61,680,94,734,130,783,198,860,193,862,126,786,90,737,56,683,29,624,10,563,3,500,5,468,11,436,24,392,39,358,60,328,93,294,125,268,160,245,233,211"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="106,318,280,391"/>
+<area shape="poly" id="edge14_Node000012_Node000005" title=" " alt="" coords="238,236,229,248,212,284,201,319,196,318,207,282,225,246,240,231"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="422,5,441,78"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="421,56,348,140,344,137,424,51"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="491,318,602,391"/>
+<area shape="poly" id="edge7_Node000007_Node000006" title=" " alt="" coords="441,57,464,101,503,207,534,302,529,302,498,209,459,103,441,62"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="513,406,500,438,483,486,472,532,467,530,478,484,495,436,515,401"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="598,531,751,620"/>
+<area shape="poly" id="edge10_Node000008_Node000007" title=" " alt="" coords="613,398,647,436,659,459,667,483,675,531,670,531,662,485,654,461,643,438,614,403"/>
+<area shape="poly" id="edge8_Node000002_Node000008" title=" " alt="" coords="641,622,625,656,609,694,583,812,568,934,561,1056,562,1174,556,1173,556,1056,563,934,578,811,604,692,620,653,644,617"/>
+<area shape="rect" id="Node000009" href="$structbgl_1_1scene_1_1LodSubMesh.html" title="Index buffer slice and error metric for a single geometry LOD tier." alt="" coords="832,296,999,413"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="918,410,911,463,901,487,886,508,861,531,831,547,800,559,769,567,766,563,798,554,829,542,857,526,882,505,896,484,906,461,916,415"/>
+<area shape="poly" id="edge11_Node000002_Node000010" title=" " alt="" coords="253,947,288,1050,311,1108,337,1165,403,1281,476,1390,471,1391,399,1284,332,1168,306,1110,283,1051,253,952"/>
+<area shape="rect" id="Node000011" href="$structbgl_1_1scene_1_1MorphTarget.html" title="Delta attributes for morph target blending." alt="" coords="158,539,324,612"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="241,608,244,844,238,843,241,614"/>
+<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="201,388,214,436,233,523,228,523,209,438,201,393"/>
+<area shape="rect" id="Node000013" href="$structbgl_1_1core_1_1AABB.html" title="Axis&#45;Aligned Bounding Box with min and max bounds." alt="" coords="699,735,817,1075"/>
+<area shape="poly" id="edge16_Node000002_Node000013" title=" " alt="" coords="717,1073,693,1175,688,1172,714,1078"/>
+<area shape="rect" id="Node000014" href="$classbgl_1_1gpu_1_1Handle.html" title=" " alt="" coords="772,1408,967,1693"/>
+<area shape="poly" id="edge17_Node000001_Node000014" title=" " alt="" coords="829,1691,745,1960,742,1969,738,1965,740,1959,825,1694"/>
+<area shape="rect" id="Node000015" href="$classbgl_1_1gpu_1_1Handle.html" title="Move&#45;only RAII wrapper parameterized by a custom release function Deleter." alt="" coords="841,693,985,1117"/>
+<area shape="poly" id="edge18_Node000014_Node000015" title=" " alt="" coords="899,1130,881,1409,876,1407,896,1135"/>
 </map>
