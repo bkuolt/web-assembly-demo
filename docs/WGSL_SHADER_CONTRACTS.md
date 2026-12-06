@@ -31,3 +31,9 @@ This document defines the normative `@group` / `@binding` contracts, alignment r
 - **sRGB Color Maps:** `baseColor`, `emissive`, `sheenColor`, and `specularColor` use `RGBA8UnormSrgb` (hardware decode to linear on sample).
 - **Linear Data Maps:** `normal`, `metallicRoughness`, `occlusion`, `clearcoat`, `transmission`, and `thickness` use linear `RGBA8Unorm` (classification in `ClassifySceneTextureRoles` is monotonic across shared textures).
 - **Clip-Space Depth:** Right-handed zero-to-one (`[0, 1]`, `glm::perspectiveRH_ZO` / `glm::orthoRH_ZO`); Naga translates WGSL to Vulkan SPIR-V with `adjustCoordinateSpace = true` and `clampFragDepth = true`.
+
+## 5. Browser Client WGSL Contract (`web/js/shaders.js`)
+
+- **`Uniforms` (`@group(0) @binding(0)`):** 512-byte uniform buffer storing `viewProj`, `model`, `normalMatrix`, `cameraPos`, `lightDir`, `baseColorFactor`, `pbrFactors`, `emissiveFactor`, `uvTransform`, `flags`, `params`, `weather`, `lodParams`, per-texture UV transforms/rotations, and `fxParams`.
+- **Material Textures (`@group(0) @binding(1..6)`):** `defaultSampler` + `baseColorTexture`, `metallicRoughnessTexture`, `normalTexture`, `emissiveTexture`, `occlusionTexture`. Color textures (`baseColor`, `emissive`) generate sRGB-aware mip chains (`fs_mip_srgb`), normal maps use unit-length renormalization (`fs_mip_normal`), and data maps use linear filtering (`fs_mip`).
+- **Environment & Shadow Bindings (`@group(2)`):** `EnvUniforms` (`lightViewProj`, `shadowParams`), 2048x2048 `shadowMap`, comparison sampler, and 5-mip `envCubemap`. `shadowWgsl` reuses `@group(0)` bindings for `fs_shadow_mask` (`alphaMode == 1` cutouts) alongside `vs_shadow` and `vs_shadow_skinned`.

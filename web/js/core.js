@@ -960,6 +960,10 @@
      * Synchronize host BglState toggles and camera parameters into the WASM module.
      */
     syncToWasm() {
+      const wModeMap = { none: 0, rain: 1, snow: 2, fog: 3, smoke: 4 };
+      const wModeIdx = (BglState.weatherMode && wModeMap[BglState.weatherMode] !== undefined)
+        ? wModeMap[BglState.weatherMode]
+        : 0;
       this.call('bgl_set_show_bbox', BglState.isBboxActive ? 1 : 0);
       this.call('bgl_set_ao_intensity', BglState.isAOActive ? BglState.aoIntensity : 0.0);
       this.call('bgl_set_ssao_intensity', BglState.ssaoIntensity);
@@ -967,6 +971,10 @@
       this.call('bgl_set_bump_scale', BglState.bumpScale);
       this.call('bgl_set_parallax_scale', BglState.pomScale);
       this.call('bgl_set_lens_flare_intensity', BglState.flareIntensity);
+      this.call('bgl_set_weather_mode', wModeIdx);
+      this.call('bgl_set_weather_intensity', BglState.weatherIntensity !== undefined ? BglState.weatherIntensity : 1.0);
+      this.call('bgl_set_wind_strength', BglState.windStrength !== undefined ? BglState.windStrength : 0.3);
+      this.call('bgl_set_turntable_speed', BglState.turntableSpeed !== undefined ? BglState.turntableSpeed : 0.35);
       this.call('bgl_set_time_of_day', BglState.timeOfDay);
       this.call('bgl_set_day_night_speed', BglState.dayNightSpeed);
       this.call('bgl_set_lod_bias', BglState.lodBias);

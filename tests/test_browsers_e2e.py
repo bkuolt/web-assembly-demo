@@ -142,6 +142,10 @@ def test_firefox(port):
                                 await new Promise(res => setTimeout(res, 100));
                             }
                             const renderer = window.BglWebGpuRenderer;
+                            let gpuUncapturedErrors = 0;
+                            if (renderer && renderer.device && typeof renderer.device.addEventListener === 'function') {
+                                renderer.device.addEventListener('uncapturederror', () => { gpuUncapturedErrors++; });
+                            }
                             let drawError = null;
                             try {
                                 if (renderer && renderer.isActive) renderer.draw();
@@ -166,6 +170,8 @@ def test_firefox(port):
                                 webgpuActive: renderer ? renderer.isActive : false,
                                 primitivesCount: renderer ? renderer.primitives.length : 0,
                                 currentModel: window.BglState ? window.BglState.currentModelName : null,
+                                hasShadowMaskPipeline: !!(renderer && renderer.shadowMaskPipeline && renderer.mipmapSrgbPipeline),
+                                gpuUncapturedErrors,
                                 delegatedToggleWorked: bboxBefore !== null && bboxAfter === !bboxBefore,
                                 drawError
                             };
@@ -184,6 +190,8 @@ def test_firefox(port):
             assert res['webgpuActive'] is True, "Expected WebGPU to be active in Firefox"
             assert res['primitivesCount'] == 3, f"Expected 3 primitives for ToyCar, got {res['primitivesCount']}"
             assert res['currentModel'] == 'ToyCar.glb', f"Expected ToyCar.glb, got {res['currentModel']}"
+            assert res['hasShadowMaskPipeline'] is True, "Expected shadowMaskPipeline and mipmapSrgbPipeline in Firefox"
+            assert res['gpuUncapturedErrors'] == 0, f"Unexpected Firefox WebGPU uncaptured errors: {res['gpuUncapturedErrors']}"
             assert res['delegatedToggleWorked'] is True, "Delegated data-action toggle failed under CSP in Firefox"
             assert res['drawError'] is None, f"Draw error occurred: {res['drawError']}"
             print(f"  ✓ Firefox verified: Native WebGPU active, {res['primitivesCount']} primitives rendered.")
@@ -245,6 +253,10 @@ async def test_chrome(port, url_path='/web/index.html', label='2. Testing Real G
                             await new Promise(res => setTimeout(res, 100));
                         }
                         const active = window.getActiveRenderer ? window.getActiveRenderer() : null;
+                        let gpuUncapturedErrors = 0;
+                        if (active && active.device && typeof active.device.addEventListener === 'function') {
+                            active.device.addEventListener('uncapturederror', () => { gpuUncapturedErrors++; });
+                        }
                         let drawError = null;
                         try {
                             if (active) active.draw();
@@ -276,7 +288,8 @@ async def test_chrome(port, url_path='/web/index.html', label='2. Testing Real G
                             backend: window.BglState ? window.BglState.backend : null,
                             wasmLoaded: !!(window.BglState && window.BglState.wasmExports && typeof window.BglState.wasmExports.bgl_set_scene_bounds === 'function'),
                             activeRendererName: active === window.BglWebGpuRenderer ? 'WebGPU' : 'None',
-                            hasShadowPipeline: !!(active && active.shadowPipeline && active.envCubemapView),
+                            hasShadowPipeline: !!(active && active.shadowPipeline && active.shadowMaskPipeline && active.mipmapSrgbPipeline && active.envCubemapView),
+                            gpuUncapturedErrors,
                             primitivesCount: active ? active.primitives.length : 0,
                             currentModel: window.BglState ? window.BglState.currentModelName : null,
                             delegatedToggleWorked: bboxBefore !== null && bboxAfter === !bboxBefore,
@@ -304,7 +317,8 @@ async def test_chrome(port, url_path='/web/index.html', label='2. Testing Real G
             assert data['backend'] == 'webgpu', f"Expected webgpu backend in Chrome, got {data['backend']}"
             assert data['wasmLoaded'] is True, "Expected bgl_engine.wasm to be loaded and initialized in Chrome"
             assert data['activeRendererName'] == 'WebGPU', f"Expected WebGPU renderer, got {data['activeRendererName']}"
-            assert data['hasShadowPipeline'] is True, "Expected 2048 shadowPipeline and 6-face envCubemapView in Chrome"
+            assert data['hasShadowPipeline'] is True, "Expected 2048 shadowPipeline, shadowMaskPipeline, mipmapSrgbPipeline, and 6-face envCubemapView in Chrome"
+            assert data['gpuUncapturedErrors'] == 0, f"Unexpected Chrome WebGPU uncaptured errors: {data['gpuUncapturedErrors']}"
             assert data['primitivesCount'] == 3, f"Expected 3 primitives for ToyCar, got {data['primitivesCount']}"
             assert data['currentModel'] == 'ToyCar.glb', f"Expected ToyCar.glb, got {data['currentModel']}"
             assert data['delegatedToggleWorked'] is True, "Delegated data-action toggle failed under CSP in Chrome"

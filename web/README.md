@@ -76,9 +76,13 @@ The web viewer client is architected as an event-driven, modular runtime without
 | **Wasm Bridge** | `BglWasmBridge` | WebAssembly streaming loader and native C++ engine binding interface. |
 | **glTF Ingestion** | `BglGltf` | Binary GLB / JSON glTF parser, hierarchy tree generator, and AABB calculator (`js/gltf.js`). |
 | **Vector & Frustum Math** | `BglWebGpuMath` | Column-major 4x4 matrix, perspective `[0,1]`, inverse, TRS, and frustum culling math (`js/math.js`). |
-| **WGSL Shader Library** | `BglWebGpuShaders` | Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, and LOD WGSL source (`js/shaders.js`). |
+| **WGSL Shader Library** | `BglWebGpuShaders` | Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, shadow-mask, and sRGB/normal mip WGSL (`js/shaders.js`). |
+| **LOD Pyramid Tools** | `BglLodTools` | 4-tier spatial vertex-clustering LOD generation & distance evaluator (`js/lod.js`). |
+| **Animation & Skinning** | `BglAnimator` | Scene-graph traversal, `STEP`/`LINEAR`/`CUBICSPLINE` sampler & skinning uploads (`js/animation.js`). |
+| **WebGPU Pipelines** | `BglWebGpuPipelines` | Default 1x1 textures, bind-group layouts, PBR/Shadow/Skybox/Mipmap pipelines & IBL cubemap (`js/pipelines.js`). |
 | **Scene & Picking Tools** | `BglSceneTools` | Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay (`js/scene_tools.js`). |
-| **WebGPU Engine** | `BglWebGpuRenderer`| Hardware WebGPU PBR renderer, LOD slice generator, and zero-allocation render loop (`js/renderer.js`). |
+| **glTF GPU Loader** | `BglGltfGpuLoader` | GLB/glTF buffer unpacking, GPU buffer allocation cleanup & async texture decode (`js/gltf_gpu_loader.js`). |
+| **WebGPU Engine** | `BglWebGpuRenderer`| Hardware WebGPU PBR/Shadow/Early-Z Skybox orchestrator and facade (`js/renderer.js`). |
 | **Studio Controls & Input** | `BglControls` | HUD toggles, slider bindings, gamepad/keyboard navigation, and tree inspector sync (`js/controls.js`). |
 
 ---

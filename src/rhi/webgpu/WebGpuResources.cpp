@@ -184,7 +184,11 @@ ScopedErrorResult PopValidationScopeBlocking(WGPUInstance instance, WGPUDevice d
     auto state{std::make_shared<PopScopeState>()};
     auto* holder{new std::shared_ptr<PopScopeState>(state)};
     WGPUPopErrorScopeCallbackInfo popInfo{};
+#if defined(BGL_PLATFORM_NATIVE)
     popInfo.mode = WGPUCallbackMode_AllowProcessEvents;
+#else
+    popInfo.mode = WGPUCallbackMode_WaitAnyOnly;
+#endif
     popInfo.userdata1 = holder;
     popInfo.callback = [](WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView msg, void* ud1, void*) {
         std::unique_ptr<std::shared_ptr<PopScopeState>> owned{static_cast<std::shared_ptr<PopScopeState>*>(ud1)};
@@ -195,16 +199,18 @@ ScopedErrorResult PopValidationScopeBlocking(WGPUInstance instance, WGPUDevice d
         }
         st->done.store(true, std::memory_order_release);
     };
+#if defined(BGL_PLATFORM_NATIVE)
     wgpuDevicePopErrorScope(device, popInfo);
     for (uint32_t i{0}; !state->done.load(std::memory_order_acquire) && i < maxPolls; ++i) {
-#if defined(BGL_PLATFORM_NATIVE)
         (void)instance;
         wgpuDevicePoll(device, WGPU_TRUE, nullptr);
-#else
-        (void)device;
-        wgpuInstanceProcessEvents(instance);
-#endif
     }
+#else
+    (void)maxPolls;
+    WGPUFutureWaitInfo popWait{};
+    popWait.future = wgpuDevicePopErrorScope(device, popInfo);
+    (void)wgpuInstanceWaitAny(instance, 1u, &popWait, 5'000'000'000ull);
+#endif
     if (!state->done.load(std::memory_order_acquire)) {
         return {.ok = false, .message = "PopErrorScope timed out"};
     }
@@ -375,7 +381,11 @@ void WebGpuBackend::MapReadAsync(BufferHandle buffer, uint64_t offset, uint64_t 
     auto* ctx{new AsyncCtx{.buf = rec->buffer.Get(), .offset = offset, .size = readSize, .cb = std::move(callback)}};
 
     WGPUBufferMapCallbackInfo cbInfo{};
+#if defined(BGL_PLATFORM_NATIVE)
     cbInfo.mode = WGPUCallbackMode_AllowProcessEvents;
+#else
+    cbInfo.mode = WGPUCallbackMode_AllowSpontaneous;
+#endif
     cbInfo.userdata1 = ctx;
     cbInfo.callback = [](WGPUMapAsyncStatus status, WGPUStringView, void* ud1, void*) {
         std::unique_ptr<AsyncCtx> owned{static_cast<AsyncCtx*>(ud1)};
@@ -399,25 +409,32 @@ core::Result<void> WebGpuBackend::ReadBufferSync(BufferHandle buffer, uint64_t o
     if (out.empty()) {
         return {};
     }
-    bool ok{false};
-    bool done{false};
-    MapReadAsync(buffer, offset, out.size(), [&](bool success, std::span<const std::byte> mapped) {
-        if (success && mapped.size() >= out.size()) {
-            std::memcpy(out.data(), mapped.data(), out.size());
-            ok = true;
-        }
-        done = true;
-    });
-    for (int i{0}; !done && i < 2000; ++i) {
+    struct SyncReadState {
+        std::atomic<bool> ok{false};
+        std::atomic<bool> done{false};
+        std::vector<std::byte> scratch{};
+    };
+    auto syncSt{std::make_shared<SyncReadState>()};
+    syncSt->scratch.resize(out.size());
+    MapReadAsync(buffer, offset, out.size(),
+                 [syncSt, sz = out.size()](bool success, std::span<const std::byte> mapped) {
+                     if (success && mapped.size() >= sz) {
+                         std::memcpy(syncSt->scratch.data(), mapped.data(), sz);
+                         syncSt->ok.store(true, std::memory_order_release);
+                     }
+                     syncSt->done.store(true, std::memory_order_release);
+                 });
+    for (int i{0}; !syncSt->done.load(std::memory_order_acquire) && i < 2000; ++i) {
 #if defined(BGL_PLATFORM_NATIVE)
         wgpuDevicePoll(device_.Get(), WGPU_TRUE, nullptr);
 #else
         wgpuInstanceProcessEvents(instance_.Get());
 #endif
     }
-    if (!ok) {
+    if (!syncSt->done.load(std::memory_order_acquire) || !syncSt->ok.load(std::memory_order_acquire)) {
         return std::unexpected("WebGPU ReadBufferSync failed");
     }
+    std::memcpy(out.data(), syncSt->scratch.data(), out.size());
     return {};
 }
 

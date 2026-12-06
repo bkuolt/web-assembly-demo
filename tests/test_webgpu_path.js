@@ -69,8 +69,11 @@ class MockGPUDevice {
   }
 
   createRenderPipeline(desc) {
-    const validVs = ['vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox', 'vs_skybox', 'vs_shadow', 'vs_shadow_skinned'];
-    const validFs = ['fs_main', 'fs_mip', 'fs_mip_normal', 'fs_bbox', 'fs_skybox'];
+    const validVs = [
+      'vs_main', 'vs_main_skinned', 'vs_mip', 'vs_bbox', 'vs_skybox',
+      'vs_shadow', 'vs_shadow_skinned', 'vs_shadow_mask', 'vs_shadow_mask_skinned'
+    ];
+    const validFs = ['fs_main', 'fs_mip', 'fs_mip_normal', 'fs_mip_srgb', 'fs_bbox', 'fs_skybox', 'fs_shadow_mask'];
     assert(desc.vertex && validVs.includes(desc.vertex.entryPoint), `Invalid vertex entry point: ${desc.vertex && desc.vertex.entryPoint}`);
     assert(!desc.fragment || validFs.includes(desc.fragment.entryPoint), `Invalid fragment entry point: ${desc.fragment && desc.fragment.entryPoint}`);
     return { id: Math.random(), desc };
@@ -236,7 +239,11 @@ eval(fs.readFileSync('web/js/gltf.js', 'utf8'));
 global.BglState = { isBumpActive: true, isPomActive: true, bumpScale: 1.5, pomScale: 0.035 };
 eval(fs.readFileSync('web/js/math.js', 'utf8'));
 eval(fs.readFileSync('web/js/shaders.js', 'utf8'));
+eval(fs.readFileSync('web/js/lod.js', 'utf8'));
+eval(fs.readFileSync('web/js/animation.js', 'utf8'));
+eval(fs.readFileSync('web/js/pipelines.js', 'utf8'));
 eval(fs.readFileSync('web/js/scene_tools.js', 'utf8'));
+eval(fs.readFileSync('web/js/gltf_gpu_loader.js', 'utf8'));
 eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
 
 (async () => {
@@ -701,14 +708,21 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   assert.strictEqual(recordedVbs[1], primFarNegZ.vertexBuffer, 'From -Z eye, -Z transparent primitive must draw second');
   MockGPURenderPassEncoder.prototype.setVertexBuffer = origSetVb;
 
-  // Verify normal-map mipmap renormalization pipeline selection
+  // Verify normal-map & sRGB mipmap pipeline selection + double-sided/cutout shadow pipelines
   assert(BglWebGpuRenderer.mipmapNormalPipeline, 'mipmapNormalPipeline (fs_mip_normal) must be initialized');
+  assert(BglWebGpuRenderer.mipmapSrgbPipeline, 'mipmapSrgbPipeline (fs_mip_srgb) must be initialized');
+  assert(BglWebGpuRenderer.shadowSkinnedPipelineDoubleSided, 'shadowSkinnedPipelineDoubleSided must be initialized');
+  assert(BglWebGpuRenderer.shadowMaskPipeline, 'shadowMaskPipeline (fs_shadow_mask) must be initialized');
   const mipTex = mockGpuDevice.createTexture({ size: [8, 8, 1], format: 'rgba8unorm', usage: 0x1F });
   mockGpuDevice.submittedCommands = [];
   BglWebGpuRenderer.generateMipmaps(mipTex, 8, 8, 4, true);
   assert.strictEqual(mockGpuDevice.submittedCommands.length, 1, 'Normal mipmap generation must submit 1 batched command buffer');
   assert.strictEqual(mockGpuDevice.submittedCommands[0].pass.pipeline, BglWebGpuRenderer.mipmapNormalPipeline,
     'Normal-map mip generation must bind mipmapNormalPipeline');
+  mockGpuDevice.submittedCommands = [];
+  BglWebGpuRenderer.generateMipmaps(mipTex, 8, 8, 4, 'srgb');
+  assert.strictEqual(mockGpuDevice.submittedCommands[0].pass.pipeline, BglWebGpuRenderer.mipmapSrgbPipeline,
+    'Color-map mip generation must bind mipmapSrgbPipeline');
 
   // Verify 3D AABB wireframe overlay renders line-list without mutating wireframe flag
   assert.strictEqual(BglWebGpuRenderer.wireframe, false, 'wireframe must remain false');

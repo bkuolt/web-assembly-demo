@@ -29,7 +29,11 @@ if command -v node >/dev/null 2>&1; then
   node --check web/js/gltf.js
   node --check web/js/math.js
   node --check web/js/shaders.js
+  node --check web/js/lod.js
+  node --check web/js/animation.js
+  node --check web/js/pipelines.js
   node --check web/js/scene_tools.js
+  node --check web/js/gltf_gpu_loader.js
   node --check web/js/renderer.js
   node --check web/js/controls.js
   node --check web/app.js

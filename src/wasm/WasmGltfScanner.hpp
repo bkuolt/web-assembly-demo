@@ -218,20 +218,27 @@ struct ByteSpan {
         bool hasExpDigits = false;
         while (pos < json.len && json.ptr[pos] >= '0' && json.ptr[pos] <= '9') {
             hasExpDigits = true;
-            if (exp < 300) {
+            if (exp < 308) {
                 exp = exp * 10 + (json.ptr[pos] - '0');
             }
             ++pos;
         }
-        if (hasExpDigits && exp > 0) {
+        if (!hasExpDigits) {
+            return false;
+        }
+        if (exp > 0) {
             double mul = 1.0;
-            for (int e = 0; e < exp && e < 38; ++e) {
+            for (int e = 0; e < exp; ++e) {
                 mul *= 10.0;
             }
             val = expNeg ? (val / mul) : (val * mul);
         }
     }
-    outVal = static_cast<float>(neg ? -val : val);
+    const float fval = static_cast<float>(neg ? -val : val);
+    if ((fval - fval) != 0.0f) {
+        return false;
+    }
+    outVal = fval;
     outPos = pos;
     return true;
 }
@@ -258,15 +265,69 @@ struct ByteSpan {
     return pos < json.len && json.ptr[pos] == ']';
 }
 
+/** @brief Parses a non-negative ASCII JSON integer at `pos`. */
+[[nodiscard]] inline bool ParseJsonUint(ByteSpan json, size_t pos, int& outVal) noexcept {
+    pos = SkipWhitespace(json, pos);
+    if (pos >= json.len || json.ptr[pos] < '0' || json.ptr[pos] > '9') {
+        return false;
+    }
+    int val = 0;
+    while (pos < json.len && json.ptr[pos] >= '0' && json.ptr[pos] <= '9') {
+        if (val < 1000000) {
+            val = val * 10 + (json.ptr[pos] - '0');
+        }
+        ++pos;
+    }
+    outVal = val;
+    return true;
+}
+
 /**
- * @brief Scans root `"accessors"` for `"type":"VEC3"` entries with `"min"`/`"max"` arrays and computes scene AABB.
+ * @brief Scans root `"accessors"` (`POSITION` indices if present, otherwise finite `VEC3`) and computes scene AABB.
  */
 inline void ExtractSceneVec3Bounds(ByteSpan json, float outMin[3], float outMax[3], bool& outHasBounds) noexcept {
     outHasBounds = false;
+    constexpr int kMaxPosIdxMask = 256;
+    bool isPosAccessor[kMaxPosIdxMask]{};
+    bool hasAnyPosIdx = false;
+
+    // Pass 1: collect POSITION accessor indices declared in meshes[].primitives[].attributes.POSITION
     size_t depth = 0u;
     bool inString = false;
     bool escaped = false;
+    for (size_t i = 0; i < json.len; ++i) {
+        const uint8_t ch = json.ptr[i];
+        if (inString) {
+            if (escaped) {
+                escaped = false;
+            } else if (ch == '\\') {
+                escaped = true;
+            } else if (ch == '"') {
+                inString = false;
+            }
+            continue;
+        }
+        if (ch == '"') {
+            if (SpanStartsWith(json, i, "\"POSITION\"", 10u)) {
+                size_t j = SkipWhitespace(json, i + 10u);
+                if (j < json.len && json.ptr[j] == ':') {
+                    int accIdx = -1;
+                    if (ParseJsonUint(json, j + 1u, accIdx) && accIdx >= 0 && accIdx < kMaxPosIdxMask) {
+                        isPosAccessor[accIdx] = true;
+                        hasAnyPosIdx = true;
+                    }
+                }
+            }
+            inString = true;
+        }
+    }
+
+    // Pass 2: aggregate min/max for POSITION accessors (or fallback to any valid VEC3 accessor)
+    depth = 0u;
+    inString = false;
+    escaped = false;
     bool inAccessors = false;
+    int accIndex = -1;
     size_t objDepth = 0u;
     bool hasMin = false;
     bool hasMax = false;
@@ -295,6 +356,7 @@ inline void ExtractSceneVec3Bounds(ByteSpan json, float outMin[3], float outMax[
                         inAccessors = true;
                         i = j;
                         depth = 2u;
+                        accIndex = -1;
                         continue;
                     }
                 }
@@ -326,6 +388,7 @@ inline void ExtractSceneVec3Bounds(ByteSpan json, float outMin[3], float outMax[
             ++depth;
             if (inAccessors && depth == 3u) {
                 objDepth = 1u;
+                ++accIndex;
                 hasMin = false;
                 hasMax = false;
                 isVec3 = false;
@@ -334,7 +397,9 @@ inline void ExtractSceneVec3Bounds(ByteSpan json, float outMin[3], float outMax[
             }
         } else if (ch == '}') {
             if (inAccessors && objDepth == 1u && depth == 3u) {
-                if (isVec3 && hasMin && hasMax && curMin[0] <= curMax[0] && curMin[1] <= curMax[1] &&
+                const bool matchesPos =
+                    !hasAnyPosIdx || (accIndex >= 0 && accIndex < kMaxPosIdxMask && isPosAccessor[accIndex]);
+                if (matchesPos && isVec3 && hasMin && hasMax && curMin[0] <= curMax[0] && curMin[1] <= curMax[1] &&
                     curMin[2] <= curMax[2]) {
                     if (!outHasBounds) {
                         for (int k = 0; k < 3; ++k) {

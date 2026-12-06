@@ -14,9 +14,9 @@ std::string_view FromWgpuStr(WGPUStringView sv, std::string_view fallback) noexc
         return fallback;
     }
     if (sv.length == WGPU_STRLEN) {
-        return std::string_view{sv.data};
+        return (sv.data[0] == '\0') ? fallback : std::string_view{sv.data};
     }
-    return std::string_view{sv.data, sv.length};
+    return (sv.length == 0u) ? fallback : std::string_view{sv.data, sv.length};
 }
 
 WGPUTextureFormat ToWgpuFormat(Format fmt) noexcept {

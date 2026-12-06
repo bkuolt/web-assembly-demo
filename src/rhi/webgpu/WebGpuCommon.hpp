@@ -40,7 +40,7 @@
 namespace bgl::rhi::wgpu_backend {
 
 [[nodiscard]] constexpr WGPUStringView ToWgpuStr(std::string_view sv) noexcept {
-    return WGPUStringView{sv.data(), sv.size()};
+    return sv.empty() ? WGPUStringView{nullptr, WGPU_STRLEN} : WGPUStringView{sv.data(), sv.size()};
 }
 
 [[nodiscard]] std::string_view FromWgpuStr(WGPUStringView sv, std::string_view fallback = {}) noexcept;

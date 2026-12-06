@@ -39,7 +39,7 @@ Enforced automatically by [`scripts/check_layering.py`](../scripts/check_layerin
 | `EngineCore` | `src/engine/EngineCore*` | Reusable runtime: SDL2 window, RHI context, scene loading, picking, sun/sky, full HDR + desktop RT render sequence |
 | `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, retained UI lifecycle |
 | `Application` | `apps/viewer/Application*`, `CommandLine.*` | Reference viewer app inheriting from `EngineCore`: table-driven hotkeys/CLI (`--backend vulkan\|webgpu\|auto`), studio UI, debug HUD, async model preset loader, turntable |
-| Web Runtime | `web/app.js`, `web/js/`, `src/wasm/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `scene_tools.js`, `renderer.js`, `controls.js`, Web Worker, and freestanding `bgl_engine.wasm` bridge (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`) |
+| Web Runtime | `web/app.js`, `web/js/`, `src/wasm/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `lod.js`, `animation.js`, `pipelines.js`, `scene_tools.js`, `gltf_gpu_loader.js`, `renderer.js`, `controls.js`, Web Worker, and freestanding `bgl_engine.wasm` bridge (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`) |
 
 ## Reference Specifications & Architecture Decision Records
 

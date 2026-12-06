@@ -39,7 +39,11 @@ def package_web_app(output_zip: Path, include_sponza: bool = False):
         (web_dir / "js" / "gltf.js", "js/gltf.js"),
         (web_dir / "js" / "math.js", "js/math.js"),
         (web_dir / "js" / "shaders.js", "js/shaders.js"),
+        (web_dir / "js" / "lod.js", "js/lod.js"),
+        (web_dir / "js" / "animation.js", "js/animation.js"),
+        (web_dir / "js" / "pipelines.js", "js/pipelines.js"),
         (web_dir / "js" / "scene_tools.js", "js/scene_tools.js"),
+        (web_dir / "js" / "gltf_gpu_loader.js", "js/gltf_gpu_loader.js"),
         (web_dir / "js" / "renderer.js", "js/renderer.js"),
         (web_dir / "js" / "controls.js", "js/controls.js"),
     ]

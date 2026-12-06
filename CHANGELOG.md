@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### WebAssembly, WebGPU RHI & Browser Modularization Pass
+- **C++23 RHI & Freestanding WASM Core (`src/rhi/webgpu/`, `src/wasm/`):**
+  - Guarded `wgpuSurfacePresent` under `#if defined(BGL_PLATFORM_NATIVE)` (avoiding `emdawnwebgpu` abort), switched browser adapter/device and validation error pops to `WGPUCallbackMode_WaitAnyOnly` + `wgpuInstanceWaitAny`, enabled surface `CopySrc` on WASM when configured, and fixed `ToWgpuStr`/`FromWgpuStr` empty-string handling plus `ReadBufferSync` heap-allocated `SyncReadState`.
+  - Fixed `FastSin` domain reduction over `[-pi, pi]` (`< 2e-4` error), rejected empty exponent floats (`"1e"` / `"1e+"`) in `WasmGltfScanner::ParseJsonFloat`, constrained `ExtractSceneVec3Bounds` strictly to mesh `POSITION` accessors (falling back when omitted), and added pitch-aware Fly-mode translation in `bgl_camera_move`.
+- **Browser WebGPU Modularization & Rendering Fixes (`web/js/`, `web/app.js`, `web/index.html`):**
+  - Split `web/js/renderer.js` (~3,092 -> ~530 lines) into focused modules: `js/lod.js` (`BglLodTools`), `js/animation.js` (`BglAnimator`), `js/pipelines.js` (`BglWebGpuPipelines`), and `js/gltf_gpu_loader.js` (`BglGltfGpuLoader`).
+  - Added cutout `fs_shadow_mask` pipelines, double-sided skinned shadows, texel-snapped light-space shadow bounds with smooth noon `lookAt` up vector and reduced PCF leakage, gamma-correct `fs_mip_srgb` downsampling, UV-scale-corrected POM stepping, diurnal sun specular reflections, Early-Z skybox draw ordering, GPU allocation rollback on `loadModel` errors, and parallel `.bin` fetches.
+
 ---
 
 ## [1.5.0] - 2026-12-06

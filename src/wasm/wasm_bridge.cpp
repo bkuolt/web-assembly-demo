@@ -38,6 +38,8 @@ inline float FastSin(float x) noexcept {
     if (!IsFiniteF(x)) {
         return 0.0f;
     }
+    constexpr float kPi = 3.14159265358979323846f;
+    constexpr float kHalfPi = 1.57079632679489661923f;
     constexpr float kTwoPi = 6.28318530717958647692f;
     constexpr float kInvTwoPi = 1.0f / kTwoPi;
     const float turns = x * kInvTwoPi;
@@ -46,6 +48,11 @@ inline float FastSin(float x) noexcept {
         x -= rounded * kTwoPi;
     } else {
         x = 0.0f;
+    }
+    if (x > kHalfPi) {
+        x = kPi - x;
+    } else if (x < -kHalfPi) {
+        x = -kPi - x;
     }
     const float x2 = x * x;
     return x * (1.0f - x2 * (1.0f / 6.0f - x2 * (1.0f / 120.0f - x2 * (1.0f / 5040.0f))));
@@ -243,6 +250,8 @@ int bgl_load_file_buffer(const char* /*name*/, const uint8_t* data, size_t len) 
         bgl_set_scene_bounds(parsedMin[0], parsedMin[1], parsedMin[2], parsedMax[0], parsedMax[1], parsedMax[2]);
     } else {
         gState.hasBounds = false;
+        gState.sceneMin[0] = gState.sceneMin[1] = gState.sceneMin[2] = -0.5f;
+        gState.sceneMax[0] = gState.sceneMax[1] = gState.sceneMax[2] = 0.5f;
         gState.sceneCenter[0] = gState.sceneCenter[1] = gState.sceneCenter[2] = 0.0f;
         gState.sceneRadius = 1.0f;
     }
@@ -532,7 +541,7 @@ void bgl_camera_set(float yaw, float pitch, float distance, float tx, float ty, 
         return;
     }
     gState.camYaw = yaw;
-    gState.camPitch = ClampF(pitch, -1.5f, 1.5f);
+    gState.camPitch = ClampF(pitch, -1.45f, 1.45f);
     gState.camDistance = ClampF(distance, 0.0001f, 50000.0f);
     gState.camTargetX = tx;
     gState.camTargetY = ty;
@@ -590,9 +599,17 @@ void bgl_camera_move(float fwd, float right, float up) {
     }
     const float sy = FastSin(gState.camYaw);
     const float cy = FastCos(gState.camYaw);
-    gState.camTargetX += (-sy * fwd + cy * right);
-    gState.camTargetY += up;
-    gState.camTargetZ += (-cy * fwd - sy * right);
+    if (gState.freeFlyCamera) {
+        const float cp = FastCos(gState.camPitch);
+        const float sp = FastSin(gState.camPitch);
+        gState.camTargetX += (-cp * sy * fwd + cy * right);
+        gState.camTargetY += (-sp * fwd + up);
+        gState.camTargetZ += (-cp * cy * fwd - sy * right);
+    } else {
+        gState.camTargetX += (-sy * fwd + cy * right);
+        gState.camTargetY += up;
+        gState.camTargetZ += (-cy * fwd - sy * right);
+    }
 }
 
 void bgl_camera_zoom(float delta) {
@@ -607,7 +624,7 @@ void bgl_camera_orbit(float dx, float dy) {
         return;
     }
     gState.camYaw += dx;
-    gState.camPitch = ClampF(gState.camPitch + dy, -1.5f, 1.5f);
+    gState.camPitch = ClampF(gState.camPitch + dy, -1.45f, 1.45f);
 }
 
 void bgl_camera_pan(float dx, float dy) {
@@ -630,7 +647,7 @@ void bgl_gamepad_state(float lx, float ly, float rx, float ry, float /*lt*/, flo
     gState.padRx = rx;
     gState.padRy = ry;
     gState.camYaw += rx * 0.03f;
-    gState.camPitch = ClampF(gState.camPitch - ry * 0.02f, -1.5f, 1.5f);
+    gState.camPitch = ClampF(gState.camPitch - ry * 0.02f, -1.45f, 1.45f);
     if (a)
         bgl_camera_frame_all();
     if (y)

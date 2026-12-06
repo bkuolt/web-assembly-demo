@@ -142,7 +142,11 @@ for (const relPath of [
   '../web/js/gltf.js',
   '../web/js/math.js',
   '../web/js/shaders.js',
+  '../web/js/lod.js',
+  '../web/js/animation.js',
+  '../web/js/pipelines.js',
   '../web/js/scene_tools.js',
+  '../web/js/gltf_gpu_loader.js',
   '../web/js/renderer.js',
   '../web/js/controls.js',
   '../web/app.js'
@@ -1862,11 +1866,15 @@ suite('Multi-Level Mesh & Shader LOD System and Diagnostic Debug Views', () => {
 
     const prevExports = BglState.wasmExports;
     const prevHud = BglState.isHudActive;
+    const prevBbox = BglState.isBboxActive;
     try {
       BglState.wasmExports = ex;
-      BglState.isShowBboxActive = false;
+      BglState.isBboxActive = false;
       BglWasmBridge.syncToWasm();
-      assert.strictEqual(ex.bgl_get_state_flags() & 2, 0, 'syncToWasm must sync showBbox=false (bit 1 cleared)');
+      assert.strictEqual(ex.bgl_get_state_flags() & 1, 0, 'syncToWasm must sync isBboxActive=false (bit 0 cleared)');
+      BglState.isBboxActive = true;
+      BglWasmBridge.syncToWasm();
+      assert.strictEqual(ex.bgl_get_state_flags() & 1, 1, 'syncToWasm must sync isBboxActive=true (bit 0 set)');
 
       BglWasmBridge.call('bgl_camera_set', 1.25, -0.35, 9.5, 1.0, 2.0, 3.0);
       assert(approxEq(ex.bgl_get_camera_yaw(), 1.25, 1e-5));
@@ -1921,12 +1929,39 @@ suite('Multi-Level Mesh & Shader LOD System and Diagnostic Debug Views', () => {
       ex.bgl_camera_set(0.0, 0.0, 5.0, 0.0, 0.0, 0.0);
       assert.strictEqual(ex.bgl_pick_node(640, 360, 1280, 720), 0, 'WASM 3D ray-AABB center pick must hit box');
       assert.strictEqual(ex.bgl_pick_node(10, 10, 1280, 720), -1, 'WASM 3D ray-AABB sky corner pick must miss (-1)');
+
+      // Verify FastSin(pi) accuracy (< 2e-4) via 180-deg yaw center pick on a narrow unit cube at distance 10
+      const unitBoxGltf = new TextEncoder().encode(JSON.stringify({
+        asset: { version: '2.0' },
+        nodes: [{ name: 'CenterCube', mesh: 0 }],
+        meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 } }] }],
+        accessors: [
+          { type: 'VEC3', componentType: 5126, count: 8, min: [10.0, 10.0, 10.0], max: [12.0, 12.0, 12.0] },
+          { type: 'VEC3', componentType: 5126, count: 8, min: [-1.0, -1.0, -1.0], max: [1.0, 1.0, 1.0] }
+        ]
+      }));
+      const uPtr = ex.malloc(unitBoxGltf.length);
+      new Uint8Array(mem.buffer, uPtr, unitBoxGltf.length).set(unitBoxGltf);
+      assert.strictEqual(ex.bgl_load_file_buffer(0, uPtr, unitBoxGltf.length), 1);
+      ex.free(uPtr);
+      ex.bgl_camera_frame_all();
+      const posOnlyDist = ex.bgl_get_camera_distance();
+      assert(posOnlyDist > 3.0 && posOnlyDist < 5.0, `POSITION-only bounds must ignore NORMAL [-1,1] (got dist=${posOnlyDist})`);
+      ex.bgl_camera_set(Math.PI, 0.0, 10.0, 11.0, 11.0, 11.0);
+      assert.strictEqual(ex.bgl_pick_node(640, 360, 1280, 720), 0, 'WASM FastSin(PI) must stay accurate for yaw=PI picking');
+
+      assert(globalThis.BglLodTools && typeof globalThis.BglLodTools.evaluatePrimitiveLod === 'function', 'BglLodTools module must be exposed');
+      assert(globalThis.BglAnimator && typeof globalThis.BglAnimator.updateNodeHierarchy === 'function', 'BglAnimator module must be exposed');
+      assert(globalThis.BglWebGpuPipelines && typeof globalThis.BglWebGpuPipelines.initAll === 'function', 'BglWebGpuPipelines module must be exposed');
+      assert(globalThis.BglGltfGpuLoader && typeof globalThis.BglGltfGpuLoader.loadModel === 'function', 'BglGltfGpuLoader module must be exposed');
+
       const occBefore = BglState.isOcclusionActive;
       assert.strictEqual(BglControls.toggleOcclusion(), !occBefore, 'toggleOcclusion must flip isOcclusionActive');
       BglControls.toggleOcclusion();
     } finally {
       BglState.wasmExports = prevExports;
       BglState.isHudActive = prevHud;
+      BglState.isBboxActive = prevBbox;
     }
   });
 

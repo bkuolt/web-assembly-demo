@@ -198,7 +198,7 @@ inline void WasmFree(void* ptr) noexcept {
     }
     auto* const bytePtr = static_cast<unsigned char*>(ptr);
     const uintptr_t addr = reinterpret_cast<uintptr_t>(bytePtr);
-    if ((addr % 16u) != 0u || addr < sizeof(BlockHeader) || addr < reinterpret_cast<uintptr_t>(&__heap_base)) {
+    if ((addr % 16u) != 0u || addr < reinterpret_cast<uintptr_t>(&__heap_base) + sizeof(BlockHeader)) {
         return;
     }
     auto* block = reinterpret_cast<BlockHeader*>(bytePtr - sizeof(BlockHeader));

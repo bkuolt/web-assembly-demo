@@ -205,7 +205,7 @@
       <div class="hud-nav-bar">
         <button class="btn btn-nav" id="btn-focus" data-action="focusSelection" title="Focus selected object">Focus [F]</button>
         <button class="btn btn-nav" id="btn-frame-all" data-action="frameAll" title="Frame entire scene">Frame All</button>
-        <button class="btn btn-nav" id="btn-cam-mode" data-action="toggleCameraMode" title="Switch Fly / Orbit">Orbit [C]</button>
+        <button class="btn btn-nav" id="btn-cam-mode" data-action="toggleCameraMode" title="Switch Fly / Orbit">Mode: Orbit [C]</button>
         <button class="btn btn-nav" id="btn-turntable" data-action="toggleTurntable" title="Auto-rotate turntable">Turntable [T]</button>
       </div>
 
@@ -394,7 +394,7 @@
 
       <!-- Navigation & Controls Hint Card -->
       <div class="keyboard-hint-row">
-        <strong>Keys:</strong> <span class="key-pill">WASD</span> Move, <span class="key-pill">F</span> Focus, <span class="key-pill">C</span> Fly/Orbit, <span class="key-pill">T</span> Turntable, <span class="key-pill">X</span> Rain, <span class="key-pill">Y</span> Snow, <span class="key-pill">1-3</span> Bookmarks, <span class="key-pill">N</span> Hierarchy.
+        <strong>Keys:</strong> <span class="key-pill">WASD</span> Move, <span class="key-pill">F</span> Focus, <span class="key-pill">C</span> Fly/Orbit, <span class="key-pill">T</span> Turntable, <span class="key-pill">M</span> Shadow, <span class="key-pill">K</span> Skybox, <span class="key-pill">R</span> Reflect, <span class="key-pill">H</span> Occlusion, <span class="key-pill">X/Y</span> Weather, <span class="key-pill">F6-F12</span> Fog/Smoke/LOD, <span class="key-pill">1-3</span> Bookmarks, <span class="key-pill">N</span> Hierarchy.
       </div>
     </div>
   </div>
@@ -448,7 +448,11 @@
   <script src="js/gltf.js" defer></script>
   <script src="js/math.js" defer></script>
   <script src="js/shaders.js" defer></script>
+  <script src="js/lod.js" defer></script>
+  <script src="js/animation.js" defer></script>
+  <script src="js/pipelines.js" defer></script>
   <script src="js/scene_tools.js" defer></script>
+  <script src="js/gltf_gpu_loader.js" defer></script>
   <script src="js/renderer.js" defer></script>
   <script src="js/controls.js" defer></script>
   <script src="app.js" defer></script>

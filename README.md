@@ -384,9 +384,13 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
     │   ├── core.js                    # Logging, notifications, state, UI cache & WASM bridge (`syncToWasm`)
     │   ├── gltf.js                    # glTF/GLB parser, scene graph & telemetry
     │   ├── math.js                    # Column-major mat4, projection, TRS & frustum culling math
-    │   ├── shaders.js                 # WGSL Cook-Torrance PBR, normal-mip, 3D AABB, POM, weather & LOD shaders
+    │   ├── shaders.js                 # WGSL Cook-Torrance PBR, sRGB/normal-mip, 3D AABB, POM, weather & shadow shaders
+    │   ├── lod.js                     # Spatial vertex-clustering 4-tier LOD pyramid generator & hysteresis evaluator
+    │   ├── animation.js               # glTF scene-graph traversal, keyframe interpolation & skeletal skinning
+    │   ├── pipelines.js               # Default GPU resources, PBR/Shadow/Skybox/Mipmap pipelines & cubemap IBL
     │   ├── scene_tools.js             # Scene framing, glTF camera switching, 3D ray-AABB picking & AABB overlay
-    │   ├── renderer.js                # WebGPU device/pipeline manager & zero-allocation frame render loop
+    │   ├── gltf_gpu_loader.js         # glTF/GLB buffer decoding, GPU upload & async texture streaming
+    │   ├── renderer.js                # WebGPU renderer facade, shadow pass, Early-Z skybox & frame loop
     │   ├── controls.js                # Studio HUD toggles, sliders, gamepad/keyboard nav & tree picking
     │   └── tsconfig.json              # Strict JSDoc / checkJs static type-checking configuration
     └── dist/                          # Compiled WebAssembly module (`bgl_engine.wasm`)

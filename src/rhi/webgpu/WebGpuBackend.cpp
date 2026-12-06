@@ -138,7 +138,11 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     } adapterReq{};
 
     WGPURequestAdapterCallbackInfo adapterCb{WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT};
+#if defined(BGL_PLATFORM_NATIVE)
     adapterCb.mode = WGPUCallbackMode_AllowProcessEvents;
+#else
+    adapterCb.mode = WGPUCallbackMode_WaitAnyOnly;
+#endif
     adapterCb.userdata1 = &adapterReq;
     adapterCb.callback = [](WGPURequestAdapterStatus status, WGPUAdapter adapter, WGPUStringView msg, void* ud1,
                             void*) {
@@ -150,6 +154,7 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
         }
         st->done.store(true, std::memory_order_release);
     };
+#if defined(BGL_PLATFORM_NATIVE)
     wgpuInstanceRequestAdapter(instance_.Get(), &adapterOpts, adapterCb);
     for (int i{0}; !adapterReq.done.load(std::memory_order_acquire) && i < 1000; ++i) {
         wgpuInstanceProcessEvents(instance_.Get());
@@ -157,6 +162,11 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
             std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
     }
+#else
+    WGPUFutureWaitInfo adapterWait{};
+    adapterWait.future = wgpuInstanceRequestAdapter(instance_.Get(), &adapterOpts, adapterCb);
+    (void)wgpuInstanceWaitAny(instance_.Get(), 1u, &adapterWait, 5'000'000'000ull);
+#endif
     if (!adapterReq.adapter) {
         return std::unexpected("Failed to acquire suitable WebGPU hardware adapter");
     }
@@ -318,7 +328,11 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
     } devReq{};
 
     WGPURequestDeviceCallbackInfo devCb{WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT};
+#if defined(BGL_PLATFORM_NATIVE)
     devCb.mode = WGPUCallbackMode_AllowProcessEvents;
+#else
+    devCb.mode = WGPUCallbackMode_WaitAnyOnly;
+#endif
     devCb.userdata1 = &devReq;
     devCb.callback = [](WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView msg, void* ud1, void*) {
         auto* st{static_cast<DeviceReq*>(ud1)};
@@ -329,6 +343,7 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
         }
         st->done.store(true, std::memory_order_release);
     };
+#if defined(BGL_PLATFORM_NATIVE)
     wgpuAdapterRequestDevice(adapter_.Get(), &devDesc, devCb);
     for (int i{0}; !devReq.done.load(std::memory_order_acquire) && i < 1000; ++i) {
         wgpuInstanceProcessEvents(instance_.Get());
@@ -336,6 +351,11 @@ core::Result<void> WebGpuBackend::Initialize(const DeviceConfig& config) {
             std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
     }
+#else
+    WGPUFutureWaitInfo devWait{};
+    devWait.future = wgpuAdapterRequestDevice(adapter_.Get(), &devDesc, devCb);
+    (void)wgpuInstanceWaitAny(instance_.Get(), 1u, &devWait, 5'000'000'000ull);
+#endif
     if (!devReq.device) {
         return std::unexpected("Failed to create WebGPU logical device");
     }
@@ -408,12 +428,16 @@ void WebGpuBackend::ConfigureSurface() {
     }
     WGPUTextureUsage usage{WGPUTextureUsage_RenderAttachment};
     if (enableSurfaceCopySrc_) {
+#if defined(BGL_PLATFORM_NATIVE)
         WGPUSurfaceCapabilities surfCaps{WGPU_SURFACE_CAPABILITIES_INIT};
         wgpuSurfaceGetCapabilities(surface_.Get(), adapter_.Get(), &surfCaps);
         if ((surfCaps.usages & WGPUTextureUsage_CopySrc) != 0) {
             usage |= WGPUTextureUsage_CopySrc;
         }
         wgpuSurfaceCapabilitiesFreeMembers(surfCaps);
+#else
+        usage |= WGPUTextureUsage_CopySrc;
+#endif
     }
     WGPUSurfaceConfiguration cfg{};
     cfg.device = device_.Get();
@@ -470,9 +494,11 @@ TextureViewHandle WebGpuBackend::AcquireNextSurfaceView() {
 }
 
 void WebGpuBackend::PresentSurface() {
+#if defined(BGL_PLATFORM_NATIVE)
     if (surface_) {
         wgpuSurfacePresent(surface_.Get());
     }
+#endif
     DiscardActiveSurfaceView();
 }
 
