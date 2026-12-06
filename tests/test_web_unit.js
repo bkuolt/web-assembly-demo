@@ -142,7 +142,9 @@ for (const relPath of [
   '../web/js/gltf.js',
   '../web/js/math.js',
   '../web/js/shaders.js',
+  '../web/js/scene_tools.js',
   '../web/js/renderer.js',
+  '../web/js/controls.js',
   '../web/app.js'
 ]) {
   const modPath = path.join(__dirname, relPath);
@@ -153,6 +155,9 @@ for (const relPath of [
 const BglState = window.BglState;
 const BglWebGpuRenderer = window.BglWebGpuRenderer;
 const BglGltf = window.BglGltf;
+const BglSceneTools = window.BglSceneTools || globalThis.BglSceneTools;
+const BglControls = window.BglControls || globalThis.BglControls;
+const BglWasmBridge = window.BglWasmBridge || globalThis.BglWasmBridge;
 const BglLogger = window.BglLogger;
 const BglModelCache = window.BglModelCache;
 const mat4 = BglWebGpuRenderer.mat4;
@@ -1782,6 +1787,115 @@ suite('Multi-Level Mesh & Shader LOD System and Diagnostic Debug Views', () => {
     } finally {
       Object.assign(BglWebGpuRenderer, prevState);
       global.fetch = prevFetch;
+    }
+  });
+
+  await asyncTest('BglSceneTools: 3D ray-AABB picking & glTF camera switching', () => {
+    const vp = BglWebGpuMath.mat4.create();
+    const proj = BglWebGpuMath.mat4.perspective(new Float32Array(16), (45 * Math.PI) / 180, 16 / 9, 0.1, 100.0);
+    const view = BglWebGpuMath.mat4.lookAt(new Float32Array(16), [0, 0, 5], [0, 0, 0], [0, 1, 0]);
+    BglWebGpuMath.mat4.multiply(vp, proj, view);
+
+    const mockRenderer = {
+      isActive: true,
+      _scratchViewProj: vp,
+      camera: {
+        target: [0, 0, 0],
+        distance: 5.0,
+        yaw: 0.0,
+        pitch: 0.0,
+        fov: (45 * Math.PI) / 180,
+        near: 0.1,
+        far: 100.0,
+        minDistance: 0.1,
+        maxDistance: 500.0
+      },
+      modelBounds: { center: [0, 0, 0], radius: 2.0 },
+      nodes: [{
+        worldMatrix: new Float32Array([
+          1, 0, 0, 0,
+          0, 1, 0, 0,
+          0, 0, 1, 0,
+          2, 3, 8, 1
+        ])
+      }],
+      primitives: [
+        {
+          nodeIdx: 4,
+          modelMatrix: BglWebGpuMath.mat4.create(),
+          localMin: [-0.5, -0.5, -0.5],
+          localMax: [0.5, 0.5, 0.5]
+        }
+      ]
+    };
+
+    const centerHit = BglSceneTools.pickNodeAtScreenPos(mockRenderer, 640, 360, 1280, 720);
+    assert.strictEqual(centerHit, 4, 'Ray through viewport center must hit primitive on node 4');
+
+    const skyMiss = BglSceneTools.pickNodeAtScreenPos(mockRenderer, 20, 20, 1280, 720);
+    assert.strictEqual(skyMiss, -1, 'Ray into empty sky corner must return -1');
+
+    const switched = BglSceneTools.applyGltfCamera(mockRenderer, {
+      cameras: [{ type: 'perspective', perspective: { yfov: 0.9, znear: 0.25, zfar: 250.0 } }],
+      nodes: [{ camera: 0 }]
+    }, 0);
+    assert.strictEqual(switched, true, 'applyGltfCamera must move camera to valid glTF camera node');
+    assert(approxEq(mockRenderer.camera.fov, 0.9, 1e-5), 'glTF perspective yfov must be applied');
+    assert(approxEq(mockRenderer.camera.near, 0.25, 1e-5), 'glTF perspective znear must be applied');
+  });
+
+  await asyncTest('BglControls & BglWasmBridge: HUD toggle + WASM state/camera sync', async () => {
+    const wasmBytes = fs.readFileSync(path.join(__dirname, '../web/dist/bgl_engine.wasm'));
+    const mem = new WebAssembly.Memory({ initial: 256, maximum: 512 });
+    const { instance } = await WebAssembly.instantiate(wasmBytes, {
+      env: {
+        memory: mem,
+        bgl_host_log: () => {},
+        bgl_host_alert: () => {},
+        bgl_host_set_badge: () => {},
+        bgl_host_clear_color: () => {},
+        bgl_host_draw_mesh: () => {}
+      }
+    });
+    const ex = instance.exports;
+    ex.bgl_init(1280, 720);
+
+    const prevExports = BglState.wasmExports;
+    const prevHud = BglState.isHudActive;
+    try {
+      BglState.wasmExports = ex;
+      BglState.isShowBboxActive = false;
+      BglWasmBridge.syncToWasm();
+      assert.strictEqual(ex.bgl_get_state_flags() & 2, 0, 'syncToWasm must sync showBbox=false (bit 1 cleared)');
+
+      BglWasmBridge.call('bgl_camera_set', 1.25, -0.35, 9.5, 1.0, 2.0, 3.0);
+      assert(approxEq(ex.bgl_get_camera_yaw(), 1.25, 1e-5));
+      assert(approxEq(ex.bgl_get_camera_pitch(), -0.35, 1e-5));
+      assert(approxEq(ex.bgl_get_camera_distance(), 9.5, 1e-5));
+
+      const miniGltf = new TextEncoder().encode('{"asset":{"version":"2.0"},"nodes":[{},{}],"meshes":[{}]}');
+      const ptr = ex.malloc(miniGltf.length);
+      assert(ptr > 0, 'malloc must return non-null linear memory offset');
+      new Uint8Array(mem.buffer, ptr, miniGltf.length).set(miniGltf);
+      assert.strictEqual(ex.bgl_load_file_buffer(0, ptr, miniGltf.length), 1, 'bgl_load_file_buffer must accept valid glTF JSON');
+      ex.free(ptr);
+
+      BglWasmBridge.call('bgl_select_node', 1);
+      assert.strictEqual(ex.bgl_get_selected_node(), 1);
+      BglWasmBridge.call('bgl_select_node', 99);
+      assert.strictEqual(ex.bgl_get_selected_node(), 1, 'out-of-bounds bgl_select_node must be ignored');
+      BglWasmBridge.call('bgl_clear_selection');
+      assert.strictEqual(ex.bgl_get_selected_node(), -1);
+
+      const hudEl = document.getElementById('ui-hud');
+      BglState.isHudActive = true;
+      hudEl.classList.remove('minimized');
+      const nextHud = BglControls.toggleHUD();
+      assert.strictEqual(nextHud, false);
+      assert.strictEqual(hudEl.classList.contains('minimized'), true, 'toggleHUD must add minimized class to #ui-hud');
+    } finally {
+      BglState.wasmExports = prevExports;
+      BglState.isHudActive = prevHud;
     }
   });
 

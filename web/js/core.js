@@ -64,7 +64,7 @@
 
     banner() {
       console.log(
-        '%c bgl-Engine %c WebAssembly & WebGPU 3D Runtime v1.4.0 ',
+        '%c bgl-Engine %c WebAssembly & WebGPU 3D Runtime v1.4.1 ',
         'background: #0284c7; color: #fff; font-weight: 900; font-size: 13px; border-radius: 4px 0 0 4px; padding: 4px 8px;',
         'background: #0f172a; color: #38bdf8; font-weight: 600; font-size: 13px; border-radius: 0 4px 4px 0; border: 1px solid #0284c7; padding: 3px 8px;'
       );
@@ -937,6 +937,37 @@
   // ============================================================================
   const BglWasmBridge = {
     /**
+     * Safely invoke an exported WASM function if loaded and present.
+     * @param {string} fnName
+     * @param {...*} args
+     * @returns {*}
+     */
+    call(fnName, ...args) {
+      const exp = BglState.wasmExports;
+      if (exp && typeof exp[fnName] === 'function') {
+        return exp[fnName](...args);
+      }
+      return undefined;
+    },
+
+    /**
+     * Synchronize host BglState toggles and camera parameters into the WASM module.
+     */
+    syncToWasm() {
+      this.call('bgl_set_show_bbox', BglState.isBboxActive ? 1 : 0);
+      this.call('bgl_set_ao_intensity', BglState.isAOActive ? BglState.aoIntensity : 0.0);
+      this.call('bgl_set_ssao_intensity', BglState.ssaoIntensity);
+      this.call('bgl_set_bloom_intensity', BglState.bloomIntensity);
+      this.call('bgl_set_bump_scale', BglState.bumpScale);
+      this.call('bgl_set_parallax_scale', BglState.pomScale);
+      this.call('bgl_set_lens_flare_intensity', BglState.flareIntensity);
+      this.call('bgl_set_time_of_day', BglState.timeOfDay);
+      this.call('bgl_set_day_night_speed', BglState.dayNightSpeed);
+      this.call('bgl_set_lod_bias', BglState.lodBias);
+      this.call('bgl_set_debug_view', BglState.debugViewMode | 0);
+    },
+
+    /**
      * Compile and instantiate the WebAssembly runtime engine.
      * Uses streaming compilation (WebAssembly.instantiateStreaming) for fastest load times.
      */
@@ -995,6 +1026,7 @@
         if (BglState.wasmExports && BglState.wasmExports.bgl_init) {
           BglLogger.log('Wasm', `Calling bgl_init(${window.innerWidth}, ${window.innerHeight})...`);
           BglState.wasmExports.bgl_init(window.innerWidth, window.innerHeight);
+          this.syncToWasm();
         }
 
         BglLogger.timeEnd('Wasm', 'Wasm-Init', 'WebAssembly engine runtime initialized');

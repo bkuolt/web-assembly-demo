@@ -5,7 +5,7 @@ Native browser WebGPU 3D scene viewer and glTF 2.0 Physically Based Rendering (P
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat)](https://bkuolt.github.io/web-assembly-demo/)
 [![API Docs](https://img.shields.io/badge/Docs-Doxygen-0284c7?style=flat)](https://bkuolt.github.io/web-assembly-demo/docs/)
 [![WebGPU](https://img.shields.io/badge/Pipeline-WebGPU_WGSL_PBR-0d9488?style=flat)](js/renderer.js)
-[![Web Tests](https://img.shields.io/badge/Web_Unit_Tests-80_Passing-16a34a?style=flat)](../tests/test_web_unit.js)
+[![Web Tests](https://img.shields.io/badge/Web_Unit_Tests-82_Passing-16a34a?style=flat)](../tests/test_web_unit.js)
 
 ![Sponza Atrium Rendered in bgl-Engine WebGPU PBR](../assets/sponza_screenshot.png)
 
@@ -74,7 +74,9 @@ The web viewer client is architected as an event-driven, modular runtime without
 | **glTF Ingestion** | `BglGltf` | Binary GLB / JSON glTF parser, hierarchy tree generator, and AABB calculator (`js/gltf.js`). |
 | **Vector & Frustum Math** | `BglWebGpuMath` | Column-major 4x4 matrix, perspective `[0,1]`, inverse, TRS, and frustum culling math (`js/math.js`). |
 | **WGSL Shader Library** | `BglWebGpuShaders` | Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, and LOD WGSL source (`js/shaders.js`). |
+| **Scene & Picking Tools** | `BglSceneTools` | Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay (`js/scene_tools.js`). |
 | **WebGPU Engine** | `BglWebGpuRenderer`| Hardware WebGPU PBR renderer, LOD slice generator, and zero-allocation render loop (`js/renderer.js`). |
+| **Studio Controls & Input** | `BglControls` | HUD toggles, slider bindings, gamepad/keyboard navigation, and tree inspector sync (`js/controls.js`). |
 
 ---
 
@@ -269,7 +271,7 @@ Camera parameters are dynamically configured:
 The web runtime is verified by three complementary automated test suites:
 
 ### 1. Web Runtime Unit Tests (`tests/test_web_unit.js`)
-Dedicated, high-speed unit test suite executing **80 isolated unit tests** covering all algorithmic, mathematical, security, and parser components:
+Dedicated, high-speed unit test suite executing **82 isolated unit tests** covering all algorithmic, mathematical, security, and parser components:
 ```bash
 node tests/test_web_unit.js
 ```

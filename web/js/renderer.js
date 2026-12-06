@@ -250,6 +250,16 @@
           maxAnisotropy: 16
         });
 
+        this.defaultSamplerNoMip = this.device.createSampler({
+          addressModeU: 'repeat',
+          addressModeV: 'repeat',
+          addressModeW: 'repeat',
+          magFilter: 'linear',
+          minFilter: 'linear',
+          mipmapFilter: 'nearest',
+          maxAnisotropy: 1
+        });
+
         this.mipmapSampler = this.device.createSampler({
           addressModeU: 'clamp-to-edge',
           addressModeV: 'clamp-to-edge',
@@ -511,6 +521,7 @@
           this.camera.target[1] += dy * factor;
           this.camera.target[2] -= (sinY * dx) * factor;
         }
+        this._syncCameraToWasm();
       });
 
       window.addEventListener('mouseup', () => {
@@ -522,6 +533,7 @@
         e.preventDefault();
         const factor = e.deltaY > 0 ? 1.1 : 0.9;
         this.camera.distance = Math.max(this.camera.minDistance, Math.min(this.camera.maxDistance, this.camera.distance * factor));
+        this._syncCameraToWasm();
       }, { passive: false });
 
       // Mobile touch controls (pinch-zoom, multi-touch pan, 1-finger orbit)
@@ -581,7 +593,24 @@
           this.camera.target[1] += dMidY * factor;
           this.camera.target[2] -= (sinY * dMidX) * factor;
         }
+        this._syncCameraToWasm();
       }, { passive: false });
+    },
+
+    _syncCameraToWasm() {
+      if (typeof BglWasmBridge !== 'undefined' && BglWasmBridge.call) {
+        const c = this.camera;
+        BglWasmBridge.call('bgl_camera_set', c.yaw, c.pitch, c.distance, c.target[0], c.target[1], c.target[2]);
+      }
+    },
+
+    setMipmapsEnabled(enabled) {
+      this._mipmapsEnabled = Boolean(enabled);
+      for (let i = 0; i < this.primitives.length; ++i) {
+        if (this.primitives[i] && typeof this.primitives[i].updateBindGroup === 'function') {
+          this.primitives[i].updateBindGroup();
+        }
+      }
     },
 
     computePositionBounds(posData) {
@@ -798,6 +827,7 @@
       this.defaultBlackTexture = null;
       this.defaultBlackTextureView = null;
       this.defaultSampler = null;
+      this.defaultSamplerNoMip = null;
       this.mipmapSampler = null;
       this.bindGroupLayout = null;
       this.pipelineLayout = null;
@@ -1547,11 +1577,15 @@
               };
 
               primRecord.updateBindGroup = () => {
+                const useMips = (this._mipmapsEnabled !== undefined)
+                  ? this._mipmapsEnabled
+                  : (typeof BglState === 'undefined' || BglState.isMipmapsActive !== false);
+                const activeSampler = (useMips || !this.defaultSamplerNoMip) ? this.defaultSampler : this.defaultSamplerNoMip;
                 primRecord.bindGroup = this.device.createBindGroup({
                   layout: this.bindGroupLayout,
                   entries: [
                     { binding: 0, resource: { buffer: primRecord.uniformBuffer } },
-                    { binding: 1, resource: this.defaultSampler },
+                    { binding: 1, resource: activeSampler },
                     { binding: 2, resource: primRecord.baseColorView || this.defaultWhiteTextureView },
                     { binding: 3, resource: primRecord.mrView || this.defaultMrTextureView },
                     { binding: 4, resource: primRecord.normalView || this.defaultNormalTextureView },
@@ -2130,6 +2164,10 @@
     },
 
     encodeBBoxOverlay(pass, viewProj) {
+      if (typeof BglSceneTools !== 'undefined' && BglSceneTools.encodeBBoxOverlay) {
+        BglSceneTools.encodeBBoxOverlay(this, pass, viewProj);
+        return;
+      }
       if (!this.bboxPipeline || !this.bboxUniformBuffer || !this.bboxBindGroup) return;
       const maxBoxes = 1 + this.primitives.length;
       const neededFloats = maxBoxes * 24 * 7;
@@ -2299,9 +2337,10 @@
       const tod = (typeof BglState !== 'undefined' && BglState.timeOfDay !== undefined) ? BglState.timeOfDay : 14.0;
       const solarElev = -Math.cos((tod / 24.0) * 2.0 * Math.PI);
       const dayBlend = Math.max(0.0, Math.min(1.0, (solarElev + 0.15) / 0.85));
-      let clearR = 0.015 + 0.045 * dayBlend;
-      let clearG = 0.022 + 0.068 * dayBlend;
-      let clearB = 0.045 + 0.120 * dayBlend;
+      const skyboxOn = (typeof BglState === 'undefined' || BglState.isSkyboxActive !== false);
+      let clearR = skyboxOn ? (0.015 + 0.045 * dayBlend) : 0.024;
+      let clearG = skyboxOn ? (0.022 + 0.068 * dayBlend) : 0.028;
+      let clearB = skyboxOn ? (0.045 + 0.120 * dayBlend) : 0.036;
 
       const wModeStr = (typeof BglState !== 'undefined' && BglState.weatherMode) ? BglState.weatherMode : 'none';
       const weatherIntensity = (typeof BglState !== 'undefined' && BglState.weatherIntensity !== undefined) ? BglState.weatherIntensity : 1.0;
@@ -2569,6 +2608,11 @@
           uboF32[106] = nm ? nm.rotation : 0.0;
           uboF32[107] = oc ? oc.rotation : 0.0;
           uboF32[108] = em ? em.rotation : 0.0;
+          const aoActive = (typeof BglState === 'undefined' || BglState.isAOActive !== false);
+          const aoInt = (typeof BglState !== 'undefined' && BglState.aoIntensity !== undefined) ? BglState.aoIntensity : 1.0;
+          uboF32[109] = aoActive ? aoInt : 0.0;
+          uboF32[110] = (typeof BglState === 'undefined' || BglState.isReflectionsActive !== false) ? 1.0 : 0.0;
+          uboF32[111] = (typeof BglState === 'undefined' || BglState.isShadowsActive !== false) ? 1.0 : 0.0;
         }
 
         this.device.queue.writeBuffer(prim.uniformBuffer, 0, uboBuffer);

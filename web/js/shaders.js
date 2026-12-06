@@ -25,7 +25,7 @@ struct Uniforms {
     occlusionUvTransform : vec4<f32>, // occlusion: xy=scale, zw=offset
     emissiveUvTransform : vec4<f32>,  // emissive: xy=scale, zw=offset
     uvRotations0 : vec4<f32>,    // x=baseColorRot, y=mrRot, z=normalRot, w=occlusionRot
-    uvRotations1 : vec4<f32>,    // x=emissiveRot, yzw=reserved
+    uvRotations1 : vec4<f32>,    // x=emissiveRot, y=aoMultiplier, z=reflectionMultiplier, w=pomShadowToggle
 };
 
 @group(0) @binding(0) var<uniform> ubo : Uniforms;
@@ -627,7 +627,9 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
         let effPomScale = select(pomScale, pomScale * 0.14, isNormalMapped);
         baseRawUv = parallaxOcclusionMapping(in.uv, V_tangent, rawDuv1, rawDuv2, effPomScale);
         let L0_tangent = invTBN * safeNormalize(ubo.lightDir.xyz, vec3<f32>(0.0, 1.0, 0.0));
-        pomShadow = computeParallaxShadow(baseRawUv, L0_tangent, rawDuv1, rawDuv2, effPomScale);
+        if (ubo.uvRotations1.w > 0.5) {
+            pomShadow = computeParallaxShadow(baseRawUv, L0_tangent, rawDuv1, rawDuv2, effPomScale);
+        }
     }
 
     // Apply independent per-channel KHR_texture_transform coordinates & derivatives
@@ -759,11 +761,12 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     }
 
     // 7. Ambient Occlusion with Micro-Cavity Crevice Deepening
+    let aoStrengthMult = clamp(ubo.uvRotations1.y, 0.0, 2.0);
     var ao = 1.0;
-    if ((ubo.flags.x & 16u) != 0u) { // HasOcclusionTex
-        ao = mix(1.0, occTexSample.r, ubo.pbrFactors.w);
+    if ((ubo.flags.x & 16u) != 0u && aoStrengthMult > 0.001) { // HasOcclusionTex
+        ao = mix(1.0, occTexSample.r, clamp(ubo.pbrFactors.w * aoStrengthMult, 0.0, 2.0));
     }
-    ao = ao * mix(0.5, 1.0, cavityFactor * cavityFactor);
+    ao = mix(1.0, ao * mix(0.5, 1.0, cavityFactor * cavityFactor), clamp(aoStrengthMult, 0.0, 1.0));
 
     // 8. Emissive
     var emissive = ubo.emissiveFactor.rgb;
@@ -865,7 +868,8 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let skyReflect = vec3<f32>(0.55, 0.70, 0.95) * diurnalAmbientScale;
     let envReflectCol = mix(groundReflect, skyReflect, refHemi);
     let roughnessAttenuation = 1.0 - roughness * 0.6;
-    let ambientSpecular = envReflectCol * F_env * roughnessAttenuation * cavityFactor;
+    let reflectionMult = clamp(ubo.uvRotations1.z, 0.0, 1.0);
+    let ambientSpecular = envReflectCol * F_env * roughnessAttenuation * cavityFactor * reflectionMult;
 
     let ambientColor = (ambientDiffuse + ambientSpecular) * ao;
 
