@@ -3,6 +3,7 @@
  * @brief glTF 2.0 / GLB scene-graph ingestion, GPU mesh upload, skinning, and async texture streaming.
  */
 import { BglLogger } from './logger.js';
+import { BglState } from './state.js';
 import { BglWasmBridge } from './wasm_bridge.js';
 import {
   extractGlbBinChunk,

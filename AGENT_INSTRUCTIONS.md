@@ -1,7 +1,7 @@
 # Master Specification & Architecture Guide (bgl-Engine)
 **Project:** Modular C++23 Vulkan 1.3 / WebGPU RHI & glTF 2.0/2.1 High-Performance Renderer (`bgl`-Engine)  
 **Target Environments:** Linux (amd64) Desktop (`bgl_viewer`) & WebAssembly (`wasm32-unknown-emscripten`)  
-**Version:** `1.5.0`
+**Version:** `1.6.0`
 
 ---
 
@@ -10,14 +10,14 @@
 1. **Unified Root Namespace:**
    - All C++ code must reside within the root namespace `bgl`.
    - Modules are strictly organized as:
-     - `bgl::core`: Math, types, AABB (Arvo algorithm), Ray (Möller-Trumbore), Plane, Frustum, Camera, block-based memory pools, PMR staging arenas, MemoryTracker (RSS RAM / atomic VRAM), POSIX signal handling, C++23 `std::stacktrace` crash diagnosis, NetworkFetcher (HTTP/HTTPS/data/file with progress & cancellation), logging.
+     - `bgl::core`: Math, types, AABB (Arvo algorithm), Ray (Möller-Trumbore), Plane, Frustum, Camera, block-based memory pools, PMR staging arenas, MemoryTracker (RSS RAM / atomic VRAM), POSIX signal handling, C++23 `std::stacktrace` crash diagnosis, NetworkFetcher & URI validation (`NetworkFetcher.cpp` / `NetworkUri.cpp`, HTTP/HTTPS/data/file with progress & cancellation), logging.
      - `bgl::rhi` (`src/rhi/`, `libbgl_rhi.so`): Backend-agnostic C++23 Render Hardware Interface (`Device`, `CommandEncoder`, generational `Handle<Tag>` / `Unique<H>`, `SlotPool`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends. Raw `<vulkan/vulkan.hpp>`, `<vk_mem_alloc.h>`, and `<webgpu/webgpu.h>` headers are strictly confined to `src/rhi/`.
      - `bgl::gpu`: RHI-backed GPU device context (`Context`), RAII `Unique*` handles, split Opaque/Skybox/Transparent+Transmission HDR passes, modular `.wgsl` + `#embed` `.spv` shader pipeline (`ShaderManager` with `#include`/`#pragma once`, `#embed`, and hot-reload), procedural atmospheric skybox (`Skybox`), HDR post-processing pipeline (`PostProcessPass` / `PostProcessPassRender` / `PostProcessPassTargets`: depth linearization, half-res GTAO + bilateral blur, 5-mip Bloom, GPU auto-exposure, Hi-Z SSR, DoF, God Rays, chromatic aberration, 5 color grading presets, Khronos PBR Neutral/AgX/ACES tonemapping, FXAA 3.11), Desktop Compute-Shader 2-Level SAH BVH Hybrid Ray Tracing & Progressive Path Tracer (`RayTracingScene` / `RayTracingSceneBvh`, `RayTracingPass` / `RayTracingPassPipelines` / `RayTracingPassTargets` with 128-slot bindless textures, G-Buffer, RT Shadows, RTAO, GGX Reflections, Temporal/À-Trous denoisers, `QuerySetHandle` GPU timing; no-op on `BGL_PLATFORM_WASM`), Directional PCF Shadow Mapping (`ShadowPass`), True HDR IBL (`PipelineIBL`), `PipelineRender` / `PipelineEffects` / `PipelineScene`, `DynamicUniformRing<PerDrawUniforms>`, `DynamicInstanceBuffer` (`EXT_mesh_gpu_instancing`), `SpriteRenderer` (2D sprites & 3D HDR billboards), selection outline passes, GPU compute culling (`GpuCuller`) and picking (`GpuRayPicker`), batched 3D wireframe bounding box pipelines (`AabbRenderer`).
      - `bgl::scene`: High-speed multithreaded glTF ingestion (`FastGltfLoader` + `FastGltfParser` with multi-stage progress & cooperative cancellation), modular texture decoders (PNG, JPEG, WebP, KTX2 Basis Universal, Radiance HDR, OpenEXR), 16x anisotropic filtering, GPU mip-map generation (`mipgen.wgsl`), dynamic spatial Quadtree partitioning (`Quadtree::Refit()`, loose bounds, Hi-Z `OcclusionBuffer`), Möller-Trumbore ray picking.
-     - `bgl::ui` (`src/ui/`, `src/ui/font/`): Retained-mode 2D analytical SDF UI tree (`UiContext` + generational `UiWidget` handles split across `UiTypes.hpp`, `UiTree.cpp`, `UiBuilder.cpp`, `UiLayout.cpp`, `UiInput.cpp`, `UiOverlays.cpp`, `UiGpu.cpp`) with frosted glassmorphic backdrop blur, two-pass layout, scrollable dropdowns, progress/loading banners, HSV `ColorEdit3`, modals, and HUD telemetry, plus FreeType 2 / HarfBuzz SDF font atlas & text shaping.
+     - `bgl::ui` (`src/ui/`, `src/ui/font/`): Retained-mode 2D analytical SDF UI tree (`UiContext` + generational `UiWidget` handles split across `UiTypes.hpp`, `UiTree.cpp`, `UiWidgetProps.cpp`, `UiWidgetBuilders.cpp`, `UiBuilder.cpp`, `UiLayout.cpp`, `UiInput.cpp`, `UiInputPointer.cpp`, `UiInputKeyboard.cpp`, `UiOverlays.cpp`, `UiGpu.cpp`) with frosted glassmorphic backdrop blur, two-pass layout, scrollable dropdowns, progress/loading banners, HSV `ColorEdit3`, modals, and HUD telemetry, plus FreeType 2 / HarfBuzz SDF font atlas & text shaping.
      - `bgl::audio`: 3D spatial sound engine via `miniaudio`.
-     - `bgl::engine` & `bgl` (`include/bgl/`, `src/engine/`): Backend-free public engine SDK (`Engine`, `App`, `Input`, `RenderSettings`, `bgl::gui`, `Entity`) and reusable `EngineCore` runtime.
-     - `bgl::app` (`apps/viewer/`): Reference viewer application inheriting from `EngineCore`, asynchronous glTF preset downloader/loader & node picking (`ApplicationModelLoader`), per-section SDF UI studio builders (`ApplicationUI`), CLI argument parser (`CommandLine`), and runtime event loop.
+     - `bgl::engine` & `bgl` (`include/bgl/`, `src/engine/`): Backend-free public engine SDK (`Engine`, `App`, `Input`, `RenderSettings`, `bgl::gui` across `Gui.cpp` & `GuiWidgets.cpp`, `Entity`) and reusable `EngineCore` runtime.
+     - `bgl::app` (`apps/viewer/`): Reference viewer application inheriting from `EngineCore`, asynchronous glTF preset downloader/loader & node picking (`ApplicationModelLoader`), per-section SDF UI studio builders (`ApplicationUI` & `ApplicationUITabs`), CLI argument parser (`CommandLine`), and runtime event loop.
 2. **Modern C++23 Standard:**
    - Strict 100% C++23 (`-std=c++23`).
    - No exceptions across module or C-ABI boundaries: use `bgl::core::Result<T>` (`std::expected<T, std::string>`).
@@ -133,9 +133,11 @@ All third-party dependencies are pinned via `conan.lock` and managed determinist
 
 ---
 
-## 5. Web Client Runtime Architecture (`web/js/`, `web/app.js`)
+## 5. Web Client Runtime Architecture (`web/app.js`, `web/js/`, `web/shaders/`)
 
-- **Streaming WebAssembly Compilation**:
+- **Zero-Bundler ES2022 Modules & Standalone WGSL Shaders**:
+  - Pure standard ES2022 modules (`<script type="module" src="app.js">`, `web/package.json` `"type": "module"`) with zero JS bundlers or external npm runtime packages, standalone WGSL shader files (`web/shaders/pbr.wgsl`, `web/shaders/shadow.wgsl`), and explicit `std140` byte-offset constants (`web/js/ubo_layout.js`).
+- **Streaming WebAssembly Compilation (`BglWasmBridge`)**:
   - Leverages `WebAssembly.instantiateStreaming` to compile WASM bytecode concurrently in a background thread while downloading across the network, with seamless fallback to `fetch().arrayBuffer()`.
 - **High-Speed Streaming Asset Downloader (`BglNetwork`)**:
   - Streams chunks via `ReadableStream` reader, calculating real-time downloaded bytes, total payload, percentage, and bandwidth speed in MB/s for fluid UI updates.

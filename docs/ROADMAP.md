@@ -1,6 +1,6 @@
 # bgl-Engine AAA Feature Roadmap & Module Architecture Report
 
-**Date:** 2026-12-05 | **Baseline:** `v1.4.0+` (`bgl::rhi` Vulkan 1.3 & WebGPU, `SceneTraversal`, `Owned*` RHI handles, `RenderTestHarness`, `WGSL_SHADER_CONTRACTS.md`, `ADR 0001..0003`)
+**Date:** 2026-12-12 | **Baseline:** `v1.6.0` (`bgl::rhi` Vulkan 1.3 & WebGPU, ES2022 Web Modules, `SceneTraversal`, `Owned*` RHI handles, `RenderTestHarness`, `WGSL_SHADER_CONTRACTS.md`, `ADR 0001..0003`)
 
 This report outlines the **AAA Feature & Architecture Roadmap** across the full application (`bgl_viewer` and the browser WebGPU viewer) and every engine subsystem (`bgl_rhi`, `bgl_gpu`, `bgl_scene`, `bgl_ui`, `bgl_engine`, `bgl_audio`, `web/js` & `wasm`, and `tests` / `CI`). Each item defines the architectural goal, implementation strategy, and measurable acceptance criteria.
 
@@ -80,9 +80,9 @@ This report outlines the **AAA Feature & Architecture Roadmap** across the full 
 
 ---
 
-## 7. Browser WebGPU (`web/js/`) & WebAssembly (`src/wasm/`)
+## 7. Browser WebGPU (`web/app.js`, `web/js/`, `web/shaders/`) & WebAssembly (`src/wasm/`)
 
-1. **Implemented Browser WebGPU Hardening:** Renormalized normal-map GPU mip generation (`fs_mip_normal`), zero-allocation per-frame back-to-front `BLEND` sorting, dedicated `line-list` 3D AABB wireframe overlay (`vs_bbox` / `fs_bbox`), sRGB swapchain double-gamma protection, `_loadGeneration`-guarded async texture cache cleanup, and `tsconfig.json` (`checkJs`) configuration.
+1. **Implemented Browser WebGPU & ES2022 Modularization:** Zero-bundler ES2022 modules, standalone `web/shaders/pbr.wgsl` and `web/shaders/shadow.wgsl`, explicit `std140` `ubo_layout.js`, renormalized normal-map GPU mip generation (`fs_mip_normal`), zero-allocation per-frame back-to-front `BLEND` sorting, dedicated `line-list` 3D AABB wireframe overlay (`vs_bbox` / `fs_bbox`), sRGB swapchain double-gamma protection, `_loadGeneration`-guarded async texture cache cleanup, and `tsconfig.json` (`checkJs`) configuration.
 2. **`emdawnwebgpu` C++23 Convergence ([ADR 0003](ADR/0003-wasm-emdawnwebgpu-unification.md)):** Compile `bgl_rhi` + `bgl_gpu` + `EngineCore` directly to WebAssembly via Emscripten `emdawnwebgpu` so desktop and browser share one C++23 rendering core.
 
 ---

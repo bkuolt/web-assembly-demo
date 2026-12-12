@@ -1,10 +1,10 @@
-# bgl Engine (v1.5.0)
+# bgl Engine (v1.6.0)
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue?style=flat)](https://en.cppreference.com/w/cpp/23)
 [![Backend](https://img.shields.io/badge/Backend-Vulkan%201.3%20%7C%20WebGPU-0284c7?style=flat)](https://gpuweb.github.io/gpuweb/)
 [![API Docs](https://img.shields.io/badge/Docs-Doxygen-0f766e?style=flat)](https://bkuolt.github.io/web-assembly-demo/docs/)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-15803d?style=flat)](https://bkuolt.github.io/web-assembly-demo/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.9.18_%E2%86%92_v1.5.0-d97706?style=flat)](CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v1.0.0_%E2%86%92_v1.6.0-d97706?style=flat)](CHANGELOG.md)
 
 Modular C++23 3D graphics engine built on a backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`) with runtime-selectable **Vulkan 1.3** (`vulkan.hpp` + VMA) and **WebGPU** (`wgpu-native`) backends on Linux desktop, paired with an Emscripten WebAssembly core and native WebGPU client for browsers. It supports glTF 2.0/2.1 PBR rendering, HDR Image-Based Lighting (IBL), Forward+ clustered lighting, directional PCF shadows, desktop hybrid ray tracing and progressive path tracing, spatial Quadtree culling, and a retained-mode SDF UI behind a backend-free public API (`#include <bgl/bgl.hpp>`).
 
@@ -116,7 +116,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 | **2D Sprites & 3D HDR Billboards** | Layer-sorted 2D swapchain sprites, grid/region `SpriteClip` animators, and depth-sorted 3D `Spherical`/`CylindricalY`/`ScreenAligned` HDR billboards feeding Bloom & Tonemapping | `bgl::Engine::DrawSprite` / `DrawBillboard` |
 | **Multi-Level LOD & Debug Views** | 4-stage Mesh & Shader LOD (`LOD0`–`LOD3`), Screen-Space Error (SSE) Quadtree selection, Shadow-Pass `LOD1`, $4\times 4$ Bayer dithered cross-fade, Adaptive 60 FPS Auto-LOD, and 7 Diagnostic Views (`Lit`, `LOD Heatmap`, `Normals`, `PBR`, `UV`, `Clay + Wireframe`, `Toon / Cel`) | `[F9]`–`[F12]` / `[;]`/`[']` / `--lod-bias` / `--lod-heatmap` / `--debug-view` |
 | **SDF Studio UI & Async Model Switcher** | Single-batch 2D SDF UI (`sdRoundedBox`, drop shadows, frosted HDR glass backdrop blur), containers/panels/groups/toggle boxes/option groups, 19-model glTF dropdown, non-blocking `std::jthread` loader with progress bar, FPS sparkline, and HSV `ColorEdit3` | `[F2]` / Studio UI Panel |
-│   **Post-Processing Pipeline** | `Depth24Plus` -> `R32Float` linear depth resolve, half-res Depth GTAO + bilateral blur, 5-mip Jimenez Bloom pyramid, GPU Auto-Exposure, View-space SSR reflections, Vogel bokeh DoF, depth-gated Sun God Rays, edge chromatic aberration, 5 Color Grading presets, Film Grain, and FXAA 3.11 | Studio UI / `[X]` / `[Z]` / `[G]` / `[J]` |
+| **Post-Processing Pipeline** | `Depth24Plus` -> `R32Float` linear depth resolve, half-res Depth GTAO + bilateral blur, 5-mip Jimenez Bloom pyramid, GPU Auto-Exposure, View-space SSR reflections, Vogel bokeh DoF, depth-gated Sun God Rays, edge chromatic aberration, 5 Color Grading presets, Film Grain, and FXAA 3.11 | Studio UI / `[X]` / `[Z]` / `[G]` / `[J]` |
 | **KHR PBR & Shader Extensions** | `KHR_materials_iridescence` thin-film interference, `KHR_materials_anisotropy`, wrapped SSS backlight, roughness-aware 5-mip frosted refraction glass, 3D selection silhouette outline (`outline.wgsl`), procedural rain puddles, and Rayleigh/Mie + FBM volumetric cloud skybox | Automatic / Studio UI |
 | **glTF 2.0 Animations & Skinning** | Skeletal animation (up to 128 joints with inverse bind matrices), morph target delta blending, decoupled TRS local transforms, and keyframe interpolation (`LINEAR`, `STEP`, `CUBICSPLINE` Hermite) | Automatic / glTF Animations |
 | **Web Client PBR Engine** | Native browser WebGPU renderer (`BglWebGpuRenderer`, Cook-Torrance GGX PBR, 7-slot bind groups, WGSL shaders, Khronos PBR Neutral tonemapping) paired with `bgl_engine.wasm` | Automatic (Web) |
@@ -154,7 +154,7 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 - `bgl::ui` & `bgl::ui::font`: Retained-mode SDF UI tree (`UiContext`, `UiWidget`) with two-pass layout, containers, panels, visual groups, widgets, tooltips, hover animations, modals/loading banners, and cross-platform font discovery (`UiFontLibrary`), FreeType 2 SDF/alpha atlases (`UiFontAtlas`), and HarfBuzz shaping (`UiTextShaper`).
 - `bgl::audio`: 3D spatial sound engine via `miniaudio`.
 - `bgl::engine` & `bgl` (`include/bgl/`, `src/engine/`): Backend-free public SDK (`Engine`, `App`, `Input`, `RenderSettings`, `gui`, `Entity`) and `EngineCore` runtime.
-- `bgl::app` (`apps/viewer/`): Reference desktop viewer built on `EngineCore` with CLI parser, 19-model preset switcher, studio UI, and Emscripten exports.
+- `bgl::app` (`apps/viewer/`): Reference desktop viewer built on `EngineCore` with table-driven CLI parser, 19-model preset switcher, and retained SDF studio UI.
 
 ### Subsystem Details
 
@@ -184,216 +184,36 @@ The desktop viewer (`bgl_viewer`) in [`apps/viewer/`](apps/viewer/) serves as a 
 
 ```text
 .
-├── CMakeLists.txt                     # C++23 target-based CMake configuration (+ optional Doxygen target)
-├── CMakePresets.json                  # Release, Clang, ASan, UBSan & TSan presets
-├── CHANGELOG.md                       # Release history (v0.6.0 -> v1.5.0)
-├── Doxyfile                           # Doxygen + Graphviz SVG configuration
-├── Taskfile.yml                       # Format, lint, build, test, docs & web helper tasks
-├── conanfile.py                       # Conan 2.x package recipe
-├── conan.lock                         # Deterministic dependency lockfile
-├── docs/
-│   ├── ARCHITECTURE.md                # Layering rules, module boundaries & data flow
-│   ├── GETTING_STARTED.md             # Setup, Conan 2.x, presets & first app walkthrough
-│   ├── CHEATSHEET.md                  # Quick-reference snippets for bgl Engine & GUI
-│   ├── WGSL_SHADER_CONTRACTS.md       # Normative @group/@binding layouts, alignment & color spaces
-│   ├── ROADMAP.md                     # Feature & architecture roadmap
-│   ├── modules.dox                    # Doxygen @defgroup & namespace documentation
-│   └── ADR/                           # Architecture Decision Records (0001..0003)
-├── assets/
-│   ├── Sponza.glb                     # Architectural benchmark scene
-│   ├── ToyCar.glb                     # glTF benchmark model (Clearcoat, Sheen, Transmission, AO)
-│   ├── env/                           # Optional local HDR environment presets
-│   └── fonts/
-│       └── LiberationMono-Regular.ttf # Embedded fallback monospace font
+├── VERSION                            # Single-source engine version (1.6.0)
+├── CMakeLists.txt / CMakePresets.json # C++23 CMake targets & Release/Clang/Sanitizer presets
+├── conanfile.py / conan.lock          # Deterministic Conan 2.x dependency recipe & lockfile
+├── Taskfile.yml                       # Build, lint, shader, test, docs & web tasks
+├── Doxyfile                           # Warning-free Doxygen + Graphviz configuration
+├── CHANGELOG.md                       # Consolidated milestone release history (v1.0.0 -> v1.6.0)
+├── AGENT_INSTRUCTIONS.md              # Normative architecture & coding directives
+├── assets/                            # Single-source GLB benchmarks (Sponza, ToyCar, Robot, Soldier) & fonts
+├── docs/                              # ARCHITECTURE, GETTING_STARTED, CHEATSHEET, WGSL contracts, ROADMAP & ADRs
+├── include/bgl/                       # Backend-free public C++23 SDK (<bgl/bgl.hpp>)
 ├── src/
-│   ├── core/                          # -> libbgl_core.so
-│   │   ├── Camera.hpp/.cpp            # Orbit, Pan, Zoom, Fly camera with [0,1] projection
-│   │   ├── CrashHandler.hpp/.cpp      # POSIX signal handler & C++23 stacktrace
-│   │   ├── Gamepad.hpp/.cpp           # Controller deadzone & response curve calibration
-│   │   ├── Log.hpp/.cpp               # spdlog wrapper and RAII ScopedTimer
-│   │   ├── MemoryPool.hpp/.cpp        # Fixed block pool & PMR scratch arena
-│   │   ├── MemoryTracker.hpp/.cpp     # OS RSS RAM & atomic GPU VRAM counters
-│   │   ├── NetworkFetcher.hpp/.cpp    # libcurl / local streaming with timeout & cancellation
-│   │   ├── Sprite.hpp/.cpp            # 2D Sprites, AnimatedSprites, SpriteClip & 3D Billboards
-│   │   ├── ThreadPool.hpp/.cpp        # Concurrent worker pool and ParallelFor scheduler
-│   │   ├── Types.hpp                  # AABB, Ray, Frustum, 96-byte Vertex, Result<T>, BackendType
-│   │   └── Version.hpp(.in)           # Generated version header
-│   ├── rhi/                           # -> libbgl_rhi.so
-│   │   ├── Backend.hpp                # Internal IDeviceBackend interface & factory declarations
-│   │   ├── CommandList.hpp            # Zero-virtual PMR CommandEncoder & pass records
-│   │   ├── Descriptors.hpp            # Pipeline, bind group, buffer, texture & pass descriptors
-│   │   ├── Device.hpp/.cpp            # Public RHI facade & runtime Auto/Vulkan/WebGPU creation
-│   │   ├── Handles.hpp                # Generational 64-bit Handle<Tag>, Unique<H> & ResourceHandle
-│   │   ├── SlotPool.hpp               # Generational ABA-safe slot allocator
-│   │   ├── Types.hpp                  # RHI enums, BitmaskEnum operators & format helpers
-│   │   ├── vulkan/                    # Native Vulkan 1.3 backend (vulkan.hpp + VMA)
-│   │   │   ├── VulkanCommon.hpp       # Resource records & VulkanBackend declarations
-│   │   │   ├── VulkanTypes.cpp        # RHI <-> Vulkan enum & usage flag mappers
-│   │   │   ├── VulkanBackend.cpp      # Instance, physical/logical device & VMA setup
-│   │   │   ├── VulkanSwapchain.cpp    # KHR swapchain, resize recovery & present semaphores
-│   │   │   ├── VulkanResources.cpp    # VMA buffers/images, views, samplers, SPIR-V & readback
-│   │   │   ├── VulkanPipelines.cpp    # Bindless descriptor sets & graphics/compute pipelines
-│   │   │   └── VulkanCommand.cpp      # Dynamic Rendering, Synchronization2 & staged bind groups
-│   │   └── webgpu/                    # WebGPU backend (wgpu-native)
-│   │       ├── WebGpuCommon.hpp       # RAII WGPU wrappers & WebGpuBackend declarations
-│   │       ├── WebGpuTypes.cpp        # RHI <-> WebGPU enum & usage flag mappers
-│   │       ├── WebGpuBackend.cpp      # WGPU instance, adapter, device & surface swapchain
-│   │       ├── WebGpuResources.cpp    # Buffers, textures, views, samplers & async readback
-│   │       ├── WebGpuPipelines.cpp    # Bindless layouts & graphics/compute pipelines
-│   │       └── WebGpuCommand.cpp      # PMR command stream replay to WGPUCommandEncoder
-│   ├── gpu/                           # -> libbgl_gpu.so
-│   │   ├── AabbRenderer.hpp/.cpp      # Batched 3D wireframe bounding box renderer
-│   │   ├── Context.hpp/.cpp           # RHI device wrapper, MSAA, depth & swapchain surface
-│   │   ├── DrawHelpers.hpp            # Shared per-draw UBO/skin/morph helpers & DynamicInstanceBuffer
-│   │   ├── GpuCuller.hpp/.cpp         # Compute frustum culling
-│   │   ├── GpuRayPicker.hpp/.cpp      # Two-pass compute ray-AABB picker
-│   │   ├── Handle.hpp                 # RHI Owned* / Unique* handle aliases & helpers
-│   │   ├── Pipeline.hpp/.cpp          # PBR pipelines, state caching & shader hot-reload
-│   │   ├── PipelineRender.cpp         # Frame staging, clustered Forward+, shadows & pass dispatch
-│   │   ├── PipelineEffects.cpp        # Batched GPU mip chains, opaque copy mips & selection outlines
-│   │   ├── PipelineIBL.cpp            # BRDF LUT, GGX cubemap prefiltering & L2 SH irradiance
-│   │   ├── PipelineMath.cpp           # SH irradiance, clustered light grid & weather/sun evaluators
-│   │   ├── PipelineScene.cpp          # Scene buffer upload, morph SSBO, skinning & draw emission
-│   │   ├── PipelineHelpers.hpp        # Internal FP16/cubemap/material uniform helpers
-│   │   ├── PostProcessPass.hpp/.cpp   # Post-processing pipeline setup & lifecycle
-│   │   ├── PostProcessPassRender.cpp  # Depth linearize, GTAO, Bloom, Auto-Exposure, SSR, DoF & FXAA
-│   │   ├── PostProcessPassTargets.cpp # Fullscreen post-processing target allocation & bind groups
-│   │   ├── PostProcessHelpers.hpp     # Shared post-processing uniforms & fullscreen draw helpers
-│   │   ├── RayTracingScene.hpp/.cpp   # RT geometry/material pools, GPU buffer upload & bindless groups
-│   │   ├── RayTracingSceneBvh.cpp     # Shared binned-SAH BVH2 (BLAS + TLAS) & CPU ray traversal
-│   │   ├── RayTracingPass.hpp/.cpp    # G-Buffer, RT shadows, RTAO, reflections & path trace execution
-│   │   ├── RayTracingPassPipelines.cpp# RT compute/render pipeline compilation & hot-reload
-│   │   ├── RayTracingPassTargets.cpp  # RT resolution target allocation, tracking & denoiser bind groups
-│   │   ├── ShaderManager.hpp/.cpp     # Modular .wgsl & #embed .spv loader, #include & hot-reload
-│   │   ├── Shaders.hpp                # WGSL + SPIR-V shader accessors
-│   │   ├── ShadowPass.hpp/.cpp        # Directional depth pre-pass with Quadtree light culling
-│   │   ├── Skybox.hpp/.cpp            # Rayleigh/Mie + FBM volumetric cloud skybox
-│   │   ├── SpriteRenderer.hpp/.cpp    # Batched 2D sprites & 3D HDR billboards
-│   │   ├── Uniforms.hpp               # Uniform structs and DynamicUniformRing
-│   │   └── shaders/                   # Modular .wgsl shaders + precompiled spirv/*.spv bundles
-│   ├── scene/                         # -> libbgl_scene.so
-│   │   ├── Animation.hpp/.cpp         # Keyframe sampler, skinning & morph targets
-│   │   ├── AssetManager.hpp/.cpp      # FNV-1a cache and PMR geometry allocation
-│   │   ├── FastGltfLoader.hpp/.cpp    # Async glTF/GLB orchestrator & external buffer resolver
-│   │   ├── FastGltfInternal.hpp       # Monotonic ProgressReporter and internal stage declarations
-│   │   ├── FastGltfParser.cpp         # Parallel primitive parsing, LOD generation & image decode
-│   │   ├── FastGltfSceneBuilder.cpp   # Material, light, instancing, hierarchy, camera & skin builders
-│   │   ├── Quadtree.hpp/.cpp          # 4-way XZ partition, Refit(), Hi-Z occlusion & SSE LOD
-│   │   ├── RayPicker.hpp/.cpp         # Hierarchical Möller-Trumbore ray-triangle picking
-│   │   ├── Scene.hpp/.cpp             # Scene graph, hierarchy transforms & GPU cleanup
-│   │   ├── SceneMeshOps.cpp           # Tangent-space basis, adaptive grid/area LODs & morph targets
-│   │   ├── SceneTraversal.hpp         # Iterative, cycle-safe scene-graph & transform traversals
-│   │   ├── TextureDecoder.hpp/.cpp    # PNG, JPEG, WebP & KTX2 BasisU decoding
-│   │   └── TextureDecoderHdr.cpp      # Radiance RGBE (.hdr) & OpenEXR (.exr) HDR decoding
-│   ├── ui/                            # -> libbgl_ui.so
-│   │   ├── UiTypes.hpp                # Generational UiId, node variants & styling descriptors
-│   │   ├── UiContext.hpp              # Retained-mode UI tree & copyable UiWidget handle
-│   │   ├── UiTree.cpp                 # Node pool, hierarchy mutations & value bindings
-│   │   ├── UiBuilder.cpp              # Widget factories, hover animations & draw emission
-│   │   ├── UiLayout.cpp               # Two-pass measure/arrange container & scroll layout
-│   │   ├── UiInput.cpp                # Hit-testing, focus, dragging & keyboard/mouse routing
-│   │   ├── UiOverlays.cpp             # Dropdown popups, HSV color picker, tooltips & modals
-│   │   ├── UiGpu.cpp                  # RHI shader/pipeline switching & SDF batch submission
-│   │   ├── font/                      # FreeType 2, HarfBuzz & fontconfig SDF text subsystem
-│   │   │   ├── UiEmbeddedFont.*       # Embedded Liberation Mono fallback font bytes
-│   │   │   ├── UiFontAtlas.*          # FreeType 2 SDF/alpha glyph & icon atlas
-│   │   │   ├── UiFontLibrary.*        # OS/workspace font discovery & alias resolver
-│   │   │   └── UiTextShaper.*         # HarfBuzz shaping, LRU cache & word wrapping
-│   │   └── shaders/ui.wgsl            # 2D SDF, drop shadow & frosted backdrop shader (+ ui.spv)
-│   ├── audio/                         # -> libbgl_audio.so
-│   │   └── SoundEngine.hpp/.cpp       # Spatial 3D audio engine via miniaudio
-│   ├── engine/                        # -> libbgl_engine.so
-│   │   ├── EngineCore.hpp/.cpp        # Reusable runtime (window, GPU, scene, render loop)
-│   │   ├── EngineCoreScene.cpp        # Scene activation, ray picking, camera cycling & sun controls
-│   │   ├── Engine.cpp / EngineImpl.*  # Public bgl::Engine Pimpl facade & RenderSettings diffing
-│   │   ├── App.cpp / Gui.cpp          # bgl::App runner & bgl::gui helpers
-│   │   ├── Input*.hpp/.cpp            # bgl::Input polling state & SDL2 backend
-│   │   └── Entity*.hpp/.cpp           # bgl::Entity handle & scene-graph operations
-│   └── wasm/
-│       ├── WasmAllocator.hpp          # Freestanding 16B-aligned free-list heap over imported linear memory
-│       ├── WasmGltfScanner.hpp        # Zero-libc GLB v2 & glTF JSON header/array/bounds parser
-│       └── wasm_bridge.cpp            # Freestanding C++23 Emscripten C-ABI bridge (`bgl_engine.wasm`, 64 exports)
-├── include/bgl/                       # Public SDK headers (#include <bgl/bgl.hpp>)
-│   ├── bgl.hpp                        # Umbrella header
-│   ├── App.hpp / Engine.hpp           # Application lifecycle & engine facade
-│   ├── Entity.hpp / Gui.hpp           # Entity handle & retained-mode UI
-│   ├── Input.hpp / Settings.hpp       # Input polling & RenderSettings
-│   ├── Sprite.hpp                     # 2D Sprite, AnimatedSprite, SpriteClip & Billboard
-│   └── Types.hpp                      # Public Result<T>, Camera, CameraMode & GLM aliases
-├── apps/viewer/                       # -> libbgl_viewer_lib.so + bgl_viewer (Reference App)
-│   ├── Application.hpp/.cpp           # Viewer shortcuts, HUD, turntable & studio UI
-│   ├── ApplicationInput.cpp           # Desktop SDL2 shortcuts & bookmark hotkeys
-│   ├── ApplicationModelLoader.cpp     # 19-model preset catalog, async loader & picking
-│   ├── ApplicationUI.cpp              # Per-section SDF UI studio builders
-│   ├── ApplicationConfig.hpp          # Shared viewer startup configuration
-│   ├── CommandLine.hpp/.cpp           # Table-driven CLI parser, help & format report
-│   ├── main.cpp                       # Native desktop viewer entry point
-│   └── WebExports.cpp                 # Emscripten C-ABI exports for browser builds
-├── samples/                           # Standalone engine samples (only #include <bgl/bgl.hpp>)
-│   ├── 01_hello_engine/main.cpp       # Minimal model load, orbit camera, and exposure slider
-│   ├── 02_entities_and_lights/main.cpp# Scene entities and orbiting point light
-│   └── 03_sprites_and_billboards/main.cpp # 2D animated sprites & 3D HDR billboards
-├── tests/                             # C++ GTest (373 tests across 52 suites) + Web Unit/E2E suites
-│   ├── helpers/                       # Headless GPU readback, MAE/PSNR & RenderTestHarness fixtures
-│   ├── test_rhi.cpp                   # RHI handles, alignment/staging, indirect draw & Vulkan/WebGPU parity
-│   ├── test_wgsl_compilation.cpp      # 100% WGSL preprocessing & backend shader compilation coverage
-│   ├── test_main.cpp
-│   ├── test_types_math.cpp            # AABB, Ray, Plane, Frustum math, 96-byte Vertex layout
-│   ├── test_camera.cpp                # Orbit, Pan, Zoom, ScreenPointToRay, bookmarks
-│   ├── test_memory_pool.cpp           # MemoryPool, free-list reuse, ScratchArena
-│   ├── test_asset_manager.cpp         # FNV-1a hashing, cache deduplication, arena clear
-│   ├── test_network_fetcher.cpp       # URI sanitization, relative resolution, FetchSync/Async & MemoryTracker
-│   ├── test_scene_mesh.cpp            # Dense LOD reduction, ComputeTangents, morph targets & Scene hierarchies
-│   ├── test_quadtree_lod.cpp          # Quadtree subdivision, Refit(), Hi-Z occlusion, SSE LOD
-│   ├── test_ray_picker.cpp            # Möller-Trumbore ray-triangle hit/miss & hierarchy picking
-│   ├── test_gltf_loader.cpp           # ToyCar glTF, KHR extensions, async progress, cancel & presets
-│   ├── test_texture_decoders.cpp      # PNG, JPEG, WebP, KTX2, HDR, EXR, magic-byte sniffing
-│   ├── test_text_rendering.cpp        # FreeType rasterization, HarfBuzz shaping, SDF & widgets
-│   ├── test_crash_handler.cpp         # POSIX signal handler install/uninstall & stacktrace
-│   ├── test_command_line.cpp          # CLI argument parsing and feature toggles
-│   ├── test_rendering_features.cpp    # ShaderManager, DynamicUniformRing, PBR, Shadows, IBL & WebGPU
-│   ├── test_ray_tracing.cpp           # SAH BVH2 BLAS/TLAS, CPU traversal, RT config & headless passes
-│   ├── test_golden_image.cpp          # Offscreen WebGPU vs. Vulkan RGBA8 parity & multi-flush AABB isolation
-│   ├── test_animation.cpp             # Skeletal skinning, morph targets & TRS keyframe interpolation
-│   ├── test_thread_pool.cpp           # ParallelFor, nested tasks & exception propagation
-│   ├── test_audio_engine.cpp          # Spatial 3D audio lifecycle & error handling
-│   ├── test_render_settings.cpp       # RenderSettings defaults parity & equality diff checks
-│   ├── test_input_state.cpp           # Frame-buffered InputState & bgl::Input forwarding
-│   ├── test_entity.cpp                # Scene graph reparenting, cycle guard & Entity handle safety
-│   ├── test_engine_api.cpp            # Live Engine API, gui safety & scene reload invalidation
-│   ├── test_sprites.cpp               # Sprites, AnimatedSprites, SpriteClips & SpriteRenderer
-│   ├── test_web_unit.js               # 83 Node.js web math, shader, security, glTF, picking & WASM sync tests
-│   ├── test_webgpu_path.js            # Headless WebGPU pipeline + bgl_engine.wasm verification
-│   └── test_browsers_e2e.py           # Playwright/Selenium Firefox & Chrome native WebGPU E2E checks
-├── scripts/
-│   ├── build_wasm.sh                  # Unified freestanding Emscripten WASM compiler & import validator
-│   ├── check_layering.py              # Module dependency & public-SDK boundary checker
-│   ├── compile_shaders_spirv.mjs      # Offline WGSL (#include) -> SPIR-V compiler & spirv-val validator
-│   ├── doxygen_md_filter.py           # Doxygen GFM math & alert preprocessor
-│   ├── package_web.py                 # Minimal web app zip packager
-│   ├── run_ci_locally.sh              # Local CI mirror (format, build, test, smoke)
-│   └── stage_pages.sh                 # GitHub Pages static web + Doxygen staging script
-└── web/                               # Browser WebGPU client & sample models
-    ├── README.md                      # WebGPU client & shader pipeline guide
-    ├── index.html                     # Viewer UI (Scene Graph Tree, JSON Inspector, Telemetry Card)
-    ├── style.css                      # Viewer styles
-    ├── app.js                         # UI coordinator, frame scheduler & bootstrap
-    ├── gltf_worker.js                 # Web Worker for glTF/GLB parsing & base64 decoding
-    ├── assets/                        # Web-served GLB models (ToyCar, Sponza, RobotExpressive, Soldier)
-    ├── js/
-    │   ├── core.js                    # Logging, notifications, state, UI cache & WASM bridge (`syncToWasm`)
-    │   ├── gltf.js                    # glTF/GLB parser, scene graph & telemetry
-    │   ├── math.js                    # Column-major mat4, projection, TRS & frustum culling math
-    │   ├── shaders.js                 # WGSL Cook-Torrance PBR, sRGB/normal-mip, 3D AABB, POM, weather & shadow shaders
-    │   ├── lod.js                     # Spatial vertex-clustering 4-tier LOD pyramid generator & hysteresis evaluator
-    │   ├── animation.js               # glTF scene-graph traversal, keyframe interpolation & skeletal skinning
-    │   ├── pipelines.js               # Default GPU resources, PBR/Shadow/Skybox/Mipmap pipelines & cubemap IBL
-    │   ├── scene_tools.js             # Scene framing, glTF camera switching, 3D ray-AABB picking & AABB overlay
-    │   ├── gltf_gpu_loader.js         # glTF/GLB buffer decoding, GPU upload & async texture streaming
-    │   ├── renderer.js                # WebGPU renderer facade, shadow pass, Early-Z skybox & frame loop
-    │   ├── controls.js                # Studio HUD toggles, sliders, gamepad/keyboard nav & tree picking
-    │   └── tsconfig.json              # Strict JSDoc / checkJs static type-checking configuration
-    └── dist/                          # Compiled WebAssembly module (`bgl_engine.wasm`)
+│   ├── core/                          # libbgl_core.so: Math, Camera, MemoryPool, ThreadPool, NetworkFetcher/Uri, CrashHandler
+│   ├── rhi/                           # libbgl_rhi.so: Generational Handles, CommandEncoder, Vulkan 1.3 & WebGPU backends
+│   ├── gpu/                           # libbgl_gpu.so: Forward+ PBR, IBL, Shadows, PostProcess, Hybrid RT/BVH, WGSL + SPIR-V
+│   ├── scene/                         # libbgl_scene.so: fastgltf loader, KTX2/PNG/JPEG/WebP/HDR/EXR, Quadtree, Animation
+│   ├── ui/                            # libbgl_ui.so: Retained 2D SDF UiContext/UiWidget tree & FreeType/HarfBuzz font system
+│   ├── audio/                         # libbgl_audio.so: 3D spatial audio via miniaudio
+│   ├── engine/                        # libbgl_engine.so: EngineCore runtime & public SDK Pimpl implementation
+│   └── wasm/                          # Freestanding C++23 Emscripten C-ABI bridge (WasmAllocator, WasmGltfScanner)
+├── apps/viewer/                       # Reference desktop viewer (bgl_viewer, CLI parser, 19-model studio UI)
+├── samples/                           # Standalone SDK samples (01_hello_engine, 02_entities_and_lights, 03_sprites_and_billboards)
+├── scripts/                           # WASM build, layering & shader-sync checks, SPIR-V compiler, dev server & packagers
+├── tests/                             # 373 C++ GoogleTests, headless GPU parity fixtures, tests/web/ ES2022 suites & Browser E2E
+└── web/                               # Zero-bundler ES2022 WebGPU browser viewer
+    ├── index.html / style.css         # CSP-hardened Studio HUD, Scene Graph Inspector & viewport
+    ├── app.js / gltf_worker.js        # ES2022 module entry point & off-thread glTF/GLB Web Worker
+    ├── shaders/                       # Standalone browser WGSL shaders (pbr.wgsl, shadow.wgsl)
+    ├── js/                            # Focused ES2022 modules (renderer, pipelines, gltf_gpu_loader, ubo_layout, controls, ...)
+    ├── tsconfig.json / package.json   # Strict checkJs configuration & native ES module manifest
+    └── dist/bgl_engine.wasm           # Freestanding WebAssembly runtime (64 C-ABI exports)
 ```
 
 ---
@@ -586,7 +406,7 @@ The executable resolves relative RPATHs to its shared libraries and WebGPU backe
 | Option | Argument | Description | Default |
 | :--- | :--- | :--- | :--- |
 | `-h`, `--help` | — | Display formatted help screen with arguments and controls | — |
-| `-v`, `--version` | — | Print engine version string | `1.5.0` |
+| `-v`, `--version` | — | Print engine version string | `1.6.0` |
 | `--formats` | — | Query compiled texture decoders and `libcurl` availability | — |
 | `-a`, `--asset` | `<path\|url>` | Load `.glb` or `.gltf` model from path or HTTP/HTTPS URL | Auto-detect |
 | `--backend` | `<auto\|vulkan\|webgpu>` | Select RHI backend at runtime (also configurable via `BGL_BACKEND`) | `auto` |
@@ -659,7 +479,9 @@ You can run the WebAssembly and WebGPU viewer directly in a supported desktop br
 ### Serving the Web Viewer Locally
 
 ```bash
-python3 -m http.server 8080 --directory web
+task run-web
+# or directly (serves web/ and mounts single-source /assets/*):
+python3 scripts/serve_web.py --port 8080
 ```
 
 Open `http://localhost:8080` for:
@@ -684,61 +506,28 @@ Produces `dist/bgl_web_app_minimal.zip` (~5.8 MB) with the web runtime and core 
 
 ## Test Suite Overview
 
-The repository includes **373 C++ GoogleTests across 52 suites**, a static module dependency check (`LayeringCheck`), headless GPU smoke checks (`NativeHeadlessSmokeTest` across Vulkan 1.3 and WebGPU), **83 Node.js web unit tests**, a 14-step headless WebGPU/WASM pipeline check (`WebGPUPipelineTest`), ASan/UBSan sanitizer verification (both locally via CMake presets and in CI), and cross-browser Chrome/Firefox tests (`BrowserE2ETest`).
+The repository includes **373 C++ GoogleTests across 52 suites**, static module-layering and WGSL/SPIR-V contract checks (`LayeringCheck`, `ShaderSyncCheck`), headless GPU smoke checks (`NativeHeadlessSmokeTest` across Vulkan 1.3 and WebGPU), **85 Node.js ES2022 web unit tests** (`tests/web/suite_*.js`), a 14-step headless WebGPU/WASM pipeline check (`WebGPUPipelineTest`), ASan/UBSan sanitizer presets and CI smoke runs, and cross-browser Chrome/Firefox E2E tests (`BrowserE2ETest`).
 
-| Test Suite | Tests | Scope |
-| :--- | :---: | :--- |
-| `RenderingFeaturesTest` | 58 | Tangents & handedness, mipmaps & normal renormalization, shadow matrices, cubemap IBL, uniform packing, Forward+ clusters, POM, GTAO, lens flare, tonemappers, KTX2 targets, transmission attenuation, bloom, weather (`rain`/`snow`/`fog`/`smoke`), diurnal sun, gamepad response curves, `GpuCuller`/`GpuRayPicker`, `KHR_texture_transform`, split passes & headless RHI (WebGPU & Vulkan) validation. |
-| `RetainedUITest`, `RetainedUiSafetyTest` & `RetainedUiRenderSmokeTest` | 29 | Retained-mode `UiContext` / `UiWidget` tree lifecycle, generational handle safety, anchoring & drag clamping, two-pass container/grid/panel layout, sliders, toggles, dropdowns, HSV color pickers, hover effects, tooltips, multi-font batching, modals, loading banners, and headless RHI rendering. |
-| `TypesMathTest` | 24 | AABB/ray intersections, Hesse planes, WebGPU frustum extraction, 96-byte Vertex alignment, tangents, mipmap helpers, shadow matrices, cubemap mips, Arvo box transform, slerp/affine inversion, and degenerate geometry guards. |
-| `CommandLineTest` | 23 | Default config, `--help`, `--version`, `--formats`, `--backend`, `--validation`, resolution & non-positive dimension guards, symmetric toggles, `--flag=value` & `--`, flag-swallow protection, weather/time-of-day flags, LOD bias/heatmap, debug views, crash options, `--headless`, and `ApplicationConfig` slicing. |
-| `GltfLoaderTest` | 21 | `ToyCar.glb` parsing, KHR extensions, corrupted GLB rejection, oversized-accessor bounds, cycle/diamond-DAG guards, morph-target cap, hierarchy transforms, monotonic async progress & cancellation, 19-model presets, worker teardown safety, and optional 1 GB megacity stress test. |
-| `CameraTest` | 18 | Orbit, pan, zoom clamping, view/projection composition, `ScreenPointToRay` unprojection, pitch limits, aspect ratios, WASD/fly navigation, bounds framing, bookmarks, and glTF camera import. |
-| `MemoryPoolTest` | 15 | Fixed-size block allocation, multi-block chaining, free-list reuse, destructor tracking, move semantics, LIFO safety, 64-byte alignment, and PMR `ScratchArena`. |
-| `RhiTest` | 14 | `BackendType` parsing, generational `SlotPool` ABA safety, PMR `CommandEncoder` deduplication & reset, 4-byte tail-safe `WriteBuffer`, automatic 256-byte `WriteTexture` pitch staging, ref-counted `MapReadAsync`, pipeline override constants, `DrawIndexedIndirect` + `ClearBuffer`, headless compute/clear parity across WebGPU & Vulkan, and `BGL_BACKEND` selection. |
-| `RayPickerTest` | 14 | Möller-Trumbore ray-triangle hit/miss, backface/negative-t rejection, normal orthogonality, hierarchical transforms, and empty/multi-root scenes. |
-| `AnimationTest` | 14 | Step/Linear/Slerp/CubicSpline samplers, edge-case keyframes, TRS decoupling, hierarchy propagation, morph blending, time wrapping, and skeletal skin matrices. |
-| `QuadtreeTest` | 13 | 4-way XZ subdivision, loose bounds, `Refit()` relocation, `ContainsXZ`, Sponza culling ratios, Hi-Z `OcclusionBuffer` tile queries, and `LOD0`–`LOD3` bias scaling. |
-| `TextRenderingTest` | 11 | Embedded Liberation Mono integrity, FreeType alpha/SDF atlases, glyph rasterization, HarfBuzz shaping, UTF-8/CRLF/empty strings, multi-line layout, and tinting. |
-| `RayTracingSceneTest` & `RayTracingPassTest` | 11 | WGSL ABI struct sizes (`RtVertex`/`RtBvhNode`/`RtInstance`/`RtMaterial`/`RtPassUniforms`), binned-SAH BLAS builder, scene BVH + unindexed geometry + non-uniform scale normals + CPU ray tracing, `UpdateTlas`, `EXT_mesh_gpu_instancing` multi-instance tracing, singular transform rejection, RT parameter clamping, shader reload filtering, and headless RHI hybrid & path-trace execution. |
-| `TextureDecoderTest` | 10 | Format capability queries, empty/corrupt payload rejection, magic-byte sniffing (`PNG`, `JPEG`, `WebP`, `KTX2`), `HDR`/`EXR` headers, PMR decoding, NPOT mip levels, and crafted PNG/HDR/WebP/KTX2/EXR overflow guards. |
-| `ThreadPoolTest` | 10 | Worker lifecycle, singleton identity, async futures, `ParallelFor` partitioning, empty/inverted bounds, nested deadlock guard, and exception propagation. |
-| `NetworkFetcherTest` & `MemoryTrackerTest` | 10 | URI scheme/sanitization/percent-decoding, SSRF & HTTPS-only filtering (including live loopback test server), `file://` host validation, relative & cross-scheme subresource containment, `FetchSync`/`FetchAsync`, and saturated GPU VRAM alloc/free counters. |
-| `AssetManagerTest` | 8 | 64-bit FNV-1a hashing, texture cache insertion/deduplication/replacement, KTX2 handling, scratch arena reset, bit-avalanche, and missing path errors. |
-| `SceneMeshTest` | 7 | `MeshPrimitive::GenerateLODs` dense/small/collapsed-area reduction, `ComputeTangents` (indexed, unindexed, degenerate UVs), `ApplyMorphTargets`, copy/move buffer ownership guards, and instanced `Scene::Update` bounds. |
-| `SoundEngineTest` | 7 | Audio lifecycle & initialization, missing-file error handling, `NaN`/non-finite spatial safety, repeated stop safety, and idempotent shutdown. |
-| `CrashHandlerTest` | 6 | POSIX signal handler install/uninstall, async-signal-safe formatting, boundary safety, and idempotent re-installation. |
-| `GoldenImageTest` | 4 | Offscreen `RGBA8` golden triangle readback, pixel-level WebGPU vs. Vulkan 1.3 render parity (`MAE <= 3.0`, `PSNR >= 38 dB`), and multi-flush dynamic-offset `AabbRenderer` slot isolation on both backends. |
-| `ShaderManagerTest` & `WgslCompilationTest` | 6 | WGSL `#include` & `#pragma once`, circular/missing include detection, entry-point checks, hot-reload detection, and 100% preprocessing + WebGPU compilation coverage across all `.wgsl` shaders. |
-| Public SDK & Engine Suites | 21 | `InputState` (7), `EntityOps` (7), `RenderSettings` (2), `GuiPublicApi` (2), `EnginePublicApi` (2), and `EntityHandle` (1). |
-| Sprites & Billboards Suites | 6 | `SpriteTextureTest`, `SpriteClipAndAnimatorTest`, `AnimatedSpriteAndBillboardTest`, `BillboardBasisTest`, `SpriteRendererCpuTest`, and `EnginePublicSpriteApiTest`. |
-| Font & Text Helper Suites | 5 | `FontLibraryTest`, `TextShaperTest`, `UiFontAtlasTest`, `UiFontLibraryTest`, and `UiTextShaperTest`. |
-| Targeted Safety & Pipeline Suites | 8 | `GamepadTest`, `PipelineDelegationTest`, `PostProcessPassTest`, `QuadtreeLodTest`, `RenderQueueSortingSafetyTest`, `SceneTraversalSafetyTest`, `ShaderManagerSecurityTest`, and `TextureDecoderHdrTest`. |
+| Verification Layer | Command / Target | Coverage Scope |
+| :--- | :--- | :--- |
+| **Core, Memory & Networking** | `bgl_unit_tests` (`TypesMath`, `Camera`, `MemoryPool`, `ThreadPool`, `NetworkFetcher`, `CrashHandler`) | AABB/Ray/Frustum math, 96-byte `Vertex` layout, block pools & PMR arenas, concurrent `ParallelFor`, URI/SSRF filtering, RAM/VRAM counters, and async-signal-safe crash diagnostics. |
+| **C++23 RHI & Shader Parity** | `bgl_unit_tests` (`RhiTest`, `ShaderManager`, `WgslCompilation`, `GoldenImageTest`) + `ShaderSyncCheck` | Generational `SlotPool` ABA safety, 256-byte texture pitch staging, indirect draw/clear, 100% WGSL + SPIR-V validation, native/web shader sync, and pixel-level Vulkan 1.3 vs. WebGPU parity. |
+| **GPU Rendering & Ray Tracing** | `bgl_unit_tests` (`RenderingFeatures*`, `RayTracing*`, `PostProcess*`, `Sprite*`) | Forward+ clustering, Split-Sum IBL, PCF shadow matrices, POM, weather/diurnal sun, `GpuCuller`/`GpuRayPicker`, 2-level SAH BVH2, headless hybrid RT & path tracing, and 2D/3D HDR sprites. |
+| **Scene, glTF & Decoders** | `bgl_unit_tests` (`GltfLoader`, `SceneMesh`, `Quadtree`, `RayPicker`, `Animation`, `TextureDecoder*`) | `fastgltf` KHR extensions, async progress/cancellation, cycle-safe `SceneTraversal`, 4-tier LODs, Sponza Quadtree/Hi-Z culling, skeletal skinning/morphs, and PNG/JPEG/WebP/KTX2/HDR/EXR bounds guards. |
+| **Retained SDF UI & Fonts** | `bgl_unit_tests` (`RetainedUI*`, `TextRendering`, `UiFont*`) | Retained `UiContext`/`UiWidget` lifecycle, callback re-entrancy safety, two-pass layout, tabs/dropdowns/modals/color pickers, FreeType 2 SDF atlases, and HarfBuzz Unicode shaping. |
+| **Public SDK, CLI & Layering** | `bgl_unit_tests` (`EnginePublicApi`, `Entity*`, `InputState`, `CommandLine`) + `LayeringCheck` | Backend-free `<bgl/bgl.hpp>` headers (`check_layering.py`), `Engine`/`Entity`/`RenderSettings` contracts, `SoundEngine` spatial safety, and table-driven CLI parsing. |
+| **Web ES2022 & WASM Suites** | `node tests/test_web_unit.js` (85 tests) & `node tests/test_webgpu_path.js` | Matrix/frustum math, std140 512-byte UBO offsets, Cook-Torrance/POM WGSL contracts, GLB bounds security, URL/CSP validation, 4-tier LODs, `bgl_engine.wasm` (64 exports), and zero-allocation WebGPU draw loop. |
+| **Sanitizers & Browser E2E** | `cmake --preset sanitizers` & `python3 tests/test_browsers_e2e.py` | ASan + UBSan unit & headless viewer verification, plus live Chrome (CDP) and Firefox (Marionette) WebGPU rendering checks. |
 
 ---
 
 ## Changelog & Release History
 
-See [**CHANGELOG.md**](CHANGELOG.md) for version notes from `v0.6.0` through **`v1.5.0`**:
+See [**CHANGELOG.md**](CHANGELOG.md) for the consolidated milestone release notes:
 
-- **[1.5.0](CHANGELOG.md#150---2026-12-06)**: Architecture & lifetime consolidation: fixed retained-UI callback re-entrancy (`UiInput::SyncBindings` / `HandleNodePointer`), eliminated function-local `static` SDL/UI state across `Engine::Impl` and `Application` (proper `SDL_FreeCursor` shutdown), hardened Vulkan `CopyTextureToBuffer` compressed block sizing / `Tex3D` extent / `vkSet` descriptor error cleanup, modularized `UiContext::EmitNodeSelf`, `bgl::gui::Widget`, `gpu::FrameView`, `Application::Update`/`BuildSettingsUI`, shared `CollectNodeInstanceTransforms`, added `scripts/check_shader_sync.py`, fixed non-zero TBN fallbacks in `web/js/shaders.js`, and consolidated milestone docs.
-
-- **[1.4.1](CHANGELOG.md#141---2026-12-06)**: WebGPU & Vulkan RHI hardening (`WriteBuffer` tail safety, 256B `WriteTexture` pitch staging, ref-counted `MapReadAsync`, validation-gated error scopes, `DepthClipControl`), `bgl::rhi` WebGPU backend ported to `--use-port=emdawnwebgpu`, unified `SceneTraversal.hpp` with zero `const_cast` in `src/gpu/`, batched GPU mipchains, dynamic-offset `AabbRenderer`, refactored modular WASM/WebGPU port (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`, `build_wasm.sh`, `scene_tools.js`, `controls.js`, 64 exports with real C++ VEC3 bounds/ray-AABB picking, 2048 directional 3x3 PCF shadow pass, 6-face mipmapped cubemap IBL, procedural skybox pass, XZ quadtree wireframe, occlusion culling, Fly navigation), and **373 C++ GoogleTests across 52 suites + 83 Web unit tests**.
-- **[1.4.0](CHANGELOG.md#140---2026-12-05)**: Retained-mode 2D SDF UI tree (`UiContext` / generational `UiWidget` handles and persistent `bgl::gui::Widget` SDK across `apps/viewer/`, `samples/`, and tests), rebuilt hardened `web/dist/bgl_engine.wasm` (`8,948 bytes`, `54` exports), extended RHI `clang-tidy` CI coverage, polished English documentation, and **342 C++ GoogleTests across 46 suites + 80 Web unit tests**.
-
-- **[1.3.0](CHANGELOG.md#130---2026-11-29)**: Backend-agnostic C++23 Render Hardware Interface (`bgl::rhi`, `libbgl_rhi.so`), runtime-selectable native **Vulkan 1.3** (`vulkan.hpp` + VMA + `StagedBindGroupState`) and modularized **WebGPU** (`wgpu-native`) backends (`--backend auto|vulkan|webgpu`), offline WGSL → SPIR-V compilation + `#embed` `.spv` bundles, buffer-offset hardening, and **348 C++ GoogleTests across 52 suites** (including WebGPU & Vulkan headless validation and Browser E2E).
-
-- **[1.2.0](CHANGELOG.md#120---2026-11-22)**: End-to-end security, safety & compliance hardening across glTF/mesh/animation ingestion, texture decoders, async-signal-safe crash diagnostics, SSRF-filtered `NetworkFetcher`, WebGPU/BVH/WGSL bounds & context-loss guards, strict CSP without inline script attributes (`script-src-attr 'none'`), ELF/WASM stack-first hardening with `libwgpu_native.so` SHA256 verification, ASan+UBSan CI job, and **334 C++ GoogleTests + 80 Web unit tests**.
-- **[1.1.0](CHANGELOG.md#110---2026-11-22)**: Public backend-free C++23 SDK (`include/bgl/`, `EngineCore`, `samples/01..03`), desktop compute-shader hybrid ray tracing & progressive path tracer (`RayTracingScene` + `RayTracingPass`), 2D sprites & 3D HDR billboards, cross-platform font discovery (`FontLibrary`) & frosted-glass modals, SDF studio UI & full post-processing suite (GTAO, Bloom, Auto-Exposure, SSR, DoF, God Rays, FXAA), security & overflow hardening, modular source/JS splits, 324 C++ GoogleTests + 74 Web unit tests, and Doxygen/GitHub Pages deployment.
-- **[1.0.0](CHANGELOG.md#100---2026-11-16)**: Production 1.0 release with RAII `Handle<>` WebGPU lifecycle, modularized `FastGltfLoader` / `PipelineManager` / `Application`, consolidated swapchain/attachment helpers, zero `clang-tidy`/compiler warnings, and cross-compiler/sanitizer/browser E2E parity.
-- **[0.9.18](CHANGELOG.md#0918---2026-11-16)**: Modular `.wgsl` shader pipeline with `#include`/`#pragma once` and hot-reload, split Opaque/Skybox/Transparent+Transmission HDR pass, `EXT_mesh_gpu_instancing`, `Quadtree::Refit()`, modular web client (`web/js/`), and Conan 2 dependency upgrades.
-- **[0.7.0](CHANGELOG.md#070---2026-10-22)**: Bump & Normal Mapping (`[V]`), normal-renormalized mipmapping (`[L]`), 2048x2048 3x3 PCF shadows (`[M]`), 6-face environment cubemap reflections (`[R]`), C++23 `{}` uniform init, `std::span` APIs, and multithreaded CPU asset generation.
-- **[0.6.8](CHANGELOG.md#068---2026-10-22)**: Per-format CMake toggles, POSIX crash handler with `std::stacktrace`, desktop CLI parser, batched AABB wireframes, Quadtree loose-bounds culling fix, minimal web zip packager, and 1 GB megacity stress test.
-- **[0.6.7](CHANGELOG.md#067---2026-10-22)**: KTX1/KTX2 texture support with Basis Universal transcoding (`libktx`) and multithreaded glTF ingestion.
-- **[0.6.6](CHANGELOG.md#066---2026-10-22)**: FreeType 2 & HarfBuzz Unicode text rendering and Debug Overlay HUD.
-- **[0.6.5](CHANGELOG.md#065---2026-10-22)**: Procedural atmospheric skybox and 3D wireframe AABB bounding boxes.
-- **[0.6.4](CHANGELOG.md#064---2026-10-22)**: Sponza atrium benchmark scene, 4x MSAA, 16x Anisotropic filtering, and initial XZ-Quadtree frustum culling.
-- **[0.6.0 – 0.6.3](CHANGELOG.md#060---2026-10-19)**: Core C++23 WebGPU architecture, KHR PBR extensions, Web Scene Graph & JSON Inspector, and CI/CD automation.
+- **[1.6.0](CHANGELOG.md#160---2026-12-12)**: Single-source `VERSION` and deduplicated `assets/` (+ `scripts/serve_web.py`), zero-bundler ES2022 browser modules (`web/app.js`, standalone `web/shaders/*.wgsl`, `ubo_layout.js`), C++23 hotspot decomposition (`UiTree`/`UiInput`/`Gui`/`NetworkUri`/`ApplicationUITabs`), modularized C++ and Node.js test suites (373 C++ + 85 Web unit tests), `ShaderSyncCheck` & SPIR-V `--check` CI gates, `sanitizers` preset, `SHA256SUMS.txt` release checksums, and consolidated tags/docs.
+- **[1.1.0 – 1.5.0](CHANGELOG.md#110---150---2026-12-06)**: Backend-agnostic C++23 RHI (`bgl::rhi` with runtime Vulkan 1.3 & WebGPU backends and SPIR-V `#embed` shaders), backend-free public SDK (`<bgl/bgl.hpp>`, `EngineCore`, `samples/01..03`), retained-mode 2D SDF UI (`UiContext`/`UiWidget`), desktop 2-level SAH BVH hybrid ray tracing & progressive path tracer, 2D/3D HDR sprites, SSRF/CSP/bounds security hardening, and freestanding `bgl_engine.wasm` (64 exports) + browser WebGPU shadows/IBL/skybox parity.
+- **[1.0.0](CHANGELOG.md#100---2026-11-16)**: Production C++23 glTF 2.0/2.1 PBR foundation (`0.6.0`–`1.0.0` consolidated): RAII GPU handle lifecycle, Conan 2.x deterministic build, Zero-GLFW SDL2 runtime, multithreaded `fastgltf` + KTX2/HDR/EXR ingestion, Cook-Torrance GGX PBR, Split-Sum IBL, 1024-cluster Forward+, 2048 PCF shadows, POM, weather, skeletal skinning, 4-tier LODs, XZ Quadtree + Hi-Z culling, and WebGPU browser viewer.
 
 ---
 

@@ -2,11 +2,14 @@
  * @file js/pipelines.js
  * @brief WebGPU default resources, bind-group layouts, PBR/Shadow/Skybox/BBox/Mipmap pipelines, cubemap IBL, and mip batching.
  */
+import { BglLogger } from './logger.js';
+
 function createDefault1x1Texture(device, rgba) {
-    const tex = device.createTexture({
-      format: 'rgba8unorm',
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
-    });
+  const tex = device.createTexture({
+    size: [1, 1, 1],
+    format: 'rgba8unorm',
+    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
+  });
     device.queue.writeTexture(
       { texture: tex },
       new Uint8Array(rgba),
