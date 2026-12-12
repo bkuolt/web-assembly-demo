@@ -2,12 +2,8 @@
  * @file js/pipelines.js
  * @brief WebGPU default resources, bind-group layouts, PBR/Shadow/Skybox/BBox/Mipmap pipelines, cubemap IBL, and mip batching.
  */
-(() => {
-  'use strict';
-
-  function createDefault1x1Texture(device, rgba) {
+function createDefault1x1Texture(device, rgba) {
     const tex = device.createTexture({
-      size: [1, 1, 1],
       format: 'rgba8unorm',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
     });
@@ -20,10 +16,9 @@
     return { texture: tex, view: tex.createView() };
   }
 
-  const BglWebGpuPipelines = {
+export const BglWebGpuPipelines = {
     /**
      * Generates a 6-face 5-mip directional sky/sun/ground reflection cubemap on `renderer.envCubemapTexture`.
-     * @param {Object} renderer
      */
     createEnvironmentCubemap(renderer) {
       const mipLevels = 5;
@@ -503,5 +498,4 @@
     }
   };
 
-  globalThis.BglWebGpuPipelines = BglWebGpuPipelines;
-})();
+globalThis.BglWebGpuPipelines = BglWebGpuPipelines;

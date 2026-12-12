@@ -2,10 +2,8 @@
  * @file js/lod.js
  * @brief Automatic 4-tier Spatial-Grid Vertex Clustering LOD generation and distance/screen-space hysteresis evaluator.
  */
-(() => {
-  'use strict';
 
-  const BglLodTools = {
+export const BglLodTools = {
     /**
      * Computes tight local AABB metrics over finite vertices of a POSITION Float32 array.
      * @param {Float32Array} posData
@@ -183,7 +181,6 @@
       }
       return { lodLevel: 3, lodTransition: 0.0 };
     }
-  };
+};
 
-  globalThis.BglLodTools = BglLodTools;
-})();
+globalThis.BglLodTools = BglLodTools;

@@ -229,24 +229,23 @@ global.GPUShaderStage = {
 
 global.performance = { now: () => 1000 };
 global.requestAnimationFrame = (fn) => setTimeout(fn, 16);
-global.BglLogger = { log: () => {}, warn: () => {}, error: () => {} };
-global.BglState = { timeOfDay: 14.0 };
 global.Blob = class { constructor(data, opts) {} };
 global.createImageBitmap = async () => ({ width: 64, height: 64 });
 
-// Load modular BglGltf and BglWebGpuRenderer definitions directly
-eval(fs.readFileSync('web/js/gltf.js', 'utf8'));
-global.BglState = { isBumpActive: true, isPomActive: true, bumpScale: 1.5, pomScale: 0.035 };
-eval(fs.readFileSync('web/js/math.js', 'utf8'));
-eval(fs.readFileSync('web/js/shaders.js', 'utf8'));
-eval(fs.readFileSync('web/js/lod.js', 'utf8'));
-eval(fs.readFileSync('web/js/animation.js', 'utf8'));
-eval(fs.readFileSync('web/js/pipelines.js', 'utf8'));
-eval(fs.readFileSync('web/js/scene_tools.js', 'utf8'));
-eval(fs.readFileSync('web/js/gltf_gpu_loader.js', 'utf8'));
-eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
-
 (async () => {
+  const { BglLogger } = await import('../web/js/logger.js');
+  BglLogger.log = () => {};
+  BglLogger.warn = () => {};
+  BglLogger.error = () => {};
+  const { BglState } = await import('../web/js/state.js');
+  BglState.timeOfDay = 14.0;
+  BglState.isBumpActive = true;
+  BglState.isPomActive = true;
+  BglState.bumpScale = 1.5;
+  BglState.pomScale = 0.035;
+  const { BglGltf } = await import('../web/js/gltf.js');
+  const { BglWebGpuRenderer } = await import('../web/js/renderer.js');
+
   console.log('--- Step 1: Initializing BglWebGpuRenderer ---');
   const initSuccess = await BglWebGpuRenderer.init();
   assert.strictEqual(initSuccess, true, 'BglWebGpuRenderer.init() must return true');
@@ -267,7 +266,7 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   console.log('✓ BglWebGpuRenderer initialized successfully with Cook-Torrance WGSL PBR shaders and WebGPU pipelines');
 
   console.log('--- Step 2: Ingesting ToyCar.glb into WebGPU pipeline ---');
-  const toyCarBuf = fs.readFileSync('web/assets/ToyCar.glb');
+  const toyCarBuf = fs.readFileSync('assets/ToyCar.glb');
   const dv = new DataView(toyCarBuf.buffer, toyCarBuf.byteOffset, toyCarBuf.byteLength);
   const jsonLen = dv.getUint32(12, true);
   const jsonBytes = new Uint8Array(toyCarBuf.buffer, toyCarBuf.byteOffset + 20, jsonLen);
@@ -293,9 +292,9 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   }
   console.log('✓ All GPU buffer bindings, uniform buffers, and 7-entry PBR bind groups validated');
 
-  if (fs.existsSync('web/assets/Sponza.glb')) {
+  if (fs.existsSync('assets/Sponza.glb')) {
     console.log('--- Step 2b: Testing Sponza.glb ingestion into WebGPU pipeline ---');
-    const sponzaBuf = fs.readFileSync('web/assets/Sponza.glb');
+    const sponzaBuf = fs.readFileSync('assets/Sponza.glb');
     const dvS = new DataView(sponzaBuf.buffer, sponzaBuf.byteOffset, sponzaBuf.byteLength);
     const jsonLenS = dvS.getUint32(12, true);
     const jsonBytesS = new Uint8Array(sponzaBuf.buffer, sponzaBuf.byteOffset + 20, jsonLenS);
@@ -398,7 +397,7 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   console.log('✓ Corrupt/truncated GLB files safely rejected without crashing');
 
   console.log('--- Step 9: Testing Skeletal Skinning & glTF Character Animations (RobotExpressive.glb & Soldier.glb) ---');
-  for (const charFile of ['web/assets/RobotExpressive.glb', 'web/assets/Soldier.glb']) {
+  for (const charFile of ['assets/RobotExpressive.glb', 'assets/Soldier.glb']) {
     if (!fs.existsSync(charFile)) continue;
     const charBuf = fs.readFileSync(charFile);
     const charArrayBuf = charBuf.buffer.slice(charBuf.byteOffset, charBuf.byteOffset + charBuf.byteLength);
@@ -563,8 +562,8 @@ eval(fs.readFileSync('web/js/renderer.js', 'utf8'));
   exp.free(badNamePtr);
   exp.free(badGlbPtr);
 
-  if (fs.existsSync('web/assets/Sponza.glb')) {
-    const sponzaRaw = fs.readFileSync('web/assets/Sponza.glb');
+  if (fs.existsSync('assets/Sponza.glb')) {
+    const sponzaRaw = fs.readFileSync('assets/Sponza.glb');
     const sponzaPtr = exp.malloc(sponzaRaw.length);
     assert(sponzaPtr > 0, 'WASM free-list heap must fit 50+ MB Sponza.glb within 64 MB max memory after free()');
     new Uint8Array(wasmMem.buffer).set(sponzaRaw, sponzaPtr);

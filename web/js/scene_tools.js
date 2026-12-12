@@ -2,10 +2,8 @@
  * @file js/scene_tools.js
  * @brief Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay helpers.
  */
-(() => {
-  'use strict';
-
-  const { BglWebGpuMath } = globalThis;
+import { BglWebGpuMath } from './math.js';
+import { BglState } from './state.js';
 
   /**
    * Transform a local AABB `[lMin, lMax]` by column-major 4x4 matrix `m` into `outMin`/`outMax`.
@@ -59,7 +57,7 @@
   const _scratchOrigin = new Float32Array(3);
   const _scratchInvDir = new Float32Array(3);
 
-  const BglSceneTools = {
+export const BglSceneTools = {
     /**
      * Frames the active renderer camera onto the loaded scene's bounding volume.
      * @param {Object} renderer - BglWebGpuRenderer instance
@@ -254,7 +252,7 @@
     encodeBBoxOverlay(renderer, pass, viewProj) {
       if (!renderer.bboxPipeline || !renderer.bboxUniformBuffer || !renderer.bboxBindGroup) return;
       const showBbox = !!renderer.showBBox;
-      const showQuadtree = typeof globalThis.BglState !== 'undefined' && !!globalThis.BglState.isQuadtreeActive;
+      const showQuadtree = !!BglState.isQuadtreeActive;
       if (!showBbox && !showQuadtree) return;
 
       const maxBoxes = (showBbox ? (1 + renderer.primitives.length) : 0) + (showQuadtree ? 20 : 0);
@@ -283,7 +281,7 @@
           off = this.writeAabbWireframe(dst, off, sbMin[0], sbMin[1], sbMin[2], sbMax[0], sbMax[1], sbMax[2], 1.0, 0.84, 0.0, 0.95);
         }
 
-        const selectedIdx = (typeof globalThis.BglState !== 'undefined') ? globalThis.BglState.selectedNodeIndex : -1;
+        const selectedIdx = BglState.selectedNodeIndex;
         for (let i = 0; i < renderer.primitives.length; ++i) {
           const prim = renderer.primitives[i];
           const m = prim.modelMatrix;
@@ -349,8 +347,4 @@
     }
   };
 
-  globalThis.BglSceneTools = BglSceneTools;
-  if (typeof window !== 'undefined') {
-    window.BglSceneTools = BglSceneTools;
-  }
-})();
+globalThis.BglSceneTools = BglSceneTools;

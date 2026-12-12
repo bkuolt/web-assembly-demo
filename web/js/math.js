@@ -2,10 +2,8 @@
  * @file js/math.js
  * @brief Column-major 4x4 matrix, camera projection, TRS, and WebGPU frustum math helpers.
  */
-(() => {
-  'use strict';
 
-  const mat4 = {
+export const mat4 = {
     create() {
       const out = new Float32Array(16);
       out[0] = 1; out[5] = 1; out[10] = 1; out[15] = 1;
@@ -248,5 +246,5 @@
     }
   };
 
-  globalThis.BglWebGpuMath = { mat4 };
-})();
+export const BglWebGpuMath = { mat4 };
+globalThis.BglWebGpuMath = BglWebGpuMath;

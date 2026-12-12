@@ -24,7 +24,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    """HTTP static handler that suppresses per-request stdout noise."""
+    """HTTP static handler that suppresses per-request stdout noise and maps /web/assets -> assets."""
+
+    def translate_path(self, path):
+        clean_path = path.split('?', 1)[0].split('#', 1)[0]
+        if clean_path.startswith('/web/assets/'):
+            rel = clean_path[len('/web/assets/'):].lstrip('/')
+            return str((REPO_ROOT / 'assets' / rel).resolve())
+        return super().translate_path(path)
 
     def log_message(self, format, *args):
         pass
@@ -330,7 +337,20 @@ async def test_chrome(port, url_path='/web/index.html', label='2. Testing Real G
 
 
 def main():
+    import argparse
     import tempfile
+
+    parser = argparse.ArgumentParser(description='Multi-browser WebGPU E2E test suite')
+    parser.add_argument('--require-browser', action='store_true',
+                        help='Fail if neither Chrome/Chromium nor Firefox/geckodriver is available')
+    args = parser.parse_args()
+
+    has_ff = bool(shutil.which('geckodriver') or os.path.exists('/snap/bin/geckodriver'))
+    has_ch = bool(shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser'))
+    if args.require_browser and not (has_ff or has_ch):
+        print('ERROR: --require-browser set, but no supported browser binary was found.', file=sys.stderr)
+        sys.exit(1)
+
     httpd, port = start_server()
     print(f'Local test server started on http://127.0.0.1:{port}')
     try:

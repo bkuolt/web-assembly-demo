@@ -10,24 +10,28 @@ if [[ -z "${OUT_DIR}" || "${OUT_DIR}" == "/" || "${OUT_DIR}" == "." || "${OUT_DI
 fi
 
 rm -rf -- "${OUT_DIR}"
-mkdir -p "${OUT_DIR}/dist" "${OUT_DIR}/assets" "${OUT_DIR}/js" "${OUT_DIR}/web"
+mkdir -p "${OUT_DIR}/dist" "${OUT_DIR}/assets" "${OUT_DIR}/js" "${OUT_DIR}/shaders" "${OUT_DIR}/web"
 
 # 1. Root site: WebGPU/WASM viewer directly at /
 cp -f web/index.html "${OUT_DIR}/index.html"
 cp -f web/style.css "${OUT_DIR}/style.css"
 cp -f web/app.js "${OUT_DIR}/app.js"
 cp -f web/gltf_worker.js "${OUT_DIR}/gltf_worker.js"
-cp -rf web/js/* "${OUT_DIR}/js/"
+cp -rf web/js/*.js "${OUT_DIR}/js/"
+cp -rf web/shaders/*.wgsl "${OUT_DIR}/shaders/"
 if [[ ! -f "web/dist/bgl_engine.wasm" ]]; then
   echo "Required WebAssembly artifact missing: web/dist/bgl_engine.wasm" >&2
   exit 1
 fi
 cp -rf web/dist/* "${OUT_DIR}/dist/"
-if [[ ! -d web/assets ]] || [[ -z "$(ls -A web/assets 2>/dev/null)" ]]; then
-  echo "Required web assets directory missing or empty: web/assets" >&2
+shopt -s nullglob
+glb_assets=(assets/*.glb)
+shopt -u nullglob
+if [[ ${#glb_assets[@]} -eq 0 ]]; then
+  echo "Required assets/*.glb files missing or empty in assets/" >&2
   exit 1
 fi
-cp -rf web/assets/* "${OUT_DIR}/assets/"
+cp -f "${glb_assets[@]}" "${OUT_DIR}/assets/"
 
 # 2. Compatibility redirect for legacy /web/index.html subpath (avoids duplicating 60MB of GLB assets)
 cat > "${OUT_DIR}/web/index.html" <<'EOF'

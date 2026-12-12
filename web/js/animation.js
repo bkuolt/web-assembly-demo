@@ -2,10 +2,8 @@
  * @file js/animation.js
  * @brief glTF 2.0 scene-graph hierarchy traversal, keyframe sampler interpolation, skinning matrices, and draw-list sorting.
  */
-(() => {
-  'use strict';
 
-  function slerpQuat(out, ax, ay, az, aw, bx, by, bz, bw, t) {
+function slerpQuat(out, ax, ay, az, aw, bx, by, bz, bw, t) {
     let dot = ax * bx + ay * by + az * bz + aw * bw;
     if (dot < 0.0) {
       dot = -dot;
@@ -33,7 +31,7 @@
     }
   }
 
-  const BglAnimator = {
+  export const BglAnimator = {
     /**
      * Splits and sorts scene primitives into opaque/masked vs alpha-blended lists
      * ordered by pipeline state (skinnability -> doubleSided -> material index).
@@ -340,9 +338,8 @@
      * @param {boolean} playing
      */
     setAnimationPlaying(renderer, playing) {
-      renderer.animationPlaying = !!playing;
+      if (renderer) renderer.animationPlaying = !!playing;
     }
   };
 
-  globalThis.BglAnimator = BglAnimator;
-})();
+globalThis.BglAnimator = BglAnimator;

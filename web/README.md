@@ -64,26 +64,25 @@ The web viewer client is architected as an event-driven, modular runtime without
 
 ### Module Directory
 
-| Module | Identifier | Description |
-| :--- | :--- | :--- |
-| **Logger** | `BglLogger` | Categorized, color-badged console logger with microsecond-precision timing. |
-| **Notifier** | `BglNotifier` | Floating toast notification system for user-facing errors, warnings, and status feedback. |
-| **State** | `BglState` | Central reactive telemetry store for camera, bounds, rendering backend, and diurnal sun angle. |
-| **UI Controller** | `BglUI` | DOM element binding, camera dropdown, HUD collapse, and glTF Inspector manager. |
-| **Offline Cache** | `BglModelCache` | `CacheStorage` API abstraction with in-memory map fallback for offline asset persistence. |
-| **Loading Screen** | `BglLoadingScreen`| Multi-stage visual progress overlay with real-time download speed meters. |
-| **Network Fetcher** | `BglNetwork` | Chunked `ReadableStream` fetcher with byte transfer metrics and abort controllers. |
-| **Wasm Bridge** | `BglWasmBridge` | WebAssembly streaming loader and native C++ engine binding interface. |
-| **glTF Ingestion** | `BglGltf` | Binary GLB / JSON glTF parser, hierarchy tree generator, and AABB calculator (`js/gltf.js`). |
-| **Vector & Frustum Math** | `BglWebGpuMath` | Column-major 4x4 matrix, perspective `[0,1]`, inverse, TRS, and frustum culling math (`js/math.js`). |
-| **WGSL Shader Library** | `BglWebGpuShaders` | Cook-Torrance PBR, MikkTSpace/cotangent bump, POM, weather, shadow-mask, and sRGB/normal mip WGSL (`js/shaders.js`). |
-| **LOD Pyramid Tools** | `BglLodTools` | 4-tier spatial vertex-clustering LOD generation & distance evaluator (`js/lod.js`). |
-| **Animation & Skinning** | `BglAnimator` | Scene-graph traversal, `STEP`/`LINEAR`/`CUBICSPLINE` sampler & skinning uploads (`js/animation.js`). |
-| **WebGPU Pipelines** | `BglWebGpuPipelines` | Default 1x1 textures, bind-group layouts, PBR/Shadow/Skybox/Mipmap pipelines & IBL cubemap (`js/pipelines.js`). |
-| **Scene & Picking Tools** | `BglSceneTools` | Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay (`js/scene_tools.js`). |
-| **glTF GPU Loader** | `BglGltfGpuLoader` | GLB/glTF buffer unpacking, GPU buffer allocation cleanup & async texture decode (`js/gltf_gpu_loader.js`). |
-| **WebGPU Engine** | `BglWebGpuRenderer`| Hardware WebGPU PBR/Shadow/Early-Z Skybox orchestrator and facade (`js/renderer.js`). |
-| **Studio Controls & Input** | `BglControls` | HUD toggles, slider bindings, gamepad/keyboard navigation, and tree inspector sync (`js/controls.js`). |
+| Module | File | Identifier | Description |
+| :--- | :--- | :--- | :--- |
+| **Logger** | `js/logger.js` | `BglLogger` | Categorized, color-badged console logger with millisecond timing. |
+| **State & DOM Cache** | `js/state.js` | `BglState`, `BglUI` | Central reactive telemetry store and cached HUD DOM handles. |
+| **Notifier** | `js/notifier.js` | `BglNotifier` | Floating toast notification system for errors, warnings, and feedback. |
+| **Network & Cache** | `js/network.js` | `BglNetwork`, `BglModelCache`, `BglLoadingScreen` | Strict URL validation, `ReadableStream` downloader, `CacheStorage`, and progress overlay. |
+| **Wasm & Scheduler** | `js/wasm_bridge.js` | `BglWasmBridge`, `BglFrameScheduler` | Unified `requestAnimationFrame` loop and `bgl_engine.wasm` streaming loader. |
+| **Browser Compat** | `js/compat.js` | `BglCompat` | WebGPU/WASM capability probe and Chrome/Firefox setup modal. |
+| **glTF Ingestion** | `js/gltf.js`, `js/gltf_accessors.js` | `BglGltf` | Binary GLB / JSON glTF parser, accessor readers, hierarchy tree, and AABB telemetry. |
+| **Texture Uploader** | `js/texture_uploader.js` | `uploadPrimitiveTextures` | Async `createImageBitmap` decode, texture cache deduplication, and mipmap queuing. |
+| **Math & UBO Layout** | `js/math.js`, `js/ubo_layout.js` | `BglWebGpuMath`, `UBO_F32_OFFSET` | Column-major 4x4 matrix/frustum math and 512-byte std140 UBO writer. |
+| **WGSL Shaders** | `js/shaders.js`, `shaders/*.wgsl` | `BglWebGpuShaders` | Standalone WGSL sources (`shaders/pbr.wgsl`, `shaders/shadow.wgsl`) loaded via ES2022 top-level `await`. |
+| **LOD Pyramid Tools** | `js/lod.js` | `BglLodTools` | 4-tier spatial vertex-clustering LOD generation & distance evaluator. |
+| **Animation & Skinning** | `js/animation.js` | `BglAnimator` | Scene-graph traversal, `STEP`/`LINEAR`/`CUBICSPLINE` sampler & skinning uploads. |
+| **WebGPU Pipelines** | `js/pipelines.js` | `BglWebGpuPipelines` | Default 1x1 textures, bind-group layouts, PBR/Shadow/Skybox/Mipmap pipelines & IBL cubemap. |
+| **Scene & Picking** | `js/scene_tools.js` | `BglSceneTools` | Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay. |
+| **glTF GPU Loader** | `js/gltf_gpu_loader.js` | `BglGltfGpuLoader` | Scene-graph GPU mesh/skin/material ingestion and resource lifecycle cleanup. |
+| **WebGPU Engine** | `js/renderer.js` | `BglWebGpuRenderer` | Hardware WebGPU PBR/Shadow/Early-Z Skybox orchestrator and facade. |
+| **Input & Controls** | `js/controls.js`, `js/camera_input.js` | `BglControls` | HUD toggles, sliders, keyboard navigation, PS5/standard gamepad polling, and tree inspector sync. |
 
 ---
 

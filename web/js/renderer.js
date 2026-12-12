@@ -2,8 +2,25 @@
  * @file js/renderer.js
  * @brief Hardware WebGPU PBR/POM/SSAO/Shadow/Animation orchestrator and public facade.
  */
-(() => {
-  'use strict';
+import { BglLogger } from './logger.js';
+import { BglNotifier } from './notifier.js';
+import { BglState, BglUI } from './state.js';
+import { BglFrameScheduler, BglWasmBridge } from './wasm_bridge.js';
+import { BglWebGpuMath } from './math.js';
+import { BglWebGpuShaders } from './shaders.js';
+import { BglLodTools } from './lod.js';
+import { BglWebGpuPipelines } from './pipelines.js';
+import { BglAnimator } from './animation.js';
+import { BglSceneTools } from './scene_tools.js';
+import { BglGltfGpuLoader } from './gltf_gpu_loader.js';
+import {
+  UBO_BYTE_LENGTH,
+  UBO_F32_LEN,
+  UBO_U32_BYTE_OFFSET,
+  UBO_U32_LEN,
+  writeFrameUniforms,
+  writePrimUniforms,
+} from './ubo_layout.js';
 
   /**
    * @typedef {Object} WebGpuPrimitiveRecord
@@ -21,7 +38,7 @@
    * @property {Float32Array} modelMatrix - 4x4 world transform matrix
    */
 
-  const BglWebGpuRenderer = {
+  export const BglWebGpuRenderer = {
     adapter: null,
     device: null,
     context: null,
@@ -68,7 +85,7 @@
     _scratchInvMat: new Float32Array(16),
     _scratchJointMat: new Float32Array(16),
     _scratchSampleVal: new Float32Array(4),
-    _scratchUboBuffer: new ArrayBuffer(512),
+    _scratchUboBuffer: new ArrayBuffer(UBO_BYTE_LENGTH),
     _scratchUboF32: null,
     _scratchUboU32: null,
 
@@ -99,22 +116,20 @@
     _eventsAbort: null,
     _frameCounter: 0,
 
-    mat4: globalThis.BglWebGpuMath.mat4,
+    mat4: BglWebGpuMath.mat4,
 
     getShaderWgsl() {
-      const sh = globalThis.BglWebGpuShaders;
-      if (!sh || !sh.pbrWgsl) {
+      if (!BglWebGpuShaders || !BglWebGpuShaders.pbrWgsl) {
         throw new Error('BglWebGpuShaders.pbrWgsl is not loaded');
       }
-      return sh.pbrWgsl;
+      return BglWebGpuShaders.pbrWgsl;
     },
 
     getShadowWgsl() {
-      const sh = globalThis.BglWebGpuShaders;
-      if (!sh || !sh.shadowWgsl) {
+      if (!BglWebGpuShaders || !BglWebGpuShaders.shadowWgsl) {
         throw new Error('BglWebGpuShaders.shadowWgsl is not loaded');
       }
-      return sh.shadowWgsl;
+      return BglWebGpuShaders.shadowWgsl;
     },
 
     async init() {
@@ -191,13 +206,13 @@
         this.format = navigator.gpu.getPreferredCanvasFormat();
         this.context.configure({ device: this.device, format: this.format, alphaMode: 'opaque' });
 
-        globalThis.BglWebGpuPipelines.initAll(this);
+        BglWebGpuPipelines.initAll(this);
 
         this._scratchProj = this.mat4.create();
         this._scratchView = this.mat4.create();
         this._scratchViewProj = this.mat4.create();
-        this._scratchUboF32 = new Float32Array(this._scratchUboBuffer, 0, 128);
-        this._scratchUboU32 = new Uint32Array(this._scratchUboBuffer, 288, 4);
+        this._scratchUboF32 = new Float32Array(this._scratchUboBuffer, 0, UBO_F32_LEN);
+        this._scratchUboU32 = new Uint32Array(this._scratchUboBuffer, UBO_U32_BYTE_OFFSET, UBO_U32_LEN);
         this._scratchFrustum = new Float32Array(24);
         this._pendingMipmaps = [];
         this._mipBatchScheduled = false;
@@ -346,7 +361,7 @@
     },
 
     _createEnvironmentCubemap() {
-      return globalThis.BglWebGpuPipelines.createEnvironmentCubemap(this);
+      return BglWebGpuPipelines.createEnvironmentCubemap(this);
     },
 
     setMipmapsEnabled(enabled) {
@@ -359,15 +374,15 @@
     },
 
     computePositionBounds(posData) {
-      return globalThis.BglLodTools.computePositionBounds(posData);
+      return BglLodTools.computePositionBounds(posData);
     },
 
     generateLodData(posData, normData, indexData, vertexCount) {
-      return globalThis.BglLodTools.generateLodData(posData, normData, indexData, vertexCount);
+      return BglLodTools.generateLodData(posData, normData, indexData, vertexCount);
     },
 
     evaluatePrimitiveLod(dist, radius, lodBias = 1.0, isLodActive = true) {
-      return globalThis.BglLodTools.evaluatePrimitiveLod(dist, radius, lodBias, isLodActive);
+      return BglLodTools.evaluatePrimitiveLod(dist, radius, lodBias, isLodActive);
     },
 
     clearModelResources() {
@@ -460,61 +475,60 @@
     },
 
     decodeEmbeddedBuffers(gltf, maxBufferBytes) {
-      return globalThis.BglGltfGpuLoader.decodeEmbeddedBuffers(gltf, maxBufferBytes);
+      return BglGltfGpuLoader.decodeEmbeddedBuffers(gltf, maxBufferBytes);
     },
 
     loadModel(gltf, arrayBuffer, modelName, opts = null) {
-      return globalThis.BglGltfGpuLoader.loadModel(this, gltf, arrayBuffer, modelName, opts);
+      return BglGltfGpuLoader.loadModel(this, gltf, arrayBuffer, modelName, opts);
     },
 
     rebuildSortedPrimitives() {
-      return globalThis.BglAnimator.rebuildSortedPrimitives(this);
+      return BglAnimator.rebuildSortedPrimitives(this);
     },
 
     updateNodeHierarchy() {
-      return globalThis.BglAnimator.updateNodeHierarchy(this);
+      return BglAnimator.updateNodeHierarchy(this);
     },
 
     sampleAnimationSampler(sampler, time, pathOrOut, out) {
-      return globalThis.BglAnimator.sampleAnimationSampler(sampler, time, pathOrOut, out, this);
+      return BglAnimator.sampleAnimationSampler(sampler, time, pathOrOut, out, this);
     },
 
     evaluateAnimation(animIndex, time) {
-      return globalThis.BglAnimator.evaluateAnimation(this, animIndex, time);
+      return BglAnimator.evaluateAnimation(this, animIndex, time);
     },
 
     updateSkinMatrices() {
-      return globalThis.BglAnimator.updateSkinMatrices(this);
+      return BglAnimator.updateSkinMatrices(this);
     },
 
     setAnimation(animIndex) {
-      return globalThis.BglAnimator.setAnimation(this, animIndex);
+      return BglAnimator.setAnimation(this, animIndex);
     },
 
     setAnimationPlaying(playing) {
-      return globalThis.BglAnimator.setAnimationPlaying(this, playing);
+      return BglAnimator.setAnimationPlaying(this, playing);
     },
 
     encodeMipmapPasses(encoder, gpuTex, mipLevelCount, mipMode = false) {
-      return globalThis.BglWebGpuPipelines.encodeMipmapPasses(this, encoder, gpuTex, mipLevelCount, mipMode);
+      return BglWebGpuPipelines.encodeMipmapPasses(this, encoder, gpuTex, mipLevelCount, mipMode);
     },
 
     queueMipmapGeneration(gpuTex, width, height, mipLevelCount, mipMode = false) {
-      return globalThis.BglWebGpuPipelines.queueMipmapGeneration(this, gpuTex, width, height, mipLevelCount, mipMode);
+      return BglWebGpuPipelines.queueMipmapGeneration(this, gpuTex, width, height, mipLevelCount, mipMode);
     },
 
     flushPendingMipmaps() {
-      return globalThis.BglWebGpuPipelines.flushPendingMipmaps(this);
+      return BglWebGpuPipelines.flushPendingMipmaps(this);
     },
 
     generateMipmaps(gpuTex, width, height, mipLevelCount, mipMode = false) {
-      return globalThis.BglWebGpuPipelines.generateMipmaps(this, gpuTex, width, height, mipLevelCount, mipMode);
+      return BglWebGpuPipelines.generateMipmaps(this, gpuTex, width, height, mipLevelCount, mipMode);
     },
 
     encodeBBoxOverlay(pass, viewProj) {
-      const tools = globalThis.BglSceneTools;
-      if (!tools || typeof tools.encodeBBoxOverlay !== 'function') return;
-      return tools.encodeBBoxOverlay(this, pass, viewProj);
+      if (!BglSceneTools || typeof BglSceneTools.encodeBBoxOverlay !== 'function') return;
+      return BglSceneTools.encodeBBoxOverlay(this, pass, viewProj);
     },
 
     stepFrame(time) {
@@ -562,63 +576,19 @@
       if (prim._uboFrameId === this._frameCounter) return;
       prim._uboFrameId = this._frameCounter;
 
-      uboF32.set(prim.modelMatrix, 16);
-      uboF32.set(prim.normalMatrix, 32);
-      uboF32[56] = prim.baseColorFactor[0];
-      uboF32[57] = prim.baseColorFactor[1];
-      uboF32[58] = prim.baseColorFactor[2];
-      uboF32[59] = prim.baseColorFactor[3];
-      uboF32[60] = prim.metallicFactor;
-      uboF32[61] = prim.roughnessFactor;
-      uboF32[62] = prim.normalScale;
-      uboF32[63] = prim.occlusionStrength;
-      uboF32[64] = prim.emissiveFactor[0];
-      uboF32[65] = prim.emissiveFactor[1];
-      uboF32[66] = prim.emissiveFactor[2];
-      uboF32[67] = prim.alphaCutoff;
-
-      const uvTxs = prim.uvTransforms;
-      const baseScale = uvTxs ? uvTxs.baseColor.scale : (prim.uvScale || [1, 1]);
-      const baseOff = uvTxs ? uvTxs.baseColor.offset : (prim.uvOffset || [0, 0]);
-      uboF32[68] = baseScale[0];
-      uboF32[69] = baseScale[1];
-      uboF32[70] = baseOff[0];
-      uboF32[71] = baseOff[1];
-
-      uboU32[0] = prim.flags;
-      uboU32[1] = (this.wireframe ? 1 : 0) | (isSrgbSurface ? 2 : 0);
-      uboU32[2] = prim.doubleSided ? 1 : 0;
-      uboU32[3] = prim.alphaMode;
-
-      uboF32[84] = activeLod;
-      uboF32[85] = lodTransition;
-      uboF32[86] = debugViewMode;
-      uboF32[87] = lodBias;
-
-      const mr = uvTxs ? uvTxs.mr : null;
-      const nm = uvTxs ? uvTxs.normal : null;
-      const oc = uvTxs ? uvTxs.occlusion : null;
-      const em = uvTxs ? uvTxs.emissive : null;
-
-      uboF32[88] = mr ? mr.scale[0] : 1.0;  uboF32[89] = mr ? mr.scale[1] : 1.0;
-      uboF32[90] = mr ? mr.offset[0] : 0.0; uboF32[91] = mr ? mr.offset[1] : 0.0;
-      uboF32[92] = nm ? nm.scale[0] : 1.0;  uboF32[93] = nm ? nm.scale[1] : 1.0;
-      uboF32[94] = nm ? nm.offset[0] : 0.0; uboF32[95] = nm ? nm.offset[1] : 0.0;
-      uboF32[96] = oc ? oc.scale[0] : 1.0;  uboF32[97] = oc ? oc.scale[1] : 1.0;
-      uboF32[98] = oc ? oc.offset[0] : 0.0; uboF32[99] = oc ? oc.offset[1] : 0.0;
-      uboF32[100] = em ? em.scale[0] : 1.0; uboF32[101] = em ? em.scale[1] : 1.0;
-      uboF32[102] = em ? em.offset[0] : 0.0; uboF32[103] = em ? em.offset[1] : 0.0;
-
-      uboF32[104] = uvTxs ? uvTxs.baseColor.rotation : 0.0;
-      uboF32[105] = mr ? mr.rotation : 0.0;
-      uboF32[106] = nm ? nm.rotation : 0.0;
-      uboF32[107] = oc ? oc.rotation : 0.0;
-      uboF32[108] = em ? em.rotation : 0.0;
       const aoActive = (typeof BglState === 'undefined' || BglState.isAOActive !== false);
       const aoInt = (typeof BglState !== 'undefined' && BglState.aoIntensity !== undefined) ? BglState.aoIntensity : 1.0;
-      uboF32[109] = aoActive ? aoInt : 0.0;
-      uboF32[110] = (typeof BglState === 'undefined' || BglState.isReflectionsActive !== false) ? 1.0 : 0.0;
-      uboF32[111] = (typeof BglState === 'undefined' || BglState.isShadowsActive !== false) ? 1.0 : 0.0;
+      writePrimUniforms(uboF32, uboU32, prim, {
+        wireframe: this.wireframe,
+        isSrgbSurface,
+        activeLod,
+        lodTransition,
+        debugViewMode,
+        lodBias,
+        aoMultiplier: aoActive ? aoInt : 0.0,
+        reflectionMultiplier: (typeof BglState === 'undefined' || BglState.isReflectionsActive !== false) ? 1.0 : 0.0,
+        shadowMultiplier: (typeof BglState === 'undefined' || BglState.isShadowsActive !== false) ? 1.0 : 0.0,
+      });
 
       this.device.queue.writeBuffer(prim.uniformBuffer, 0, uboBuffer);
     },
@@ -778,107 +748,30 @@
       const isSrgbSurface = typeof this.format === 'string' && this.format.endsWith('-srgb');
       const hierarchyVer = this._hierarchyVersion || 0;
 
-      uboF32.set(viewProj, 0);
-      uboF32[48] = eye[0]; uboF32[49] = eye[1]; uboF32[50] = eye[2]; uboF32[51] = 1.0;
-      uboF32[52] = lightDir[0]; uboF32[53] = lightDir[1]; uboF32[54] = lightDir[2]; uboF32[55] = solarElev;
-      uboF32[76] = bumpScaleVal; uboF32[77] = pomScaleVal; uboF32[78] = isPomVal; uboF32[79] = isBumpVal;
-      uboF32[80] = weatherMode; uboF32[81] = weatherIntensity; uboF32[82] = windStrength; uboF32[83] = timeSec;
-      uboF32[112] = ssaoStrength; uboF32[113] = bloomBoost; uboF32[114] = flareStrength; uboF32[115] = 0.0;
+      writeFrameUniforms(uboF32, {
+        viewProj,
+        eye,
+        lightDir,
+        solarElev,
+        bumpScale: bumpScaleVal,
+        pomScale: pomScaleVal,
+        isPomActive: Boolean(isPomVal),
+        isBumpActive: Boolean(isBumpVal),
+        weatherMode,
+        weatherIntensity,
+        windStrength,
+        timeSec,
+        ssaoStrength,
+        bloomStrength: bloomBoost,
+        flareStrength,
+      });
 
       const shadowsOn = (typeof BglState === 'undefined' || BglState.isShadowsActive !== false);
-      if (this.envUniformBuffer && this._scratchEnvUboF32 && this._scratchLightVP && this._scratchLightProj && this._scratchLightView) {
-        const mb = this.modelBounds;
-        const scCenter = mb ? mb.center : this.camera.target;
-        const scRad = mb ? Math.max(mb.radius, 0.25) : 5.0;
-        const ext = scRad * 1.45;
-        const lDist = scRad * 3.0;
-        const lEye = this._scratchLightEye || (this._scratchLightEye = [0, 0, 0]);
-        lEye[0] = scCenter[0] + lightDir[0] * lDist;
-        lEye[1] = scCenter[1] + lightDir[1] * lDist;
-        lEye[2] = scCenter[2] + lightDir[2] * lDist;
-        const lightUp = Math.abs(lightDir[1]) > 0.96 ? [0, 0, -1] : [0, 1, 0];
-        this.mat4.lookAt(this._scratchLightView, lEye, scCenter, lightUp);
-
-        const texelWorld = (2.0 * ext) / 2048.0;
-        const snapDx = (Math.round(this._scratchLightView[12] / texelWorld) * texelWorld) - this._scratchLightView[12];
-        const snapDy = (Math.round(this._scratchLightView[13] / texelWorld) * texelWorld) - this._scratchLightView[13];
-        this.mat4.ortho(this._scratchLightProj, -ext - snapDx, ext - snapDx, -ext - snapDy, ext - snapDy, scRad * 0.1, scRad * 6.5);
-        this.mat4.multiply(this._scratchLightVP, this._scratchLightProj, this._scratchLightView);
-
-        const envF32 = this._scratchEnvUboF32;
-        envF32.set(this._scratchLightVP, 0);
-        envF32[16] = (shadowsOn && this.shadowPipeline) ? 1.0 : 0.0;
-        envF32[17] = 1.0 / 2048.0;
-        envF32[18] = 0.0004;
-        envF32[19] = Math.max(0.0008, scRad * 0.002);
-        this.device.queue.writeBuffer(this.envUniformBuffer, 0, envF32);
-      }
+      this._updateShadowEnvUniforms(lightDir, shadowsOn);
 
       const commandEncoder = this.device.createCommandEncoder();
-
       if (shadowsOn && this.shadowPipeline && this.shadowDepthTextureView && this.shadowUniformBindGroup && this.primitives.length > 0) {
-        const shadowPass = commandEncoder.beginRenderPass({
-          colorAttachments: [],
-          depthStencilAttachment: {
-            view: this.shadowDepthTextureView,
-            depthClearValue: 1.0,
-            depthLoadOp: 'clear',
-            depthStoreOp: 'store'
-          }
-        });
-        let sLastPipe = null;
-        let sLastBg0 = null;
-        let sLastBg1 = null;
-        let sLastVb0 = null;
-        let sLastVb1 = null;
-        let sLastIb = null;
-        let sLastIbFmt = null;
-        shadowPass.setBindGroup(2, this.shadowUniformBindGroup);
-
-        for (let i = 0; i < this.primitives.length; ++i) {
-          const prim = this.primitives[i];
-          if (prim.alphaMode === 2) continue;
-          this._updatePrimWorldState(prim, hierarchyVer);
-          const distToCam = Math.hypot(eye[0] - prim.worldCenter[0], eye[1] - prim.worldCenter[1], eye[2] - prim.worldCenter[2]);
-          const lodEval = this.evaluatePrimitiveLod(distToCam, prim.worldRadius, lodBias, isLodActive);
-          const activeLod = prim.isSkinned ? 0 : lodEval.lodLevel;
-          this._writePrimUniformBuffer(prim, uboBuffer, uboF32, uboU32, activeLod, lodEval.lodTransition, debugViewMode, lodBias, isSrgbSurface);
-
-          const isSkinnedShadow = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.shadowSkinnedPipeline);
-          const isMask = (prim.alphaMode === 1) && !!this.shadowMaskPipeline;
-          let sPipe;
-          if (isMask) {
-            sPipe = isSkinnedShadow
-              ? (prim.doubleSided ? this.shadowMaskSkinnedDoubleSidedPipeline : this.shadowMaskSkinnedPipeline)
-              : (prim.doubleSided ? this.shadowMaskDoubleSidedPipeline : this.shadowMaskPipeline);
-          } else {
-            sPipe = isSkinnedShadow
-              ? (prim.doubleSided ? this.shadowSkinnedPipelineDoubleSided : this.shadowSkinnedPipeline)
-              : (prim.doubleSided ? this.shadowPipelineDoubleSided : this.shadowPipeline);
-          }
-          if (sPipe !== sLastPipe) { shadowPass.setPipeline(sPipe); sLastPipe = sPipe; }
-          if (prim.bindGroup !== sLastBg0) { shadowPass.setBindGroup(0, prim.bindGroup); sLastBg0 = prim.bindGroup; }
-          if (isSkinnedShadow) {
-            const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
-            if (skinBg !== sLastBg1) { shadowPass.setBindGroup(1, skinBg); sLastBg1 = skinBg; }
-          } else if (this.emptyBindGroup && sLastBg1 !== this.emptyBindGroup) {
-            shadowPass.setBindGroup(1, this.emptyBindGroup); sLastBg1 = this.emptyBindGroup;
-          }
-          if (prim.vertexBuffer !== sLastVb0) { shadowPass.setVertexBuffer(0, prim.vertexBuffer); sLastVb0 = prim.vertexBuffer; }
-          if (isSkinnedShadow && prim.skinVertexBuffer !== sLastVb1) {
-            shadowPass.setVertexBuffer(1, prim.skinVertexBuffer); sLastVb1 = prim.skinVertexBuffer;
-          }
-          if (prim.hasIndices) {
-            if (prim.indexBuffer !== sLastIb || prim.indexFormat !== sLastIbFmt) {
-              shadowPass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
-              sLastIb = prim.indexBuffer; sLastIbFmt = prim.indexFormat;
-            }
-            shadowPass.drawIndexed(prim.indexCount);
-          } else {
-            shadowPass.draw(prim.vertexCount);
-          }
-        }
-        shadowPass.end();
+        this._encodeShadowPass(commandEncoder, eye, hierarchyVer, lodBias, isLodActive, debugViewMode, isSrgbSurface);
       }
 
       const pass = commandEncoder.beginRenderPass({
@@ -897,153 +790,55 @@
       });
       if (this.envBindGroup) pass.setBindGroup(2, this.envBindGroup);
 
-      let frameRenderedTris = 0;
-      let frameTotalTris = 0;
-      const frameLodCounts = [0, 0, 0, 0];
-
       const opaques = this._opaquePrimitives;
       const transparents = this._transparentPrimitives;
-      if (opaques && transparents && (opaques.length + transparents.length === this.primitives.length) && transparents.length > 0) {
-        for (let t = 0; t < transparents.length; ++t) {
-          const tp = transparents[t];
-          this._updatePrimWorldState(tp, hierarchyVer);
-          const dx = eye[0] - tp.worldCenter[0];
-          const dy = eye[1] - tp.worldCenter[1];
-          const dz = eye[2] - tp.worldCenter[2];
-          const dSq = dx * dx + dy * dy + dz * dz;
-          tp._camDistSq = Number.isFinite(dSq) ? dSq : 0;
-        }
-        for (let t = 1; t < transparents.length; ++t) {
-          const key = transparents[t];
-          const keyDist = key._camDistSq;
-          const keyMat = key.materialIdx || 0;
-          let j = t - 1;
-          while (j >= 0) {
-            const prev = transparents[j];
-            if (prev._camDistSq > keyDist || (prev._camDistSq === keyDist && (prev.materialIdx || 0) <= keyMat)) break;
-            transparents[j + 1] = prev;
-            --j;
-          }
-          transparents[j + 1] = key;
-        }
+      const hasSplitLists = opaques && transparents && (opaques.length + transparents.length === this.primitives.length);
+      if (hasSplitLists && transparents.length > 0) {
+        this._sortTransparents(transparents, eye, hierarchyVer);
       }
 
-      const occlusionOn = (typeof BglState === 'undefined' || BglState.isOcclusionActive !== false);
-      const pxPerUnit = (h * 0.5) / Math.max(0.01, Math.tan(this.camera.fov * 0.5));
-      let lastPipeline = null;
-      let lastBg0 = null;
-      let lastBg1 = null;
-      let lastVb0 = null;
-      let lastVb1 = null;
-      let lastIb = null;
-      let lastIbFmt = null;
+      const frameStats = this._scratchFrameStats || (this._scratchFrameStats = { renderedTris: 0, totalTris: 0, lodCounts: [0, 0, 0, 0] });
+      frameStats.renderedTris = 0;
+      frameStats.totalTris = 0;
+      frameStats.lodCounts[0] = 0; frameStats.lodCounts[1] = 0; frameStats.lodCounts[2] = 0; frameStats.lodCounts[3] = 0;
 
-      const drawPrimitiveBatch = (list) => {
-        for (let i = 0; i < list.length; ++i) {
-          const prim = list[i];
-          this._updatePrimWorldState(prim, hierarchyVer);
-          const wc = prim.worldCenter;
-          const worldRadius = prim.worldRadius;
-          frameTotalTris += prim.hasIndices ? Math.floor(prim.indexCount / 3) : Math.floor(prim.vertexCount / 3);
-
-          if (!prim.isSkinned && !this.mat4.isSphereInFrustum(frustum, wc[0], wc[1], wc[2], worldRadius)) continue;
-          const distToCam = Math.hypot(eye[0] - wc[0], eye[1] - wc[1], eye[2] - wc[2]);
-          if (occlusionOn && isLodActive && distToCam > worldRadius * 1.5) {
-            if (((worldRadius / Math.max(distToCam, 0.001)) * pxPerUnit) < 0.75) continue;
-          }
-
-          const lodEval = this.evaluatePrimitiveLod(distToCam, worldRadius, lodBias, isLodActive);
-          const activeLod = prim.isSkinned ? 0 : lodEval.lodLevel;
-          frameLodCounts[activeLod] = (frameLodCounts[activeLod] || 0) + 1;
-          this._writePrimUniformBuffer(prim, uboBuffer, uboF32, uboU32, activeLod, lodEval.lodTransition, debugViewMode, lodBias, isSrgbSurface);
-
-          const isSkinnedDraw = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.skinnedPipeline);
-          const isTransparent = prim.alphaMode === 2;
-          const pipe = isSkinnedDraw
-            ? (isTransparent
-                ? (prim.doubleSided ? this.transparentSkinnedPipelineDoubleSided : this.transparentSkinnedPipeline)
-                : (prim.doubleSided ? this.skinnedPipelineDoubleSided : this.skinnedPipeline))
-            : (isTransparent
-                ? (prim.doubleSided ? this.transparentPipelineDoubleSided : this.transparentPipeline)
-                : (prim.doubleSided ? this.pipelineDoubleSided : this.pipeline));
-
-          if (pipe !== lastPipeline) { pass.setPipeline(pipe); lastPipeline = pipe; }
-          if (prim.bindGroup !== lastBg0) { pass.setBindGroup(0, prim.bindGroup); lastBg0 = prim.bindGroup; }
-          if (isSkinnedDraw) {
-            const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
-            if (skinBg !== lastBg1) { pass.setBindGroup(1, skinBg); lastBg1 = skinBg; }
-          } else if (this.emptyBindGroup && lastBg1 !== this.emptyBindGroup) {
-            pass.setBindGroup(1, this.emptyBindGroup); lastBg1 = this.emptyBindGroup;
-          }
-          if (prim.vertexBuffer !== lastVb0) { pass.setVertexBuffer(0, prim.vertexBuffer); lastVb0 = prim.vertexBuffer; }
-          if (isSkinnedDraw && prim.skinVertexBuffer !== lastVb1) {
-            pass.setVertexBuffer(1, prim.skinVertexBuffer); lastVb1 = prim.skinVertexBuffer;
-          }
-
-          if (prim.hasIndices) {
-            if (prim.indexBuffer !== lastIb || prim.indexFormat !== lastIbFmt) {
-              pass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
-              lastIb = prim.indexBuffer; lastIbFmt = prim.indexFormat;
-            }
-            const slice = (prim.lodSlices && prim.lodSlices[activeLod])
-              ? prim.lodSlices[activeLod]
-              : { firstIndex: 0, indexCount: prim.indexCount };
-            frameRenderedTris += Math.floor(slice.indexCount / 3);
-            if (slice.firstIndex > 0) pass.drawIndexed(slice.indexCount, 1, slice.firstIndex, 0, 0);
-            else pass.drawIndexed(slice.indexCount);
-          } else {
-            frameRenderedTris += Math.floor(prim.vertexCount / 3);
-            pass.draw(prim.vertexCount);
-          }
-        }
+      const batchCtx = {
+        eye,
+        frustum,
+        hierarchyVer,
+        lodBias,
+        isLodActive,
+        debugViewMode,
+        isSrgbSurface,
+        occlusionOn: (typeof BglState === 'undefined' || BglState.isOcclusionActive !== false),
+        pxPerUnit: (h * 0.5) / Math.max(0.01, Math.tan(this.camera.fov * 0.5)),
+        lastPipeline: null,
+        lastBg0: null,
+        lastBg1: null,
+        lastVb0: null,
+        lastVb1: null,
+        lastIb: null,
+        lastIbFmt: null,
       };
 
-      const hasSplitLists = opaques && transparents && (opaques.length + transparents.length === this.primitives.length);
       if (hasSplitLists) {
-        drawPrimitiveBatch(opaques);
+        this._encodePrimitiveBatch(pass, opaques, batchCtx, frameStats);
       } else {
-        drawPrimitiveBatch(this.primitives);
+        this._encodePrimitiveBatch(pass, this.primitives, batchCtx, frameStats);
       }
 
-      // Render atmospheric skybox AFTER opaque geometry (Early-Z) and BEFORE alpha-blended meshes
       if (skyboxOn && this.skyboxPipeline && this.skyboxUniformBuffer && this.skyboxBindGroup &&
           this._scratchSkyUboF32 && this._scratchSkyInvVP && debugViewMode === 0) {
-        this.mat4.invert(this._scratchSkyInvVP, viewProj);
-        const skyF32 = this._scratchSkyUboF32;
-        skyF32.set(this._scratchSkyInvVP, 16);
-        skyF32[48] = eye[0]; skyF32[49] = eye[1]; skyF32[50] = eye[2]; skyF32[51] = 1.0;
-        skyF32[52] = lightDir[0]; skyF32[53] = lightDir[1]; skyF32[54] = lightDir[2]; skyF32[55] = solarElev;
-        skyF32[80] = weatherMode; skyF32[81] = weatherIntensity; skyF32[82] = windStrength; skyF32[83] = timeSec;
-        skyF32[114] = flareStrength;
-        this._scratchSkyUboU32[1] = isSrgbSurface ? 2 : 0;
-        this.device.queue.writeBuffer(this.skyboxUniformBuffer, 0, this._scratchSkyUboBuffer);
-        pass.setPipeline(this.skyboxPipeline);
-        pass.setBindGroup(0, this.skyboxBindGroup);
-        pass.draw(3);
-        lastPipeline = null;
-        lastBg0 = null;
+        this._encodeSkyboxPass(pass, viewProj, eye, lightDir, solarElev, weatherMode, weatherIntensity, windStrength, timeSec, flareStrength, isSrgbSurface);
+        batchCtx.lastPipeline = null;
+        batchCtx.lastBg0 = null;
       }
 
       if (hasSplitLists && transparents.length > 0) {
-        drawPrimitiveBatch(transparents);
+        this._encodePrimitiveBatch(pass, transparents, batchCtx, frameStats);
       }
 
-      if (typeof BglState !== 'undefined') {
-        BglState.renderedTriangles = frameRenderedTris;
-        BglState.totalTriangles = frameTotalTris;
-        BglState.lodCounts = frameLodCounts;
-        if (shouldUpdateDom) {
-          const elLod = (uiCache && uiCache.elLodTelemetry) || document.getElementById('lod-telemetry');
-          if (elLod) {
-            if (frameTotalTris > 0) {
-              const savedPct = Math.max(0, Math.round(((frameTotalTris - frameRenderedTris) / frameTotalTris) * 100));
-              elLod.textContent = `${frameRenderedTris.toLocaleString()} / ${frameTotalTris.toLocaleString()} Tris (-${savedPct}%) [L0:${frameLodCounts[0]} L1:${frameLodCounts[1]} L2:${frameLodCounts[2]} L3:${frameLodCounts[3]}]`;
-            } else {
-              elLod.textContent = '--';
-            }
-          }
-        }
-      }
+      this._updateLodTelemetryDom(frameStats, shouldUpdateDom, uiCache);
 
       if (this.showBBox || (typeof BglState !== 'undefined' && BglState.isQuadtreeActive)) {
         this.encodeBBoxOverlay(pass, viewProj);
@@ -1051,8 +846,226 @@
 
       pass.end();
       this.device.queue.submit([commandEncoder.finish()]);
+    },
+
+    _updateShadowEnvUniforms(lightDir, shadowsOn) {
+      if (!this.envUniformBuffer || !this._scratchEnvUboF32 || !this._scratchLightVP || !this._scratchLightProj || !this._scratchLightView) {
+        return;
+      }
+      const mb = this.modelBounds;
+      const scCenter = mb ? mb.center : this.camera.target;
+      const scRad = mb ? Math.max(mb.radius, 0.25) : 5.0;
+      const ext = scRad * 1.45;
+      const lDist = scRad * 3.0;
+      const lEye = this._scratchLightEye || (this._scratchLightEye = [0, 0, 0]);
+      lEye[0] = scCenter[0] + lightDir[0] * lDist;
+      lEye[1] = scCenter[1] + lightDir[1] * lDist;
+      lEye[2] = scCenter[2] + lightDir[2] * lDist;
+      const lightUp = Math.abs(lightDir[1]) > 0.96 ? [0, 0, -1] : [0, 1, 0];
+      this.mat4.lookAt(this._scratchLightView, lEye, scCenter, lightUp);
+
+      const texelWorld = (2.0 * ext) / 2048.0;
+      const snapDx = (Math.round(this._scratchLightView[12] / texelWorld) * texelWorld) - this._scratchLightView[12];
+      const snapDy = (Math.round(this._scratchLightView[13] / texelWorld) * texelWorld) - this._scratchLightView[13];
+      this.mat4.ortho(this._scratchLightProj, -ext - snapDx, ext - snapDx, -ext - snapDy, ext - snapDy, scRad * 0.1, scRad * 6.5);
+      this.mat4.multiply(this._scratchLightVP, this._scratchLightProj, this._scratchLightView);
+
+      const envF32 = this._scratchEnvUboF32;
+      envF32.set(this._scratchLightVP, 0);
+      envF32[16] = (shadowsOn && this.shadowPipeline) ? 1.0 : 0.0;
+      envF32[17] = 1.0 / 2048.0;
+      envF32[18] = 0.0004;
+      envF32[19] = Math.max(0.0008, scRad * 0.002);
+      this.device.queue.writeBuffer(this.envUniformBuffer, 0, envF32);
+    },
+
+    _encodeShadowPass(commandEncoder, eye, hierarchyVer, lodBias, isLodActive, debugViewMode, isSrgbSurface) {
+      const shadowPass = commandEncoder.beginRenderPass({
+        colorAttachments: [],
+        depthStencilAttachment: {
+          view: this.shadowDepthTextureView,
+          depthClearValue: 1.0,
+          depthLoadOp: 'clear',
+          depthStoreOp: 'store'
+        }
+      });
+      let sLastPipe = null;
+      let sLastBg0 = null;
+      let sLastBg1 = null;
+      let sLastVb0 = null;
+      let sLastVb1 = null;
+      let sLastIb = null;
+      let sLastIbFmt = null;
+      shadowPass.setBindGroup(2, this.shadowUniformBindGroup);
+
+      const uboBuffer = this._scratchUboBuffer;
+      const uboF32 = this._scratchUboF32;
+      const uboU32 = this._scratchUboU32;
+      for (let i = 0; i < this.primitives.length; ++i) {
+        const prim = this.primitives[i];
+        if (prim.alphaMode === 2) continue;
+        this._updatePrimWorldState(prim, hierarchyVer);
+        const distToCam = Math.hypot(eye[0] - prim.worldCenter[0], eye[1] - prim.worldCenter[1], eye[2] - prim.worldCenter[2]);
+        const lodEval = this.evaluatePrimitiveLod(distToCam, prim.worldRadius, lodBias, isLodActive);
+        const activeLod = prim.isSkinned ? 0 : lodEval.lodLevel;
+        this._writePrimUniformBuffer(prim, uboBuffer, uboF32, uboU32, activeLod, lodEval.lodTransition, debugViewMode, lodBias, isSrgbSurface);
+
+        const isSkinnedShadow = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.shadowSkinnedPipeline);
+        const isMask = (prim.alphaMode === 1) && !!this.shadowMaskPipeline;
+        let sPipe;
+        if (isMask) {
+          sPipe = isSkinnedShadow
+            ? (prim.doubleSided ? this.shadowMaskSkinnedDoubleSidedPipeline : this.shadowMaskSkinnedPipeline)
+            : (prim.doubleSided ? this.shadowMaskDoubleSidedPipeline : this.shadowMaskPipeline);
+        } else {
+          sPipe = isSkinnedShadow
+            ? (prim.doubleSided ? this.shadowSkinnedPipelineDoubleSided : this.shadowSkinnedPipeline)
+            : (prim.doubleSided ? this.shadowPipelineDoubleSided : this.shadowPipeline);
+        }
+        if (sPipe !== sLastPipe) { shadowPass.setPipeline(sPipe); sLastPipe = sPipe; }
+        if (prim.bindGroup !== sLastBg0) { shadowPass.setBindGroup(0, prim.bindGroup); sLastBg0 = prim.bindGroup; }
+        if (isSkinnedShadow) {
+          const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
+          if (skinBg !== sLastBg1) { shadowPass.setBindGroup(1, skinBg); sLastBg1 = skinBg; }
+        } else if (this.emptyBindGroup && sLastBg1 !== this.emptyBindGroup) {
+          shadowPass.setBindGroup(1, this.emptyBindGroup); sLastBg1 = this.emptyBindGroup;
+        }
+        if (prim.vertexBuffer !== sLastVb0) { shadowPass.setVertexBuffer(0, prim.vertexBuffer); sLastVb0 = prim.vertexBuffer; }
+        if (isSkinnedShadow && prim.skinVertexBuffer !== sLastVb1) {
+          shadowPass.setVertexBuffer(1, prim.skinVertexBuffer); sLastVb1 = prim.skinVertexBuffer;
+        }
+        if (prim.hasIndices) {
+          if (prim.indexBuffer !== sLastIb || prim.indexFormat !== sLastIbFmt) {
+            shadowPass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
+            sLastIb = prim.indexBuffer; sLastIbFmt = prim.indexFormat;
+          }
+          shadowPass.drawIndexed(prim.indexCount);
+        } else {
+          shadowPass.draw(prim.vertexCount);
+        }
+      }
+      shadowPass.end();
+    },
+
+    _sortTransparents(transparents, eye, hierarchyVer) {
+      for (let t = 0; t < transparents.length; ++t) {
+        const tp = transparents[t];
+        this._updatePrimWorldState(tp, hierarchyVer);
+        const dx = eye[0] - tp.worldCenter[0];
+        const dy = eye[1] - tp.worldCenter[1];
+        const dz = eye[2] - tp.worldCenter[2];
+        const dSq = dx * dx + dy * dy + dz * dz;
+        tp._camDistSq = Number.isFinite(dSq) ? dSq : 0;
+      }
+      for (let t = 1; t < transparents.length; ++t) {
+        const key = transparents[t];
+        const keyDist = key._camDistSq;
+        const keyMat = key.materialIdx || 0;
+        let j = t - 1;
+        while (j >= 0) {
+          const prev = transparents[j];
+          if (prev._camDistSq > keyDist || (prev._camDistSq === keyDist && (prev.materialIdx || 0) <= keyMat)) break;
+          transparents[j + 1] = prev;
+          --j;
+        }
+        transparents[j + 1] = key;
+      }
+    },
+
+    _encodePrimitiveBatch(pass, list, ctx, stats) {
+      const uboBuffer = this._scratchUboBuffer;
+      const uboF32 = this._scratchUboF32;
+      const uboU32 = this._scratchUboU32;
+      for (let i = 0; i < list.length; ++i) {
+        const prim = list[i];
+        this._updatePrimWorldState(prim, ctx.hierarchyVer);
+        const wc = prim.worldCenter;
+        const worldRadius = prim.worldRadius;
+        stats.totalTris += prim.hasIndices ? Math.floor(prim.indexCount / 3) : Math.floor(prim.vertexCount / 3);
+
+        if (!prim.isSkinned && !this.mat4.isSphereInFrustum(ctx.frustum, wc[0], wc[1], wc[2], worldRadius)) continue;
+        const distToCam = Math.hypot(ctx.eye[0] - wc[0], ctx.eye[1] - wc[1], ctx.eye[2] - wc[2]);
+        if (ctx.occlusionOn && ctx.isLodActive && distToCam > worldRadius * 1.5) {
+          if (((worldRadius / Math.max(distToCam, 0.001)) * ctx.pxPerUnit) < 0.75) continue;
+        }
+
+        const lodEval = this.evaluatePrimitiveLod(distToCam, worldRadius, ctx.lodBias, ctx.isLodActive);
+        const activeLod = prim.isSkinned ? 0 : lodEval.lodLevel;
+        stats.lodCounts[activeLod] = (stats.lodCounts[activeLod] || 0) + 1;
+        this._writePrimUniformBuffer(prim, uboBuffer, uboF32, uboU32, activeLod, lodEval.lodTransition, ctx.debugViewMode, ctx.lodBias, ctx.isSrgbSurface);
+
+        const isSkinnedDraw = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.skinnedPipeline);
+        const isTransparent = prim.alphaMode === 2;
+        const pipe = isSkinnedDraw
+          ? (isTransparent
+              ? (prim.doubleSided ? this.transparentSkinnedPipelineDoubleSided : this.transparentSkinnedPipeline)
+              : (prim.doubleSided ? this.skinnedPipelineDoubleSided : this.skinnedPipeline))
+          : (isTransparent
+              ? (prim.doubleSided ? this.transparentPipelineDoubleSided : this.transparentPipeline)
+              : (prim.doubleSided ? this.pipelineDoubleSided : this.pipeline));
+
+        if (pipe !== ctx.lastPipeline) { pass.setPipeline(pipe); ctx.lastPipeline = pipe; }
+        if (prim.bindGroup !== ctx.lastBg0) { pass.setBindGroup(0, prim.bindGroup); ctx.lastBg0 = prim.bindGroup; }
+        if (isSkinnedDraw) {
+          const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
+          if (skinBg !== ctx.lastBg1) { pass.setBindGroup(1, skinBg); ctx.lastBg1 = skinBg; }
+        } else if (this.emptyBindGroup && ctx.lastBg1 !== this.emptyBindGroup) {
+          pass.setBindGroup(1, this.emptyBindGroup); ctx.lastBg1 = this.emptyBindGroup;
+        }
+        if (prim.vertexBuffer !== ctx.lastVb0) { pass.setVertexBuffer(0, prim.vertexBuffer); ctx.lastVb0 = prim.vertexBuffer; }
+        if (isSkinnedDraw && prim.skinVertexBuffer !== ctx.lastVb1) {
+          pass.setVertexBuffer(1, prim.skinVertexBuffer); ctx.lastVb1 = prim.skinVertexBuffer;
+        }
+
+        if (prim.hasIndices) {
+          if (prim.indexBuffer !== ctx.lastIb || prim.indexFormat !== ctx.lastIbFmt) {
+            pass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
+            ctx.lastIb = prim.indexBuffer; ctx.lastIbFmt = prim.indexFormat;
+          }
+          const slice = (prim.lodSlices && prim.lodSlices[activeLod])
+            ? prim.lodSlices[activeLod]
+            : { firstIndex: 0, indexCount: prim.indexCount };
+          stats.renderedTris += Math.floor(slice.indexCount / 3);
+          if (slice.firstIndex > 0) pass.drawIndexed(slice.indexCount, 1, slice.firstIndex, 0, 0);
+          else pass.drawIndexed(slice.indexCount);
+        } else {
+          stats.renderedTris += Math.floor(prim.vertexCount / 3);
+          pass.draw(prim.vertexCount);
+        }
+      }
+    },
+
+    _encodeSkyboxPass(pass, viewProj, eye, lightDir, solarElev, weatherMode, weatherIntensity, windStrength, timeSec, flareStrength, isSrgbSurface) {
+      this.mat4.invert(this._scratchSkyInvVP, viewProj);
+      const skyF32 = this._scratchSkyUboF32;
+      skyF32.set(this._scratchSkyInvVP, 16);
+      skyF32[48] = eye[0]; skyF32[49] = eye[1]; skyF32[50] = eye[2]; skyF32[51] = 1.0;
+      skyF32[52] = lightDir[0]; skyF32[53] = lightDir[1]; skyF32[54] = lightDir[2]; skyF32[55] = solarElev;
+      skyF32[80] = weatherMode; skyF32[81] = weatherIntensity; skyF32[82] = windStrength; skyF32[83] = timeSec;
+      skyF32[114] = flareStrength;
+      this._scratchSkyUboU32[1] = isSrgbSurface ? 2 : 0;
+      this.device.queue.writeBuffer(this.skyboxUniformBuffer, 0, this._scratchSkyUboBuffer);
+      pass.setPipeline(this.skyboxPipeline);
+      pass.setBindGroup(0, this.skyboxBindGroup);
+      pass.draw(3);
+    },
+
+    _updateLodTelemetryDom(frameStats, shouldUpdateDom, uiCache) {
+      if (typeof BglState === 'undefined') return;
+      BglState.renderedTriangles = frameStats.renderedTris;
+      BglState.totalTriangles = frameStats.totalTris;
+      BglState.lodCounts = frameStats.lodCounts;
+      if (!shouldUpdateDom) return;
+      const elLod = (uiCache && uiCache.elLodTelemetry) || document.getElementById('lod-telemetry');
+      if (!elLod) return;
+      if (frameStats.totalTris > 0) {
+        const savedPct = Math.max(0, Math.round(((frameStats.totalTris - frameStats.renderedTris) / frameStats.totalTris) * 100));
+        const lc = frameStats.lodCounts;
+        elLod.textContent = `${frameStats.renderedTris.toLocaleString()} / ${frameStats.totalTris.toLocaleString()} Tris (-${savedPct}%) [L0:${lc[0]} L1:${lc[1]} L2:${lc[2]} L3:${lc[3]}]`;
+      } else {
+        elLod.textContent = '--';
+      }
     }
   };
 
   globalThis.BglWebGpuRenderer = BglWebGpuRenderer;
-})();

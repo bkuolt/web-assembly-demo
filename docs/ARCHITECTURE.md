@@ -31,15 +31,26 @@ Enforced automatically by [`scripts/check_layering.py`](../scripts/check_layerin
 | Component | Location | Responsibility |
 | :--- | :--- | :--- |
 | Public SDK | `include/bgl/*.hpp` | Backend-free API: `App`, `Engine`, `Entity`, `Gui`, `Input`, `RenderSettings`, `Sprite`, `Types` (`BackendType`) |
-| Core & Math | `src/core/` | `Camera`, `CrashHandler`, `Gamepad`, `MemoryPool`, `MemoryTracker`, `NetworkFetcher`, `Sprite`, `ThreadPool` |
+| Core & Math | `src/core/` | `Camera`, `CrashHandler`, `Gamepad`, `MemoryPool`, `MemoryTracker`, `NetworkFetcher` & `NetworkUri`, `Sprite`, `ThreadPool` |
 | C++23 RHI | `src/rhi/`, `src/rhi/vulkan/`, `src/rhi/webgpu/` | `Device`, `CommandEncoder`, generational `Handle<Tag>` / `Unique<H>`, `SlotPool`, descriptors, and runtime-selectable native Vulkan 1.3 (`vulkan.hpp` + VMA) & WebGPU (`wgpu-native`) backends |
 | GPU Renderer | `src/gpu/` | `Context`, `Pipeline*`, `RayTracingScene*` (`Bvh`), `RayTracingPass*` (`Pipelines`, `Targets`), `PostProcessPass*`, `ShadowPass`, `Skybox`, `SpriteRenderer`, `AabbRenderer`, `GpuCuller`, `ShaderManager` (WGSL + SPIR-V `#embed`), `Owned*` RHI handles |
 | Scene & glTF | `src/scene/` | `FastGltfLoader*`, `Scene.*` & `SceneMeshOps.cpp` (tangents/LOD/morphs), `SceneTraversal.hpp` (cycle-safe iterative DFS), `Animation`, `Quadtree`, `RayPicker`, `TextureDecoder*` |
-| UI & Fonts | `src/ui/`, `src/ui/font/` | `UiFontLibrary` (`libfontconfig`), `UiFontAtlas` (SDF + icons + auto-grow), `UiTextShaper` (LRU + rich text), `UiContext` / `UiWidget` (retained tree, 2-pass layout, focus/input, overlays, RHI GPU) |
+| UI & Fonts | `src/ui/`, `src/ui/font/` | `UiFontLibrary` (`libfontconfig`), `UiFontAtlas` (SDF + icons + auto-grow), `UiTextShaper` (LRU + rich text), `UiContext` / `UiWidget` (`UiTree`, `UiWidgetProps`, `UiWidgetBuilders`, `UiLayout`, `UiInput`, `UiInputPointer`, `UiInputKeyboard`, `UiOverlays`, `UiGpu`) |
 | `EngineCore` | `src/engine/EngineCore*` | Reusable runtime: SDL2 window, RHI context, scene loading, picking, sun/sky, full HDR + desktop RT render sequence |
-| `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, retained UI lifecycle |
-| `Application` | `apps/viewer/Application*`, `CommandLine.*` | Reference viewer app inheriting from `EngineCore`: table-driven hotkeys/CLI (`--backend vulkan\|webgpu\|auto`), studio UI, debug HUD, async model preset loader, turntable |
-| Web Runtime | `web/app.js`, `web/js/`, `src/wasm/` | Browser coordinator, `core.js`, `gltf.js`, `math.js`, `shaders.js`, `lod.js`, `animation.js`, `pipelines.js`, `scene_tools.js`, `gltf_gpu_loader.js`, `renderer.js`, `controls.js`, Web Worker, and freestanding `bgl_engine.wasm` bridge (`WasmAllocator.hpp`, `WasmGltfScanner.hpp`) |
+| `Engine::Impl` | `src/engine/EngineImpl.*`, `Engine.cpp`, `Gui*.cpp` | Pimpl implementation of `bgl::Engine`: settings diffing, event pumping, default camera controls, retained UI facade (`Gui.cpp`, `GuiWidgets.cpp`) |
+| `Application` | `apps/viewer/Application*`, `CommandLine.*` | Reference viewer app inheriting from `EngineCore`: table-driven hotkeys/CLI (`--backend vulkan\|webgpu\|auto`), studio UI (`ApplicationUI`, `ApplicationUITabs`), debug HUD, async model preset loader, turntable |
+| Web Runtime | `web/app.js`, `web/js/`, `web/shaders/`, `src/wasm/` | Zero-bundler ES2022 browser modules (`logger`, `state`, `notifier`, `network`, `wasm_bridge`, `compat`, `gltf`, `gltf_accessors`, `texture_uploader`, `math`, `ubo_layout`, `shaders`, `lod`, `animation`, `pipelines`, `scene_tools`, `gltf_gpu_loader`, `renderer`, `camera_input`, `controls`), standalone `.wgsl` shaders, Web Worker, and freestanding `bgl_engine.wasm` bridge |
+
+## Desktop vs. Browser Feature Parity
+
+| Capability | Native Desktop (`bgl_viewer` C++23 Vulkan 1.3 / `wgpu-native`) | Browser WebGPU (`web/app.js` ES2022 + `bgl_engine.wasm`) |
+| :--- | :--- | :--- |
+| **glTF 2.0 PBR, MikkTSpace Tangents, POM & Mipmaps** | Full (4-group bind layout + KTX2/WebP/HDR/EXR) | Full (7-binding UBO + GPU sRGB/normal mipmaps + Web Worker) |
+| **Skeletal Skinning, Keyframe Animation & 4-Tier LOD** | Full (+ morph targets & GPU compute culling) | Full (`STEP`/`LINEAR`/`CUBICSPLINE` + 4-tier LOD + frustum cull) |
+| **Directional PCF Shadows, Cubemap IBL & Skybox** | Full ($2048^2$ 12-tap Poisson PCF + Split-Sum HDR IBL) | Full ($2048^2$ 3x3 PCF + 5-mip procedural cubemap IBL + Early-Z sky) |
+| **Post-FX (GTAO, Bloom, SSR, DoF, Tonemapping)** | Full multi-pass HDR (`RGBA16Float`) pipeline | Single-pass analytic Khronos PBR Neutral + cavity/bloom/weather |
+| **Compute BVH Hybrid Ray Tracing & Path Tracer** | Full (2-level SAH BVH, 128-slot bindless, À-Trous denoiser) | Desktop-only (gated to `BGL_PLATFORM_NATIVE`) |
+| **3D Spatial Audio (`miniaudio`) & Retained SDF UI** | Full (`libbgl_audio.so` + FreeType/HarfBuzz `libbgl_ui.so`) | HTML5/CSS glassmorphic Studio HUD + delegated CSP events |
 
 ## Reference Specifications & Architecture Decision Records
 

@@ -1,9 +1,15 @@
+from pathlib import Path
 from conan import ConanFile
 from conan.tools.cmake import cmake_layout, CMakeToolchain, CMakeDeps
 
+
+def _read_project_version() -> str:
+    return Path(__file__).resolve().with_name("VERSION").read_text(encoding="utf-8").strip()
+
+
 class BglEngineRecipe(ConanFile):
     name = "bgl_engine"
-    version = "1.4.0"
+    version = _read_project_version()
     package_type = "application"
     required_conan_version = ">=2.28"
     settings = "os", "arch", "compiler", "build_type"

@@ -35,18 +35,11 @@ def package_web_app(output_zip: Path, include_sponza: bool = False):
         (web_dir / "style.css", "style.css"),
         (web_dir / "app.js", "app.js"),
         (web_dir / "gltf_worker.js", "gltf_worker.js"),
-        (web_dir / "js" / "core.js", "js/core.js"),
-        (web_dir / "js" / "gltf.js", "js/gltf.js"),
-        (web_dir / "js" / "math.js", "js/math.js"),
-        (web_dir / "js" / "shaders.js", "js/shaders.js"),
-        (web_dir / "js" / "lod.js", "js/lod.js"),
-        (web_dir / "js" / "animation.js", "js/animation.js"),
-        (web_dir / "js" / "pipelines.js", "js/pipelines.js"),
-        (web_dir / "js" / "scene_tools.js", "js/scene_tools.js"),
-        (web_dir / "js" / "gltf_gpu_loader.js", "js/gltf_gpu_loader.js"),
-        (web_dir / "js" / "renderer.js", "js/renderer.js"),
-        (web_dir / "js" / "controls.js", "js/controls.js"),
+        (web_dir / "shaders" / "pbr.wgsl", "shaders/pbr.wgsl"),
+        (web_dir / "shaders" / "shadow.wgsl", "shaders/shadow.wgsl"),
     ]
+    for js_path in sorted((web_dir / "js").glob("*.js")):
+        files_to_pack.append((js_path, f"js/{js_path.name}"))
 
     # Precompiled WebAssembly binary
     wasm_file = web_dir / "dist" / "bgl_engine.wasm"
@@ -55,16 +48,17 @@ def package_web_app(output_zip: Path, include_sponza: bool = False):
         sys.exit(1)
     files_to_pack.append((wasm_file, "dist/bgl_engine.wasm"))
 
-    # Lightweight glTF demo models referenced by web/index.html selector
+    # Lightweight glTF demo models referenced by web/index.html selector (SSoT: assets/)
+    assets_dir = project_root / "assets"
     for asset_name in ("ToyCar.glb", "RobotExpressive.glb", "Soldier.glb"):
-        asset_file = web_dir / "assets" / asset_name
+        asset_file = assets_dir / asset_name
         if not asset_file.is_file():
             print(f"Error: Required web preset asset missing: '{asset_file}'", file=sys.stderr)
             sys.exit(1)
         files_to_pack.append((asset_file, f"assets/{asset_name}"))
 
     if include_sponza:
-        sponza_file = web_dir / "assets" / "Sponza.glb"
+        sponza_file = assets_dir / "Sponza.glb"
         if not sponza_file.is_file():
             print(f"Error: Requested Sponza asset missing: '{sponza_file}'", file=sys.stderr)
             sys.exit(1)
@@ -77,6 +71,7 @@ def package_web_app(output_zip: Path, include_sponza: bool = False):
     total_uncompressed = 0
     packed_entries = []
 
+    max_entry_bytes = 10 * 1024 * 1024
     with zipfile.ZipFile(output_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for src_path, arc_name in files_to_pack:
             if not src_path.is_file():
@@ -84,6 +79,12 @@ def package_web_app(output_zip: Path, include_sponza: bool = False):
                 sys.exit(1)
 
             file_size = src_path.stat().st_size
+            if not include_sponza and file_size > max_entry_bytes:
+                print(
+                    f"Error: Refusing to pack oversized file '{arc_name}' ({file_size:,} bytes > 10 MiB) into minimal web zip.",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
             total_uncompressed += file_size
             zf.write(src_path, arc_name)
             packed_entries.append((arc_name, file_size))

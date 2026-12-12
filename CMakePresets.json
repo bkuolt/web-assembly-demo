@@ -78,6 +78,21 @@
             }
         },
         {
+            "name": "sanitizers",
+            "displayName": "ASan + UBSan",
+            "description": "Combined AddressSanitizer and UndefinedBehaviorSanitizer matching CI",
+            "binaryDir": "${sourceDir}/build/sanitizers",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_MAP_IMPORTED_CONFIG_DEBUG": "Release",
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g -O1",
+                "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all",
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/build/Release/generators/conan_toolchain.cmake"
+            }
+        },
+        {
             "name": "clang",
             "displayName": "Clang Release (Tight Warnings)",
             "description": "Build with Clang++ and strict warning flags",
@@ -112,6 +127,10 @@
         {
             "name": "tsan",
             "configurePreset": "tsan"
+        },
+        {
+            "name": "sanitizers",
+            "configurePreset": "sanitizers"
         },
         {
             "name": "clang",
@@ -153,6 +172,17 @@
         {
             "name": "tsan",
             "configurePreset": "tsan",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "sanitizers",
+            "configurePreset": "sanitizers",
+            "environment": {
+                "LSAN_OPTIONS": "suppressions=${sourceDir}/lsan.supp",
+                "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1"
+            },
             "output": {
                 "outputOnFailure": true
             }

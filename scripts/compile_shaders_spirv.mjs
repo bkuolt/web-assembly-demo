@@ -192,6 +192,7 @@ function sanitizeSpirvExplicitLayouts(words) {
 }
 
 async function main() {
+    const checkOnly = process.argv.includes("--check");
     const naga = await loadNaga();
     const gpuShaderRoot = path.join(repoRoot, "src/gpu/shaders");
     const gpuSpirvOutDir = path.join(gpuShaderRoot, "spirv");
@@ -250,6 +251,32 @@ async function main() {
 
         spvWords = sanitizeSpirvExplicitLayouts(spvWords);
         const byteBuf = Buffer.from(spvWords.buffer, spvWords.byteOffset, spvWords.byteLength);
+
+        if (checkOnly) {
+            if (!fs.existsSync(job.outPath)) {
+                console.error(`SPIR-V drift: missing compiled shader ${job.outPath}`);
+                process.exit(1);
+            }
+            const existing = fs.readFileSync(job.outPath);
+            if (!existing.equals(byteBuf)) {
+                console.error(`SPIR-V drift detected for ${job.label} (${job.outPath}); run compile_shaders_spirv.mjs`);
+                process.exit(1);
+            }
+            if (hasSpirvVal) {
+                try {
+                    execFileSync("/usr/bin/spirv-val", ["--target-env", "vulkan1.3", job.outPath], {
+                        stdio: "pipe",
+                    });
+                } catch (err) {
+                    const stderr = err.stderr ? err.stderr.toString("utf8") : err.message;
+                    console.error(`spirv-val failed for ${job.label} (${job.outPath}):\n${stderr}`);
+                    process.exit(1);
+                }
+            }
+            compiledCount++;
+            continue;
+        }
+
         fs.writeFileSync(job.outPath, byteBuf);
 
         if (hasSpirvVal) {

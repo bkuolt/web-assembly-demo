@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
-project(bgl_engine VERSION 1.5.0 LANGUAGES C CXX)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" BGL_PROJECT_VERSION LIMIT_COUNT 1)
+string(STRIP "${BGL_PROJECT_VERSION}" BGL_PROJECT_VERSION)
+project(bgl_engine VERSION ${BGL_PROJECT_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(CheckPIESupported)
@@ -229,6 +231,7 @@ add_library(bgl_core ${BGL_LIB_TYPE}
     src/core/MemoryPool.cpp
     src/core/ThreadPool.cpp
     src/core/NetworkFetcher.cpp
+    src/core/NetworkUri.cpp
     src/core/Gamepad.cpp
     src/core/Camera.cpp
     src/core/CrashHandler.cpp
@@ -404,9 +407,13 @@ add_library(bgl_ui ${BGL_LIB_TYPE}
     src/ui/UiBuilder.cpp
     src/ui/UiGpu.cpp
     src/ui/UiInput.cpp
+    src/ui/UiInputKeyboard.cpp
+    src/ui/UiInputPointer.cpp
     src/ui/UiLayout.cpp
     src/ui/UiOverlays.cpp
     src/ui/UiTree.cpp
+    src/ui/UiWidgetBuilders.cpp
+    src/ui/UiWidgetProps.cpp
     src/ui/font/UiEmbeddedFont.cpp
     src/ui/font/UiFontAtlas.cpp
     src/ui/font/UiFontLibrary.cpp
@@ -442,6 +449,7 @@ add_library(bgl_engine ${BGL_LIB_TYPE}
     src/engine/Entity.cpp
     src/engine/EntityOps.cpp
     src/engine/Gui.cpp
+    src/engine/GuiWidgets.cpp
     src/engine/Input.cpp
     src/engine/InputBackendSdl.cpp
 )
@@ -464,6 +472,7 @@ if(NOT EMSCRIPTEN)
         apps/viewer/ApplicationInput.cpp
         apps/viewer/ApplicationModelLoader.cpp
         apps/viewer/ApplicationUI.cpp
+        apps/viewer/ApplicationUITabs.cpp
         apps/viewer/CommandLine.cpp
     )
     target_include_directories(bgl_viewer_lib PUBLIC
@@ -477,7 +486,6 @@ if(NOT EMSCRIPTEN)
 
     add_executable(bgl_viewer
         apps/viewer/main.cpp
-        apps/viewer/WebExports.cpp
     )
     target_link_libraries(bgl_viewer PRIVATE bgl_viewer_lib)
 endif()
@@ -502,6 +510,8 @@ if(BGL_BUILD_TESTING AND NOT EMSCRIPTEN)
         tests/test_crash_handler.cpp
         tests/test_command_line.cpp
         tests/test_rendering_features.cpp
+        tests/test_pbr_weather_lod.cpp
+        tests/test_shaders_pipeline_safety.cpp
         tests/test_golden_image.cpp
         tests/test_wgsl_compilation.cpp
         tests/test_animation.cpp
@@ -534,6 +544,7 @@ if(BGL_BUILD_TESTING AND NOT EMSCRIPTEN)
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)
         add_test(NAME LayeringCheck COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_layering.py")
+        add_test(NAME ShaderSyncCheck COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_shader_sync.py")
     endif()
 
     add_test(NAME NativeHeadlessSmokeTest COMMAND bgl_viewer --headless assets/ToyCar.glb)

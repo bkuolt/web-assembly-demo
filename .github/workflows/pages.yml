@@ -41,19 +41,9 @@ jobs:
 
     - name: Validate Client JavaScript & Web Suites
       run: |
-        node --check web/js/core.js
-        node --check web/js/gltf.js
-        node --check web/js/math.js
-        node --check web/js/shaders.js
-        node --check web/js/lod.js
-        node --check web/js/animation.js
-        node --check web/js/pipelines.js
-        node --check web/js/scene_tools.js
-        node --check web/js/gltf_gpu_loader.js
-        node --check web/js/renderer.js
-        node --check web/js/controls.js
-        node --check web/app.js
-        node --check web/gltf_worker.js
+        for f in web/js/*.js web/app.js web/gltf_worker.js; do
+          node --check "$f"
+        done
         node tests/test_web_unit.js
         node tests/test_webgpu_path.js
 

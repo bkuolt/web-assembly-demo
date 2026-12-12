@@ -435,13 +435,13 @@ TEST(GltfLoaderTest, BuiltinModelPresetCatalogResolvesLocalAndRemoteEntries) {
         if (labelView.find("ToyCar") != std::string_view::npos) {
             sawToyCar = true;
             EXPECT_NE(resolved.find("ToyCar.glb"), std::string::npos);
-            if (std::filesystem::exists("assets/ToyCar.glb") || std::filesystem::exists("web/assets/ToyCar.glb")) {
+            if (std::filesystem::exists("assets/ToyCar.glb")) {
                 EXPECT_EQ(resolved.find("https://"), std::string::npos);
             }
         }
         if (labelView.find("RobotExpressive") != std::string_view::npos) {
             sawRobot = true;
-            if (std::filesystem::exists("web/assets/RobotExpressive.glb")) {
+            if (std::filesystem::exists("assets/RobotExpressive.glb")) {
                 EXPECT_EQ(resolved.find("https://"), std::string::npos);
                 EXPECT_NE(resolved.find("RobotExpressive.glb"), std::string::npos);
             }

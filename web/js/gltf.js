@@ -2,13 +2,10 @@
  * @file js/gltf.js
  * @brief glTF 2.0 / GLB binary parser, scene graph tree builder, and telemetry.
  */
-(() => {
-  'use strict';
+import { BglLogger } from './logger.js';
+import { BglState, BglUI } from './state.js';
 
-  // ============================================================================
-  // glTF 2.0 / GLB Binary Parser & Hierarchy Inspector
-  // ============================================================================
-  const BglGltf = {
+export const BglGltf = {
     /**
      * Safely extract JSON text and scene descriptor from a GLB binary container or plain text glTF.
      * Validates GLB headers, chunk boundaries, and handles truncated/corrupted input gracefully.
@@ -617,10 +614,8 @@
         return container;
       }
 
-      return document.createTextNode(String(val));
-    }
-  };
+    return document.createTextNode(String(val));
+  }
+};
 
-
-  globalThis.BglGltf = BglGltf;
-})();
+globalThis.BglGltf = BglGltf;

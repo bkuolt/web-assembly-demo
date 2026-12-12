@@ -22,12 +22,26 @@ tasks:
     deps: [configure]
     cmds:
       - cmake --build {{.BUILD_DIR}} -j$(nproc)
-      - mkdir -p build-native
-      - cp -f {{.BUILD_DIR}}/bgl_viewer build-native/ 2>/dev/null || true
-      - cp -f {{.BUILD_DIR}}/bgl_unit_tests build-native/ 2>/dev/null || true
-      - cp -f {{.BUILD_DIR}}/sample_* build-native/ 2>/dev/null || true
-      - cp -f {{.BUILD_DIR}}/libbgl_*.so build-native/ 2>/dev/null || true
-      - cp -f third_party/wgpu-native/lib/libwgpu_native.so build-native/ 2>/dev/null || true
+      - rm -rf build-native
+      - cmake --install {{.BUILD_DIR}} --prefix build-native
+      - mkdir -p build-native/bin
+      - cp -f {{.BUILD_DIR}}/bgl_unit_tests build-native/bin/ 2>/dev/null || true
+      - cp -f {{.BUILD_DIR}}/sample_* build-native/bin/ 2>/dev/null || true
+      - |
+        if [ -f assets/ToyCar.glb ]; then
+          mkdir -p build-native/bin/assets
+          cp -f assets/ToyCar.glb build-native/bin/assets/
+        fi
+
+  check-layering:
+    desc: Enforce C++23 module layering rules
+    cmds:
+      - python3 scripts/check_layering.py
+
+  check-shaders:
+    desc: Verify native pbr.wgsl and web WGSL shader contract parity
+    cmds:
+      - python3 scripts/check_shader_sync.py
 
   test:
     desc: Run C++ GTest and Node.js WebGPU/unit test suites
@@ -38,19 +52,7 @@ tasks:
   test-web:
     desc: Run browser WebGPU JavaScript syntax, unit, and pipeline suites
     cmds:
-      - node --check web/js/core.js
-      - node --check web/js/gltf.js
-      - node --check web/js/math.js
-      - node --check web/js/shaders.js
-      - node --check web/js/lod.js
-      - node --check web/js/animation.js
-      - node --check web/js/pipelines.js
-      - node --check web/js/scene_tools.js
-      - node --check web/js/gltf_gpu_loader.js
-      - node --check web/js/renderer.js
-      - node --check web/js/controls.js
-      - node --check web/app.js
-      - node --check web/gltf_worker.js
+      - for f in web/js/*.js web/app.js web/gltf_worker.js; do node --check "$f"; done
       - node tests/test_web_unit.js
       - node tests/test_webgpu_path.js
 
@@ -64,7 +66,7 @@ tasks:
     cmds:
       - clang-tidy --config-file=.clang-tidy src/wasm/wasm_bridge.cpp -- -std=c++23 -Wall -Wextra -Isrc
       - cmake --preset clang
-      - run-clang-tidy -p {{.CLANG_BUILD_DIR}} -config-file=.clang-tidy '(src/(audio|core|engine|gpu|rhi|scene|text|ui)|apps/viewer|samples/.*)/.*\.cpp$'
+      - run-clang-tidy -p {{.CLANG_BUILD_DIR}} -config-file=.clang-tidy '(src/(audio|core|engine|gpu|rhi|scene|ui)|apps/viewer|samples/.*)/.*\.cpp$'
 
   package-web:
     desc: Build minimal web distribution archive into dist/bgl_web_app_minimal.zip
@@ -78,6 +80,11 @@ tasks:
       - doxygen Doxyfile
       - echo "Doxygen HTML documentation generated at build/docs/html/index.html"
 
+  ci-quick:
+    desc: Run fast local static checks (layering, shader sync, clang-format, web tests)
+    cmds:
+      - bash scripts/run_ci_locally.sh --quick
+
   ci:
     desc: Run complete CI pipeline locally
     cmds:
@@ -87,14 +94,14 @@ tasks:
     desc: Run native WebGPU desktop viewer (bgl_viewer)
     deps: [build]
     cmds:
-      - ./build-native/bgl_viewer
+      - ./build-native/bin/bgl_viewer
 
   run-web:
     desc: Start local HTTP web server for the WebAssembly WebGPU viewer
     cmds:
-      - echo "Serving bgl-engine WebAssembly viewer at http://localhost:{{.WEB_PORT}}"
+      - echo "Serving bgl-engine WebAssembly viewer at http://127.0.0.1:{{.WEB_PORT}}"
       - echo "Press Ctrl+C to stop the server."
-      - python3 -m http.server {{.WEB_PORT}} --directory web
+      - python3 scripts/serve_web.py --port {{.WEB_PORT}}
 
   clean:
     desc: Clean build directories and temporary distribution artifacts

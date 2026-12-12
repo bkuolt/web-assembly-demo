@@ -1,8 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+MODE="full"
+for arg in "$@"; do
+  case "$arg" in
+    --quick|--fast) MODE="quick" ;;
+    --full) MODE="full" ;;
+    *)
+      echo "Usage: $0 [--quick|--full]" >&2
+      exit 1
+      ;;
+  esac
+done
+
 echo "================================================================================"
-echo "[Local CI Runner] Starting bgl-Engine CI Pipeline"
+echo "[Local CI Runner] Starting bgl-Engine CI Pipeline (mode: ${MODE})"
 echo "================================================================================"
 
 BUILD_DIR="build/Release"
@@ -25,21 +37,18 @@ if command -v clang-tidy >/dev/null 2>&1; then
 fi
 if command -v node >/dev/null 2>&1; then
   node --check scripts/compile_shaders_spirv.mjs
-  node --check web/js/core.js
-  node --check web/js/gltf.js
-  node --check web/js/math.js
-  node --check web/js/shaders.js
-  node --check web/js/lod.js
-  node --check web/js/animation.js
-  node --check web/js/pipelines.js
-  node --check web/js/scene_tools.js
-  node --check web/js/gltf_gpu_loader.js
-  node --check web/js/renderer.js
-  node --check web/js/controls.js
-  node --check web/app.js
-  node --check web/gltf_worker.js
+  for f in web/js/*.js web/app.js web/gltf_worker.js; do
+    node --check "$f"
+  done
   node tests/test_web_unit.js
   node tests/test_webgpu_path.js
+fi
+
+if [[ "${MODE}" == "quick" ]]; then
+  echo "================================================================================"
+  echo "[Local CI Runner] SUCCESS: Quick validation checks passed!"
+  echo "================================================================================"
+  exit 0
 fi
 
 # Step 2: Optional Emscripten WebAssembly Build (mirrors wasm-emscripten CI job)

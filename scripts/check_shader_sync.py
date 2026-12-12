@@ -30,7 +30,7 @@ def _extract_struct_fields(text: str, struct_name: str) -> set[str]:
 def main() -> int:
     native_pbr = ROOT / "src/gpu/shaders/pbr.wgsl"
     native_uniforms = ROOT / "src/gpu/shaders/common/uniforms.wgsl"
-    web_shaders = ROOT / "web/js/shaders.js"
+    web_shaders = ROOT / "web/shaders/pbr.wgsl"
     errors: list[str] = []
 
     for path in (native_pbr, native_uniforms, web_shaders):

@@ -31,7 +31,14 @@
 #endif
 #endif
 
+#include "core/NetworkUriInternal.hpp"
+
 namespace bgl::core {
+
+using uri_detail::ContainsControlOrNul;
+using uri_detail::ParseLocalFileUrlPath;
+using uri_detail::StartsWithCaseInsensitive;
+using uri_detail::TrimUriViewNoAlloc;
 
 namespace {
 
@@ -42,33 +49,6 @@ constexpr size_t kMaxAssetFileSize = 256ULL * 1024ULL * 1024ULL; // 256 MiB nati
 #endif
 
 thread_local bool t_allowLoopbackHttpForTests{false};
-
-[[nodiscard]] bool StartsWithCaseInsensitive(std::string_view str, std::string_view prefix) noexcept {
-    if (str.size() < prefix.size())
-        return false;
-    return std::ranges::equal(str.substr(0, prefix.size()), prefix, [](unsigned char a, unsigned char b) noexcept {
-        return std::tolower(a) == std::tolower(b);
-    });
-}
-
-[[nodiscard]] int HexVal(char c) noexcept {
-    if (c >= '0' && c <= '9')
-        return c - '0';
-    if (c >= 'a' && c <= 'f')
-        return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F')
-        return c - 'A' + 10;
-    return -1;
-}
-
-[[nodiscard]] bool ContainsControlOrNul(std::string_view text) noexcept {
-    for (unsigned char ch : text) {
-        if (ch < 0x20u || ch == 0x7Fu) {
-            return true;
-        }
-    }
-    return false;
-}
 
 [[nodiscard]] Result<std::vector<uint8_t>> DecodeBase64(std::string_view encoded) {
     static constexpr std::array<int8_t, 256> kDecTable = []() constexpr {
@@ -115,47 +95,6 @@ thread_local bool t_allowLoopbackHttpForTests{false};
         }
     }
     return out;
-}
-
-[[nodiscard]] std::string NormalizeUrlPath(std::string_view path) {
-    std::vector<std::string_view> segments{};
-    const bool leadingSlash{!path.empty() && path.front() == '/'};
-    const bool trailingSlash{path.size() > 1 && path.back() == '/'};
-
-    size_t start{0};
-    while (start <= path.size()) {
-        const size_t pos{path.find('/', start)};
-        const size_t len{(pos == std::string_view::npos) ? (path.size() - start) : (pos - start)};
-        const std::string_view seg{path.substr(start, len)};
-
-        if (seg == "..") {
-            if (!segments.empty() && segments.back() != "..") {
-                segments.pop_back();
-            }
-        } else if (!seg.empty() && seg != ".") {
-            segments.push_back(seg);
-        }
-
-        if (pos == std::string_view::npos)
-            break;
-        start = pos + 1;
-    }
-
-    std::string result{};
-    if (leadingSlash)
-        result.push_back('/');
-    for (size_t i{0}; i < segments.size(); ++i) {
-        if (i > 0)
-            result.push_back('/');
-        result.append(segments[i]);
-    }
-    if (trailingSlash && (result.empty() || result.back() != '/')) {
-        result.push_back('/');
-    }
-    if (result.empty() && leadingSlash) {
-        return "/";
-    }
-    return result;
 }
 
 #if defined(BGL_HAS_CURL)
@@ -395,65 +334,6 @@ int CurlXferInfoCallback(void* clientp, curl_off_t dltotal, curl_off_t dlnow, cu
     return buffer;
 }
 
-[[nodiscard]] std::string_view TrimUriViewNoAlloc(std::string_view s) noexcept {
-    auto trimWs = [](std::string_view v) noexcept -> std::string_view {
-        while (!v.empty() && (v.front() == ' ' || v.front() == '\t' || v.front() == '\r' || v.front() == '\n')) {
-            v.remove_prefix(1);
-        }
-        while (!v.empty() && (v.back() == ' ' || v.back() == '\t' || v.back() == '\r' || v.back() == '\n')) {
-            v.remove_suffix(1);
-        }
-        return v;
-    };
-    std::string_view cur = trimWs(s);
-    if (cur.find('\n') != std::string_view::npos || cur.find('\r') != std::string_view::npos) {
-        size_t pos{0};
-        bool found{false};
-        while (pos < cur.size()) {
-            const size_t nl = cur.find_first_of("\r\n", pos);
-            const std::string_view line =
-                trimWs(cur.substr(pos, nl == std::string_view::npos ? cur.size() - pos : nl - pos));
-            if (!line.empty() && line.front() != '#') {
-                cur = line;
-                found = true;
-                break;
-            }
-            if (nl == std::string_view::npos) {
-                break;
-            }
-            pos = nl + 1;
-        }
-        if (!found) {
-            return {};
-        }
-    }
-    if (cur.size() >= 2 && ((cur.front() == '"' && cur.back() == '"') || (cur.front() == '\'' && cur.back() == '\'') ||
-                            (cur.front() == '<' && cur.back() == '>'))) {
-        cur = trimWs(cur.substr(1, cur.size() - 2));
-    }
-    return cur;
-}
-
-[[nodiscard]] Result<std::string> ParseLocalFileUrlPath(std::string_view fileUrl) {
-    if (!StartsWithCaseInsensitive(fileUrl, "file://")) {
-        return std::string{fileUrl};
-    }
-    std::string_view rest = fileUrl.substr(7);
-    if (!rest.empty() && rest.front() != '/') {
-        const size_t slashPos = rest.find('/');
-        if (slashPos == std::string_view::npos || !StartsWithCaseInsensitive(rest.substr(0, slashPos), "localhost") ||
-            slashPos != 9u) {
-            return std::unexpected("Rejected file:// URI with non-local authority");
-        }
-        rest.remove_prefix(slashPos);
-    }
-    std::string decodedPath{NetworkFetcher::DecodeUrlPercent(rest)};
-    if (ContainsControlOrNul(decodedPath)) {
-        return std::unexpected("Rejected file:// URI with control or NUL characters");
-    }
-    return decodedPath;
-}
-
 } // namespace
 
 NetworkFetcher::ScopedAllowLoopbackHttpForTests::ScopedAllowLoopbackHttpForTests() noexcept
@@ -465,232 +345,12 @@ NetworkFetcher::ScopedAllowLoopbackHttpForTests::~ScopedAllowLoopbackHttpForTest
     t_allowLoopbackHttpForTests = prev_;
 }
 
-bool NetworkFetcher::IsHttpUrl(std::string_view uri) noexcept {
-    const std::string_view cleaned{TrimUriViewNoAlloc(uri)};
-    return StartsWithCaseInsensitive(cleaned, "http://") || StartsWithCaseInsensitive(cleaned, "https://");
-}
-
-bool NetworkFetcher::IsFileUrl(std::string_view uri) noexcept {
-    const std::string_view cleaned{TrimUriViewNoAlloc(uri)};
-    return StartsWithCaseInsensitive(cleaned, "file://");
-}
-
-bool NetworkFetcher::IsDataUri(std::string_view uri) noexcept {
-    const std::string_view cleaned{TrimUriViewNoAlloc(uri)};
-    return StartsWithCaseInsensitive(cleaned, "data:");
-}
-
-bool NetworkFetcher::IsUrl(std::string_view uri) noexcept {
-    return IsHttpUrl(uri) || IsFileUrl(uri) || IsDataUri(uri);
-}
-
 bool NetworkFetcher::IsCurlSupported() noexcept {
 #if defined(BGL_HAS_CURL) || (defined(BGL_PLATFORM_WASM) && defined(__EMSCRIPTEN__))
     return true;
 #else
     return false;
 #endif
-}
-
-std::string NetworkFetcher::SanitizeUri(std::string_view rawUri) {
-    return std::string{TrimUriViewNoAlloc(rawUri)};
-}
-
-std::string NetworkFetcher::DecodeUrlPercent(std::string_view input) {
-    std::string out{};
-    out.reserve(input.size());
-    for (size_t i{0}; i < input.size(); ++i) {
-        if (input[i] == '%' && i + 2 < input.size()) {
-            const int hi{HexVal(input[i + 1])};
-            const int lo{HexVal(input[i + 2])};
-            if (hi >= 0 && lo >= 0) {
-                out.push_back(static_cast<char>((hi << 4) | lo));
-                i += 2;
-                continue;
-            }
-        }
-        out.push_back(input[i]);
-    }
-    return out;
-}
-
-std::string NetworkFetcher::ResolveRelativeUri(std::string_view baseUri, std::string_view relativeUri) {
-    std::string cleanRel{SanitizeUri(relativeUri)};
-    if (cleanRel.empty())
-        return SanitizeUri(baseUri);
-
-    // If relativeUri is already an absolute URL (http://, https://, file://, data:), return it directly
-    if (IsUrl(cleanRel)) {
-        return cleanRel;
-    }
-
-    const std::string cleanBase{SanitizeUri(baseUri)};
-    if (cleanBase.empty() || IsDataUri(cleanBase)) {
-        return cleanRel;
-    }
-
-    if (IsHttpUrl(cleanBase) || IsFileUrl(cleanBase)) {
-        // Strip query and fragment from base URL before resolving relative path
-        const size_t qPos{cleanBase.find_first_of("?#")};
-        const std::string_view baseNoQuery{(qPos == std::string::npos) ? std::string_view{cleanBase}
-                                                                       : std::string_view{cleanBase}.substr(0, qPos)};
-
-        const size_t schemePos{baseNoQuery.find("://")};
-        if (schemePos == std::string_view::npos) {
-            return cleanRel;
-        }
-        const size_t authorityStart{schemePos + 3};
-        const size_t pathStart{baseNoQuery.find('/', authorityStart)};
-
-        const std::string_view origin{(pathStart == std::string_view::npos) ? baseNoQuery
-                                                                            : baseNoQuery.substr(0, pathStart)};
-
-        // Split relative URI into path and optional query/fragment
-        const size_t relQueryPos{cleanRel.find_first_of("?#")};
-        const std::string_view relPath{(relQueryPos == std::string::npos)
-                                           ? std::string_view{cleanRel}
-                                           : std::string_view{cleanRel}.substr(0, relQueryPos)};
-        const std::string_view relSuffix{
-            (relQueryPos == std::string::npos) ? std::string_view{} : std::string_view{cleanRel}.substr(relQueryPos)};
-
-        if (!relPath.empty() && relPath.front() == '/') {
-            return std::string{origin} + NormalizeUrlPath(relPath) + std::string{relSuffix};
-        }
-
-        std::string_view baseDirPath{"/"};
-        if (pathStart != std::string_view::npos) {
-            const size_t lastSlash{baseNoQuery.rfind('/')};
-            if (lastSlash != std::string_view::npos && lastSlash >= pathStart) {
-                baseDirPath = baseNoQuery.substr(pathStart, lastSlash - pathStart + 1);
-            }
-        }
-
-        const std::string combinedPath{std::string{baseDirPath} + std::string{relPath}};
-        return std::string{origin} + NormalizeUrlPath(combinedPath) + std::string{relSuffix};
-    }
-
-    // Local filesystem path resolution
-    const std::filesystem::path relPath{cleanRel};
-    if (relPath.is_absolute()) {
-        return relPath.lexically_normal().string();
-    }
-
-    const std::filesystem::path basePath{cleanBase};
-    const std::filesystem::path parentDir{basePath.parent_path()};
-    if (parentDir.empty()) {
-        return relPath.lexically_normal().string();
-    }
-    return (parentDir / relPath).lexically_normal().string();
-}
-
-Result<std::string> NetworkFetcher::ResolveExternalAssetUri(std::string_view baseUri, std::string_view relativeUri) {
-    const std::string cleanRel{SanitizeUri(relativeUri)};
-    if (cleanRel.empty()) {
-        return std::unexpected("Empty external subresource URI");
-    }
-    if (ContainsControlOrNul(cleanRel)) {
-        return std::unexpected("External URI contains invalid control or NUL characters");
-    }
-
-    const std::string cleanBase{SanitizeUri(baseUri)};
-    std::string resolved{ResolveRelativeUri(cleanBase, cleanRel)};
-    if (resolved.empty() || ContainsControlOrNul(resolved)) {
-        return std::unexpected("Resolved external URI is invalid or contains control/NUL characters");
-    }
-    if (!IsDataUri(resolved) && ContainsControlOrNul(DecodeUrlPercent(resolved))) {
-        return std::unexpected("Percent-decoded external URI contains invalid control or NUL characters");
-    }
-
-    if (IsHttpUrl(cleanBase)) {
-        if (!IsHttpUrl(resolved) && !IsDataUri(resolved)) {
-            return std::unexpected("Remote asset may only reference http(s):// or data: subresources");
-        }
-        if (StartsWithCaseInsensitive(cleanBase, "https://") && StartsWithCaseInsensitive(resolved, "http://")) {
-            return std::unexpected("HTTPS asset may not downgrade subresource to plaintext http://");
-        }
-        return resolved;
-    }
-
-    if (cleanBase.empty() || IsDataUri(cleanBase) || StartsWithCaseInsensitive(cleanBase, "memory://")) {
-        if (!IsDataUri(resolved)) {
-            return std::unexpected("Inline data or memory-buffered asset may only reference data: subresources");
-        }
-        return resolved;
-    }
-
-    if (IsDataUri(resolved)) {
-        return resolved;
-    }
-
-    if (IsHttpUrl(cleanRel) || IsHttpUrl(resolved)) {
-        return std::unexpected("Local asset may not reference remote http(s):// subresources");
-    }
-
-    auto stripFileUrl = [](std::string_view s) -> Result<std::string> {
-        if (!StartsWithCaseInsensitive(s, "file://")) {
-            return std::string{s};
-        }
-        std::string_view rest = s.substr(7);
-        if (!rest.empty() && rest.front() != '/') {
-            const size_t slashPos = rest.find('/');
-            if (slashPos != 9u || !StartsWithCaseInsensitive(rest.substr(0, slashPos), "localhost")) {
-                return std::unexpected("Rejected file:// URI with non-local authority");
-            }
-            rest.remove_prefix(slashPos);
-        }
-        return NetworkFetcher::DecodeUrlPercent(rest);
-    };
-
-    if (!IsFileUrl(cleanBase) && IsFileUrl(cleanRel)) {
-        return std::unexpected("Local filesystem asset may not use explicit file:// subresource");
-    }
-    if (!IsFileUrl(cleanBase) && std::filesystem::path{cleanRel}.is_absolute()) {
-        return std::unexpected("Local filesystem asset subresource path must be relative");
-    }
-
-    auto baseFsRes = stripFileUrl(cleanBase);
-    auto targetFsRes = stripFileUrl(resolved);
-    if (!baseFsRes || !targetFsRes) {
-        return std::unexpected(!baseFsRes ? baseFsRes.error() : targetFsRes.error());
-    }
-
-    std::error_code ec{};
-    const std::filesystem::path rawParent{std::filesystem::path{*baseFsRes}.parent_path()};
-    const std::filesystem::path baseDir{
-        std::filesystem::weakly_canonical(rawParent.empty() ? std::filesystem::current_path(ec) : rawParent, ec)};
-    const std::filesystem::path targetPath{std::filesystem::weakly_canonical(std::filesystem::path{*targetFsRes}, ec)};
-    if (ec || baseDir.empty() || targetPath.empty()) {
-        return std::unexpected("Failed to resolve canonical subresource path safely");
-    }
-    const std::filesystem::path relToBase{targetPath.lexically_relative(baseDir)};
-    if (relToBase.empty() || relToBase == "." || *relToBase.begin() == ".." || relToBase.is_absolute()) {
-        return std::unexpected("Rejected external subresource escaping asset base directory");
-    }
-
-    return resolved;
-}
-
-std::string NetworkFetcher::ExtractDisplayName(std::string_view uri) {
-    const std::string cleaned{SanitizeUri(uri)};
-    if (cleaned.empty())
-        return "None";
-    if (IsDataUri(cleaned))
-        return "EmbeddedData";
-
-    const size_t qPos{cleaned.find_first_of("?#")};
-    std::string_view withoutQuery{(qPos == std::string::npos) ? std::string_view{cleaned}
-                                                              : std::string_view{cleaned}.substr(0, qPos)};
-
-    while (withoutQuery.size() > 1 && (withoutQuery.back() == '/' || withoutQuery.back() == '\\')) {
-        withoutQuery.remove_suffix(1);
-    }
-
-    const size_t lastSlash{withoutQuery.find_last_of("/\\")};
-    const std::string_view filename{(lastSlash == std::string_view::npos) ? withoutQuery
-                                                                          : withoutQuery.substr(lastSlash + 1)};
-
-    const std::string decoded{DecodeUrlPercent(filename)};
-    return decoded.empty() ? cleaned : decoded;
 }
 
 Result<std::vector<uint8_t>> NetworkFetcher::FetchSync(std::string_view url) {
