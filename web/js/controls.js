@@ -60,6 +60,13 @@ import { registerNavigationAndInput as registerCamNavInput } from './camera_inpu
     }
   }
 
+  function syncAnimPlayButton(playing) {
+    const playBtn = document.getElementById('btn-anim-play');
+    if (!playBtn) return;
+    playBtn.textContent = playing ? 'Pause' : 'Play';
+    playBtn.classList.toggle('active', playing);
+  }
+
   function updateAnimationDropdown() {
     const select = document.getElementById('animation-select');
     const playBtn = document.getElementById('btn-anim-play');
@@ -78,11 +85,8 @@ import { registerNavigationAndInput as registerCamNavInput } from './camera_inpu
       return;
     }
     select.disabled = false;
-    if (playBtn) {
-      playBtn.disabled = false;
-      playBtn.textContent = BglWebGpuRenderer.animationPlaying ? 'Pause' : 'Play';
-      playBtn.classList.toggle('active', BglWebGpuRenderer.animationPlaying);
-    }
+    if (playBtn) playBtn.disabled = false;
+    syncAnimPlayButton(BglWebGpuRenderer.animationPlaying);
     if (animSection) animSection.style.opacity = '1';
     anims.forEach((anim, idx) => {
       const opt = document.createElement('option');
@@ -97,22 +101,14 @@ import { registerNavigationAndInput as registerCamNavInput } from './camera_inpu
     const idx = parseInt(value, 10);
     BglWebGpuRenderer.setAnimation(idx);
     BglWasmBridge.call('bgl_set_animation', idx);
-    const playBtn = document.getElementById('btn-anim-play');
-    if (playBtn) {
-      playBtn.textContent = BglWebGpuRenderer.animationPlaying ? 'Pause' : 'Play';
-      playBtn.classList.toggle('active', BglWebGpuRenderer.animationPlaying);
-    }
+    syncAnimPlayButton(BglWebGpuRenderer.animationPlaying);
   }
 
   function toggleAnimationPlayback() {
     const next = !BglWebGpuRenderer.animationPlaying;
     BglWebGpuRenderer.setAnimationPlaying(next);
     BglWasmBridge.call('bgl_set_animation_playing', next ? 1 : 0);
-    const playBtn = document.getElementById('btn-anim-play');
-    if (playBtn) {
-      playBtn.textContent = next ? 'Pause' : 'Play';
-      playBtn.classList.toggle('active', next);
-    }
+    syncAnimPlayButton(next);
   }
 
   function onAnimationSpeedSlider(value) {
@@ -279,34 +275,24 @@ import { registerNavigationAndInput as registerCamNavInput } from './camera_inpu
   // ============================================================================
   // Weather, Day/Night & Diagnostic Views
   // ============================================================================
+  const WEATHER_MODES = [
+    { id: 'none', btnId: 'btn-weather-none', uiKey: 'btnWeatherNone', code: 0, title: 'Clear Skies', msg: 'Weather simulation disabled.' },
+    { id: 'rain', btnId: 'btn-weather-rain', uiKey: 'btnWeatherRain', code: 1, title: 'Rain Storm', msg: 'Simulating rain precipitation, droplet ripples & wet surface glaze.' },
+    { id: 'snow', btnId: 'btn-weather-snow', uiKey: 'btnWeatherSnow', code: 2, title: 'Snowfall', msg: 'Simulating drifting snowfall flakes & upward surface accumulation.' },
+    { id: 'fog', btnId: 'btn-weather-fog', uiKey: 'btnWeatherFog', code: 3, title: 'Atmospheric Fog', msg: 'Simulating exponential height/distance mist banks & anisotropic Mie scattering.' },
+    { id: 'smoke', btnId: 'btn-weather-smoke', uiKey: 'btnWeatherSmoke', code: 4, title: 'Volumetric Smoke', msg: 'Simulating rising turbulent FBM smoke plumes & warm ember glow.' },
+  ];
+
   function setWeatherMode(mode) {
-    const validModes = ['none', 'rain', 'snow', 'fog', 'smoke'];
-    if (!validModes.includes(mode)) mode = 'none';
-    BglState.weatherMode = mode;
-
-    applyChipVisual(document.getElementById('btn-weather-none') || BglUI.btnWeatherNone, mode === 'none');
-    applyChipVisual(document.getElementById('btn-weather-rain') || BglUI.btnWeatherRain, mode === 'rain');
-    applyChipVisual(document.getElementById('btn-weather-snow') || BglUI.btnWeatherSnow, mode === 'snow');
-    applyChipVisual(document.getElementById('btn-weather-fog') || BglUI.btnWeatherFog, mode === 'fog');
-    applyChipVisual(document.getElementById('btn-weather-smoke') || BglUI.btnWeatherSmoke, mode === 'smoke');
-
-    BglLogger.log('Engine', `Atmospheric Weather Mode set to: ${mode.toUpperCase()}`);
-    const modeMap = { none: 0, rain: 1, snow: 2, fog: 3, smoke: 4 };
-    BglWasmBridge.call('bgl_set_weather_mode', modeMap[mode] || 0);
-
+    const entry = WEATHER_MODES.find(m => m.id === mode) || WEATHER_MODES[0];
+    BglState.weatherMode = entry.id;
+    for (const m of WEATHER_MODES) {
+      applyChipVisual(document.getElementById(m.btnId) || BglUI[m.uiKey], entry.id === m.id);
+    }
+    BglLogger.log('Engine', `Atmospheric Weather Mode set to: ${entry.id.toUpperCase()}`);
+    BglWasmBridge.call('bgl_set_weather_mode', entry.code);
     if (BglNotifier && BglNotifier.info) {
-      const titles = {
-        none: 'Clear Skies', rain: 'Rain Storm', snow: 'Snowfall',
-        fog: 'Atmospheric Fog', smoke: 'Volumetric Smoke'
-      };
-      const msgs = {
-        none: 'Weather simulation disabled.',
-        rain: 'Simulating rain precipitation, droplet ripples & wet surface glaze.',
-        snow: 'Simulating drifting snowfall flakes & upward surface accumulation.',
-        fog: 'Simulating exponential height/distance mist banks & anisotropic Mie scattering.',
-        smoke: 'Simulating rising turbulent FBM smoke plumes & warm ember glow.'
-      };
-      BglNotifier.info(titles[mode], msgs[mode]);
+      BglNotifier.info(entry.title, entry.msg);
     }
   }
 
@@ -391,8 +377,8 @@ import { registerNavigationAndInput as registerCamNavInput } from './camera_inpu
   // ============================================================================
   // Camera Control, Bookmarks, Picking & Turntable
   // ============================================================================
-  function focusSelection() {
-    BglLogger.log('Engine', 'Focusing camera on selection / scene bounds');
+  function frameSceneBounds(logMessage, wasmFn) {
+    BglLogger.log('Engine', logMessage);
     const r = getActiveRenderer();
     if (r) {
       if (BglSceneTools && BglSceneTools.frameBounds) {
@@ -400,20 +386,11 @@ import { registerNavigationAndInput as registerCamNavInput } from './camera_inpu
       }
       syncCameraToWasm(r.camera);
     }
-    BglWasmBridge.call('bgl_camera_focus_selection');
+    BglWasmBridge.call(wasmFn);
   }
 
-  function frameAll() {
-    BglLogger.log('Engine', 'Framing all scene geometry');
-    const r = getActiveRenderer();
-    if (r) {
-      if (BglSceneTools && BglSceneTools.frameBounds) {
-        BglSceneTools.frameBounds(r);
-      }
-      syncCameraToWasm(r.camera);
-    }
-    BglWasmBridge.call('bgl_camera_frame_all');
-  }
+  const focusSelection = () => frameSceneBounds('Focusing camera on selection / scene bounds', 'bgl_camera_focus_selection');
+  const frameAll = () => frameSceneBounds('Framing all scene geometry', 'bgl_camera_frame_all');
 
   function toggleCameraMode() {
     BglState.isFlyMode = !BglState.isFlyMode;

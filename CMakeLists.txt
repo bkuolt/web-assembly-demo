@@ -405,6 +405,7 @@ add_library(bgl::gpu ALIAS bgl_gpu)
 # ==============================================================================
 add_library(bgl_ui ${BGL_LIB_TYPE}
     src/ui/UiBuilder.cpp
+    src/ui/UiBuilderWidgets.cpp
     src/ui/UiGpu.cpp
     src/ui/UiInput.cpp
     src/ui/UiInputKeyboard.cpp
@@ -414,6 +415,7 @@ add_library(bgl_ui ${BGL_LIB_TYPE}
     src/ui/UiTree.cpp
     src/ui/UiWidgetBuilders.cpp
     src/ui/UiWidgetProps.cpp
+    src/ui/UiWidgetValues.cpp
     src/ui/font/UiEmbeddedFont.cpp
     src/ui/font/UiFontAtlas.cpp
     src/ui/font/UiFontLibrary.cpp
@@ -507,6 +509,7 @@ if(BGL_BUILD_TESTING AND NOT EMSCRIPTEN)
         tests/test_gltf_loader.cpp
         tests/test_texture_decoders.cpp
         tests/test_text_rendering.cpp
+        tests/test_retained_ui.cpp
         tests/test_crash_handler.cpp
         tests/test_command_line.cpp
         tests/test_rendering_features.cpp

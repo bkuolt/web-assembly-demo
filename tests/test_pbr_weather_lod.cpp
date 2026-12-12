@@ -2,47 +2,25 @@
  * @file test_pbr_weather_lod.cpp
  * @brief Unit tests for POM, AO, Tonemapping, Transmission, Weather, Day/Night, and Multi-Level LOD.
  */
-#include <chrono>
-#include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <gtest/gtest.h>
-#include <numeric>
-#include <thread>
-#include <unordered_map>
-#if defined(__linux__)
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#endif
+#include "core/Camera.hpp"
 #include "core/Gamepad.hpp"
 #include "core/MemoryTracker.hpp"
-#include "core/NetworkFetcher.hpp"
 #include "core/Types.hpp"
 #include "gpu/AabbRenderer.hpp"
-#include "gpu/DrawHelpers.hpp"
 #include "gpu/GpuCuller.hpp"
 #include "gpu/GpuRayPicker.hpp"
-#include "gpu/Handle.hpp"
 #include "gpu/Pipeline.hpp"
-#include "gpu/PipelineHelpers.hpp"
 #include "gpu/PostProcessPass.hpp"
-#include "gpu/ShaderManager.hpp"
 #include "gpu/Shaders.hpp"
 #include "gpu/ShadowPass.hpp"
-#include "gpu/Uniforms.hpp"
-#include "scene/AssetManager.hpp"
-#include "scene/FastGltfLoader.hpp"
 #include "scene/Quadtree.hpp"
 #include "scene/RayPicker.hpp"
 #include "scene/Scene.hpp"
-#include "scene/SceneTraversal.hpp"
 #include "scene/TextureDecoder.hpp"
-#include "ui/UiContext.hpp"
-#include "viewer/Application.hpp"
+#include <algorithm>
+#include <cmath>
 #include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
+#include <gtest/gtest.h>
 
 using namespace bgl;
 

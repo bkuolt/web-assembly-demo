@@ -432,7 +432,7 @@ private:
     void ProcessKeyboardNavigation(const UiInputState& input);
     void TickAnimations(float deltaTime);
 
-    // Geometry building (UiBuilder.cpp & UiOverlays.cpp)
+    // Geometry building (UiBuilder.cpp, UiBuilderWidgets.cpp & UiOverlays.cpp)
     void RebuildGeometry();
     void EmitNodeTree(UiId id, bool hasClip, const UiRect& clipRect);
     void EmitNodeSelf(const UiNode& node);
@@ -446,6 +446,18 @@ private:
     void EmitWindowNode(const UiNode& node, bool dimmed);
     void EmitDialogNode(const UiNode& node, bool dimmed);
     void EmitPanelNode(const UiNode& node, float glow, bool dimmed);
+    void EmitSectionNode(const UiNode& node);
+    void EmitContainerNode(const UiNode& node, float glow);
+    void EmitGroupNode(const UiNode& node, float glow, bool dimmed);
+    void EmitScrollAreaNode(const UiNode& node);
+    void EmitLabelNode(const UiNode& node, bool dimmed);
+    void EmitSeparatorNode(const UiNode& node);
+    void EmitButtonNode(const UiNode& node, bool dimmed);
+    void EmitCheckboxNode(const UiNode& node, bool dimmed);
+    void EmitOptionNode(const UiNode& node, float glow, bool dimmed);
+    void EmitSliderNode(const UiNode& node, bool dimmed);
+    void EmitDropdownNode(const UiNode& node, bool dimmed);
+    void EmitColorPickerNode(const UiNode& node, bool dimmed);
     void EmitToggleNode(const UiNode& node, float glow, bool dimmed);
     void EmitOptionGroupNode(const UiNode& node, bool dimmed);
     void EmitProgressNode(const UiNode& node, bool dimmed);

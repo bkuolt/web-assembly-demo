@@ -28,6 +28,15 @@ inline void CopyOptionsToStorage(std::vector<std::string>& dst, std::vector<Cach
     caches.assign(dst.size(), CachedText{});
 }
 
+inline void AppendQuadIndices(std::vector<uint32_t>& idxs, uint32_t baseVertex) {
+    idxs.push_back(baseVertex + 0u);
+    idxs.push_back(baseVertex + 1u);
+    idxs.push_back(baseVertex + 2u);
+    idxs.push_back(baseVertex + 0u);
+    idxs.push_back(baseVertex + 2u);
+    idxs.push_back(baseVertex + 3u);
+}
+
 } // namespace bgl::ui::tree_detail
 
 #endif // BGL_UI_TREE_HELPERS_HPP

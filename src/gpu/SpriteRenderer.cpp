@@ -515,6 +515,14 @@ rhi::BindGroupHandle SpriteRenderer::ResolveTextureBindGroup(const std::shared_p
     return stored.bindGroup.Get();
 }
 
+void SpriteRenderer::PrepareBatchScratch(size_t quadCount) {
+    scratchVerts_.clear();
+    scratchIndices_.clear();
+    scratchBatches_.clear();
+    scratchVerts_.reserve(quadCount * 4u);
+    scratchIndices_.reserve(quadCount * 6u);
+}
+
 bool SpriteRenderer::EnsurePassGeometryCapacity(PassBuffers& pass, size_t vertexCount, size_t indexCount) {
     if (!device_ || !device_->IsValid()) {
         return false;
@@ -633,11 +641,7 @@ void SpriteRenderer::Render3D(rhi::RenderPassEncoder& hdrTransparentPass, const 
                          return glm::dot(da, da) > glm::dot(db, db); // Back-to-front sorting
                      });
 
-    scratchVerts_.clear();
-    scratchIndices_.clear();
-    scratchBatches_.clear();
-    scratchVerts_.reserve(pendingBillboards3D_.size() * 4u);
-    scratchIndices_.reserve(pendingBillboards3D_.size() * 6u);
+    PrepareBatchScratch(pendingBillboards3D_.size());
 
     for (const auto& bb : pendingBillboards3D_) {
         (void)ResolveTextureBindGroup(bb.texture);
@@ -688,11 +692,7 @@ void SpriteRenderer::Render2D(rhi::RenderPassEncoder& swapchainPass, uint32_t vi
                          return ta < tb;
                      });
 
-    scratchVerts_.clear();
-    scratchIndices_.clear();
-    scratchBatches_.clear();
-    scratchVerts_.reserve(pendingSprites2D_.size() * 4u);
-    scratchIndices_.reserve(pendingSprites2D_.size() * 6u);
+    PrepareBatchScratch(pendingSprites2D_.size());
 
     for (const auto& sp : pendingSprites2D_) {
         (void)ResolveTextureBindGroup(sp.texture);

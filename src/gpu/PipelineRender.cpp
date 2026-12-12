@@ -283,17 +283,78 @@ void PipelineManager::RenderShadowPass(rhi::CommandEncoder& encoder, scene::Scen
     currentLightViewProj_ = shadowPass_.GetLightViewProjMatrix();
 }
 
-void PipelineManager::RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const FrameView& view,
-                                  bool wireframe, const scene::Quadtree* spatialIndex) {
-    if (!pass || !initialized_ || !sceneGlobalsBindGroup_) {
-        return;
-    }
+void PipelineManager::EnsureSceneGlobalsBindGroupCurrent() {
     const rhi::TextureViewHandle expectedRtShadow =
         rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
     const uint64_t rtTargetGen = rtPass_.GetTargetGeneration();
     if (expectedRtShadow && (expectedRtShadow != cachedRtShadowView_ || rtTargetGen != cachedRtShadowTargetGen_)) {
         RebuildSceneGlobalsBindGroup();
     }
+}
+
+uint32_t PipelineManager::BuildBaseMaterialFlags(bool includeSceneLightingAndRt) const noexcept {
+    uint32_t flags{0};
+    if (bumpMappingEnabled_) {
+        flags |= MaterialFlags::EnableBumpMapping;
+    }
+    if (mipmappingEnabled_) {
+        flags |= MaterialFlags::EnableMipmapping;
+    }
+    if (parallaxEnabled_) {
+        flags |= MaterialFlags::EnableParallaxOcclusion;
+    }
+    if (!includeSceneLightingAndRt) {
+        return flags;
+    }
+    if (shadowsEnabled_) {
+        flags |= MaterialFlags::EnableShadows;
+    }
+    if (reflectionsEnabled_) {
+        flags |= MaterialFlags::EnableReflections;
+    }
+    if (ambientOcclusionEnabled_) {
+        flags |= MaterialFlags::EnableAmbientOcclusion;
+    }
+    if (rtPass_.IsShadowActive(rtScene_)) {
+        flags |= MaterialFlags::UseRtShadows;
+    }
+    if (rtPass_.IsReflectionsActive(rtScene_)) {
+        flags |= MaterialFlags::UseRtReflections;
+    }
+    flags |= ((static_cast<uint32_t>(debugViewMode_) & 7u) << MaterialFlags::DebugViewShift);
+    return flags;
+}
+
+void PipelineManager::AppendRenderItem(const scene::Scene& scene, const scene::SceneNode& node, size_t primitiveIndex,
+                                       const glm::mat4& worldTransform, float distance, uint32_t lodLevel,
+                                       float lodTransition) {
+    const auto prims = node.GetPrimitives();
+    if (primitiveIndex >= prims.size()) {
+        return;
+    }
+    const auto& prim = prims[primitiveIndex];
+    const bool hasMat = (prim.materialIndex >= 0 && prim.materialIndex < static_cast<int>(scene.materials.size()));
+    const bool isTransparent = hasMat && IsMaterialTransparentOrTransmissive(scene.materials[prim.materialIndex]);
+    const bool isDoubleSided = hasMat && scene.materials[prim.materialIndex].doubleSided;
+    renderItemsScratch_.push_back(RenderItem{
+        .node = &node,
+        .primitiveIndex = primitiveIndex,
+        .worldTransform = worldTransform,
+        .distance = std::isfinite(distance) ? distance : 0.0f,
+        .materialIndex = prim.materialIndex,
+        .isTransparent = isTransparent,
+        .isDoubleSided = isDoubleSided,
+        .lodLevel = lodEnabled_ ? std::min(lodLevel, 3u) : 0u,
+        .lodTransition = lodEnabled_ ? lodTransition : 0.0f,
+    });
+}
+
+void PipelineManager::RenderScene(rhi::RenderPassEncoder& pass, scene::Scene& scene, const FrameView& view,
+                                  bool wireframe, const scene::Quadtree* spatialIndex) {
+    if (!pass || !initialized_ || !sceneGlobalsBindGroup_) {
+        return;
+    }
+    EnsureSceneGlobalsBindGroupCurrent();
     PrepareFrameScene(scene, view, spatialIndex);
     EncodeDrawRange(pass, scene, view.viewProj, wireframe, false, 0, transparentStartIndex_, perDrawRing_);
     EncodeDrawRange(pass, scene, view.viewProj, wireframe, true, transparentStartIndex_, renderItemsScratch_.size(),
@@ -306,12 +367,7 @@ void PipelineManager::RenderOpaqueScene(rhi::RenderPassEncoder& pass, scene::Sce
         framePreparedByRtPrePass_ = false;
         return;
     }
-    const rhi::TextureViewHandle expectedRtShadow =
-        rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
-    const uint64_t rtTargetGen = rtPass_.GetTargetGeneration();
-    if (expectedRtShadow && (expectedRtShadow != cachedRtShadowView_ || rtTargetGen != cachedRtShadowTargetGen_)) {
-        RebuildSceneGlobalsBindGroup();
-    }
+    EnsureSceneGlobalsBindGroupCurrent();
     if (!framePreparedByRtPrePass_) {
         PrepareFrameScene(scene, view, spatialIndex);
     }
@@ -340,23 +396,10 @@ void PipelineManager::RenderRayTracingPrePass(rhi::CommandEncoder& encoder, scen
         rtOpaqueItemsScratch_.emplace_back(renderItemsScratch_[i].node, renderItemsScratch_[i].primitiveIndex);
     }
 
-    uint32_t baseFlags{0};
-    if (bumpMappingEnabled_) {
-        baseFlags |= MaterialFlags::EnableBumpMapping;
-    }
-    if (mipmappingEnabled_) {
-        baseFlags |= MaterialFlags::EnableMipmapping;
-    }
-    if (parallaxEnabled_) {
-        baseFlags |= MaterialFlags::EnableParallaxOcclusion;
-    }
+    const uint32_t baseFlags{BuildBaseMaterialFlags(false)};
 
     rtPass_.EnsureResolutionTargets(view.viewportW, view.viewportH);
-    const rhi::TextureViewHandle activeRtShadowView =
-        rtPass_.IsShadowActive(rtScene_) ? rtPass_.GetShadowView() : defaultWhiteTextureView_.Get();
-    if (activeRtShadowView != cachedRtShadowView_ || rtPass_.GetTargetGeneration() != cachedRtShadowTargetGen_) {
-        RebuildSceneGlobalsBindGroup();
-    }
+    EnsureSceneGlobalsBindGroupCurrent();
 
     rtPass_.ExecutePrePass(encoder, rtScene_, scene, sceneGlobalsBindGroup_.Get(), rtOpaqueItemsScratch_, view.viewProj,
                            currentLightViewProj_, view.cameraPos, currentLightDir_, solarElevation_, envRotation_,
@@ -427,28 +470,8 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const FrameView& vi
             if (!vis.node) {
                 continue;
             }
-            auto prims = vis.node->GetPrimitives();
-            if (vis.primitiveIndex >= prims.size()) {
-                continue;
-            }
-            const auto& prim = prims[vis.primitiveIndex];
-            const bool hasMat =
-                (prim.materialIndex >= 0 && prim.materialIndex < static_cast<int>(scene.materials.size()));
-            const bool isTransparent =
-                hasMat && IsMaterialTransparentOrTransmissive(scene.materials[prim.materialIndex]);
-            const bool isDoubleSided = hasMat && scene.materials[prim.materialIndex].doubleSided;
-            const uint32_t activeLod = lodEnabled_ ? static_cast<uint32_t>(vis.currentLOD) : 0u;
-            renderItemsScratch_.push_back(RenderItem{
-                .node = vis.node.get(),
-                .primitiveIndex = vis.primitiveIndex,
-                .worldTransform = vis.node->worldTransform,
-                .distance = vis.distanceToCamera,
-                .materialIndex = prim.materialIndex,
-                .isTransparent = isTransparent,
-                .isDoubleSided = isDoubleSided,
-                .lodLevel = std::min(activeLod, 3u),
-                .lodTransition = lodEnabled_ ? vis.lodTransition : 0.0f,
-            });
+            AppendRenderItem(scene, *vis.node, vis.primitiveIndex, vis.node->worldTransform, vis.distanceToCamera,
+                             static_cast<uint32_t>(vis.currentLOD), vis.lodTransition);
         }
     } else {
         scene::TraverseSceneTransforms(
@@ -468,25 +491,10 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const FrameView& vi
                     float lodTrans = 0.0f;
                     if (lodEnabled_) {
                         const auto eval = scene::Quadtree::EvaluateLodForMetric(metric);
-                        lodLvl = std::min(static_cast<uint32_t>(eval.level), 3u);
+                        lodLvl = static_cast<uint32_t>(eval.level);
                         lodTrans = eval.transition;
                     }
-                    const bool hasMat =
-                        (prim.materialIndex >= 0 && prim.materialIndex < static_cast<int>(scene.materials.size()));
-                    const bool isTransparent =
-                        hasMat && IsMaterialTransparentOrTransmissive(scene.materials[prim.materialIndex]);
-                    const bool isDoubleSided = hasMat && scene.materials[prim.materialIndex].doubleSided;
-                    renderItemsScratch_.push_back(RenderItem{
-                        .node = &node,
-                        .primitiveIndex = pIdx,
-                        .worldTransform = worldMat,
-                        .distance = dist,
-                        .materialIndex = prim.materialIndex,
-                        .isTransparent = isTransparent,
-                        .isDoubleSided = isDoubleSided,
-                        .lodLevel = lodLvl,
-                        .lodTransition = lodTrans,
-                    });
+                    AppendRenderItem(scene, node, pIdx, worldMat, dist, lodLvl, lodTrans);
                 }
                 return true;
             });
@@ -494,11 +502,6 @@ void PipelineManager::PrepareFrameScene(scene::Scene& scene, const FrameView& vi
     }
 
     // Opaques front-to-back (early-Z & material coherence), transparents back-to-front (painter's order)
-    for (auto& item : renderItemsScratch_) {
-        if (!std::isfinite(item.distance)) {
-            item.distance = 0.0f;
-        }
-    }
     std::sort(renderItemsScratch_.begin(), renderItemsScratch_.end(), [](const RenderItem& a, const RenderItem& b) {
         if (a.isTransparent != b.isTransparent) {
             return !a.isTransparent;
@@ -547,32 +550,7 @@ void PipelineManager::EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene
         return;
     }
 
-    uint32_t baseGlobalFlags{0};
-    if (bumpMappingEnabled_) {
-        baseGlobalFlags |= MaterialFlags::EnableBumpMapping;
-    }
-    if (mipmappingEnabled_) {
-        baseGlobalFlags |= MaterialFlags::EnableMipmapping;
-    }
-    if (shadowsEnabled_) {
-        baseGlobalFlags |= MaterialFlags::EnableShadows;
-    }
-    if (reflectionsEnabled_) {
-        baseGlobalFlags |= MaterialFlags::EnableReflections;
-    }
-    if (ambientOcclusionEnabled_) {
-        baseGlobalFlags |= MaterialFlags::EnableAmbientOcclusion;
-    }
-    if (parallaxEnabled_) {
-        baseGlobalFlags |= MaterialFlags::EnableParallaxOcclusion;
-    }
-    if (rtPass_.IsShadowActive(rtScene_)) {
-        baseGlobalFlags |= MaterialFlags::UseRtShadows;
-    }
-    if (rtPass_.IsReflectionsActive(rtScene_)) {
-        baseGlobalFlags |= MaterialFlags::UseRtReflections;
-    }
-    baseGlobalFlags |= ((static_cast<uint32_t>(debugViewMode_) & 7u) << MaterialFlags::DebugViewShift);
+    const uint32_t baseGlobalFlags{BuildBaseMaterialFlags(true)};
 
     drawCallsScratch_.clear();
     mainPerDrawScratch_.clear();

@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [Unreleased]
+
+### Codebase-Wide Deep Refactoring & Quality Pass
+- **C++23 Core, Scene, GPU & Retained UI:** Eliminated the last `const_cast` in `src/scene/TextureDecoder.cpp`, deduplicated RT shadow bind-group checks, `BuildBaseMaterialFlags`, and `AppendRenderItem` in `src/gpu/PipelineRender.cpp`, shared batch buffer prep in `src/gpu/SpriteRenderer.cpp`, and split `src/ui/UiBuilderWidgets.cpp` and `src/ui/UiWidgetValues.cpp` out of `UiBuilder.cpp` / `UiWidgetProps.cpp`.
+- **Browser WebGPU, WGSL & CSS Cleanup:** Extracted pointer/touch orbit-pan-zoom listeners into `web/js/camera_input.js`, decomposed `draw()` and unified pipeline/bind-group draw state in `web/js/renderer.js`, table-driven weather chips and animation button sync in `web/js/controls.js`, deduplicated direct BRDF evaluation (`evalDirectPbr`) and pruned dead locals in `web/shaders/pbr.wgsl`, and removed obsolete CSS rules in `web/style.css`.
+- **Tests & Drift Guards:** Separated `RetainedUITest` / `RetainedUiRenderSmokeTest` into `tests/test_retained_ui.cpp`, pruned redundant headers across split rendering test suites, and extended `scripts/check_shader_sync.py` to verify `web/js/ubo_layout.js` `std140` byte offsets against `web/shaders/pbr.wgsl`.
+
+---
+
 ## [1.6.0] - 2026-12-12
 
 ### ES2022 Web Modules, C++23 Hotspot Decomposition, Single-Source Assets & CI Hardening

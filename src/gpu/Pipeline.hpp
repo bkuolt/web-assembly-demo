@@ -683,6 +683,10 @@ private:
     void DispatchBrdfLutCompute();
     void BuildEnvironmentFromHdrFaces(const std::array<std::vector<float>, 6>& hdrFaces, uint32_t faceSize);
     void RebuildSceneGlobalsBindGroup();
+    void EnsureSceneGlobalsBindGroupCurrent();
+    [[nodiscard]] uint32_t BuildBaseMaterialFlags(bool includeSceneLightingAndRt) const noexcept;
+    void AppendRenderItem(const scene::Scene& scene, const scene::SceneNode& node, size_t primitiveIndex,
+                          const glm::mat4& worldTransform, float distance, uint32_t lodLevel, float lodTransition);
     void UpdateSceneLightingUniforms(scene::Scene& scene, const FrameView& view);
     void PrepareFrameScene(scene::Scene& scene, const FrameView& view, const scene::Quadtree* spatialIndex);
     void EncodeDrawRange(rhi::RenderPassEncoder& pass, scene::Scene& scene, const glm::mat4& viewProj, bool wireframe,

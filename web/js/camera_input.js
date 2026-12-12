@@ -6,6 +6,129 @@ import { BglNotifier } from './notifier.js';
 import { BglState, BglUI } from './state.js';
 import { BglFrameScheduler, BglWasmBridge } from './wasm_bridge.js';
 
+export function clampCameraZoom(cam, factor) {
+  if (!cam) return;
+  cam.distance = Math.max(cam.minDistance, Math.min(cam.maxDistance, cam.distance * factor));
+}
+
+export function applyCameraOrbitDelta(cam, dx, dy, yawScale = 0.006, pitchScale = 0.006) {
+  if (!cam) return;
+  cam.yaw += dx * yawScale;
+  cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch - dy * pitchScale));
+}
+
+export function applyCameraPanDelta(cam, dx, dy) {
+  if (!cam) return;
+  const factor = cam.distance * 0.0015;
+  const cosY = Math.cos(cam.yaw);
+  const sinY = Math.sin(cam.yaw);
+  cam.target[0] -= cosY * dx * factor;
+  cam.target[1] += dy * factor;
+  cam.target[2] -= sinY * dx * factor;
+}
+
+/**
+ * Attach canvas mouse/wheel/touch orbit-pan-zoom listeners for a BglWebGpuRenderer instance.
+ * Returns an AbortController for teardown.
+ * @param {Object} renderer
+ * @returns {AbortController|null}
+ */
+export function attachRendererPointerEvents(renderer) {
+  const canvas = renderer.canvas;
+  if (!canvas) return null;
+
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const baseOpt = ac ? { signal: ac.signal } : undefined;
+  const activeTouchOpt = ac ? { passive: false, signal: ac.signal } : { passive: false };
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault(), baseOpt);
+  canvas.addEventListener('mousedown', (e) => {
+    if (!renderer.isActive) return;
+    renderer.isDragging = true;
+    renderer.lastMouseX = e.clientX;
+    renderer.lastMouseY = e.clientY;
+    renderer.dragButton = e.button;
+  }, baseOpt);
+
+  window.addEventListener('mousemove', (e) => {
+    if (!renderer.isActive || !renderer.isDragging) return;
+    const dx = e.clientX - renderer.lastMouseX;
+    const dy = e.clientY - renderer.lastMouseY;
+    renderer.lastMouseX = e.clientX;
+    renderer.lastMouseY = e.clientY;
+
+    if (renderer.dragButton === 0) {
+      applyCameraOrbitDelta(renderer.camera, dx, dy);
+    } else if (renderer.dragButton === 2) {
+      applyCameraPanDelta(renderer.camera, dx, dy);
+    }
+    renderer._syncCameraToWasm();
+  }, baseOpt);
+
+  window.addEventListener('mouseup', () => {
+    if (renderer.isActive) renderer.isDragging = false;
+  }, baseOpt);
+
+  canvas.addEventListener('wheel', (e) => {
+    if (!renderer.isActive) return;
+    e.preventDefault();
+    clampCameraZoom(renderer.camera, e.deltaY > 0 ? 1.1 : 0.9);
+    renderer._syncCameraToWasm();
+  }, activeTouchOpt);
+
+  let touchLastPos = { x: 0, y: 0 };
+  let touchStartDist = 0;
+  let touchLastMid = { x: 0, y: 0 };
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (!renderer.isActive) return;
+    if (e.touches.length === 1) {
+      touchLastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    } else if (e.touches.length === 2) {
+      touchStartDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      touchLastMid = {
+        x: (e.touches[0].clientX + e.touches[1].clientX) * 0.5,
+        y: (e.touches[0].clientY + e.touches[1].clientY) * 0.5
+      };
+    }
+  }, activeTouchOpt);
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (!renderer.isActive) return;
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const dx = e.touches[0].clientX - touchLastPos.x;
+      const dy = e.touches[0].clientY - touchLastPos.y;
+      touchLastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      applyCameraOrbitDelta(renderer.camera, dx, dy);
+    } else if (e.touches.length === 2) {
+      const curDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const deltaDist = curDist - touchStartDist;
+      touchStartDist = curDist;
+      if (Math.abs(deltaDist) > 0.5) {
+        clampCameraZoom(renderer.camera, deltaDist > 0 ? 0.96 : 1.04);
+      }
+      const curMid = {
+        x: (e.touches[0].clientX + e.touches[1].clientX) * 0.5,
+        y: (e.touches[0].clientY + e.touches[1].clientY) * 0.5
+      };
+      const dMidX = curMid.x - touchLastMid.x;
+      const dMidY = curMid.y - touchLastMid.y;
+      touchLastMid = curMid;
+      applyCameraPanDelta(renderer.camera, dMidX, dMidY);
+    }
+    renderer._syncCameraToWasm();
+  }, activeTouchOpt);
+
+  return ac;
+}
+
 /**
  * Register keyboard shortcuts, WASD fly/orbit loop, canvas click picking, and gamepad polling.
  * @param {Function|null} onEscapePressed
@@ -86,15 +209,11 @@ export function registerNavigationAndInput(onEscapePressed, controls) {
 
     if ((key === '+' || key === '=') && !e.repeat) {
       const r = controls.getActiveRenderer();
-      if (r && r.camera) {
-        r.camera.distance = Math.max(r.camera.minDistance, Math.min(r.camera.maxDistance, r.camera.distance * 0.9));
-      }
+      if (r && r.camera) clampCameraZoom(r.camera, 0.9);
       BglWasmBridge.call('bgl_camera_zoom', 0.8);
     } else if ((key === '-' || key === '_') && !e.repeat) {
       const r = controls.getActiveRenderer();
-      if (r && r.camera) {
-        r.camera.distance = Math.max(r.camera.minDistance, Math.min(r.camera.maxDistance, r.camera.distance * 1.1));
-      }
+      if (r && r.camera) clampCameraZoom(r.camera, 1.1);
       BglWasmBridge.call('bgl_camera_zoom', -0.8);
     } else if (key === 'ESCAPE' && onEscapePressed) {
       onEscapePressed();
@@ -144,8 +263,7 @@ export function registerNavigationAndInput(onEscapePressed, controls) {
         }
       }
       if (zoom !== 0) {
-        const scale = Math.max(0.5, 1.0 - zoom * 0.25);
-        cam.distance = Math.max(cam.minDistance, Math.min(cam.maxDistance, cam.distance * scale));
+        clampCameraZoom(cam, Math.max(0.5, 1.0 - zoom * 0.25));
       }
     }
     if (fwd !== 0 || right !== 0) BglWasmBridge.call('bgl_camera_move', fwd, right, 0);
@@ -224,11 +342,9 @@ export function registerNavigationAndInput(onEscapePressed, controls) {
       const btnX = activePad.buttons[2] && activePad.buttons[2].pressed ? 1 : 0;
       const btnY = activePad.buttons[3] && activePad.buttons[3].pressed ? 1 : 0;
 
-      const r = controls.getActiveRenderer();
       if (r && r.camera) {
         const cam = r.camera;
-        cam.yaw += rx * 0.03;
-        cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch - ry * 0.02));
+        applyCameraOrbitDelta(cam, rx, ry, 0.03, 0.02);
         if (lx !== 0 || ly !== 0) {
           const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
           const sp = Math.max(0.02, cam.distance * 0.02);
@@ -236,8 +352,7 @@ export function registerNavigationAndInput(onEscapePressed, controls) {
           cam.target[2] += (-sy * lx + cy * ly) * sp;
         }
         if (rt > 0.05 || lt > 0.05) {
-          const zoomFactor = 1.0 - (rt - lt) * 0.025;
-          cam.distance = Math.max(cam.minDistance, Math.min(cam.maxDistance, cam.distance * zoomFactor));
+          clampCameraZoom(cam, 1.0 - (rt - lt) * 0.025);
         }
       }
       if (btnA && !prevBtnA) controls.frameAll();

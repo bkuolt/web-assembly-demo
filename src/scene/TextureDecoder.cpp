@@ -161,7 +161,7 @@ static bool ReadJpegStreamIsolateSetjmp(std::span<const uint8_t> data, DecodedIm
     }
 
     jpeg_create_decompress(&cinfo);
-    jpeg_mem_src(&cinfo, const_cast<unsigned char*>(data.data()), data.size());
+    jpeg_mem_src(&cinfo, data.data(), data.size());
 
     if (jpeg_read_header(&cinfo, TRUE) != JPEG_HEADER_OK) {
         jpeg_destroy_decompress(&cinfo);

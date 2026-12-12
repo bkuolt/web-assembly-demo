@@ -144,6 +144,7 @@ private:
                                                             uint32_t sampleCount, bool useDepth, bool depthTest,
                                                             core::SpriteBlendMode blend, std::string_view label);
     core::Result<void> CreatePassUniformBuffer(PassBuffers& pass, std::string_view label);
+    void PrepareBatchScratch(size_t quadCount);
     bool EnsurePassGeometryCapacity(PassBuffers& pass, size_t vertexCount, size_t indexCount);
     rhi::BindGroupHandle ResolveTextureBindGroup(const std::shared_ptr<const core::SpriteTexture>& tex);
     void EmitBatches(rhi::RenderPassEncoder& pass, const PassBuffers& gpuBufs, const std::vector<SpriteVertex>& verts,

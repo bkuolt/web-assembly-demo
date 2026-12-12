@@ -82,7 +82,7 @@ The web viewer client is architected as an event-driven, modular runtime without
 | **Scene & Picking** | `js/scene_tools.js` | `BglSceneTools` | Scene framing, glTF camera switching, 3D ray-AABB picking, and wireframe AABB overlay. |
 | **glTF GPU Loader** | `js/gltf_gpu_loader.js` | `BglGltfGpuLoader` | Scene-graph GPU mesh/skin/material ingestion and resource lifecycle cleanup. |
 | **WebGPU Engine** | `js/renderer.js` | `BglWebGpuRenderer` | Hardware WebGPU PBR/Shadow/Early-Z Skybox orchestrator and facade. |
-| **Input & Controls** | `js/controls.js`, `js/camera_input.js` | `BglControls` | HUD toggles, sliders, keyboard navigation, PS5/standard gamepad polling, and tree inspector sync. |
+| **Input & Controls** | `js/controls.js`, `js/camera_input.js` | `BglControls` | HUD toggles, sliders, pointer/touch orbit-pan-zoom, keyboard navigation, PS5/standard gamepad polling, and tree inspector sync. |
 
 ---
 

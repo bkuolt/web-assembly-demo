@@ -13,6 +13,7 @@ import { BglWebGpuPipelines } from './pipelines.js';
 import { BglAnimator } from './animation.js';
 import { BglSceneTools } from './scene_tools.js';
 import { BglGltfGpuLoader } from './gltf_gpu_loader.js';
+import { attachRendererPointerEvents } from './camera_input.js';
 import {
   UBO_BYTE_LENGTH,
   UBO_F32_LEN,
@@ -245,112 +246,7 @@ import {
     initEvents() {
       if (this._eventsInitialized) return;
       this._eventsInitialized = true;
-      const canvas = this.canvas;
-      if (!canvas) return;
-
-      const ac = typeof AbortController === 'function' ? new AbortController() : null;
-      this._eventsAbort = ac;
-      const baseOpt = ac ? { signal: ac.signal } : undefined;
-      const activeTouchOpt = ac ? { passive: false, signal: ac.signal } : { passive: false };
-
-      canvas.addEventListener('contextmenu', (e) => e.preventDefault(), baseOpt);
-      canvas.addEventListener('mousedown', (e) => {
-        if (!this.isActive) return;
-        this.isDragging = true;
-        this.lastMouseX = e.clientX;
-        this.lastMouseY = e.clientY;
-        this.dragButton = e.button;
-      }, baseOpt);
-
-      window.addEventListener('mousemove', (e) => {
-        if (!this.isActive || !this.isDragging) return;
-        const dx = e.clientX - this.lastMouseX;
-        const dy = e.clientY - this.lastMouseY;
-        this.lastMouseX = e.clientX;
-        this.lastMouseY = e.clientY;
-
-        if (this.dragButton === 0) {
-          this.camera.yaw += dx * 0.006;
-          this.camera.pitch = Math.max(-1.45, Math.min(1.45, this.camera.pitch - dy * 0.006));
-        } else if (this.dragButton === 2) {
-          const factor = this.camera.distance * 0.0015;
-          const cosY = Math.cos(this.camera.yaw);
-          const sinY = Math.sin(this.camera.yaw);
-          this.camera.target[0] -= (cosY * dx) * factor;
-          this.camera.target[1] += dy * factor;
-          this.camera.target[2] -= (sinY * dx) * factor;
-        }
-        this._syncCameraToWasm();
-      }, baseOpt);
-
-      window.addEventListener('mouseup', () => {
-        if (this.isActive) this.isDragging = false;
-      }, baseOpt);
-
-      canvas.addEventListener('wheel', (e) => {
-        if (!this.isActive) return;
-        e.preventDefault();
-        const factor = e.deltaY > 0 ? 1.1 : 0.9;
-        this.camera.distance = Math.max(this.camera.minDistance, Math.min(this.camera.maxDistance, this.camera.distance * factor));
-        this._syncCameraToWasm();
-      }, activeTouchOpt);
-
-      let touchLastPos = { x: 0, y: 0 };
-      let touchStartDist = 0;
-      let touchLastMid = { x: 0, y: 0 };
-
-      canvas.addEventListener('touchstart', (e) => {
-        if (!this.isActive) return;
-        if (e.touches.length === 1) {
-          touchLastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 2) {
-          touchStartDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          touchLastMid = {
-            x: (e.touches[0].clientX + e.touches[1].clientX) * 0.5,
-            y: (e.touches[0].clientY + e.touches[1].clientY) * 0.5
-          };
-        }
-      }, activeTouchOpt);
-
-      canvas.addEventListener('touchmove', (e) => {
-        if (!this.isActive) return;
-        e.preventDefault();
-        if (e.touches.length === 1) {
-          const dx = e.touches[0].clientX - touchLastPos.x;
-          const dy = e.touches[0].clientY - touchLastPos.y;
-          touchLastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-          this.camera.yaw += dx * 0.006;
-          this.camera.pitch = Math.max(-1.45, Math.min(1.45, this.camera.pitch - dy * 0.006));
-        } else if (e.touches.length === 2) {
-          const curDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          const deltaDist = curDist - touchStartDist;
-          touchStartDist = curDist;
-          if (Math.abs(deltaDist) > 0.5) {
-            const factor = deltaDist > 0 ? 0.96 : 1.04;
-            this.camera.distance = Math.max(this.camera.minDistance, Math.min(this.camera.maxDistance, this.camera.distance * factor));
-          }
-          const curMid = {
-            x: (e.touches[0].clientX + e.touches[1].clientX) * 0.5,
-            y: (e.touches[0].clientY + e.touches[1].clientY) * 0.5
-          };
-          const dMidX = curMid.x - touchLastMid.x;
-          const dMidY = curMid.y - touchLastMid.y;
-          touchLastMid = curMid;
-          const factor = this.camera.distance * 0.0015;
-          const cosY = Math.cos(this.camera.yaw);
-          const sinY = Math.sin(this.camera.yaw);
-          this.camera.target[0] -= (cosY * dMidX) * factor;
-          this.camera.target[1] += dMidY * factor;
-          this.camera.target[2] -= (sinY * dMidX) * factor;
-        }
-        this._syncCameraToWasm();
-      }, activeTouchOpt);
+      this._eventsAbort = attachRendererPointerEvents(this);
     },
 
     _syncCameraToWasm() {
@@ -593,12 +489,7 @@ import {
       this.device.queue.writeBuffer(prim.uniformBuffer, 0, uboBuffer);
     },
 
-    draw() {
-      if (!this.isActive || !this.device || !this.context) return;
-
-      this.flushPendingMipmaps();
-      this._frameCounter = (this._frameCounter + 1) | 0;
-
+    _ensureSwapchainTargets() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const maxDim = (this.device.limits && this.device.limits.maxTextureDimension2D) ? this.device.limits.maxTextureDimension2D : 8192;
       const w = Math.max(1, Math.min(maxDim, Math.round((this.canvas.clientWidth || window.innerWidth) * dpr)));
@@ -616,21 +507,10 @@ import {
         this.depthTextureView = this.depthTexture.createView();
         this.context.configure({ device: this.device, format: this.format, alphaMode: 'opaque' });
       }
+      return { w, h };
+    },
 
-      let currentTexture;
-      try {
-        currentTexture = this.context.getCurrentTexture();
-      } catch (_) {
-        return;
-      }
-
-      const nowMs = performance.now();
-      const dtSec = this._lastDrawMs ? Math.max(0.0, Math.min((nowMs - this._lastDrawMs) * 0.001, 0.1)) : (1.0 / 60.0);
-      this._lastDrawMs = nowMs;
-      const shouldUpdateDom = !this._lastDomTelemetryMs || (nowMs - this._lastDomTelemetryMs) >= 200;
-      if (shouldUpdateDom) this._lastDomTelemetryMs = nowMs;
-      const uiCache = (typeof BglUI !== 'undefined') ? BglUI : null;
-
+    _stepAnimationAndDayNight(dtSec, shouldUpdateDom, uiCache) {
       if (this.animations.length > 0 && this.activeAnimationIndex >= 0 && this.animationPlaying) {
         const anim = this.animations[this.activeAnimationIndex];
         if (anim && anim.duration > 0.0) {
@@ -641,8 +521,8 @@ import {
       }
 
       if (typeof BglState !== 'undefined' && BglState.isDayNightCycleActive) {
-        const speed = (BglState.dayNightSpeed !== undefined) ? BglState.dayNightSpeed : 1.0;
-        let nextTod = ((BglState.timeOfDay !== undefined ? BglState.timeOfDay : 14.0) + speed * dtSec) % 24.0;
+        const speed = BglState.dayNightSpeed ?? 1.0;
+        let nextTod = ((BglState.timeOfDay ?? 14.0) + speed * dtSec) % 24.0;
         if (nextTod < 0.0) nextTod += 24.0;
         BglState.timeOfDay = nextTod;
         if (shouldUpdateDom) {
@@ -657,17 +537,20 @@ import {
           }
         }
       }
+    },
 
-      const tod = (typeof BglState !== 'undefined' && BglState.timeOfDay !== undefined) ? BglState.timeOfDay : 14.0;
+    _computeWeatherAndCamera(w, h, dtSec, shouldUpdateDom, uiCache) {
+      const state = typeof BglState !== 'undefined' ? BglState : null;
+      const tod = state?.timeOfDay ?? 14.0;
       const solarElev = -Math.cos((tod / 24.0) * 2.0 * Math.PI);
       const dayBlend = Math.max(0.0, Math.min(1.0, (solarElev + 0.15) / 0.85));
-      const skyboxOn = (typeof BglState === 'undefined' || BglState.isSkyboxActive !== false);
+      const skyboxOn = !state || state.isSkyboxActive !== false;
       let clearR = skyboxOn ? (0.015 + 0.045 * dayBlend) : 0.024;
       let clearG = skyboxOn ? (0.022 + 0.068 * dayBlend) : 0.028;
       let clearB = skyboxOn ? (0.045 + 0.120 * dayBlend) : 0.036;
 
-      const wModeStr = (typeof BglState !== 'undefined' && BglState.weatherMode) ? BglState.weatherMode : 'none';
-      const weatherIntensity = (typeof BglState !== 'undefined' && BglState.weatherIntensity !== undefined) ? BglState.weatherIntensity : 1.0;
+      const wModeStr = state?.weatherMode || 'none';
+      const weatherIntensity = state?.weatherIntensity ?? 1.0;
       if (wModeStr === 'fog' && weatherIntensity > 0.001) {
         const fogMix = Math.min(weatherIntensity * 0.65, 0.85);
         clearR = clearR * (1.0 - fogMix) + (0.42 * dayBlend + 0.06) * fogMix;
@@ -690,12 +573,10 @@ import {
       eye[1] = this.camera.target[1] + this.camera.distance * sp;
       eye[2] = this.camera.target[2] + this.camera.distance * cp * cy;
 
-      const proj = this._scratchProj;
-      this.mat4.perspective(proj, this.camera.fov, w / Math.max(1, h), this.camera.near, this.camera.far);
-      const view = this._scratchView;
-      this.mat4.lookAt(view, eye, this.camera.target, [0, 1, 0]);
+      this.mat4.perspective(this._scratchProj, this.camera.fov, w / Math.max(1, h), this.camera.near, this.camera.far);
+      this.mat4.lookAt(this._scratchView, eye, this.camera.target, [0, 1, 0]);
       const viewProj = this._scratchViewProj;
-      this.mat4.multiply(viewProj, proj, view);
+      this.mat4.multiply(viewProj, this._scratchProj, this._scratchView);
 
       const frustum = this._scratchFrustum || (this._scratchFrustum = new Float32Array(24));
       this.mat4.extractFrustumPlanes(frustum, viewProj);
@@ -711,44 +592,68 @@ import {
       lightDir[1] = activeElevSin;
       lightDir[2] = activeElevCos * Math.cos(azimuth);
 
-      if (typeof BglState !== 'undefined' && BglState.isAutoLodActive && BglState.isLodActive) {
+      if (state && state.isAutoLodActive && state.isLodActive) {
         if (dtSec > 0.0185) {
-          BglState.lodBias = Math.min(4.0, (BglState.lodBias || 1.0) + dtSec * 0.45);
+          state.lodBias = Math.min(4.0, (state.lodBias || 1.0) + dtSec * 0.45);
         } else if (dtSec < 0.0155) {
-          BglState.lodBias = Math.max(0.5, (BglState.lodBias || 1.0) - dtSec * 0.25);
+          state.lodBias = Math.max(0.5, (state.lodBias || 1.0) - dtSec * 0.25);
         }
         if (shouldUpdateDom) {
           const sliderLod = uiCache ? uiCache.sliderLodBias : document.getElementById('slider-lod-bias');
-          if (sliderLod) sliderLod.value = BglState.lodBias.toFixed(2);
+          if (sliderLod) sliderLod.value = state.lodBias.toFixed(2);
           const labelLod = uiCache ? uiCache.valLodBias : document.getElementById('val-lod-bias');
-          if (labelLod) labelLod.textContent = `${BglState.lodBias.toFixed(2)}×`;
+          if (labelLod) labelLod.textContent = `${state.lodBias.toFixed(2)}×`;
         }
       }
 
-      const isLodActive = (typeof BglState !== 'undefined' && BglState.isLodActive !== undefined) ? BglState.isLodActive : true;
-      const lodBias = (typeof BglState !== 'undefined' && BglState.lodBias !== undefined) ? BglState.lodBias : 1.0;
-      const debugViewMode = (typeof BglState !== 'undefined' && BglState.debugViewMode !== undefined) ? BglState.debugViewMode : 0;
-      const bumpScaleVal = (typeof BglState !== 'undefined' && BglState.bumpScale !== undefined) ? BglState.bumpScale : 1.5;
-      const pomScaleVal = (typeof BglState !== 'undefined' && BglState.pomScale !== undefined) ? BglState.pomScale : 0.035;
-      const isPomVal = (typeof BglState !== 'undefined' && BglState.isPomActive) ? 1.0 : 0.0;
-      const isBumpVal = (typeof BglState !== 'undefined' && BglState.isBumpActive !== undefined) ? (BglState.isBumpActive ? 1.0 : 0.0) : 1.0;
-      const weatherMode = wModeStr === 'rain' ? 1.0 : (wModeStr === 'snow' ? 2.0 : (wModeStr === 'fog' ? 3.0 : (wModeStr === 'smoke' ? 4.0 : 0.0)));
-      const windStrength = (typeof BglState !== 'undefined' && BglState.windStrength !== undefined) ? BglState.windStrength : 0.3;
-      const timeSec = nowMs * 0.001;
-      const ssaoStrength = (typeof BglState === 'undefined' || BglState.isSsaoActive !== false)
-        ? ((typeof BglState !== 'undefined' && BglState.ssaoIntensity !== undefined) ? BglState.ssaoIntensity : 0.75) : 0.0;
-      const bloomBoost = (typeof BglState === 'undefined' || BglState.isBloomActive !== false)
-        ? ((typeof BglState !== 'undefined' && BglState.bloomIntensity !== undefined) ? BglState.bloomIntensity : 0.65) : 0.0;
-      const flareStrength = (typeof BglState === 'undefined' || BglState.isFlareActive !== false)
-        ? ((typeof BglState !== 'undefined' && BglState.flareIntensity !== undefined) ? BglState.flareIntensity : 0.75) : 0.0;
+      return { clearR, clearG, clearB, skyboxOn, wModeStr, weatherIntensity, solarElev, eye, viewProj, frustum, lightDir };
+    },
 
-      const uboBuffer = this._scratchUboBuffer;
-      const uboF32 = this._scratchUboF32;
-      const uboU32 = this._scratchUboU32;
+    draw() {
+      if (!this.isActive || !this.device || !this.context) return;
+
+      this.flushPendingMipmaps();
+      this._frameCounter = (this._frameCounter + 1) | 0;
+
+      const { w, h } = this._ensureSwapchainTargets();
+
+      let currentTexture;
+      try {
+        currentTexture = this.context.getCurrentTexture();
+      } catch (_) {
+        return;
+      }
+
+      const nowMs = performance.now();
+      const dtSec = this._lastDrawMs ? Math.max(0.0, Math.min((nowMs - this._lastDrawMs) * 0.001, 0.1)) : (1.0 / 60.0);
+      this._lastDrawMs = nowMs;
+      const shouldUpdateDom = !this._lastDomTelemetryMs || (nowMs - this._lastDomTelemetryMs) >= 200;
+      if (shouldUpdateDom) this._lastDomTelemetryMs = nowMs;
+      const uiCache = (typeof BglUI !== 'undefined') ? BglUI : null;
+
+      this._stepAnimationAndDayNight(dtSec, shouldUpdateDom, uiCache);
+      const frame = this._computeWeatherAndCamera(w, h, dtSec, shouldUpdateDom, uiCache);
+      const { clearR, clearG, clearB, skyboxOn, wModeStr, weatherIntensity, solarElev, eye, viewProj, frustum, lightDir } = frame;
+
+      const state = typeof BglState !== 'undefined' ? BglState : null;
+      const isLodActive = state?.isLodActive ?? true;
+      const lodBias = state?.lodBias ?? 1.0;
+      const debugViewMode = state?.debugViewMode ?? 0;
+      const bumpScaleVal = state?.bumpScale ?? 1.5;
+      const pomScaleVal = state?.pomScale ?? 0.035;
+      const isPomVal = state?.isPomActive ? 1.0 : 0.0;
+      const isBumpVal = (state?.isBumpActive ?? true) ? 1.0 : 0.0;
+      const weatherMode = wModeStr === 'rain' ? 1.0 : (wModeStr === 'snow' ? 2.0 : (wModeStr === 'fog' ? 3.0 : (wModeStr === 'smoke' ? 4.0 : 0.0)));
+      const windStrength = state?.windStrength ?? 0.3;
+      const timeSec = nowMs * 0.001;
+      const ssaoStrength = (!state || state.isSsaoActive !== false) ? (state?.ssaoIntensity ?? 0.75) : 0.0;
+      const bloomBoost = (!state || state.isBloomActive !== false) ? (state?.bloomIntensity ?? 0.65) : 0.0;
+      const flareStrength = (!state || state.isFlareActive !== false) ? (state?.flareIntensity ?? 0.75) : 0.0;
+
       const isSrgbSurface = typeof this.format === 'string' && this.format.endsWith('-srgb');
       const hierarchyVer = this._hierarchyVersion || 0;
 
-      writeFrameUniforms(uboF32, {
+      writeFrameUniforms(this._scratchUboF32, {
         viewProj,
         eye,
         lightDir,
@@ -766,7 +671,7 @@ import {
         flareStrength,
       });
 
-      const shadowsOn = (typeof BglState === 'undefined' || BglState.isShadowsActive !== false);
+      const shadowsOn = !state || state.isShadowsActive !== false;
       this._updateShadowEnvUniforms(lightDir, shadowsOn);
 
       const commandEncoder = this.device.createCommandEncoder();
@@ -810,7 +715,7 @@ import {
         isLodActive,
         debugViewMode,
         isSrgbSurface,
-        occlusionOn: (typeof BglState === 'undefined' || BglState.isOcclusionActive !== false),
+        occlusionOn: (!state || state.isOcclusionActive !== false),
         pxPerUnit: (h * 0.5) / Math.max(0.01, Math.tan(this.camera.fov * 0.5)),
         lastPipeline: null,
         lastBg0: null,
@@ -821,11 +726,7 @@ import {
         lastIbFmt: null,
       };
 
-      if (hasSplitLists) {
-        this._encodePrimitiveBatch(pass, opaques, batchCtx, frameStats);
-      } else {
-        this._encodePrimitiveBatch(pass, this.primitives, batchCtx, frameStats);
-      }
+      this._encodePrimitiveBatch(pass, hasSplitLists ? opaques : this.primitives, batchCtx, frameStats);
 
       if (skyboxOn && this.skyboxPipeline && this.skyboxUniformBuffer && this.skyboxBindGroup &&
           this._scratchSkyUboF32 && this._scratchSkyInvVP && debugViewMode === 0) {
@@ -840,7 +741,7 @@ import {
 
       this._updateLodTelemetryDom(frameStats, shouldUpdateDom, uiCache);
 
-      if (this.showBBox || (typeof BglState !== 'undefined' && BglState.isQuadtreeActive)) {
+      if (this.showBBox || (state && state.isQuadtreeActive)) {
         this.encodeBBoxOverlay(pass, viewProj);
       }
 
@@ -879,6 +780,27 @@ import {
       this.device.queue.writeBuffer(this.envUniformBuffer, 0, envF32);
     },
 
+    _selectShadowPipeline(isMask, isSkinned, doubleSided) {
+      if (isMask) {
+        return isSkinned
+          ? (doubleSided ? this.shadowMaskSkinnedDoubleSidedPipeline : this.shadowMaskSkinnedPipeline)
+          : (doubleSided ? this.shadowMaskDoubleSidedPipeline : this.shadowMaskPipeline);
+      }
+      return isSkinned
+        ? (doubleSided ? this.shadowSkinnedPipelineDoubleSided : this.shadowSkinnedPipeline)
+        : (doubleSided ? this.shadowPipelineDoubleSided : this.shadowPipeline);
+    },
+
+    _selectMainPipeline(isTransparent, isSkinned, doubleSided) {
+      if (isSkinned) {
+        return isTransparent
+          ? (doubleSided ? this.transparentSkinnedPipelineDoubleSided : this.transparentSkinnedPipeline)
+          : (doubleSided ? this.skinnedPipelineDoubleSided : this.skinnedPipeline);
+      }
+      return isTransparent
+        ? (doubleSided ? this.transparentPipelineDoubleSided : this.transparentPipeline)
+        : (doubleSided ? this.pipelineDoubleSided : this.pipeline);
+    },
     _encodeShadowPass(commandEncoder, eye, hierarchyVer, lodBias, isLodActive, debugViewMode, isSrgbSurface) {
       const shadowPass = commandEncoder.beginRenderPass({
         colorAttachments: [],
@@ -889,13 +811,7 @@ import {
           depthStoreOp: 'store'
         }
       });
-      let sLastPipe = null;
-      let sLastBg0 = null;
-      let sLastBg1 = null;
-      let sLastVb0 = null;
-      let sLastVb1 = null;
-      let sLastIb = null;
-      let sLastIbFmt = null;
+      const sState = { lastPipeline: null, lastBg0: null, lastBg1: null, lastVb0: null, lastVb1: null, lastIb: null, lastIbFmt: null };
       shadowPass.setBindGroup(2, this.shadowUniformBindGroup);
 
       const uboBuffer = this._scratchUboBuffer;
@@ -912,39 +828,37 @@ import {
 
         const isSkinnedShadow = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.shadowSkinnedPipeline);
         const isMask = (prim.alphaMode === 1) && !!this.shadowMaskPipeline;
-        let sPipe;
-        if (isMask) {
-          sPipe = isSkinnedShadow
-            ? (prim.doubleSided ? this.shadowMaskSkinnedDoubleSidedPipeline : this.shadowMaskSkinnedPipeline)
-            : (prim.doubleSided ? this.shadowMaskDoubleSidedPipeline : this.shadowMaskPipeline);
-        } else {
-          sPipe = isSkinnedShadow
-            ? (prim.doubleSided ? this.shadowSkinnedPipelineDoubleSided : this.shadowSkinnedPipeline)
-            : (prim.doubleSided ? this.shadowPipelineDoubleSided : this.shadowPipeline);
-        }
-        if (sPipe !== sLastPipe) { shadowPass.setPipeline(sPipe); sLastPipe = sPipe; }
-        if (prim.bindGroup !== sLastBg0) { shadowPass.setBindGroup(0, prim.bindGroup); sLastBg0 = prim.bindGroup; }
-        if (isSkinnedShadow) {
-          const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
-          if (skinBg !== sLastBg1) { shadowPass.setBindGroup(1, skinBg); sLastBg1 = skinBg; }
-        } else if (this.emptyBindGroup && sLastBg1 !== this.emptyBindGroup) {
-          shadowPass.setBindGroup(1, this.emptyBindGroup); sLastBg1 = this.emptyBindGroup;
-        }
-        if (prim.vertexBuffer !== sLastVb0) { shadowPass.setVertexBuffer(0, prim.vertexBuffer); sLastVb0 = prim.vertexBuffer; }
-        if (isSkinnedShadow && prim.skinVertexBuffer !== sLastVb1) {
-          shadowPass.setVertexBuffer(1, prim.skinVertexBuffer); sLastVb1 = prim.skinVertexBuffer;
-        }
-        if (prim.hasIndices) {
-          if (prim.indexBuffer !== sLastIb || prim.indexFormat !== sLastIbFmt) {
-            shadowPass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
-            sLastIb = prim.indexBuffer; sLastIbFmt = prim.indexFormat;
-          }
-          shadowPass.drawIndexed(prim.indexCount);
-        } else {
-          shadowPass.draw(prim.vertexCount);
-        }
+        const sPipe = this._selectShadowPipeline(isMask, isSkinnedShadow, prim.doubleSided);
+        this._bindAndDrawPrimitive(shadowPass, sState, prim, sPipe, isSkinnedShadow, null);
       }
       shadowPass.end();
+    },
+
+    _bindAndDrawPrimitive(pass, state, prim, pipe, isSkinnedDraw, drawSlice) {
+      if (pipe !== state.lastPipeline) { pass.setPipeline(pipe); state.lastPipeline = pipe; }
+      if (prim.bindGroup !== state.lastBg0) { pass.setBindGroup(0, prim.bindGroup); state.lastBg0 = prim.bindGroup; }
+      if (isSkinnedDraw) {
+        const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
+        if (skinBg !== state.lastBg1) { pass.setBindGroup(1, skinBg); state.lastBg1 = skinBg; }
+      } else if (this.emptyBindGroup && state.lastBg1 !== this.emptyBindGroup) {
+        pass.setBindGroup(1, this.emptyBindGroup); state.lastBg1 = this.emptyBindGroup;
+      }
+      if (prim.vertexBuffer !== state.lastVb0) { pass.setVertexBuffer(0, prim.vertexBuffer); state.lastVb0 = prim.vertexBuffer; }
+      if (isSkinnedDraw && prim.skinVertexBuffer !== state.lastVb1) {
+        pass.setVertexBuffer(1, prim.skinVertexBuffer); state.lastVb1 = prim.skinVertexBuffer;
+      }
+      if (prim.hasIndices) {
+        if (prim.indexBuffer !== state.lastIb || prim.indexFormat !== state.lastIbFmt) {
+          pass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
+          state.lastIb = prim.indexBuffer; state.lastIbFmt = prim.indexFormat;
+        }
+        const firstIdx = drawSlice ? drawSlice.firstIndex : 0;
+        const idxCount = drawSlice ? drawSlice.indexCount : prim.indexCount;
+        if (firstIdx > 0) pass.drawIndexed(idxCount, 1, firstIdx, 0, 0);
+        else pass.drawIndexed(idxCount);
+      } else {
+        pass.draw(prim.vertexCount);
+      }
     },
 
     _sortTransparents(transparents, eye, hierarchyVer) {
@@ -995,43 +909,12 @@ import {
         this._writePrimUniformBuffer(prim, uboBuffer, uboF32, uboU32, activeLod, lodEval.lodTransition, ctx.debugViewMode, ctx.lodBias, ctx.isSrgbSurface);
 
         const isSkinnedDraw = !!(prim.isSkinned && prim.skinIdx >= 0 && this.skins[prim.skinIdx] && this.skinnedPipeline);
-        const isTransparent = prim.alphaMode === 2;
-        const pipe = isSkinnedDraw
-          ? (isTransparent
-              ? (prim.doubleSided ? this.transparentSkinnedPipelineDoubleSided : this.transparentSkinnedPipeline)
-              : (prim.doubleSided ? this.skinnedPipelineDoubleSided : this.skinnedPipeline))
-          : (isTransparent
-              ? (prim.doubleSided ? this.transparentPipelineDoubleSided : this.transparentPipeline)
-              : (prim.doubleSided ? this.pipelineDoubleSided : this.pipeline));
-
-        if (pipe !== ctx.lastPipeline) { pass.setPipeline(pipe); ctx.lastPipeline = pipe; }
-        if (prim.bindGroup !== ctx.lastBg0) { pass.setBindGroup(0, prim.bindGroup); ctx.lastBg0 = prim.bindGroup; }
-        if (isSkinnedDraw) {
-          const skinBg = prim.skinBindGroup || this.skins[prim.skinIdx].bindGroup;
-          if (skinBg !== ctx.lastBg1) { pass.setBindGroup(1, skinBg); ctx.lastBg1 = skinBg; }
-        } else if (this.emptyBindGroup && ctx.lastBg1 !== this.emptyBindGroup) {
-          pass.setBindGroup(1, this.emptyBindGroup); ctx.lastBg1 = this.emptyBindGroup;
-        }
-        if (prim.vertexBuffer !== ctx.lastVb0) { pass.setVertexBuffer(0, prim.vertexBuffer); ctx.lastVb0 = prim.vertexBuffer; }
-        if (isSkinnedDraw && prim.skinVertexBuffer !== ctx.lastVb1) {
-          pass.setVertexBuffer(1, prim.skinVertexBuffer); ctx.lastVb1 = prim.skinVertexBuffer;
-        }
-
-        if (prim.hasIndices) {
-          if (prim.indexBuffer !== ctx.lastIb || prim.indexFormat !== ctx.lastIbFmt) {
-            pass.setIndexBuffer(prim.indexBuffer, prim.indexFormat);
-            ctx.lastIb = prim.indexBuffer; ctx.lastIbFmt = prim.indexFormat;
-          }
-          const slice = (prim.lodSlices && prim.lodSlices[activeLod])
-            ? prim.lodSlices[activeLod]
-            : { firstIndex: 0, indexCount: prim.indexCount };
-          stats.renderedTris += Math.floor(slice.indexCount / 3);
-          if (slice.firstIndex > 0) pass.drawIndexed(slice.indexCount, 1, slice.firstIndex, 0, 0);
-          else pass.drawIndexed(slice.indexCount);
-        } else {
-          stats.renderedTris += Math.floor(prim.vertexCount / 3);
-          pass.draw(prim.vertexCount);
-        }
+        const pipe = this._selectMainPipeline(prim.alphaMode === 2, isSkinnedDraw, prim.doubleSided);
+        const slice = prim.hasIndices
+          ? ((prim.lodSlices && prim.lodSlices[activeLod]) ? prim.lodSlices[activeLod] : { firstIndex: 0, indexCount: prim.indexCount })
+          : null;
+        stats.renderedTris += slice ? Math.floor(slice.indexCount / 3) : Math.floor(prim.vertexCount / 3);
+        this._bindAndDrawPrimitive(pass, ctx, prim, pipe, isSkinnedDraw, slice);
       }
     },
 

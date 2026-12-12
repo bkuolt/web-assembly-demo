@@ -693,6 +693,30 @@ fn vs_main_skinned(in : SkinnedVertexInput) -> VertexOutput {
     return out;
 }
 
+fn evalDirectPbr(
+    N : vec3<f32>,
+    V : vec3<f32>,
+    L : vec3<f32>,
+    F0 : vec3<f32>,
+    diffuseColor : vec3<f32>,
+    metallic : f32,
+    roughness : f32,
+    NdotV : f32,
+    radiance : vec3<f32>
+) -> vec3<f32> {
+    let NdotL = max(dot(N, L), 0.0);
+    let H = safeNormalize(L + V, N);
+    let NdotH = max(dot(N, H), 0.0);
+    let VdotH = max(dot(V, H), 0.0);
+    let D = distributionGGX(NdotH, roughness);
+    let Vis = visibilitySmithGGX(NdotL, NdotV, roughness);
+    let F = fresnelSchlick(VdotH, F0);
+    let specularBRDF = D * Vis * F;
+    let kD = (vec3<f32>(1.0) - F) * (1.0 - metallic);
+    let diffuseBRDF = kD * (diffuseColor / PI);
+    return (diffuseBRDF + specularBRDF) * radiance * NdotL;
+}
+
 @fragment
 fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @location(0) vec4<f32> {
     let dp1 = dpdx(in.worldPos);
@@ -759,8 +783,6 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let baseTexSample = textureSampleGrad(baseColorTexture, defaultSampler, baseUv, baseDuv1, baseDuv2);
     let mrTexSample = textureSampleGrad(metallicRoughnessTexture, defaultSampler, mrUv, mrDuv1, mrDuv2);
     let normTexSample = textureSampleGrad(normalTexture, defaultSampler, normUv, normDuv1, normDuv2);
-    let duv1 = rawDuv1;
-    let duv2 = rawDuv2;
     let emTexSample = textureSampleGrad(emissiveTexture, defaultSampler, emUv, emDuv1, emDuv2);
     let occTexSample = textureSampleGrad(occlusionTexture, defaultSampler, occUv, occDuv1, occDuv2);
 
@@ -913,20 +935,8 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let light0Shadow = pomShadow * horizon0 * dirShadow;
 
     if (NdotL0 > 0.0 && light0Shadow > 0.001) {
-        let H0 = safeNormalize(L0 + V, N);
-        let NdotH0 = max(dot(N, H0), 0.0);
-        let VdotH0 = max(dot(V, H0), 0.0);
-
-        let D = distributionGGX(NdotH0, roughness);
-        let Vis = visibilitySmithGGX(NdotL0, NdotV, roughness);
-        let F = fresnelSchlick(VdotH0, F0);
-        let specularBRDF = D * Vis * F;
-
-        let kD = (vec3<f32>(1.0) - F) * (1.0 - metallic);
-        let diffuseBRDF = kD * (diffuseColor / PI);
-
-        let sunRadiance = evaluateDiurnalSunRadiance(solarElev);
-        directRadiance = directRadiance + (diffuseBRDF + specularBRDF) * sunRadiance * (NdotL0 * light0Shadow);
+        let sunRadiance = evaluateDiurnalSunRadiance(solarElev) * light0Shadow;
+        directRadiance = directRadiance + evalDirectPbr(N, V, L0, F0, diffuseColor, metallic, roughness, NdotV, sunRadiance);
     }
 
     // Light 1: Cool Sky Fill Light
@@ -936,20 +946,8 @@ fn fs_main(in : VertexOutput, @builtin(front_facing) frontFacing : bool) -> @loc
     let horizon1 = clamp(geomNdotL1 * 3.0, 0.0, 1.0);
 
     if (NdotL1 > 0.0 && horizon1 > 0.001) {
-        let H1 = safeNormalize(L1 + V, N);
-        let NdotH1 = max(dot(N, H1), 0.0);
-        let VdotH1 = max(dot(V, H1), 0.0);
-
-        let D = distributionGGX(NdotH1, roughness);
-        let Vis = visibilitySmithGGX(NdotL1, NdotV, roughness);
-        let F = fresnelSchlick(VdotH1, F0);
-        let specularBRDF = D * Vis * F;
-
-        let kD = (vec3<f32>(1.0) - F) * (1.0 - metallic);
-        let diffuseBRDF = kD * (diffuseColor / PI);
-
-        let fillRadiance = vec3<f32>(0.35, 0.45, 0.60) * 0.8 * diurnalAmbientScale;
-        directRadiance = directRadiance + (diffuseBRDF + specularBRDF) * fillRadiance * (NdotL1 * horizon1);
+        let fillRadiance = vec3<f32>(0.35, 0.45, 0.60) * (0.8 * horizon1) * diurnalAmbientScale;
+        directRadiance = directRadiance + evalDirectPbr(N, V, L1, F0, diffuseColor, metallic, roughness, NdotV, fillRadiance);
     }
 
     // Snow crystalline micro-sparkle under direct key illumination
